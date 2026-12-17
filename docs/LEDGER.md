@@ -703,12 +703,12 @@ Linux x86-64 on a Ryzen 9 7940HS, CPU 6, GCC 16.2.1, Rust 1.100.1 -O, Go 1.27.5.
 |---|---:|---:|---:|---:|
 | Astra run | 173.32 / 10.51 | 195.26 / 12.15 | 211.45 / 12.56 | 253.68 / 16.89 |
 | Astra records | 176.70 / 17.54 | 179.11 / 18.66 | 300.94 / 12.94 | 256.52 / 16.12 |
-| Astra words | 187.15 / 5.31 | 190.09 / 5.45 | 192.06 / 7.23 | 255.34 / 9.26 |
-| Astra filter | 171.48 / 5.79 | 186.14 / 7.51 | 190.54 / 9.42 | 222.74 / 11.35 |
+| Astra words | 187.15 / 5.31 | 190.09 / 5.45 | 192.06 / 7.22 | 255.34 / 9.27 |
+| Astra filter | 171.48 / 5.79 | 186.14 / 7.51 | 190.54 / 9.42 | 222.74 / 11.34 |
 | Sol run | 230.07 / 4.52 | 198.97 / 11.10 | 209.90 / 12.07 | 260.50 / 15.79 |
 | Sol records | 229.79 / 18.87 | 198.61 / 18.80 | 325.76 / 12.79 | 278.40 / 16.81 |
 | Sol words | 191.41 / 5.24 | 191.11 / 5.44 | 220.91 / 7.50 | 256.31 / 9.49 |
-| Sol filter | 179.85 / 5.09 | 179.41 / 7.95 | 192.50 / 8.04 | 232.12 / 10.71 |
+| Sol filter | 179.85 / 5.09 | 179.41 / 7.95 | 192.50 / 8.03 | 232.12 / 10.71 |
 
 Both repeats ([Astra](../bench/transfer/astra/repeat.json), [Sol](../bench/transfer/sol/repeat.json)) retain the record loss to Rust and Go. Rust also wins the repeated Sol filter. The short card encouraged whole-input and scalar loops. Some baseline authors used streaming or mask paths. Compare algorithms separately from the eight byte-identical fixed reference assemblies. Apparent fixed-program build losses above 5% on Astra tasks 3 and 4 reversed on the first Sol series with the same controls. Machine load and timing spread limit small claims.
 

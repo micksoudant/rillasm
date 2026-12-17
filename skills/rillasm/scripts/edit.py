@@ -115,6 +115,14 @@ def revise(path, name, data, revision, payload):
     return result, token(path, name, result, new)
 
 
+def check_labels(source, replacement):
+    label = "security.selinux"
+    def read(fd):
+        return os.getxattr(fd, label) if label in os.listxattr(fd) else None
+    if read(source) != read(replacement):
+        reject("Cannot preserve the source SELinux label.")
+
+
 def edit(path, name, revision):
     path = Path(path)
     if path.suffix != ".rill" or not stat.S_ISREG(path.lstat().st_mode):
@@ -149,6 +157,7 @@ def edit(path, name, revision):
                 if "system.posix_acl_access" in os.listxattr(out.fileno()):
                     reject("Cannot preserve permissions under a default ACL.")
                 os.fchmod(out.fileno(), original.st_mode & 0o777)
+                check_labels(source.fileno(), out.fileno())
                 os.fsync(out.fileno())
                 now = path.lstat()
                 if not os.path.samestat(original, now) or now.st_ctime_ns != original.st_ctime_ns:

@@ -82,7 +82,7 @@ def full_args(argv):
                 failure(Error(None,"E_USAGE",message,"See rill --help."), "<cli>", True)
                 self.exit(2)
             super().error(message)
-    parser = Parser(allow_abbrev=False, description="RillASM 1.0.1 | Linux x86-64 and AArch64")
+    parser = Parser(allow_abbrev=False, description="RillASM 1.1.0 | Linux x86-64 and AArch64")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("--cache", help="trusted private cache directory for generated assembly")
     parser.add_argument("--apply", help="edit a function at this revision from stdin")
@@ -97,7 +97,7 @@ def full_args(argv):
     parser.add_argument("--sizes", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
     parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
-    parser.add_argument("--version", action="version", version="RillASM 1.0.1")
+    parser.add_argument("--version", action="version", version="RillASM 1.1.0")
     parser.add_argument("--args", nargs=argparse.REMAINDER, help="pass remaining arguments to run")
     # argparse consumes a literal -- even in REMAINDER. Keep the child argv opaque.
     if "--args" in argv:

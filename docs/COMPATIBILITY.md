@@ -33,6 +33,10 @@ Announce a planned withdrawal in the compatibility guide, release notes and ADR 
 
 Keep ordinary sources and project version 1. For a broken caller, use `rill symbols . --name add` and read parameter names from order and types from args. Legacy responses without order need declaration order from the original source or an order-preserving decoder. Never alphabetize arguments. Do not pass the C count parameter to a RillASM function. Use the complete skill folder and the launcher from the same package. A symlink to rill can now live outside the installation. Python environment overrides are ignored by this launcher. Rebuild cached objects with the new toolchain.
 
+## Migrate from 1.0 or 1.0.1
+
+Keep existing source, manifest, ABI, schema and skill settings. Use the complete matching distribution. The new `ref`, `edit` and `-q` interfaces are opt-in. Continue using `--json` for schema 1 machine replies. Short output is intended for agents and its exact wording may change. The min and max lookup topics show conditional expressions. They introduce no reserved names. Static record methods remain a separate experiment.
+
 ## Check the migrated interface
 
 Run these commands from a disposable copy of the package on Linux x86-64 with GCC. The [library](../examples/abi/library.rill) and [separate C11 caller](../examples/abi/caller.c) cover a borrowed text result, a mutable byte view, explicit narrowing, signed conversion and a shared element count. A successful caller returns zero.

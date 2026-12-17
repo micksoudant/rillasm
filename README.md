@@ -2,7 +2,7 @@
 
 **A native programming language for coding agents.** Created by [Mick Soudant](https://github.com/micksoudant).
 
-[Download 1.0.1](https://github.com/micksoudant/rillasm/releases/tag/v1.0.1) · [Quick start](#quick-start) · [Agent skill](skills/rillasm/SKILL.md) · [Language reference](skills/rillasm/references/language.md) · [Apache 2.0](LICENSE)
+[Download](https://github.com/micksoudant/rillasm/releases) · [Quick start](#quick-start) · [Agent skill](skills/rillasm/SKILL.md) · [Language reference](skills/rillasm/references/language.md) · [Apache 2.0](LICENSE)
 
 This is a complete dot product in **12 source tokens**.
 
@@ -12,9 +12,24 @@ def dot(a, b): return sum(a * b)
 
 On x86-64, the direct AVX2 backend turns that line into a [vector loop](examples/kernels.s#L17-L32) that processes 32 pairs of integers per iteration. The compiler handles leftover elements and emits a [C header](examples/kernels.h) so you can call the function from an existing application.
 
+## New in 1.1 · A smaller starting point for agents
+
+Start with [148 tokens](skills/rillasm/SHORT.md). Ask for just the operations you need with `./rill ref loops,bytes`. A call with the wrong number of arguments now has a short diagnostic showing the exact positional signature. Use `./rill check FILE -q` to see it.
+
+**Both models passed 12 of 12 first drafts with the short profile.** Each group of three fresh agents tackled the same four CLI tasks. The table counts visible tokens per correct solution, including instructions, references, failed attempts and feedback. Lower is better.
+
+| Model | RillASM 1.0.1 | 1.1 short profile | Reduction vs 1.0.1 | Rust | Go |
+|:--|--:|--:|--:|--:|--:|
+| GPT-6.3 Astra | 811.42 | 180.75 | 77.7% | 174.58 | **144.50** |
+| GPT-6.2 Sol | 917.25 | 187.33 | 79.6% | 185.00 | **167.92** |
+
+All six 1.0.1 agents opened a long reference. That choice explains much of the difference. With the short profile, agents wrote less source than either peer, but both peers still used fewer total tokens. We missed our target of a 30% lead. These small trials use `o200k_base` and exclude private reasoning, orchestration and billing data.
+
+[Trial and timings](bench/transfer/README.md) · [Repair results](bench/blueprints/README.md#follow-up-results) · [Research queue](docs/LANGUAGE-RESEARCH.md) · [Release notes](RELEASE.md)
+
 ## RillASM vs Rust and Go
 
-We gave coding agents ten tasks, from streaming input to repairing a grayscale renderer. **RillASM had the shortest median build time on all ten tasks.** Builds took 13% less time than Rust and 23% less than Go overall. At runtime, RillASM and Rust were effectively tied, winning five tasks each. Go took **1.77× as long** to run.
+In the 1.0 study we gave coding agents ten tasks, from streaming input to repairing a grayscale renderer. **RillASM had the shortest median build time on all ten tasks.** Builds took 13% less time than Rust and 23% less than Go overall. At runtime, RillASM and Rust were effectively tied, winning five tasks each. Go took **1.77× as long** to run.
 
 ![Ten-task comparison. Build times in milliseconds were 93.4 for RillASM, 107.1 for Rust and 121.3 for Go. All values are available in the tables below.](docs/benchmarks.svg)
 
@@ -196,7 +211,7 @@ The tuner checks candidate outputs on 78 lengths and times five implementations 
 
 ## Stable interface
 
-The [compatibility policy](docs/COMPATIBILITY.md) defines the stable 1.x contract and migration checks. See the [1.0 release notes](RELEASE.md). The [0.5 baseline](docs/adr/0028-baseline.md) retains ordinary source. Dense ASCII and Han remain experimental. See the [complete comparison](bench/surface/README.md). Try the [compact arithmetic study](bench/lanes/README.md) or run `./rill test examples/projects/rollup`. Unsigned kernels support shifts, comparisons and conditional selection. Grouped and inferred operand declarations remain research formats.
+The [compatibility policy](docs/COMPATIBILITY.md) defines the stable 1.x contract and migration checks. See the [1.1 release notes](RELEASE.md). The [0.5 baseline](docs/adr/0028-baseline.md) retains ordinary source. Dense ASCII and Han remain experimental. See the [complete comparison](bench/surface/README.md). Try the [compact arithmetic study](bench/lanes/README.md) or run `./rill test examples/projects/rollup`. Unsigned kernels support shifts, comparisons and conditional selection. Grouped and inferred operand declarations remain research formats.
 
 ## Reproduce the checks
 

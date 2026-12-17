@@ -68,7 +68,20 @@ def run(tmp, targets):
                                "--name", "add"))["symbols"]["lines.add"]
     require(symbol["args"] == {"b":"buf"} and symbol["order"] == ["b"] and symbol["returns"] == "u64" and
             Path(symbol["file"]) == app/"lines.rill", "imported signature")
-    source.write_bytes(correct)
+    require(invoke("rill", "ref", "start") == (ROOT/"skills/rillasm/SHORT.md").read_bytes(), "short profile")
+    require(b"R(1)" in invoke("rill", "ref", "repair"), "repair guidance")
+    signature = b"lines.add(b:buf)->u64"
+    require(signature in invoke("rill", "symbols", app, "-q", "--name", "add"), "short lookup")
+    require(b"E_ARITY positional "+signature in invoke("rill", "check", app, "-q", expected=1), "short error")
+    revision = invoke("rill", "edit", app).splitlines()[0].decode()
+    patch = b'[["add(b,10)","add(b)"]]'
+    invoke("rill", "edit", app, "--apply", revision, data=patch)
+    stale = invoke("rill", "edit", app, "--apply", revision, "--json", data=patch, expected=1)
+    require(json.loads(stale)["error"]["code"] == "E_EDIT" and source.read_bytes() == correct, "guarded edit")
+    require(invoke("rill", "test", app, "-q") == b"ok 3\n", "short tests")
+    lines = ROOT/"examples/lines.rill"
+    compact = invoke("rill", "compact", lines, "-q")
+    require(invoke("rill", "asm", "-", data=compact) == invoke("rill", "asm", lines), "compact assembly")
     require(json.loads(invoke("rill", "test", app, "--json"))["passed"] == 3, "project repair")
     imported = app/"lines.rill"
     statuses = []

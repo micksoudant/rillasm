@@ -8,14 +8,14 @@ bench = Path(__file__).resolve().parents[1]
 commit = "097c1862f249a22bdb49019d3481ac073d72ed42"
 
 
-def receipt(directory=None):
+def receipt(directory=None, commit=commit, version="1.0.0"):
     results = {}
     for reference in ("surface/results", "surface/compat", "guide/testmode",
                       "replay/drafts", "replay/scores", "replay/probes", "replay/history"):
         name = "live-input" if reference == "guide/testmode" else Path(reference).name
         expected = (bench/(reference+".json")).read_bytes()
         if name in ("history", "probes"):
-            expected = expected.replace(b"RillASM 0.9.0", b"RillASM 1.0.0", 1)
+            expected = expected.replace(b"RillASM 0.9.0", ("RillASM "+version).encode(), 1)
         if name == "history":
             expected = expected.replace(b"821bf8d01cb9f3fe5ec1a6f711a3ed24494a40e1", commit.encode(), 1)
         data = (directory/(name+".json")).read_bytes() if directory else expected
@@ -26,4 +26,4 @@ def receipt(directory=None):
 
 
 if __name__ == "__main__":
-    print(json.dumps(receipt(Path(sys.argv[1])), indent=2))
+    print(json.dumps(receipt(Path(sys.argv[1]), *sys.argv[2:]), indent=2))

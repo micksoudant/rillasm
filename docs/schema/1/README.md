@@ -40,7 +40,7 @@ Use `rill edit FILE --name f` to print a revision and a local function. The defa
 
 Only --apply writes. It checks the source, imported texts, other declarations and the selected signature, then type checks the file and its imports. Success prints `ok REV`. Use -q or --json for diagnostics. Run project tests separately, especially when editing a dependency with downstream callers.
 
-Use a trusted local directory with no external writers. The revision is a stale edit guard. Cooperating edits lock the source and use same-directory rename. This does not lock the entire project or protect against outside changes racing the final check. Use owned, owner-writable regular .rill files with one link, plain permissions, consistent LF or CRLF and no custom extended attributes. Group and ordinary permission bits are retained. The inode changes.
+Use a trusted local directory with no external writers. The revision is a stale edit guard. Cooperating edits lock the source and use same-directory rename. This does not lock the entire project or protect against outside changes racing the final check. Use owned, owner-writable regular .rill files with one link, plain permissions, consistent LF or CRLF and no custom extended attributes. Group and ordinary permission bits are retained. The edit fails if the replacement would change the SELinux label. The inode changes.
 
 ## Machine-readable contracts
 

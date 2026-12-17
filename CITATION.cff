@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Soudant
     given-names: Mick
-version: "1.0.1"
+version: "1.1.0"
 date-released: 2026-12-17
 license: Apache-2.0
 repository-code: "https://github.com/micksoudant/rillasm"
-url: "https://github.com/micksoudant/rillasm/releases/tag/v1.0.1"
+url: "https://github.com/micksoudant/rillasm/releases/tag/v1.1.0"

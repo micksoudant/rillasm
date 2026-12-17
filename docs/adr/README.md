@@ -46,3 +46,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0040](0040-readable-source.md) | Evaluate agent efficiency and human comprehension together | Superseded |
 | [ADR-0041](0041-blueprints.md) | Static record methods and unfamiliar repair protocol | Accepted |
 | [ADR-0042](0042-agent-priority.md) | Prioritize agent reliability and total token cost | Accepted |
+| [ADR-0043](0043-release-1-1.md) | Publish the verified 1.1 agent tools | Accepted |

@@ -131,6 +131,22 @@ class Edit(unittest.TestCase):
                 self.assertEqual(self.path.read_text(),f"def main():\n return {n}\n")
         self.assertEqual(list(self.d.iterdir()),[self.path])
 
+    def test_label_preservation(self):
+        import sys
+        from unittest.mock import patch
+        with patch.object(sys, "path", [str(ROOT/"skills/rillasm/scripts"), *sys.path]):
+            import edit
+        for a,b in [(None,None),(b"user",b"user"),(b"custom",b"user"),(None,b"user"),(b"user",None)]:
+            labels = [a,b]
+            def attrs(fd):
+                return [] if labels[fd] is None else ["security.selinux"]
+            with patch.object(os,"listxattr",attrs), patch.object(os,"getxattr",lambda fd,x:labels[fd]):
+                if a==b:
+                    edit.check_labels(0,1)
+                else:
+                    with self.assertRaisesRegex(edit.Error,"SELinux"):
+                        edit.check_labels(0,1)
+
     def test_paths(self):
         rev=self.rev()
         self.path.chmod(0o400)

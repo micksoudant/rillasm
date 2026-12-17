@@ -1,8 +1,22 @@
 # The Last Berth
 
-**Working title · Original graphical demo · Design only**
+**Original graphical demo · Living requirements and acceptance plan · 2026-12-17**
 
-Schedule the first playable experiment **after the next RillASM release**. The language release can ship independently. [ADR-0066](../adr/0066-pirate-crew.md) records the scope. Names, rules and numbers below are starting points for playtesting.
+The owner requested this demo after the next language version. [RillASM 2.0.0-alpha.1](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0-alpha.1) shipped first. [ADR-0066](../adr/0066-pirate-crew.md) established the voyage and [ADR-0068](../adr/0068-playable-voyage.md) brings combat, learnable sea magic and game-driven language optimization into the first playable build. This file is the requirements reference across sessions.
+
+## Owner requirements and scope
+
+| When | Deliverable | How to check it |
+|---|---|---|
+| First playable build | An original graphical pirate game with your own ship and crew | Launch locally, plot a voyage, sail, recruit and return or lose. |
+| First playable build | Random recruits from around the world, met on islands, through missions and adrift at sea | Exercise all three routes. Replay a seed and compare identities, origins, portraits and skills. |
+| First playable build | Fun, interactive ship combat and learnable sea magic | Make tactical choices, see their effects, learn a spell and use it in another encounter. Run playtests as well as deterministic checks. |
+| First playable build | An offline base game without AI | Play with network disabled and no model installed. |
+| Throughout development | Improve RillASM performance and stability based on the running game | Capture actual workload inputs, benchmark changes, reproduce defects and check the existing benchmark suite. Publish losses and uncertainty. |
+| Later | Buy ships and customize them | Purchase another hull, transfer the crew safely and change ship appearance and fittings. |
+| Later | A specialized, efficiently trained and optimized local LLM for random characters | Compare quality, resource use and offline fallback with the first build. |
+
+The title, map, numbers, spells, balance and implementation choices below are proposed defaults. Keep them adjustable after playtests. Preserve both the product goals and the measurement obligations.
 
 ## The player's decision
 
@@ -34,6 +48,15 @@ Offers are unique per voyage. A declined offer expires. An unresolved mission ca
 
 **Example replay.** At Kite Cay after two watches, recruit a rigger and collect the chart. The crossing to Bell Island now takes two watches. Spend one on the rescue. At watch five, either invite the survivor or take them ashore and invite the apprentice after delivery. The three-watch return fits exactly. Without the rigger, the rescue would leave only two watches for that return, so a helmsman could make the difference.
 
+## Ship combat and sea magic
+
+Give the player two distinct battles during a normal round trip. A raider teaches the basics on the outward crossing. A tougher rival guards the return to Lantern Harbor. Plan a short tactical exchange with the sloop and enemy visible, readable hull meters, an enemy intent and a forecast of the effect of each move. Combat rounds do not consume additional watches. Defeat at sea ends the voyage. The final gate must be resolved before awarding victory.
+
+- **Make choices matter.** Alternate a damaging broadside with a defensive brace and a precise shot that can disrupt a dangerous enemy attack. Telegraph enemy volleys, defensive turns and openings. Offer a reason to do more than repeatedly fire. Show damage, blocked hits and cooldowns. Include keyboard equivalents for every action.
+- **Teach a new power through play.** Win the first fight and choose one of two sea spells. A storm attack deals heavy damage. A protective tide restores hull and wards off a volley. Carry the learned spell into the return battle. Charge it through fighting, show the cost, and prevent casting when unlearned or unaffordable. Keep both paths viable.
+- **Give combat feedback.** Animate shots, impacts, defense and magic. Show a short outcome after each exchange. Make animation skippable or respect reduced motion. Sound, if present, must be optional. Preserve deterministic results with or without presentation effects.
+- **Test for fun and fairness.** Check offensive, defensive and magic strategies, losing choices, lethal damage, over-healing, repeated input, unavailable moves, both spell paths and restart. In human playtests ask whether the player understood the next threat, changed tactics and wanted another voyage. Passing automated checks cannot establish fun.
+
 ## A world of crew without a model
 
 Use a seeded local generator and small authored tables. A stable encounter ID and voyage seed determine each candidate. Reopening a card or skipping an animation never changes the draw. Keep the four offers distinct. Sample home ports from several regions around the world, even though the playable chart is small. Pair names with appropriate port-specific pools, varied portrait parts and short personal motives. Choose skills independently of origin. Ensure each seed has a viable route, for example by making the first island → mission → home path possible without a rescue or any discounts.
@@ -50,7 +73,16 @@ sail(cost,need,$crew,!eta):u32:=cost-((need&crew)!=0)
 
 This declaration passes the current compiler's interface check. The host supplies positive base costs of at least two and one required skill bit per route. Keep the destination buffer separate. A reference implementation belongs in tests. Report the division of work between host and language, including host and generated code sizes. The three-route calculation tests integration and correctness. A claim about frame rate or simulation throughput would need separate measurements.
 
-### Acceptance checks for the future build
+### Game-driven compiler work
+
+Use the real RillASM source and compiled output for both travel and a meaningful combat computation. Deliver an offline browser build with embedded WebAssembly and compare it with native assembly through an independent caller. Keep the host responsible for graphics, input, narrative and state transitions. Document the boundary. Do not silently substitute a handwritten JavaScript calculation when compilation fails.
+
+1. Capture the route and combat arrays, scalar inputs, actual call lengths and expected outputs during scripted play. Include wins, defeats, both spells, full crew and edge values. Keep fixtures free of personal data.
+2. Profile the game before changing the language. Identify an actual bottleneck or stability risk. Compare the alpha with the candidate using matched workloads, compiler flags, machine, repeated samples and a correctness oracle. Separate game latency, kernel runtime, binary size, build time, agent effort and replay reliability.
+3. Recheck existing demos, code generation, compiler errors, interface preservation and historical benchmarks. Treat a wrong result as a blocker. Keep a regression case for each bug. Document any missing metrics and tradeoffs instead of extrapolating a speedup. Prefer an improvement that helps other programs too.
+4. Save the findings, reproducible commands and next questions in the evidence ledger and ADRs. A follow-up session should be able to reproduce the game, confirm the language version and see which optimizations actually shipped.
+
+### Acceptance checks for the first build
 
 1. A player can launch offline, sail, inspect a candidate, recruit through each of the three routes across scripted runs, finish a voyage, lose and restart. No model files, inference service or network are needed.
 2. With the same seed and action log, the interactive game and headless simulation agree on the roster, encounter results, time and ending. Skipping animations changes none of them.
@@ -65,4 +97,4 @@ This declaration passes the current compiler's interface check. The host supplie
 
 Compare candidate models and quantization settings on actual target hardware. Record download size, peak memory, cold start, median and tail generation latency, valid cards, contradictions, repetition and variety across home ports. Use a blind preference test against the authored generator before adopting the model.
 
-Leave naval combat, an open ocean, a persistent economy, multiplayer and AI training out of the first voyage.
+Keep open-ocean exploration, a persistent economy, multiplayer and AI training out of the first voyage. Ship combat and learnable sea magic are part of the first voyage.

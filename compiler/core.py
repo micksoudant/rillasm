@@ -33,7 +33,7 @@ WIDTHS = ("u8","u16","u32","u64","f32","f64")
 NUMBER = r"0[xX][0-9a-fA-F]+|0[bB][01]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 TOKEN = re.compile(rf"[ \t]+|{IDENT}|{NUMBER}|<<|>>|<=|>=|==|!=|.")
 # Bitwise operators bind more tightly than comparisons.
-LEVELS = ("== != < <= > >=", "|", "^", "&", "<< >>", "+ -", "*")
+LEVELS = ("== != < <= > >=", "|", "^", "&", "<< >>", "+ -", "* / %")
 POWER = {op:i for i,group in enumerate(LEVELS,1) for op in group.split()}
 SELECT_HINT = "Use one unsigned comparison before ?. For a flag use x!=0?x:0."
 
@@ -122,7 +122,15 @@ class Expression:
                     self.error("Parenthesize each comparison separately.")
                 seen_compare = True
             self.advance()
+            pos = self.pos
             right = self.expression(power+1,depth+1)
+            if op in ("/","%"):
+                if right.kind!="const" or right.value==0:
+                    fail(self.line,pos,"E_DIVISOR","Use a nonzero unsigned literal divisor.")
+                if right.value & (right.value-1)==0:
+                    bits = right.value.bit_length()-1
+                    op,operand = (">>",bits) if op=="/" else ("&",right.value-1)
+                    right = Lane("const",t,value=operand)
             left = Lane(op,t,(left,right))
         if minimum==0 and self.token=="?":
             if POWER.get(left.kind)!=1:

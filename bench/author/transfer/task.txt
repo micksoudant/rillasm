@@ -1,0 +1,6 @@
+
+Local RillASM authoring exercise. No tools, files or delegation. Return just four source lines in order, as short as possible. No explanations or fences.
+1. Standalone filter clearing the bottom three bits of each byte.
+2. Standalone filter converting ASCII digits 48 through 57 to 0 through 9 and all other bytes to 255.
+3. Grouped u32 sum named dist, arrays b then a. Sum the bitwise XORs of corresponding elements.
+4. Named u16 map named lower, array data then scalar amount then output result. Write data minus amount.

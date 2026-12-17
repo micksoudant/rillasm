@@ -48,6 +48,8 @@ def emit(fn, unroll):
             break
 
     def simplify(x):
+        if x.kind in ("/","%"):
+            unsupported("Direct division and remainder require powers of two.")
         if not x.args:
             return x
         args = tuple(simplify(a) for a in x.args)

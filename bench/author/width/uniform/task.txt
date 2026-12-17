@@ -1,0 +1,12 @@
+
+Ten independent tasks. Only minimal RillASM lines in order. Preserve names, types and parameter order even if unused. No fences.
+1. sum dark, u8 scalar k then array p, u32 count of p<k
+2. map tint, u8 output o then array x then scalar k, write x+k
+3. sum cost, u16 arrays units then price, u64 products and sum
+4. edit u16 map assign, array v then scalar step then output dst, now write only step
+5. sum err, u32 arrays a then b, u64 math and sum of (a-b)*(a-b)
+6. map swap, u64 output o then arrays b and a, write b XOR a
+7. edit u8 sum high, array data then scalar limit, u64 count of data>=limit
+8. sum odd, u32 array x, sum x modulo 2 per element
+9. stdin bytes print total of bytes
+10. stdin filter returning byte divided by 3 rounded down

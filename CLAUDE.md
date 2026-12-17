@@ -9,3 +9,5 @@ Use `./rill check file.rill --json` for diagnostics. Run `python3 -B -m unittest
 Preserve the [public release and attribution policy](docs/adr/0033-public.md). External contributors use forks and pull requests. Maintainers push tested, accepted work to `origin/main` and verify the remote hash. Temporary branches are for comparisons. Merge improvements back into main and record rejected alternatives in an ADR.
 
 [ADR-0015](docs/adr/0015-syntax-gate.md) puts base syntax, assembly coverage and demo correctness ahead of additional tooling. Keep alternative spellings experimental until the agent and ABI checks pass.
+
+Follow [ADR-0040](docs/adr/0040-readable-source.md) for readable canonical source, agent cost and performance. Keep compact views optional.

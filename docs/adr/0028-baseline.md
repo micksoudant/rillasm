@@ -37,3 +37,7 @@ Verified private main at 232c2d033b4c306397c104fb70a486a2688eff36 and closure of
 3. [#37](https://github.com/micksoudant/rillasm/issues/37) requires an independent replay with previous examples, target coverage, fresh agents and a review of release blockers.
 
 Keep the reproducibility and installation tests first so subsequent checks exercise what agents will receive. Preserve the 0.5 reference revision for comparisons. Leave repository ownership and visibility unchanged.
+
+### 2026-12-17 — Readability policy updated
+
+The [successor decision](0040-readable-source.md) supersedes the zero weight for human readability. Historical results and the agent effectiveness tests still stand.

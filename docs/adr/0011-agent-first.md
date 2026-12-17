@@ -49,3 +49,7 @@ The [ledger](../LEDGER.md) records 11,087 o200k_base tokens with short ASCII nam
 Retain the familiar interface as the control. Dense ASCII is the leading experimental representation, with a small margin over this Han dictionary. Neither has sufficient evidence for default adoption. No second compiler attempt was needed, so error recovery remains untested. The next comparison needs longer edits, different models, typed data, unfamiliar tasks and complete telemetry. Do not extrapolate these 18 submissions to all agents or character sets.
 
 A post-trial reviewer reproduced source overwrite with implicit a.out, call aliases conflicting with declarations, a typed store that cannot use shorthand and a local colliding with an uppercase constant. Protected explicit, implicit and hardlinked input files, reserved the exact six call names, normalized call spacing, kept typed declarations and excluded constants and callees from name shortening. Kept the trial hashes and a replay patch. All 42 tests passed. Repeating the corpus analysis after hardening reproduced the same report.
+
+### 2026-12-17 — Readability policy updated
+
+The [successor decision](0040-readable-source.md) supersedes the zero weight for human readability. Historical results and the agent effectiveness tests still stand.

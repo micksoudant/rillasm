@@ -1,6 +1,6 @@
 # RillASM project rules
 
-**Agent first.** [ADR-0011](docs/adr/0011-agent-first.md) governs language design. Human readability has zero weight. Require correct, efficient assembly and compare agent cost per correct solution, including failed attempts. Test unfamiliar formats with fresh agents before changing defaults. Label incomplete cost measurements.
+**Design for agents and human maintainers.** [ADR-0040](docs/adr/0040-readable-source.md) updates [ADR-0011](docs/adr/0011-agent-first.md). Require correct, efficient assembly. Optimize total agent cost per correct solution including failures, preserve clear names and teachable source, and evaluate human comprehension separately. Test unfamiliar formats with fresh agents before changing defaults. Label incomplete measurements.
 
 1. **Write every project decision and change into an architecture decision record (ADR).** Read [the index](docs/adr/README.md) and [ADR-0001](docs/adr/0001-records.md) before work. Record scope, alternatives, reasoning, implementation, tests, measurements, rejected experiments, risks and follow-up. Include project management, repository settings, tools and documentation. Chat and issues alone do not count.
 2. Start a proposed record with [the template](docs/adr/TEMPLATE.md) or append dated evidence to the relevant record. Preserve historical decisions. Supersede changed decisions with a linked successor. Commit a substantive ADR update with every change. Reference the ADR ID in the commit and issue.

@@ -1,5 +1,0 @@
-def main():
-    n=0
-    for b in chunks(65536): n+=count(b,10)
-    print(n)
-    return 0

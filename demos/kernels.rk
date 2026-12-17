@@ -1,0 +1,3 @@
+dot xy=x*y
+clip xk:=x>k?k:x
+gain(src,!dst,$m,$b):u16:=src*m+b

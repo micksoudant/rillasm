@@ -1,23 +1,13 @@
 ---
 name: rillasm
-description: Build, test and tune RillASM (.rill) for Linux x86-64 or AArch64.
+description: Write and test RillASM 2.0 .rk programs and kernels in a checkout.
 ---
 
-Use rill or `python3 -E -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.
-
-For repairs start with the caller and `rill symbols . --name f`. Follow `order` for positional calls. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.
-
-- `rill check . --json` checks a rill.json project or replace . with a file.
-- `rill build . -o app`, `run`, `asm`, `header`, `fmt`, `compact`.
-- [Types and projects](references/contract.md) · [I/O and graphics](references/apps.md) · [Kernels and C ABI](references/language.md).
-
-```rill
-def dot(a,b): return sum(a*b)
-def main():
-    n=0
-    for b in chunks(65536): n+=count(b,10)
-    print(n)
-    return 0
 ```
-
-Untyped scalar parameters use u64. Untyped kernel arrays use wrapping u32. On x86 try --target dispatch for bytes or avx2 for direct kernels.
+dot xy=x*y
+clip xk:=x>k?k:x
+gain(src,!dst,$m,$b):u16:=src*m+b
+main(x,!out):u8:=255-x
+```
+Grouped u32, k scalar. Named arrays unless $scalar or !output. Preserve order. = sum, := map. Unsigned wraps. One comparison per select. main maps stdin bytes to stdout.
+`./rill check FILE`, `run`, `build FILE -o APP`, `asm`, `header`. See docs/LANGUAGE.md if blocked.

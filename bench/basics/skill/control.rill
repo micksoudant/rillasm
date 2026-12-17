@@ -1,7 +1,0 @@
-def tax(y,x):return sum(y-5*x)
-@kernel
-def remap(low:u8,pixels:In[u8],dest:Out[u8],high:u8):store(dest,low if pixels<low else high if pixels>high else pixels)
-@kernel
-def mass(samples:In[f64],factor:f64)->f64:return sum(samples*factor)
-@kernel
-def stamp(tag:u64,words:In[u64],old:In[u64],dst:Out[u64]):store(dst,words^tag)

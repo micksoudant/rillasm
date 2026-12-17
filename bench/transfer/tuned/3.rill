@@ -1,5 +1,0 @@
-def main():
- b=slurp();n=0;p:u16=65535
- for i in range(len(b)//2):
-  x=load16(b,i*2);n+=x>p;p=x
- print(n);return 0

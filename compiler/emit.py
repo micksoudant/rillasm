@@ -1,0 +1,122 @@
+"""Checked lanes to native assembly. Target and compiler choices stay out of the parser."""
+from core import Error
+
+TYPES = {"u8":"uint8_t", "u16":"uint16_t", "u32":"uint32_t", "u64":"uint64_t",
+         "f32":"float", "f64":"double"}
+FLAGS = {"portable":(), "x86-64":("-march=x86-64",),
+         "avx2":("-march=x86-64", "-mavx2"), "aarch64":("-march=armv8-a",)}
+
+
+def cc(target):
+    from os import uname
+    if target not in FLAGS:
+        raise Error("E_TARGET", f"Unknown target {target}.")
+    host = uname().machine
+    if target == "aarch64" and host != "aarch64":
+        return "aarch64-linux-gnu-gcc"
+    if target in ("avx2", "x86-64") and host != "x86_64":
+        return "x86_64-linux-gnu-gcc"
+    return "gcc"
+
+
+def signature(fn):
+    typ = TYPES[fn.width]
+    forms = {"in":f"const {typ} *restrict ", "out":f"{typ} *restrict ", "scalar":typ+" "}
+    params = [forms[p.role]+"v_"+p.name for p in fn.params] + ["uint64_t count"]
+    result = "void" if fn.output else typ
+    return f"{result} {fn.symbol}({', '.join(params)})"
+
+
+def header(funcs):
+    return "#include <stdint.h>\n" + "".join(signature(f)+";\n" for f in funcs)
+
+
+def definition(fn):
+    typ = TYPES[fn.width]
+    code = [signature(fn)+" {"]
+    if not fn.output:
+        code.append(f"    {typ} total = 0;")
+    code.append("    for (uint64_t i = 0; i < count; ++i) {")
+
+    def visit(x):
+        op = x.kind
+        if op == "load":
+            return f"v_{x.value}[i]"
+        if op == "scalar":
+            return "v_"+x.value
+        if op == "const":
+            if fn.width.startswith("f"):
+                return float(x.value).hex() + ("f" if fn.width=="f32" else "")
+            return str(x.value) + ("ULL" if fn.width=="u64" else "U")
+        # A typed temporary for each operation enforces rounding and wrap at
+        # each node and keeps nested selections linear in the size of the tree.
+        if op == "select":
+            cond,a,b = map(visit,x.args)
+            expr = f"{cond} ? {a} : {b}"
+        else:
+            a,b = map(visit,x.args)
+            if op in ("min","max"):
+                cmp = "<" if op=="min" else ">"
+                expr = f"{a} {cmp} {b} ? {a} : {b}"
+            else:
+                # Narrow arithmetic would otherwise promote to signed int.
+                if fn.width in ("u8","u16"):
+                    a = "(uint32_t)"+a
+                if op in ("<<",">>"):
+                    b = f"({b} & {int(fn.width[1:])-1}U)"
+                expr = f"{a} {op} {b}"
+        temp = f"t{len(code)}"
+        code.append(f"        {typ} {temp} = ({typ})({expr});")
+        return temp
+
+    result = visit(fn.lane)
+    if fn.output:
+        code.append(f"        v_{fn.output}[i] = {result};")
+    else:
+        code.append(f"        total += {result};")
+    code.append("    }")
+    if not fn.output:
+        code.append("    return total;")
+    return "\n".join(code)+"\n}\n"
+
+
+def c_source(funcs):
+    return "#include <stdint.h>\n" + "".join(definition(f) for f in funcs)
+
+
+def assemble(funcs, target, backend, unroll):
+    if target not in FLAGS:
+        raise Error("E_TARGET", f"Unknown target {target}.")
+    if backend not in ("auto","direct","gcc"):
+        raise Error("E_BACKEND", f"Unknown backend {backend}.")
+    if type(unroll) is not int or unroll not in (1,2,4,8):
+        raise Error("E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
+    if backend=="direct" and target!="avx2":
+        raise Error("E_DIRECT","Direct emission requires --target avx2.")
+    direct, general = [], []
+    for fn in funcs:
+        if target == "avx2" and backend != "gcc":
+            from avx import emit
+            try:
+                direct.append(emit(fn,unroll))
+                continue
+            except Error as exc:
+                if backend == "direct" or exc.code != "E_DIRECT":
+                    raise
+        general.append(fn)
+    if general:
+        import subprocess
+        driver = cc(target)
+        command = [driver, "-O3", "-std=c11", "-ffp-contract=off",
+                   "-fno-asynchronous-unwind-tables", *FLAGS[target], "-S", "-x", "c", "-", "-o", "-"]
+        try:
+            p = subprocess.run(command, input=c_source(general), capture_output=True, text=True)
+        except OSError as exc:
+            raise Error("E_TOOLCHAIN",f"Cannot run {driver}: {exc}") from None
+        if p.returncode:
+            raise Error("E_GCC",p.stderr.strip())
+        # Keep the compiler's default assembly dialect before Intel-syntax sections.
+        direct.insert(0,p.stdout)
+    else:
+        direct.append('.section .note.GNU-stack,"",@progbits\n')
+    return "".join(direct)

@@ -1,4 +1,0 @@
-interface:
-  display_name: "RillASM"
-  short_description: "Compile, test and tune RillASM on Linux"
-  default_prompt: "Use $rillasm to write and test a numeric kernel and inspect its assembly."

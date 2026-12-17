@@ -1,0 +1,77 @@
+# RillASM 2.0 development grammar
+
+Use the [checkout skill](../skills/rillasm/SKILL.md) and `./rill check FILE.rk --json`.
+
+```text
+dot xy=x*y
+split xyk:=y>=k?y-x:x<<y
+gain(src,!dst,$scale,$bias):u16:=src*scale+bias
+energy(left,right):f32=left*right
+```
+
+Every expression computes one lane. `=` sums all lanes in order. `:=` stores one result per lane. Keep every argument in the listed order even when unused. The caller supplies one shared element count last. Zero elements return a zero sum or leave the output untouched.
+
+## Two signature forms
+
+| Rule | Grouped | Named |
+|---|---|---|
+| Input array | One lowercase letter except k and o | Unmarked identifier, including k or o |
+| Broadcast scalar | k only, anywhere | Prefix each with `$` in the declaration only |
+| Map destination | Implicit o, first | Mark exactly one `!` in its actual argument position |
+| Sum destination | None | None |
+| Width | u32 | Required once after the closing parenthesis |
+| Example | `clip ykx:=y>k?k:x` | `clip(!o,y,$k,x):u32:=y>k?k:x` |
+
+The two examples have identical interfaces. **Moving to a named signature requires marking the scalar and output explicitly.** For example `f(x,k):u32=x+k` takes two arrays. A named map may fill an output from just a scalar, as in `paint($value,!dst):u32:=value`. A grouped declaration needs at least one array input. Every sum needs at least one input array. All arguments have the same element type. An output cannot be read, even in an unused branch.
+
+## Grammar
+
+One ASCII declaration per nonblank line. Spaces and tabs separate tokens. A space or tab is required between a grouped name and its input letters. Identifiers and adjacent markers such as `$bias`, `!dst`, `:=` and `<<` cannot be split. No comments, indexing, function calls, unary operators or statements in expressions.
+
+```text
+declaration = name WS letters result expr
+            | name "(" arg {"," arg} ")" ":" width result expr
+arg         = ["$" | "!"] name
+width       = "u8" | "u16" | "u32" | "u64" | "f32" | "f64"
+result      = "=" | ":="
+expr        = comparison ["?" expr ":" expr]
+comparison  = or_expr [("==" | "!=" | "<" | "<=" | ">" | ">=") or_expr]
+or_expr     = xor_expr {"|" xor_expr}
+xor_expr    = and_expr {"^" and_expr}
+and_expr    = shift {"&" shift}
+shift       = add {("<<" | ">>") add}
+add         = product {("+" | "-") product}
+product     = atom {"*" atom}
+atom        = name | number | "(" expr ")"
+```
+
+- A name begins with an ASCII letter or underscore, followed by letters, digits or underscores. Use distinct argument names and unique kernel names. Only `main` has a special signature. Names are case-sensitive. Grouped letters are unique lowercase ASCII letters.
+- Binary operators associate left. Bitwise operators bind **more tightly** than comparisons. Comparison chains are invalid. Ternaries associate right and require one unsigned comparison at the root of their condition. Write `x!=0?1:0`. For a combined flag use `((x<k)&(y==0))!=0?9:0`. Both branches are checked.
+- Unsigned operations and sums wrap at the declared width. Shifts mask distances by width minus one. Comparisons produce 0 or 1. Counting 256 matches with a u8 sum yields zero. There is no implicit widening.
+- Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use `0-x` for subtraction from zero. Literal conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
+- At least one declaration is required. The parser limits recursive expression descent to 96 and operation depth to 256. Direct emission also has a finite register budget.
+
+## Executables
+
+`main(src,!dst):u8:=EXPR` maps a byte stream from standard input to standard output. Choose any valid parameter names. The roles, order and width are fixed. The native driver supplies disjoint arrays in blocks up to 65,536 bytes, including any final partial block. A short stream may wait for EOF. Empty input produces empty output. I/O failure yields a nonzero exit. Each output depends only on the current byte.
+
+`./rill build FILE.rk -o PROGRAM` links the assembly with [the driver](../compiler/stream.c). `./rill run FILE.rk` builds temporarily and runs the result locally. Use trusted code and compiler tools. There is no sandbox. Cross builds need a target sysroot. Run cross-built programs on an appropriate machine or emulator. These commands require `main`. Other declarations are independent exports. There are no calls, mutable state, modules, explicit loops, signed lanes or widening reductions.
+
+## Libraries and edits
+
+Use `check`, `header`, `c` or `asm` on a file, or `-` for stdin. Redirect with `-o FILE`. Use `--json` for structured diagnostics on stderr or successful check output on stdout. Build can also take source on stdin. Run reserves stdin for program data.
+
+```sh
+./rill header demos/kernels.rk
+./rill asm demos/kernels.rk --target avx2 -o kernels.s
+printf 'mix ykx:=y*k+x\n' > original.rk
+printf 'mix(!o,y,$k,x):u32:=y*k\n' | ./rill check - --against original.rk --json
+```
+
+`--against` checks the set of declarations, parameter names, order, roles and element types. The edit retains the unused x. Test output values separately. The C ABI exports `rill_NAME` with arguments in declaration order followed by `uint64_t count`. Supply naturally aligned equal-length arrays and a separate writable destination. No implicit bounds or alias checks occur across the C interface.
+
+## Assembly targets
+
+- `--target portable` defaults to host GCC. `x86-64` and `aarch64` select baseline Linux targets. `avx2` requires an AVX2 CPU to execute. The cross tool names are `aarch64-linux-gnu-gcc` and `x86_64-linux-gnu-gcc`.
+- `--backend auto` uses direct AVX2 for eligible u32 operations on the avx2 target. `direct` requires every declaration to fit, with at most five parameters before count. `--unroll` accepts 1, 2, 4 or 8 and defaults to 4. `gcc` forces C11 lowering with `-O3 -ffp-contract=off`. Keep floating-point contraction off when compiling emitted C.
+- Target flags apply to `asm`, `build` and `run`. Assembly and C outputs contain kernels only. The driver is linked by build and run.

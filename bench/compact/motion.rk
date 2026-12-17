@@ -1,3 +1,0 @@
-delta yx:=y>x?y-x:x-y
-overlay ykx:=x>k?255:y>>1
-changed xk=x>k

@@ -1,8 +1,0 @@
-def main():
- s=0
- while True:
-  c:u32=read_byte()
-  if c==4294967295:break
-  s+=u64(c)
- print(s)
- return 0

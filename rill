@@ -1,5 +1,6 @@
 #!/bin/sh
+set -eu
 launcher=$0
-if [ -L "$launcher" ]; then launcher=$(readlink -f -- "$launcher") || exit 1; fi
+if [ -L "$launcher" ]; then launcher=$(readlink -f -- "$launcher"); fi
 case $launcher in */*) root=${launcher%/*} ;; *) root=. ;; esac
-exec python3 -E -S -B "$root/skills/rillasm/scripts/rill.py" "$@"
+exec python3 -E -S -B "$root/compiler/cli.py" "$@"

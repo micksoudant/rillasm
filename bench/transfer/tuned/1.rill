@@ -1,6 +1,0 @@
-def main():
- b=slurp();n=0;m=0
- for x in b:
-  n=(n+1)*(x>=128)
-  if n>m:m=n
- print(m);return 0

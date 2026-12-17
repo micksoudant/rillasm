@@ -1,6 +1,0 @@
-#!/bin/sh
-# Repository-only experimental kernel frontend.
-launcher=$0
-if [ -L "$launcher" ]; then launcher=$(readlink -f -- "$launcher") || exit 1; fi
-case $launcher in */*) root=${launcher%/*} ;; *) root=. ;; esac
-exec python3 -E -S -B "$root/agent/kernel.py" "$@"

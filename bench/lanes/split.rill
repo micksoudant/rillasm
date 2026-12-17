@@ -1,7 +1,0 @@
-def x(a,b)->u64:
- l=a&0xffffffff
- h=a>>32
- r=b&0xffffffff
- t=b>>32
- s=(l*r>>32)+h*r
- return h*t+(s>>32)+(((s&0xffffffff)+l*t)>>32)

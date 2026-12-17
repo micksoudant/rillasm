@@ -1,1 +1,0 @@
-Work only in the assigned directory. One command at a time. Run ./open once. Then use only ./ref [topic] or ./put with a quoted heredoc containing a complete program or JSON [[old,new],...] (sequential unique replacements of your last draft). No other access. Fix failures until advanced automatically. Stop at done and reply only done.

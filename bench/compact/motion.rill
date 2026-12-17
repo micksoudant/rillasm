@@ -1,3 +1,0 @@
-def delta(o,y,x):store(o,y-x if y>x else x-y)
-def overlay(o,y,k:u32,x):store(o,255 if x>k else y>>1)
-def changed(x,k:u32):return sum(x>k)

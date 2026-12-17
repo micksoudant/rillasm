@@ -1,0 +1,1 @@
+main(src,!dst):u8:=src-65&223<13?src+13:src-65&223<26?src-13:src

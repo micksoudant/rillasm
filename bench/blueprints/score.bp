@@ -1,7 +1,0 @@
-class Stats:
- n:u64
- def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)
-def main():
- b=slurp();s=Stats(1)
- for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])
- print(s[0].n);return 0

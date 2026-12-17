@@ -1,0 +1,236 @@
+"""RillASM 2.0. Parse .rk directly into typed, side-effect-free lane operations."""
+from collections import namedtuple
+import re
+import sys
+
+Lane = namedtuple("Lane", "kind width args value", defaults=((), None))
+Param = namedtuple("Param", "name role")
+
+
+class Kernel(namedtuple("Kernel", "name line width params output lane")):
+    __slots__ = ()
+
+    @property
+    def symbol(self):
+        return "rill_" + self.name
+
+    @property
+    def signature(self):
+        return self.width, self.params, self.output
+
+
+class Error(Exception):
+    def __init__(self, code, message, line=1, column=1, hint=""):
+        super().__init__(message)
+        self.code, self.line, self.column, self.hint = code, line, column, hint
+
+
+IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
+DECL = re.compile(rf"[ \t]*({IDENT})[ \t]+([a-z]+)[ \t]*(:=|=)")
+NAMED = re.compile(rf"[ \t]*({IDENT})[ \t]*\(([^()]*)\)[ \t]*:[ \t]*({IDENT})[ \t]*(:=|=)")
+ARG = re.compile(rf"[ \t]*([!$]?)({IDENT})[ \t]*")
+WIDTHS = ("u8","u16","u32","u64","f32","f64")
+NUMBER = r"0[xX][0-9a-fA-F]+|0[bB][01]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+TOKEN = re.compile(rf"[ \t]+|{IDENT}|{NUMBER}|<<|>>|<=|>=|==|!=|.")
+# Bitwise operators bind more tightly than comparisons.
+LEVELS = ("== != < <= > >=", "|", "^", "&", "<< >>", "+ -", "*")
+POWER = {op:i for i,group in enumerate(LEVELS,1) for op in group.split()}
+SELECT_HINT = "Use one unsigned comparison before ?. For a flag use x!=0?x:0."
+
+
+def fail(line, offset, code, message, hint=""):
+    raise Error(code, message, line, offset+1, hint)
+
+
+class Expression:
+    """Precedence climbing, with a right-associative select below all binary operators."""
+
+    def __init__(self, line, text, start, roles, width="u32"):
+        self.line, self.width = line, width
+        self.roles = {p.name for p in roles if p.role!="out"}
+        self.scalars = {p.name for p in roles if p.role=="scalar"}
+        self.tokens = ((m[0],m.start()) for m in TOKEN.finditer(text,start)
+                       if m[0][0] not in " \t")
+        self.end = len(text)
+        self.advance()
+
+    def advance(self):
+        self.token, self.pos = next(self.tokens, ("",self.end))
+
+    def error(self, message):
+        fail(self.line, self.pos, "E_EXPR", message)
+
+    def require(self, token):
+        if self.token != token:
+            self.error(f"Expected {token!r}.")
+        self.advance()
+
+    def number(self, token):
+        t = self.width
+        floating = t.startswith("f")
+        base = {"0x":16,"0b":2}.get(token[:2].lower(),10)
+        if base == 10 and not token.isdecimal():
+            if not floating:
+                self.error(f"Expected an unsigned integer for {t}.")
+            value = float(token)
+        else:
+            digits = (token if base == 10 else token[2:]).lstrip("0") or "0"
+            if len(digits) > 1024:
+                self.error(f"Literal does not fit {t}.")
+            value = int(digits,base)
+        if floating:
+            limit = 3.4028234663852886e38 if t=="f32" else sys.float_info.max
+            if value > limit:
+                self.error(f"Literal does not fit {t}.")
+            value = float(value)
+            if t=="f32":
+                import struct
+                value = struct.unpack("f",struct.pack("f",value))[0]
+        elif value >= 1 << int(t[1:]):
+            self.error(f"Literal does not fit {t}.")
+        return Lane("const",t,value=value)
+
+    def expression(self, minimum=0, depth=0):
+        if depth > 96:
+            self.error("Expression nesting exceeds 96 levels.")
+        token = self.token
+        t = self.width
+        if token == "(":
+            self.advance()
+            left = self.expression(0,depth+1)
+            self.require(")")
+        elif token and (token[0].isdigit() or (token.startswith(".") and len(token)>1)):
+            left = self.number(token)
+            self.advance()
+        elif token.isidentifier():
+            if token not in self.roles:
+                fail(self.line,self.pos,"E_INPUT",f"Undeclared input {token!r}.",
+                     "Use a declared input. Output buffers are write-only.")
+            left = Lane("scalar" if token in self.scalars else "load",t,value=token)
+            self.advance()
+        else:
+            self.error("Expected an input, literal or parenthesized expression.")
+
+        seen_compare = False
+        while self.token in POWER and POWER[self.token]>=minimum:
+            op = self.token
+            if t.startswith("f") and op not in ("+","-","*"):
+                self.error(f"{t} supports only + - *.")
+            power = POWER[op]
+            if power==1:
+                if seen_compare:
+                    self.error("Parenthesize each comparison separately.")
+                seen_compare = True
+            self.advance()
+            right = self.expression(power+1,depth+1)
+            left = Lane(op,t,(left,right))
+        if minimum==0 and self.token=="?":
+            if POWER.get(left.kind)!=1:
+                fail(self.line,self.pos,"E_SELECT","Invalid select condition.",SELECT_HINT)
+            self.advance()
+            yes = self.expression(0,depth+1)
+            self.require(":")
+            no = self.expression(0,depth+1)
+            return Lane("select",t,(left,yes,no))
+        return left
+
+    def read(self):
+        result = self.expression()
+        if self.token:
+            self.error(f"Unexpected token {self.token!r}.")
+        return result
+
+
+def simplify(node, line, depth=0):
+    """Only apply identities after both branches and all operands have passed checks."""
+    if depth>256:
+        raise Error("E_EXPR","Operation depth exceeds 256.",line)
+    if not node.args:
+        return node
+    args = tuple(simplify(x,line,depth+1) for x in node.args)
+    op,t = node.kind,node.width
+    if t.startswith("u"):
+        a,b = args[:2]
+        if op == "select" and a.kind in ("<","<=",">",">="):
+            small,large = a.args if a.kind[0]=="<" else a.args[::-1]
+            if args[1:]==(small,large):
+                return Lane("min",t,(small,large))
+            if args[1:]==(large,small):
+                return Lane("max",t,(large,small))
+        for c,x in ((a,b),(b,a)):
+            if c.kind=="const" and c.value==0:
+                if op in ("&","*"):
+                    return c
+                if op in ("+","^","|"):
+                    return x
+            if c.kind=="const" and c.value==1 and op=="*":
+                return x
+        if op in ("^","-") and a==b:
+            return Lane("const",t,value=0)
+    return Lane(op,t,args)
+
+
+def signature(match, line, named):
+    params = {}
+    output = ""
+    if named:
+        _,fields,width,op = match.groups()
+        if width not in WIDTHS:
+            fail(line,match.start(3),"E_WIDTH","Expected "+", ".join(WIDTHS)+".")
+        pos = match.start(2)
+        for field in fields.split(","):
+            arg = ARG.fullmatch(field)
+            if not arg:
+                fail(line,pos,"E_SIGNATURE","Expected an input name, $scalar or !output.")
+            mark,name = arg.groups()
+            if name in params:
+                fail(line,pos+arg.start(2),"E_SIGNATURE",f"Duplicate parameter {name!r}.")
+            if mark=="!":
+                if output or op!=":=":
+                    fail(line,pos+arg.start(1),"E_SIGNATURE","Only a map may declare one !output.")
+                output = name
+            params[name] = {"!":"out","$":"scalar","":"in"}[mark]
+            pos += len(field)+1
+        if op==":=" and not output:
+            fail(line,match.start(4),"E_SIGNATURE","A map requires exactly one !output.")
+    else:
+        _,letters,op = match.groups()
+        width = "u32"
+        if op==":=":
+            output = "o"
+            params["o"] = "out"
+        for i,c in enumerate(letters):
+            if c=="o" or c in params:
+                fail(line,match.start(2)+i,"E_SIGNATURE","Inputs must be unique. o is reserved for output.")
+            params[c] = "scalar" if c=="k" else "in"
+    if "in" not in params.values() and (not named or not output):
+        fail(line,match.start(2),"E_SIGNATURE","Declare at least one array input.")
+    return tuple(Param(name,role) for name,role in params.items()),width,output
+
+
+def parse(source):
+    funcs = {}
+    for number,text in enumerate(source.replace("\r\n","\n").replace("\r","\n").split("\n"),1):
+        bad = re.search(r"[^\t -~]",text)
+        if bad:
+            fail(number,bad.start(),"E_INPUT","Use ASCII and ordinary line endings.")
+        if not text.strip():
+            continue
+        decl = DECL.match(text)
+        named = decl is None
+        if named:
+            decl = NAMED.match(text)
+        if not decl:
+            fail(number,0,"E_DECL","Expected a grouped or typed declaration.",
+                 "Try dot xy=x*y or gain(src,!dst,$k):u16:=src*k.")
+        name = decl[1]
+        if name in funcs:
+            fail(number,decl.start(1),"E_DUP",f"Duplicate kernel {name!r}.")
+        params,width,output = signature(decl,number,named)
+        if name=="main" and (width!="u8" or [p.role for p in params]!=["in","out"]):
+            fail(number,decl.start(1),"E_MAIN","Entry requires main(src,!dst):u8:=EXPR.")
+        raw = Expression(number,text,decl.end(),params,width).read()
+        funcs[name] = Kernel(name,number,width,params,output,simplify(raw,number))
+    if not funcs:
+        raise Error("E_EMPTY","Expected at least one declaration.")
+    return list(funcs.values())

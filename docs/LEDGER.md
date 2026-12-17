@@ -241,3 +241,21 @@ With fixed u4 the current build had lower medians than Rust on 9 of 12 rows and 
 | Batched GCD, powers of two and trial division | Three separate factor sessions with the same four input classes | Which classes benefit from a wider modular arithmetic backend? |
 
 For the next checkpoint, repeat independent builds with balanced groups and more tasks, record compiler invocations automatically and keep a separate holdout for tuning. Track records and modules in [issue 4](https://github.com/micksoudant/rillasm/issues/4) and an executed second architecture in [issue 5](https://github.com/micksoudant/rillasm/issues/5). The current results establish neither a universal language ranking nor a hardware limit.
+
+## 2026-12-17 — Dense syntax pilot
+
+[ADR 0011](adr/0011-agent-first.md) keeps the current default pending replication. Token pairs below use o200k_base / cl100k_base.
+
+[Mechanical conversion](../bench/density/corpus.json) of 11 apps reduced compact source from 13,083 / 13,069 tokens to 11,401 / 11,331 with dense ASCII and 11,581 / 11,552 with dense Han. Shortening local names brought ASCII to 11,087 / 11,021 (15.3% / 15.7% below compact) and Han to 11,266 / 11,241. The five examples separately went from 433 / 436 compact to 367 / 364 ASCII and 371 / 370 Han. All six forms produced identical assembly per program and target across 16 x86-64 builds, four dispatch builds and one direct AVX2 build. In uncompiled controls, replacing keywords alone saved zero tokens with ASCII and added 109 / 471 with Han against authored apps.
+
+[Direct authoring](../bench/density/trial/submissions.json) used two fresh contexts per syntax, each solving two streaming tasks and one repair. All 18 first drafts built and passed 45 hidden cases apiece. All six solutions for each task shared one assembly hash, three hashes overall.
+
+| Syntax | First pass | Final pass | Final source total | Proxy total | Proxy per correct |
+|---|---:|---:|---:|---:|---:|
+| Plain | 6/6 | 6/6 | 304 / 303 | 1,318 / 1,315 | 219.7 / 219.2 |
+| ASCII | 6/6 | 6/6 | 240 / 230 | 1,252 / 1,236 | 208.7 / 206.0 |
+| Han | 6/6 | 6/6 | 244 / 234 | 1,262 / 1,258 | 210.3 / 209.7 |
+
+The [proxy](../bench/density/trial/results.json) counts one brief, card and edit input per context plus all drafts and feedback. Against plain, ASCII saved 5.0% / 6.0% and Han saved 4.2% / 4.3%. Charging the card per task cuts ASCII savings to 1.4% / 1.8% and makes Han 0.5% more expensive on cl100k_base. Other tool traffic and reasoning are excluded. No retries occurred. Time, build latency, runtime and memory remain unmeasured. Repeat on new tasks and models with longer edits and full token accounting.
+
+Only 10 distinct draft strings occurred. Both authors in each dense group submitted identical source per task. The supplied repair closely resembled the examples. The authors shared a filesystem and were separated by instructions and fresh contexts. This study has six sessions on three small tasks. It cannot establish that unfamiliar syntax is equally reliable in general.

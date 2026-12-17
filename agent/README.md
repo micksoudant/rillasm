@@ -1,0 +1,26 @@
+# Dense RillASM experiment
+
+[ADR-0011](../docs/adr/0011-agent-first.md) gives human readability zero weight. These two direct authoring formats use the same RillASM type rules and backend. Keep the 0.2.1 source interface as a control until the [trial](../bench/density/) replicates beyond simple tasks. Files use UTF-8. There is no model-specific tokenizer dependency to compile them.
+
+```sh
+python3 -B agent/dense.py pack apps/grep.rill --short -o /tmp/g.rd
+python3 -B agent/dense.py check /tmp/g.rd
+python3 -B agent/dense.py build /tmp/g.rd -o /tmp/g
+printf 'abc\nxyz\n' | /tmp/g bc
+python3 -B agent/dense.py asm /tmp/g.rd -o /tmp/g.s
+python3 -B agent/dense.py unpack /tmp/g.rd
+```
+
+Pass `--mode han` to each command for the Han spelling. Use `--short` only during packing to rename function-local variables. Names, layout and comments are lost. Keep the original file if source round trips matter. Packing rechecks a normalized syntax tree and type checks the expansion. Benchmarking checks exact assembly separately.
+
+| Construct | ASCII | Han |
+|---|---|---|
+| Entry point | `{...}` | `{...}` |
+| Branch | `?x{...}??y{...}:{...}` | `如x{...}再y{...}别{...}` |
+| While | `!x{...}` | `当x{...}` |
+| Range | `@i 0,n,2{...}` | `每i 0,n,2{...}` |
+| Iterate bytes or chunks | `@x:b{...}` | `每x:b{...}` |
+| Return | `=x` | `回x` |
+| u64, i64, load64, save64, load32, save32 calls | `U I L S R T` | `无 整 取 存 读 写` |
+
+Separate statements with a semicolon or newline. A closing brace ends a statement. Use `x++` or `x--` as standalone increments. The single-line string syntax preserves delimiters inside literals. No comments, triple-quoted strings or embedded newlines inside a statement. Ordinary functions use `def f(a,b)->u64{=a+b}` in ASCII. Keep typed parameters for scalars in kernels. A shorthand reduction is `dot a b=a*b`. A store is `mix out a b gain:u32:=a*gain+b`, with destination first. Preserve unambiguous ASCII identifiers and avoid functions named U I L S R T. See [the reference](../skills/rillasm/references/apps.md) for types and operations. This is a research front end. Compiler diagnostics refer to expanded source. Run only trusted programs.

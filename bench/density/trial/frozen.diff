@@ -1,0 +1,34 @@
+--- dense.py
++++ dense.py
+@@ -26 +26 @@
+-CALL = re.compile(r"(?<![A-Za-z_0-9])([A-Za-z_][A-Za-z_0-9]*|[^\x00-\x7f])(?=[ \t]*\()")
++CALL = re.compile(r"(?<![A-Za-z_0-9])([A-Za-z_][A-Za-z_0-9]*|[^\x00-\x7f])(?=\()")
+@@ -64,3 +63,0 @@
+-    def check_function(fn):
+-        if fn in set(DIALECTS["ascii"][1]):
+-            raise ValueError("reserved call name in dense syntax")
+@@ -83 +79,0 @@
+-                    check_function(fn)
+@@ -94,2 +89,0 @@
+-                fn = re.match(rf"def +({IDENT})",raw)
+-                if fn: check_function(fn[1])
+@@ -135,2 +128,0 @@
+-    constants={n.id for top in tree.body if isinstance(top,ast.Assign)
+-               for n in top.targets if isinstance(n,ast.Name)}
+@@ -141,2 +133 @@
+-        calls = {x.func.id for x in ast.walk(fn) if isinstance(x,ast.Call) and isinstance(x.func,ast.Name)}
+-        taken = constants | {n.id for n in nodes} | {a.arg for a in fn.args.args}
++        taken = {n.id for n in nodes} | {a.arg for a in fn.args.args}
+@@ -145 +136 @@
+-                   len(n.id)>1 and n.id not in calls and n.id not in {a.arg for a in fn.args.args}}
++                   len(n.id)>1 and n.id not in {a.arg for a in fn.args.args}}
+@@ -158 +149 @@
+-    if any(isinstance(f,ast.FunctionDef) and f.name in set(DIALECTS["ascii"][1]) for f in tree.body):
++    if any(isinstance(f,ast.FunctionDef) and f.name in DIALECTS["ascii"][1] for f in tree.body):
+@@ -189 +180 @@
+-            if m and solo and m[2] and "[" not in m[2]:
++            if m and solo and m[2]:
+@@ -233,2 +224 @@
+-        dest=a.output or (Path("a.out") if a.command=="build" else None)
+-        if dest and (dest.resolve()==a.file.resolve() or (dest.exists() and dest.samefile(a.file))):
++        if a.output and a.output.resolve()==a.file.resolve():

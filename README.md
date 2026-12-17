@@ -12,7 +12,7 @@ This defines a dot product of two equal-length arrays of unsigned 32-bit integer
 
 ## Project
 
-[Agent effectiveness governs language design](docs/adr/0011-agent-first.md). Human readability carries zero weight. Test correctness, assembly quality and the agent cost of writing and repairing programs.
+[Experimental agent syntax](agent/README.md) · [Agent effectiveness governs language design](docs/adr/0011-agent-first.md). Human readability carries zero weight. Test correctness, assembly quality and the agent cost of writing and repairing programs.
 
 Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md), [the delivery plan](docs/adr/0008-delivery.md) and [the proposed 1.0 roadmap](docs/adr/0010-road-to-1-0.md). Record every change in a numbered ADR. Enable the reviewed local hook with `git config --local core.hooksPath .githooks`. See the [original portfolio plan](docs/FUTURE.md).
 

@@ -1,0 +1,37 @@
+# ADR-0011 — Optimize for the agent first
+
+Date 2026-12-17
+
+Status Accepted
+
+## Context
+
+The project owner makes agent effectiveness the primary design objective. The programming language may diverge completely from conventional source code. [ADR-0002](0002-language.md) used familiar syntax and discouraged automatic name shortening. The first three blind reconstructions in [ADR-0009](0009-campaign.md) established feasibility on one task. They did not compare unfamiliar grammars or establish total cost.
+
+## Decision
+
+Design priority. **Human readability has zero weight in choosing the language an agent writes, reads, edits or exchanges.** This is a governing project rule. It supersedes the preference for editor-facing source, context-only compression and the readability objection to renaming in ADR-0002. No alphabet, syntax family or text representation is privileged. Preserve public symbols, compatibility and behavior. A familiar spelling earns its place only through agent performance. A compact spelling must earn it on the same tests.
+
+First require correct behavior, stable ABI and efficient generated code. For a representation-only change, require identical assembly from the same program and target or investigate and measure any difference before promotion. Reject a speedup obtained by dropping validation or changing work. Preserve the existing portable and optimized paths.
+
+Among qualifying candidates optimize **measured agent tokens per correct solution**. Sum tokens across all attempts, including failed ones, and divide by successful solutions. Include instructions, references loaded, source, tool traffic, diagnostics and repairs. Report first-try and final success, time, build latency, executable performance and memory separately. Report an incomplete count as a proxy with named omissions. Zero successes cannot win. Account for new projects, repeated edits, debugging and transfer to fresh agents. A smaller file alone cannot justify promotion.
+
+### First controlled pilot
+
+Compare current minified Python-shaped RillASM, dense ASCII and the same dense grammar with Han spellings. Separately isolate keyword substitution and identifier shortening on a fixed corpus. Use the existing o200k_base and cl100k_base tokenizers. Count complete programs. Include all eleven applications and report examples separately. Validate transformations, preserve literals and exported names and compare output assembly, including direct AVX2 kernels.
+
+Freeze instructions, compiler, task inputs, reference solutions and scoring before fresh authors start. Use two fresh contexts per condition with the same three tasks, matched reference cards and at most two submissions per task. Keep validation hidden. Save failed drafts. Compare complete first and final submissions. Count the brief and assigned card once per context, all submitted drafts and returned compiler feedback in the pilot proxy. Report source-only counts separately. Include the task input in the cost for edits. This is a screening experiment, too small to establish superiority.
+
+Keep the current default until a candidate has at least equal first-pass and final correctness, lower cost per correct solution and equivalent assembly or verified runtime on held-out tasks. A pilot win warrants independent replication with additional tasks, models, editing sessions and full cost telemetry before changing the default. Keep results for regressions and losing candidates. The goal is dense information that models can use reliably.
+
+## Alternatives
+
+Counting characters, bytes, isolated glyphs or final source alone ignores tokenizer boundaries and failed attempts. A custom tokenizer could create attractive counts for a vocabulary a deployed model cannot emit. A postprocessor can reduce storage or later context without reducing the cost of the agent's initial draft. Evaluate direct authoring and mechanical compression separately.
+
+## Evidence
+
+At `8a59e24` the [ledger](../LEDGER.md) records 14,102 authored and 13,083 compact o200k_base tokens across the eleven applications. The two original demos saved 332 authored tokens while all three reference documents grew by 685. These are separate quantities. The first controlled comparison follows this precommitment.
+
+## Consequences
+
+Apply this rule to syntax, typed operations, the compiler interface, skill, future MCP tools and performance studies. This changes selection criteria immediately. It leaves 0.2.1 source and the 0.3 delivery queue intact. New experiments can live beside the frozen compiler until the evidence supports migration.

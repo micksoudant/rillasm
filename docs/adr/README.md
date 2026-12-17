@@ -14,3 +14,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0008](0008-delivery.md) | Delivery milestones and future app portfolio | Accepted |
 | [ADR-0009](0009-campaign.md) | Portfolio campaign and blind evaluation | Accepted |
 | [ADR-0010](0010-road-to-1-0.md) | Proposed path to RillASM 1.0 | Proposed |
+| [ADR-0011](0011-agent-first.md) | Agent effectiveness governs language design | Accepted |

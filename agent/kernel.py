@@ -1,4 +1,5 @@
 """Experimental ordered u32 kernel grammar. Emit checked 1.1 source, never evaluate it."""
+import keyword
 from pathlib import Path
 import re
 import sys
@@ -45,17 +46,18 @@ class Expression:
         self.advance()
 
     def expression(self, minimum=0):
-        """Return parenthesized 1.1 text and whether the root is a comparison."""
+        """Return precedence-preserving 1.1 text and whether the root is a comparison."""
         left = self.token
         comparison = False
         if left == "(":
             self.advance()
             left, comparison = self.expression()
             self.require(")")
+            left = f"({left})"
         elif left.isdecimal():
+            left = left.lstrip("0") or "0"
             if len(left)>10 or int(left)>4294967295:
                 self.error("Expected a u32 literal (0..4294967295).")
-            left = str(int(left))
             self.advance()
         elif left.isidentifier():
             if len(left)!=1 or left not in self.roles:
@@ -75,7 +77,9 @@ class Expression:
                 seen_compare = True
             self.advance()
             right,_ = self.expression(power+1)
-            left = f"({left}{op}{right})"
+            # Binary precedence and associativity match 1.1. Preserve authored
+            # groups, but avoid nesting once per term on flat chains.
+            left = f"{left}{op}{right}"
             comparison = power==1
         if minimum==0 and self.token=="?":
             if not comparison:
@@ -113,6 +117,9 @@ def compile_source(source):
             fail(number,0,"E_DECL","Expected name inputs=expr or name inputs:=expr.",
                  "Example: split xyk:=y>=k?y-x:x<<y")
         name,roles,op = decl.groups()
+        if keyword.iskeyword(name):
+            fail(number,decl.start(1),"E_NAME",f"Reserved kernel name {name!r}.",
+                 "Choose a non-keyword ASCII identifier.")
         if name=="main":
             fail(number,decl.start(1),"E_MAIN","Choose a kernel name other than main.",
                  "Call this library from a separate program.")
@@ -133,7 +140,11 @@ def compile_source(source):
     expanded = "\n".join(result).rstrip()+"\n"
     try:
         funcs = parse(expanded)
+    except RecursionError:
+        raise Error(None,"E_EXPR","Expression exceeds the compiler nesting limit.") from None
     except Error as exc:
+        if exc.info["code"]=="E_SYNTAX":
+            exc.info["hint"]="Check kernel names or reduce expression nesting."
         # Compiler columns refer to the expansion. Anchor declaration errors on the original name.
         if 1<=exc.info["line"]<=len(result):
             col = next((pos for n,pos,_ in contracts.values() if n==exc.info["line"]),0)

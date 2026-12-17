@@ -48,6 +48,27 @@ class CompactKernel(unittest.TestCase):
             else:
                 self.assertEqual(tree(candidate.read()),ast.dump(expected),s)
 
+    def test_flat_and_grouped(self):
+        flat = "+".join(["x"]*201)
+        source,funcs = compile_source("many x="+flat)
+        self.assertIn(flat,source)
+        self.assertEqual(ast.dump(funcs["many"].tree),tree(flat))
+        for expr in ("x-(y-k)", "(x<k)==(y<k)", "(x<<k)>>y",
+                     "x<(k<y)", "(x<y?1:0)+(y<k?2:3)"):
+            got = Expression(1,expr,0,"xyk").read()
+            expected = "(1 if x<y else 0)+(2 if y<k else 3)" if "?" in expr else expr
+            self.assertEqual(tree(got),tree(expected))
+        for name in ("if","or","None","mask"):
+            with self.assertRaises(Error) as err:
+                compile_source("  "+name+" x=x")
+            self.assertEqual(err.exception.info["code"],"E_NAME")
+            self.assertEqual(err.exception.info["column"],3)
+        for value in (0,1,4294967295):
+            _,funcs = compile_source("lit x="+"0"*5000+str(value))
+            self.assertEqual(funcs["lit"].tree.value,value)
+        with self.assertRaises(Error):
+            compile_source("lit x=0004294967296")
+
     def test_order_and_unused_inputs(self):
         src = "\r\n  splice\tykx := (y<<31|x>>31)^5\r\nscore yxk=x\n"
         _,funcs = compile_source(src)

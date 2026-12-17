@@ -554,6 +554,20 @@ def verify_efficiency():
                     row["per_correct"]==total/3,enc+" replay totals")
 
 
+    edits=read("efficiency/edits")
+    checks=edits["checks"]
+    expected={f"{kind}/{author}a/{i}":n for author in "123" for kind,ids,n in
+              (("ten",(1,2,5,6,7,8,9,10),21),("repair",(1,2),28)) for i in ids}
+    require(checks.keys()==expected.keys(),"edit coverage")
+    for key,pair in checks.items():
+        require(set(pair)=={"aarch64","x86-64"} and all(
+            item["passed"]==expected[key] and len(bytes.fromhex(item["assembly"]))==32
+            for item in pair.values()),key+" edit results")
+    for enc,total,payload,delta in (("o200k_base",1254,1026,333),("cl100k_base",1256,1028,322)):
+        require(edits[enc]==dict(ten=dict(events=24,full=total,payload=payload,inspect=660,apply=648),
+            repair=dict(events=6,full=493,payload=delta,inspect=228,apply=162)),enc+" edit costs")
+
+
 def verify():
     verify_efficiency()
     verify_stable()

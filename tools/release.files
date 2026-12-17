@@ -56,6 +56,7 @@ skills/rillasm/scripts/build.py
 skills/rillasm/scripts/concise.py
 skills/rillasm/scripts/dispatch.h
 skills/rillasm/scripts/display.h
+skills/rillasm/scripts/edit.py
 skills/rillasm/scripts/forms.py
 skills/rillasm/scripts/lanes.py
 skills/rillasm/scripts/language.py

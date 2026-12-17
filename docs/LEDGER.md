@@ -659,3 +659,14 @@ The [1.0.0 timing control](../bench/stable/ten.json) on Linux x86-64, Ryzen 9 79
 | cl100k_base | 856.00 | 574.00 | 32.9% |
 
 The shorter entry removes examples and directs agents to on-demand lookup. None of the archived sessions requested extra references. Savings exclude the cost of any new lookups and retries that fresh authors might need. This is a fixed transcript comparison against RillASM. No peer ratio or new timing measurement. All 66 assembly comparisons matched 1.0.1.
+
+## 2026-12-17 — #43 Guarded function edits (ADR-0037)
+
+[Replay](../bench/efficiency/edits.json) of ordinary RillASM submissions. Three archived authors supplied eight fixed-header functions each from [ten tasks](../bench/ten/answers.json), excluding standalone programs 3 and 4. Three [repair chains](../bench/repair/answers.json) supplied two existing JSON edits each. Inspect once per function or chain and apply once per submission. All 30 reconstructed programs matched the expected files. All 60 assembly comparisons matched 1.0.1. Native x86-64 and emulated AArch64 each passed 504 development checks and 168 repair checks.
+
+| o200k_base totals | Whole functions | Payload | Inspect | Apply | Payload + commands and replies |
+|---|---:|---:|---:|---:|---:|
+| 24 bodies | 1,254 | 1,026 | 660 | 648 | 2,334 |
+| 6 repairs | 493 | 333 | 228 | 162 | 723 |
+
+Payload alone shrank 18.2% and 32.5% against complete functions. Even before inspection, payload plus apply traffic cost 420 and 2 tokens more than the respective whole functions alone. On cl100k_base the corresponding totals including inspection were 2,336 and 712 against 1,256 and 493 source tokens. Whole-function figures omit editor traffic. This replay measures the cost of the guard, excludes briefs and testing feedback, and supplies no matched end-to-end comparison, fresh agent results, peer ratios, build times or runtime timings.

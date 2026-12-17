@@ -5,6 +5,7 @@ Use the launcher as `rill COMMAND [FILE] [OPTIONS]`. The default path is the wor
 | Command | Successful output | Options in addition to --json |
 |---|---|---|
 | ref [NAME,...] | Built-in signatures and short topic examples | No project access |
+| edit | Revision and function, or ok and new revision | --name, --apply, -q |
 | check | Summary or JSON with files, visibility and C signatures | --target, -o, -q |
 | symbols | JSON declarations and layout identities before body checks | --name, -o, -q |
 | fmt | Conservative indentation, entry file only | -o |
@@ -28,6 +29,14 @@ Use `rill ref` to list topics or `rill ref io,types` for a streaming example and
 Use `-q` on check, symbols, test or build for short text. Choose either `-q` or `--json`. A successful check or build prints `ok`, test adds the count, and symbols prints declarations in positional order. A record shows each field's byte offset after @ and the stride after /. A qualified name in a diagnostic identifies the declaring module. Call an imported function by its local name. Project lookup can inspect declarations before the caller type checks.
 
 A source diagnostic on stderr starts with file, line, column, exclusive end and code. Same-line spans omit the repeated end line. Paths inside the current directory may be relative. On a user function arity error, the message includes its expected positional signature. Short replies are for agent context. Use the existing JSON contract when parsing data.
+
+## Guarded edits
+
+Use `rill edit FILE --name f` to print a revision and a local function. The default name is main. Directories select the project entry. Inspect a syntactically valid source even if the body fails type checking. To change it, repeat the command with `--apply REV` and supply an indented replacement body on stdin, or JSON such as `[["x+1","x+2"]]`. Each pair must match exactly once in order inside the body. The editable span starts at the first statement with its indentation and ends at the last statement, before any trailing comment. Replacing an inline body with indented code moves it below the header. Use LF in JSON strings.
+
+Only --apply writes. It checks the source, imported texts, other declarations and the selected signature, then type checks the file and its imports. Success prints `ok REV`. Use -q or --json for diagnostics. Run project tests separately, especially when editing a dependency with downstream callers.
+
+Use a trusted local directory with no external writers. The revision is a stale edit guard. Cooperating edits lock the source and use same-directory rename. This does not lock the entire project or protect against outside changes racing the final check. Use owned, owner-writable regular .rill files with one link, plain permissions, consistent LF or CRLF and no custom extended attributes. Group and ordinary permission bits are retained. The inode changes.
 
 ## Machine-readable contracts
 

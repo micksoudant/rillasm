@@ -40,3 +40,14 @@ cmp "$scratch/compat.json" bench/surface/compat.json
 ```
 
 The cost comparison holds the three correct drafts fixed. Real sessions can request more guidance or submit more repairs. Only a separate blind trial can measure this. The Go and Rust baselines used different tasks and receive no ratio from this replay.
+
+## Checked edits
+
+From the same checkout with the installed 1.0.1 base, cross compiler, QEMU and tokenizer setup above, run the following.
+
+```sh
+python3 -B bench/efficiency/edits.py "$base" > "$scratch/edits.json"
+cmp "$scratch/edits.json" bench/efficiency/edits.json
+```
+
+The [report](edits.json) covers all ordinary fixed-header functions from ten tasks and all ordinary submissions in the two-stage repair. Each command, response and stdin payload counts separately. Each chain starts with one inspection. Revision digits have fixed token length on both tokenizers. The whole-function column in the [ledger](../../docs/LEDGER.md) is source alone. The edit columns include a CLI guard with no equivalent in that column. No brief, test feedback, peer ratio or end-to-end benefit is inferred. Check each resulting file against the original harness reconstruction, compare assembly with 1.0.1 and execute public, hidden and speed inputs as correctness tests on both targets. No timings.

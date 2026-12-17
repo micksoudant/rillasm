@@ -85,6 +85,7 @@ Untyped array parameters are In[u32] or Out[u32]. Pass same-length named arrays,
     "project":"""rill.json beside main.rill:
 {"version":1,"entry":"main.rill","tests":[{"stdin":"a\\n","stdout":"1\\n"}]}
 rill check . -q validates. rill test . -q runs trusted cases. rill build . -o app links.""",
+    "edit":"""rill edit FILE [--name f] prints revision then function (default main). Repeat with --apply REV and stdin indented body or JSON [[old,new],...] with unique matches. Rechecks and replaces trusted source. Run tests separately.""",
     "cli":"""rill COMMAND [file|project|-]. Default project . Use check, symbols [--name f], build [-o app], test with -q for short replies or --json for schema 1. run FILE --args ... executes. asm, header, c, fmt, compact, expand print text. tune measures x86 AVX2 kernels.""",
 }
 

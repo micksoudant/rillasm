@@ -34,7 +34,7 @@ def protect(inputs, outputs):
             seen.append(out)
 
 
-COMMANDS=("ref","symbols","fmt","test","compact","expand","check","asm","header","c","build","run","tune")
+COMMANDS=("edit","ref","symbols","fmt","test","compact","expand","check","asm","header","c","build","run","tune")
 BACKENDS=("auto","gcc","direct")
 UNROLL=(1,2,4,8)
 
@@ -44,7 +44,7 @@ def arguments(argv):
     if not argv or argv[0] not in COMMANDS:
         return full_args(argv)
     from types import SimpleNamespace
-    a=SimpleNamespace(command=argv[0],file=".",cache=None,name=None,output=None,target=None,
+    a=SimpleNamespace(command=argv[0],file=".",cache=None,apply=None,name=None,output=None,target=None,
                       backend=None,unroll=None,quiet=False,json=False,sizes=None,emit_best=None,brief=False,args=None)
     i=1
     if i<len(argv) and (argv[i]=="-" or not argv[i].startswith("-")):
@@ -69,6 +69,7 @@ def arguments(argv):
         elif flag=="--unroll" and val in tuple(map(str,UNROLL)): a.unroll=int(val)
         elif flag=="--cache": a.cache=val
         elif flag=="--name": a.name=val
+        elif flag=="--apply": a.apply=val
         else: return full_args(argv)
     return a
 
@@ -84,7 +85,8 @@ def full_args(argv):
     parser = Parser(allow_abbrev=False, description="RillASM 1.0.1 | Linux x86-64 and AArch64")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("--cache", help="trusted private cache directory for generated assembly")
-    parser.add_argument("--name", help="filter symbols by local or qualified name")
+    parser.add_argument("--apply", help="edit a function at this revision from stdin")
+    parser.add_argument("--name", help="select symbols or a local function to edit")
     parser.add_argument("file", nargs="?", default=".", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
     parser.add_argument("--target", choices=build.TARGET)
@@ -113,10 +115,10 @@ def validate(a):
         raise Error(None,"E_USAGE",message,"See rill --help.")
 
     cmd=a.command
-    if not a.file or "" in (a.output,a.emit_best,a.cache,a.name):
+    if not a.file or "" in (a.output,a.emit_best,a.cache,a.name,a.apply):
         usage("Expected a nonempty file, directory or name.")
-    if a.quiet and (a.json or cmd not in ("check","symbols","build","test")):
-        usage("Use -q with check, symbols, build or test without --json.")
+    if a.quiet and (a.json or cmd not in ("check","symbols","build","test","edit")):
+        usage("Use -q with check, symbols, edit, build or test without --json.")
     if cmd=="ref" and a.output is not None:
         usage("ref writes to stdout.")
     if cmd not in ("asm","build","run","test"):
@@ -124,8 +126,12 @@ def validate(a):
             usage("--cache, --backend and --unroll require asm, build, run or test.")
         if cmd not in ("check","c") and a.target is not None:
             usage("--target requires check, c, asm, build, run or test.")
-    if cmd!="symbols" and a.name is not None:
-        usage("--name requires symbols.")
+    if cmd not in ("symbols","edit") and a.name is not None:
+        usage("--name requires symbols or edit.")
+    if cmd!="edit" and a.apply is not None:
+        usage("--apply requires edit.")
+    if cmd=="edit" and (a.output is not None or a.file=="-"):
+        usage("edit requires a named input and does not accept -o.")
     if cmd!="run" and a.args is not None:
         usage("--args requires run.")
     if cmd in ("run","test") and a.output is not None:
@@ -167,6 +173,10 @@ def main():
         if a.file!="-" and (Path(a.file).is_dir() or Path(a.file).name=="rill.json"):
             from workspace import project
             a.file,cases,config=project(a.file)
+        if cmd=="edit":
+            from edit import edit
+            sys.stdout.write(edit(a.file,a.name or "main",a.apply))
+            return 0
         if cmd=="test" and (not config or not cases):
             raise Error(None,"E_PROJECT","test requires a project with at least one test.")
         outputs = [a.output or ("a.out" if a.command=="build" else None), a.emit_best]

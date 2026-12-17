@@ -369,3 +369,22 @@ The AVX2 executable was 1.13–1.20× as fast as the SSE2 executable and 1.10× 
 ## 2026-12-17 · Final integration check
 
 All 56 unit tests passed, including AArch64 replay. The [full compiler repeat](../bench/startup2/repeat.json) matched every executable hash in the first startup study. Median ± MAD times in ms for the unprepared baseline, revised checkout and prepared checkout were 35.43 ± 0.97 → 28.90 ± 0.82 → 23.22 ± 0.39 for ROT13 builds and 18.92 ± 0.16 → 19.36 ± 0.22 → 13.97 ± 0.25 for checks. Preparation cost 41.54 ± 0.39 ms once. Run `python3 -B bench/startup2/verify.py` to recompute the statistics and compare compiler hashes. The [guide replay](../bench/author/width/examples/verify.py) still matched all 60 earlier declarations on four targets.
+
+## 2026-12-17 · ADR-0065 design review
+
+The [mixed export probe](../bench/review/README.md) at `ac549d5` added an unused `dot xy=x*y` beside `u64=x*x` (5 → 10 source tokens on both encodings). The compiler then lost the direct square reduction on both targets. The [samples](../bench/review/result.json) use a shared C caller, Ryzen 9 7940HS CPU 4, Linux x86-64 and GCC 16.2.1. Each row gives the median ± MAD of 12 batches in ns per 64 KiB call.
+
+| Target and run | Alone | With dot | Mixed / alone |
+|---|---:|---:|---:|
+| x86-64 | 2,164 ± 213 | 8,652 ± 131 | 4.00× |
+| x86-64 repeat | 1,449 ± 55 | 6,763 ± 101 | 4.67× |
+| AVX2 | 1,206 ± 24 | 6,181 ± 160 | 5.13× |
+| AVX2 repeat | 770 ± 14 | 5,343 ± 43 | 6.93× |
+
+Compare within each run. Absolute timings varied and the mixed version sometimes won on tiny inputs. Independent checks reproduced all four assembly hashes, both tokenizer counts and every reported median and MAD. All four executables returned the expected sums on empty, single-byte, 65,792-byte patterned and 131,073-byte all-255 inputs. Build times, whole-program timings and peers were unmeasured.
+
+For a separate rescale and energy example, the flat expression plus build command costs 29 / 29 tokens. The hypothetical local binding costs 24 / 25 with its command and the hypothetical two-file build costs 25 / 25 including both sources. These are counts of proposed strings only. Teaching, file discovery, correct generation and repair still need paired trials.
+
+## 2026-12-17 · ADR-0066 post-release game
+
+The [pirate crew demo](demos/PIRATE_CREW.md) is a design for after the next release. First test recruitment and sailing without AI. Character generation with a local model and ship purchases and customization come later. No implementation or measurements yet.

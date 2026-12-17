@@ -19,3 +19,5 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0062](0062-extrema.md) | Recognize unsigned min and max and remove redundant clamps | Accepted |
 | [ADR-0063](0063-build-startup.md) | Stage builds with fewer imports and prepare checked bytecode on request | Accepted |
 | [ADR-0064](0064-byte-energy.md) | Reduce byte squares directly on SSE2 and opt-in AVX2 | Accepted |
+| [ADR-0065](0065-adversarial-review.md) | Preserve the base grammar and prioritize independent lowering and realistic edits | Accepted |
+| [ADR-0066](0066-pirate-crew.md) | Schedule the pirate crew game after the next release | Accepted |

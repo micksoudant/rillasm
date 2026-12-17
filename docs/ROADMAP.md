@@ -10,7 +10,13 @@ The first baseline compiles compact expressions directly to typed operations. It
 
 [ADR-0061](adr/0061-expression-edits.md) adds compiler-checked expression edits after [three blind comparisons](../bench/edit/README.md). [ADR-0062](adr/0062-extrema.md) adopts unsigned extrema. Test sparse changes on unfamiliar modules next. Require discovery of the right target, preservation of untouched behavior, stale-base detection and open-ended error recovery. Include all retrievals and charge any failed batches. Compare the `--only` query with whole-module retrieval and a grouped-only control.
 
-## Next experiment
+## Priorities after adversarial review
+
+[ADR-0065](adr/0065-adversarial-review.md) keeps the current syntax as the control for new experiments.
+
+1. **Keep fast functions fast when the file grows.** The [mixed export probe](../bench/review/README.md) shows a 4.00–6.93× slowdown on a 64 KiB reduction after adding an unrelated declaration. Test per-function backend selection and every export with the same caller.
+2. **Measure real edits in parallel.** Compare search, current source and scoped signatures. Include ambiguous targets, stale files, actual tool messages and retries. Defer persistent services until this identifies a concrete cost.
+3. **Test composition before adding syntax.** Compare two existing declarations with a typed intermediate, including cases with several consumers. Require each stage to preserve wrapping and shift semantics.
 
 **Move beyond single expressions.** The [energy demo](../bench/energy/README.md) adds a second widening reduction and [optional AVX2](../bench/energy/avx/README.md). Compare separate, fused and tiled kernels for a pipeline that rescales pixels and accumulates their energy. Require a byte-for-byte reference, timing on another machine and measurements of memory traffic. Test whether sharing the intermediate saves more agent work than introducing a new abstraction costs. Keep the existing editor and [prepared builds](../bench/startup2/README.md) as controls.
 
@@ -23,7 +29,11 @@ The first baseline compiles compact expressions directly to typed operations. It
 | P2 [#50](https://github.com/micksoudant/rillasm/issues/50) | Large edits | Measure discovery, multi-file updates and stale revisions before adding a persistent editor service. |
 | P0 [#51](https://github.com/micksoudant/rillasm/issues/51) | Independent replication | Verify untouched workloads, build reproducibility and installations. Publish failures as well as improvements before deciding release scope. |
 
-The longer-term scope includes explicit memory lifetimes, general control flow, reusable data definitions and a graphical application. Choose new demos for their operations. There is no requirement to port the prototype portfolio.
+## After the next release
+
+[The Last Berth](demos/PIRATE_CREW.md) is the planned first playable pirate voyage. Recruit crew through island visits, a delivery and a rescue. Start with a seeded offline game. Ship purchases, customization and a specialized local character model belong to later experiments. [ADR-0066](adr/0066-pirate-crew.md) keeps implementation outside the upcoming release.
+
+The longer-term scope includes explicit memory lifetimes, general control flow and reusable data definitions. Choose new demos for their operations. There is no requirement to port the prototype portfolio.
 
 ## What qualifies
 

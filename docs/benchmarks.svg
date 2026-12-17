@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="452" viewBox="0 0 1000 452" role="img" aria-labelledby="title description">
+<title id="title">RillASM, Rust and Go across ten tasks</title>
+<desc id="description">Lower is better. Each row has its own scale. Build time (ms · fresh directory) in column order 93.4, 107.1, 121.3. Run time (ms · 2 MiB input) in column order 3.87, 3.88, 6.87. Peak memory (KiB · median peak RSS) in column order 3,720, 4,328, 6,592. Source tokens (total · 30 solutions) in column order 1,589, 2,012, 1,819. Visible tokens (per correct solution) in column order 219.6, 212.4, 199.4.</desc>
+<rect width="1000" height="452" rx="20" fill="#0c1522"/>
+<rect x="304" y="12" width="216" height="428" rx="13" fill="#123132"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="32" y="46" text-anchor="start" font-weight="400" font-size="20" fill="#b8c5d6">Lower is better</text>
+<text x="412" y="47" text-anchor="middle" font-weight="700" font-size="25" fill="#62f4cd">RillASM</text>
+<text x="640" y="47" text-anchor="middle" font-weight="700" font-size="25" fill="#ffae85">Rust</text>
+<text x="868" y="47" text-anchor="middle" font-weight="700" font-size="25" fill="#80caff">Go</text>
+<path d="M28 68H972" stroke="#304050"/>
+<text x="32" y="100" text-anchor="start" font-weight="700" font-size="22" fill="#f5f8ff">Build time</text>
+<text x="32" y="124" text-anchor="start" font-weight="400" font-size="17" fill="#b8c5d6">ms · fresh directory</text>
+<text x="412" y="104" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">93.4</text>
+<rect x="335" y="117" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="335" y="117" width="118.56" height="6" rx="3" fill="#62f4cd"/>
+<text x="640" y="104" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">107.1</text>
+<rect x="563" y="117" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="563" y="117" width="136.07" height="6" rx="3" fill="#ffae85"/>
+<text x="868" y="104" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">121.3</text>
+<rect x="791" y="117" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="791" y="117" width="154.00" height="6" rx="3" fill="#80caff"/>
+<path d="M28 142H972" stroke="#304050"/>
+<text x="32" y="174" text-anchor="start" font-weight="700" font-size="22" fill="#f5f8ff">Run time</text>
+<text x="32" y="198" text-anchor="start" font-weight="400" font-size="17" fill="#b8c5d6">ms · 2 MiB input</text>
+<text x="412" y="178" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">3.87</text>
+<rect x="335" y="191" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="335" y="191" width="86.79" height="6" rx="3" fill="#62f4cd"/>
+<text x="640" y="178" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">3.88</text>
+<rect x="563" y="191" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="563" y="191" width="86.95" height="6" rx="3" fill="#ffae85"/>
+<text x="868" y="178" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">6.87</text>
+<rect x="791" y="191" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="791" y="191" width="154.00" height="6" rx="3" fill="#80caff"/>
+<path d="M28 216H972" stroke="#304050"/>
+<text x="32" y="248" text-anchor="start" font-weight="700" font-size="22" fill="#f5f8ff">Peak memory</text>
+<text x="32" y="272" text-anchor="start" font-weight="400" font-size="17" fill="#b8c5d6">KiB · median peak RSS</text>
+<text x="412" y="252" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">3,720</text>
+<rect x="335" y="265" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="335" y="265" width="86.91" height="6" rx="3" fill="#62f4cd"/>
+<text x="640" y="252" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">4,328</text>
+<rect x="563" y="265" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="563" y="265" width="101.11" height="6" rx="3" fill="#ffae85"/>
+<text x="868" y="252" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">6,592</text>
+<rect x="791" y="265" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="791" y="265" width="154.00" height="6" rx="3" fill="#80caff"/>
+<path d="M28 290H972" stroke="#304050"/>
+<text x="32" y="322" text-anchor="start" font-weight="700" font-size="22" fill="#f5f8ff">Source tokens</text>
+<text x="32" y="346" text-anchor="start" font-weight="400" font-size="17" fill="#b8c5d6">total · 30 solutions</text>
+<text x="412" y="326" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">1,589</text>
+<rect x="335" y="339" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="335" y="339" width="121.62" height="6" rx="3" fill="#62f4cd"/>
+<text x="640" y="326" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">2,012</text>
+<rect x="563" y="339" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="563" y="339" width="154.00" height="6" rx="3" fill="#ffae85"/>
+<text x="868" y="326" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">1,819</text>
+<rect x="791" y="339" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="791" y="339" width="139.23" height="6" rx="3" fill="#80caff"/>
+<path d="M28 364H972" stroke="#304050"/>
+<text x="32" y="396" text-anchor="start" font-weight="700" font-size="22" fill="#f5f8ff">Visible tokens</text>
+<text x="32" y="420" text-anchor="start" font-weight="400" font-size="17" fill="#b8c5d6">per correct solution</text>
+<text x="412" y="400" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">219.6</text>
+<rect x="335" y="413" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="335" y="413" width="154.00" height="6" rx="3" fill="#62f4cd"/>
+<text x="640" y="400" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">212.4</text>
+<rect x="563" y="413" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="563" y="413" width="148.95" height="6" rx="3" fill="#ffae85"/>
+<text x="868" y="400" text-anchor="middle" font-weight="700" font-size="26" fill="#f5f8ff">199.4</text>
+<rect x="791" y="413" width="154.00" height="6" rx="3" fill="#344557"/>
+<rect x="791" y="413" width="139.88" height="6" rx="3" fill="#80caff"/>
+</g>
+</svg>

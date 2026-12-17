@@ -3,7 +3,7 @@ import ast as A
 import difflib
 import re
 import primitives as prim
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 INT = {"u8": 8, "u16": 16, "i32": 32, "i64": 64, "u32": 32, "u64": 64}
 FLOAT = {"f32", "f64"}
@@ -111,6 +111,7 @@ class Function:
     tree: object = None
     output: str = ""
     body: str = ""
+    inferred: dict = field(default_factory=dict)
 
     @property
     def arrays(self):
@@ -426,6 +427,7 @@ class Lower:
                 t = self.natural(s.value) or "u64"
                 if t not in TYPES and t not in EXTRA:
                     raise Error(s,"E_INFER","Cannot infer local type.")
+                self.fn.inferred[(s.lineno,s.col_offset)] = t
                 s = A.copy_location(A.AnnAssign(dst,A.Name(t,A.Load()),s.value,1),s)
         self.effect = s.value if isinstance(s,(A.AnnAssign,A.Assign)) else None
         if isinstance(s, A.Return):

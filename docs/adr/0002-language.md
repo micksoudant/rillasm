@@ -23,3 +23,7 @@ The [0.1 measurements](../../MEASUREMENTS.md) compare explicit and shorthand for
 ## Consequences
 
 Source savings can be smaller than skill loading costs. Inference and diagnostics need regression coverage. A skill is the first integration. MCP and training data distribution remain open choices. No model provider integration is assumed.
+
+### 2026-12-17 — #3 source forms and agent package
+
+Added compact and expand commands with rechecking of function signatures and lowered bodies. The editor-facing source keeps comments. Use the compact form for context only. Avoid automatic name mangling, which harms diagnostic readability. Explicit and compact forms yielded byte-identical assembly for each demo. The [two-tokenizer report](../APPS.md) shows a 23.5% reduction from explicit form and 10.3% from original source on o200k_base. The 0.2 skill adds the application reference, optional SDL backend and the full compiler. Future changes to forms must keep the round-trip test.

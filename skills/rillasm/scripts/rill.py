@@ -13,7 +13,7 @@ import build
 
 def main():
     parser = argparse.ArgumentParser(description="RillASM 0.2 | Linux x86-64")
-    parser.add_argument("command", choices=["check", "asm", "header", "c", "build", "run", "tune"])
+    parser.add_argument("command", choices=["compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
     parser.add_argument("file", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
     parser.add_argument("--target", choices=build.TARGET, default="x86-64")
@@ -39,6 +39,9 @@ def main():
             signatures = {k: {"abi": f.proto(), "kernel": f.kernel} for k, f in funcs.items()}
             result = (json.dumps(dict(ok=True, functions=signatures)) + "\n" if a.json else
                       f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n")
+        elif cmd in ("compact","expand"):
+            from forms import compact, expand
+            result = (compact if cmd=="compact" else expand)(source,funcs)
         elif cmd == "header":
             result = build.header(funcs)
         elif cmd == "c":

@@ -87,6 +87,15 @@ class Apps(unittest.TestCase):
 
 
 class Features(unittest.TestCase):
+    def test_source_forms(self):
+        for file in ("apps/base64.rill","apps/skylark.rill","examples/kernels.rill"):
+            src = (ROOT/file).read_bytes()
+            full = execute(RILL,"expand","-",data=src,check=True).stdout
+            compact = execute(RILL,"compact","-",data=full,check=True).stdout
+            self.assertLess(len(compact),len(full))
+            reference=execute(RILL,"c","-",data=src,check=True).stdout
+            self.assertEqual(execute(RILL,"c","-",data=compact,check=True).stdout,reference)
+
     def test_signed_and_inference(self):
         program = """def main():
     a:i32 = 2147483647

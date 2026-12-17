@@ -16,3 +16,5 @@ Untyped kernel parameters are equal-length read-only u32 arrays except the disjo
 - `rill asm f.rill -o f.s` defaults to baseline GCC. Add `--target avx2 --backend direct` to require direct lowering of every kernel. `rill header f.rill -o f.h` emits C declarations.
 - For trusted u32 kernel-only files on AVX2, `rill tune f.rill --sizes 4096 --emit-best fast.s --brief` measures GCC and four direct variants. Substitute the workload length. Recheck near ties. Test the algorithm independently, since tune checks agreement with the expression.
 - `rill run f.rill` executes a trusted main. Use `rill build f.rill -o app` to keep the executable.
+- For programs, see [0.2 application primitives](references/apps.md). Use `--target dispatch` on x86-64 to choose wide byte operations at runtime and `--target portable` for the scalar GCC path. SDL3 is optional for graphics.
+- `rill compact f.rill` produces short source for context. `rill expand f.rill` makes inferred declarations explicit. Both remove comments and verify the lowered program. Keep the original file for maintenance.

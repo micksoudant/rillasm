@@ -33,3 +33,7 @@ Track regressions and unsolved portability work openly. No universal speed or ar
 ### 2026-12-17 — Initial project setup
 
 Created three [GitHub milestones](https://github.com/micksoudant/rillasm/milestones) and [14 issues](https://github.com/micksoudant/rillasm/issues). Issues #1–#3 gate 0.2. Issues #4–#5 cover the next language and portability work. Issues #6–#14 correspond to the future portfolio in the order above. No outside collaborators were invited. The initial import passed 15 tests, a Base64 round trip and an SDL dummy-driver smoke run. The local Git config keeps HTTPS authentication scoped to this checkout and overrides a global SSH rewrite for this repository only.
+
+### 2026-12-17 — 0.2 integration
+
+All 23 tests passed, including source-form round trips for both applications and the kernel corpus. Validated the skill manifest, refreshed the local 0.2 installation and compared it with the repository. The installed skill compacted and built the Base64 app, then decoded the wrapped fixture to the original bytes. Mark #3 and the 0.2 milestone complete when this change reaches main. Retain the next two milestones as open work. Archive the committed source for local distribution without Git credentials, project history or machine-specific executables.

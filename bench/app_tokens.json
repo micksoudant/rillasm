@@ -1,0 +1,34 @@
+{
+  "base64": {
+    "target": "dispatch",
+    "asmSha256": "00ea96a10ab818b9a2f719334bc2d8e946bde41fb600f35743f8283969182f72",
+    "original": {
+      "o200k_base": 1595,
+      "cl100k_base": 1603
+    },
+    "explicit": {
+      "o200k_base": 1871,
+      "cl100k_base": 1876
+    },
+    "compact": {
+      "o200k_base": 1447,
+      "cl100k_base": 1450
+    }
+  },
+  "skylark": {
+    "target": "x86-64",
+    "asmSha256": "8ad2606bdc23fdb5da767f70846400014232cec04b9da388d45d6ca6d23967c2",
+    "original": {
+      "o200k_base": 3897,
+      "cl100k_base": 3906
+    },
+    "explicit": {
+      "o200k_base": 4563,
+      "cl100k_base": 4564
+    },
+    "compact": {
+      "o200k_base": 3477,
+      "cl100k_base": 3486
+    }
+  }
+}

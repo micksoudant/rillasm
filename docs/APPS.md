@@ -44,3 +44,16 @@ python3 bench/apps.py > /tmp/rill-apps.json
 python3 bench/sweep.py > /tmp/rill-sweep.json
 ./rill asm apps/base64.rill --target dispatch -o /tmp/rill64.s
 ```
+
+## Source tokens
+
+The [token experiment](../bench/app_tokens.cjs) uses js-tiktoken 1.0.21. It expands the two apps, compacts the expanded sources and checks all three assembly strings for exact equality. Baseline x86-64 was selected for Skylark and runtime dispatch for Base64. See [counts and assembly hashes](../bench/app_tokens.json).
+
+| Program | Original | Explicit | Compact | Reduction from explicit |
+|---|---:|---:|---:|---:|
+| Base64 | 1,595 | 1,871 | 1,447 | 22.7% |
+| Skylark | 3,897 | 4,563 | 3,477 | 23.8% |
+| Combined, o200k_base | 5,492 | 6,434 | 4,924 | 23.5% |
+| Combined, cl100k_base | 5,509 | 6,440 | 4,936 | 23.4% |
+
+The compact output is 10.3% shorter than the two original files on o200k_base. The saving includes formatting, removing comments and syntax changes. Keep readable originals in version control. These counts exclude agent instructions, tool output and retries.

@@ -23,3 +23,7 @@ Before the first push, GitHub reported a private user-owned repository with no o
 ## Consequences
 
 An individual namespace is separate from organization ownership. The authenticated login still belongs to the account identified as a work account. Moving to a different account requires a separate later instruction. Check access again if ownership changes.
+
+### 2026-12-17 — First integration checks
+
+The initial project setup reached origin/main at 61ac90e. Application verification reached origin/main at 89039a3. Local Git uses the existing GitHub CLI credentials for this checkout. GitHub issue closures link back to the tested commits. Keep generated binaries and media outside source control apart from the static preview.

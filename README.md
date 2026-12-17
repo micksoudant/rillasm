@@ -1,4 +1,4 @@
-# RillASM | 0.2 development
+# RillASM 0.2
 
 Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
 
@@ -8,7 +8,7 @@ def dot(a, b): return sum(a * b)
 
 This defines a dot product of two equal-length arrays of unsigned 32-bit integers. Each product and the sum wrap modulo 2³². The result for length zero is zero. The same 12 source tokens specify every array length, including the scalar tail after a SIMD loop.
 
-[Language and ABI](skills/rillasm/references/language.md) · [Examples](examples/) · [Assembly](examples/kernels.s) · [Measurements](MEASUREMENTS.md) · [Codex skill](skills/rillasm/SKILL.md)
+[Application syntax](skills/rillasm/references/apps.md) · [Language and ABI](skills/rillasm/references/language.md) · [Examples](examples/) · [Assembly](examples/kernels.s) · [Measurements](MEASUREMENTS.md) · [Codex skill](skills/rillasm/SKILL.md)
 
 ## Project
 
@@ -81,8 +81,8 @@ python3 -B -m unittest discover -s tests -v
 python3 bench/compare.py > new-results.json
 ```
 
-The benchmark needs AVX2. The tests skip native AVX2 execution if unavailable. The optional tokenizer experiment uses Node.js and js-tiktoken 1.0.21. Run `node bench/tokens.cjs` with that package available. See [measurements](MEASUREMENTS.md) for what the numbers cover.
+The benchmark needs AVX2. The tests skip native AVX2 execution if unavailable. The optional tokenizer experiment uses Node.js and js-tiktoken 1.0.21. Run `node bench/tokens.cjs` for kernels and `node bench/app_tokens.cjs` for the two apps with that package available. See [measurements](MEASUREMENTS.md) for what the numbers cover.
 
 ## Scope
 
-Linux x86-64 is the verified platform. The portable GCC lowering is experimental. The application preview adds signed integers, byte buffers, slices, text, block I/O, options, byte-vector operations and optional SDL3 graphics. The original measurements and reference cover the 0.1 subset. Records, modules, broad platform support and concurrency remain future work.
+Linux x86-64 is the verified platform. The portable GCC lowering is experimental. The application preview adds signed integers, byte buffers, slices, text, block I/O, options, byte-vector operations and optional SDL3 graphics. The original microbenchmarks cover the 0.1 subset. See the [application report](docs/APPS.md) for 0.2. Records, modules, broad platform support and concurrency remain future work.

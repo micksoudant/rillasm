@@ -29,3 +29,11 @@ The experiment supports a collection receiver. The type checker rejects ordinary
 ### 2026-12-17 — Agent priority clarified
 
 The [current design rule](0042-agent-priority.md) supersedes ADR-0040. Prioritize agent correctness and total token efficiency, with human readability only as a tie-breaker. Retain the original experiments and evidence.
+
+### 2026-12-17 — Results and retained failures
+
+The [results](../../bench/blueprints/README.md#results) and [ledger](../LEDGER.md) cover both models and all 66 submissions. One Astra Go context was paused after opening. Resume the same context and retain its two extra instruction tokens and elapsed time. Apply that accounting by exact record hash and preserve all other scoring. All 60 final stages passed. Four Sol drafts created an empty record array then indexed it. Two failed the named span check. The runtime correctly trapped and the compiler rejected invalid spans. Repaired submissions passed on both targets.
+
+The experimental methods saved visible tokens relative to the short repair arm on Sol and cost slightly more on Astra. Neither beat both peers. Keep static methods experimental. The reduced repair prompt regressed on Sol relative to the release. Test a targeted reminder about record allocation and minimize unrelated rewrites. Teach the conditional expression for min and max because three authors repeated a whole lookup after asking for min. Require a fresh check before recommending a smaller prompt.
+
+Independent review verified raw records, declaration and call requirements, failure counts, both tokenizers, uncertainty and timing summaries. The [fixed repeat](../../bench/blueprints/controls.json) did not reproduce a regression above 5%. Reject unsupported keyword and starred method calls at the authored line and reject variadic methods and defaults before constructing signatures. Replayed both groups and the manifest unchanged after that correction. Added offline checks of controls, draft and finalist identities, timing inputs and outcome totals.

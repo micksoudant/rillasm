@@ -37,3 +37,18 @@ python3 -B bench/blueprints/experiment.py replay "$scratch/answers.json" > "$scr
 python3 -B bench/blueprints/experiment.py metrics "$scratch/answers.json" "$scratch/scores.json"
 taskset -c 6 python3 -B bench/blueprints/experiment.py timing "$scratch/answers.json" "$scratch/scores.json"
 ```
+
+## Results
+
+Use compiler and skill from cfdbe8d for SHORT. Use the results revision for the scorer and [interruption receipt](interruption.json). It charges two extra tokens on both encodings only when the exact interrupted author's row matches. The elapsed time includes that pause. The follow-up contained no task information. A post-trial fix for keyword and variadic method diagnostics leaves the frozen manifest and every author's replay unchanged. The [ledger](../../docs/LEDGER.md) reports all costs and losses, timing limitations and the percentage ranges. The [control repeat](controls.json) requires identical executables at each stage.
+
+```sh
+for m in astra sol; do
+    d=bench/blueprints/$m
+    python3 -B bench/blueprints/experiment.py replay "$d/answers.json" > "$scratch/score-$m.json"
+    cmp "$scratch/score-$m.json" "$d/scores.json"
+    python3 -B bench/blueprints/experiment.py metrics "$d/answers.json" "$d/scores.json" > "$scratch/metrics-$m.json"
+    cmp "$scratch/metrics-$m.json" "$d/metrics.json"
+done
+taskset -c 6 python3 -B bench/blueprints/controls.py
+```

@@ -655,7 +655,68 @@ def verify_transfer():
                          text=median(report["linked_text"][i+"/"+k] for k in keys)),folder+m)
 
 
+def verify_blueprints():
+    freeze=read("blueprints/freeze")
+    require(digest(BENCH/"blueprints/instructions.txt")==freeze["instructions"]
+            and len(freeze["assembly"])==4 and len(freeze["mutants"])==4
+            and all(all(t["hidden"] for t in entry.values()) for entry in freeze["mutants"].values()),
+            "blueprint controls")
+    modes=("base","short","rust","go","method")
+    assignment={i+j:m for i in "123" for j,m in zip("abcde",modes)}
+    for label,totals in (("astra",[2446,1946,1284,1206,1986]),("sol",[2383,3040,1405,1569,1912])):
+        folder="blueprints/"+label+"/"
+        raw,scores,metrics,timing=[read(folder+f) for f in ("answers","scores","metrics","timing")]
+        require(raw.keys()==scores.keys()==metrics["outcome"].keys()==assignment.keys(),label)
+        finals={1:{},2:{}}
+        for key,m in assignment.items():
+            first=raw[key][0]
+            require(first==dict(freeze["starters"][m],elapsed_ms=first["elapsed_ms"]),key+" starter")
+            events=[e for e in raw[key] if e["cmd"]=="./put"]
+            failed=0
+            for e,r in zip(events,scores[key],strict=True):
+                require(r["source"]==hashlib.sha256(e["source"].encode()).hexdigest() and
+                        r["task"]==e["task"] and e["valid"],key+" source")
+                targets={"x86-64"} if m in ("rust","go") else {"x86-64","aarch64"}
+                passed=all(t==dict(public="",hidden="",speed="") for t in r["results"].values())
+                require(r["results"].keys()==targets and r["passed"]==passed==e["public"],key+" status")
+                if passed:
+                    finals[r["task"]][key]=r["source"]
+                else:
+                    failed+=1
+            require(failed==({} if label=="astra" else
+                    {"1b":2,"2b":1,"3b":2,"3e":1}).get(key,0),key+" failed drafts")
+        for enc in ("o200k_base","cl100k_base"):
+            authors=metrics[enc]["authors"]
+            for i,m in enumerate(modes):
+                group=metrics[enc]["groups"][m]
+                keys=[k for k in assignment if assignment[k]==m]
+                total=sum(authors[k]["total"] for k in keys)
+                first=6 if label=="astra" else [6,3,6,6,5][i]
+                require(total==sum(sum(authors[k]["parts"].values()) for k in keys)==group["total"]
+                        and (enc!="o200k_base" or total==totals[i]) and group["first"]==first
+                        and group["final"]==6 and group["chains"]==3 and group["per_correct"]==total/6
+                        and group["final_source"]==sum(sum(authors[k]["final"]) for k in keys),label+" "+m)
+        require([r["task"] for r in timing["results"]]==[1,2],folder+" timing")
+        for r in timing["results"]:
+            i=r["task"]
+            sources=finals[i]
+            require(sources.keys()==assignment.keys(),folder+" finalists")
+            for m in modes[:2]:
+                sources["control-"+m]=freeze["references"][m+str(i)]
+            rt=r["runtime"]
+            require(r["sources"]==sources and [rt["input"],rt["output"]]==
+                    freeze["fixtures"][str(i)]["speed"][0],folder+" timing inputs")
+            for k in sources:
+                require(len(rt["samples_ms"][k])==11 and len(r["build_ms"][k])==5 and
+                        len(r["rss_kib"][k])==3 and rt["median_ms"][k]==median(rt["samples_ms"][k]),folder+k)
+            for m,g in r["groups"].items():
+                keys=[k for k in sources if assignment.get(k,k)==m]
+                require(g["build_ms"]==median(median(r["build_ms"][k]) for k in keys) and
+                        g["runtime_ms"]==median(rt["median_ms"][k] for k in keys),folder+m)
+
+
 def verify():
+    verify_blueprints()
     verify_transfer()
     verify_efficiency()
     verify_stable()

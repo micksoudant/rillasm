@@ -50,6 +50,16 @@ class Blueprints(unittest.TestCase):
         self.assertEqual((err.info["line"],err.info["code"]),(6,"E_ARITY"))
         self.assertEqual(str(err),"Stats.add(x:u8,z:u8,y:u8) got 2")
 
+    def test_positional(self):
+        for args in ("x=1,y=4,z=3","*b"):
+            with self.assertRaises(Error) as failure:
+                checked(SOURCE.replace("b[j],b[j+2],b[j+1]",args))
+            self.assertEqual(failure.exception.info["line"],6)
+            self.assertIn("explicit positional",str(failure.exception))
+        for args in ("a,*args","a,**kw","a,*,x:u8","a,x:u8=0"):
+            with self.assertRaisesRegex(ValueError,"method"):
+                checked(SOURCE.replace("a,x:u8,z:u8,y:u8",args))
+
     def test_reject(self):
         for old,new in (("class Stats:","class Stats(Base):"),("Stats(1)","Stats()"),
                         ("def add(a,","def add(a:u64,"),("def add(a,x:u8,z:u8,y:u8)","def add()"),

@@ -729,3 +729,46 @@ The [mechanical comparison](../bench/transfer/forms.json) includes all eleven de
 | Sol | 921 / 932 | 937 / 948 | 878 / 889 | 747 / 752 | 766 / 765 |
 
 All forms preserved headers and matched assembly on two targets per program. Repeated inputs share compilation results. The new view saved 5.4% relative to compact on the demos. Ordinary compact expanded the already terse trial programs. The tighter view saved just four o200k tokens on Astra versus authored code. Dense ASCII remained shortest here. There are no new blind author costs, speed ratios, peer results or build measurements in this source-only comparison.
+
+## 2026-12-17 — #44 Blind record and method repairs (ADR-0041)
+
+The [frozen study](../bench/blueprints/README.md) at cfdbe8d gave each author a broken weighted accumulator. Repair the missing argument in x, z, y order, then zero-pad the last triple and cap each contribution at 255. Three fresh contexts per arm and model submitted 66 drafts. All 30 two-stage chains finished correctly. The 60 final programs passed 28 inputs each on native x86-64. All 36 RillASM finalists also passed on emulated AArch64, giving 2,688 passing final executions. Ordinary and method reference solutions produced identical assembly at both stages on both targets.
+
+| Model and workflow | First / final of 6 | Drafts | Submitted | Final source | Reference replies | Total visible | Per stage o200k / cl100k | Per chain o200k |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [GPT-6.3 Astra](../bench/blueprints/astra/metrics.json) · 1.0.1 | 6 / 6 | 6 | 655 | 799 | 0 | 2,446 | 407.67 / 413.17 | 815.33 |
+| Astra · short repair | 6 / 6 | 6 | 551 | 790 | 380 | 1,946 | 324.33 / 329.33 | 648.67 |
+| Astra · Rust | 6 / 6 | 6 | 291 | 767 | 0 | 1,284 | 214.00 / 214.00 | 428.00 |
+| Astra · Go | 6 / 6 | 6 | 301 | 666 | 0 | 1,206 | 201.00 / 198.67 | 402.00 |
+| Astra · methods | 6 / 6 | 6 | 550 | 742 | 418 | 1,986 | 331.00 / 337.67 | 662.00 |
+| [GPT-6.2 Sol](../bench/blueprints/sol/metrics.json) · 1.0.1 | 6 / 6 | 6 | 592 | 793 | 0 | 2,383 | 397.17 / 401.83 | 794.33 |
+| Sol · short repair | 3 / 6 | 11 | 1,113 | 841 | 794 | 3,040 | 506.67 / 516.67 | 1,013.33 |
+| Sol · Rust | 6 / 6 | 6 | 412 | 800 | 0 | 1,405 | 234.17 / 234.33 | 468.33 |
+| Sol · Go | 6 / 6 | 6 | 666 | 847 | 0 | 1,569 | 261.50 / 259.00 | 523.00 |
+| Sol · methods | 5 / 6 | 7 | 717 | 764 | 173 | 1,912 | 318.67 / 326.50 | 637.33 |
+
+Totals use o200k_base. Submitted tokens include patches and failed attempts. Final source counts the reconstructed files separately. The visible cost includes the supplied diagnostic, instructions, task, starter, commands, replies, payloads and closing word. Astra Go 1d received [one extra instruction](../bench/blueprints/interruption.json) after a pause. Its two tokens and elapsed time remain in the data. Avoid latency claims on that session. Delivery paths, shell wrappers, private work, orchestration, caching and billing telemetry are excluded.
+
+All six failed drafts were first-stage Sol attempts. Three short repair authors and one method author changed `Stats(1)` to `Stats(0)`. That creates an empty array, so reading element zero trapped. Two later attempts failed the span check. Three Astra authors requested `min` with valid reference topics, then repeated lookups after an unknown-topic response. See [Astra submissions](../bench/blueprints/astra/answers.json) and [Sol submissions](../bench/blueprints/sol/answers.json).
+
+| Savings in visible tokens per correct stage, whole-author resampling range | Short vs 1.0.1 | Short vs Rust | Short vs Go | Methods vs short |
+|---|---:|---:|---:|---:|
+| Astra | 20.4% [9.0, 33.7] | −51.6% [−72.4, −23.0] | −61.4% [−84.1, −30.6] | −2.1% [−27.8, 20.8] |
+| Sol | −27.6% [−56.2, 6.4] | −116.4% [−165.2, −60.5] | −93.8% [−155.0, −45.1] | 37.1% [13.7, 53.2] |
+
+Each range uses the 2.5th and 97.5th percentiles over 729 ordered resample pairs. For the last column divide method cost by short repair cost before subtracting from one. Negative savings mean higher costs. Both RillASM candidates missed the 30% target against each peer. Methods changed guidance and diagnostics alongside spelling. One task with two dependent stages and three contexts per arm gives limited evidence about transfer. Access was restricted by instruction on a shared filesystem.
+
+### Matched timing protocol
+
+Each cell gives clean build and process milliseconds. Linux x86-64, Ryzen 9 7940HS CPU 6, GCC 16.2.1, Rust 1.100.1 -O and Go 1.27.5. Medians over three author medians, five shuffled builds and eleven runs per author after warm-up. Method builds include expansion. Runs include file I/O for 2,097,151 bytes. See [Astra](../bench/blueprints/astra/timing.json) and [Sol](../bench/blueprints/sol/timing.json) for samples, three peak RSS readings and fixed controls.
+
+| Model and stage | 1.0.1 | Short repair | Rust | Go | Methods |
+|---|---:|---:|---:|---:|---:|
+| Astra repair | 137.42 / 4.93 | 128.72 / 5.02 | 117.31 / 4.32 | 170.78 / 8.21 | 130.08 / 4.95 |
+| Astra change | 150.43 / 4.41 | 150.70 / 4.41 | 172.22 / 4.34 | 189.77 / 9.99 | 155.02 / 4.47 |
+| Sol repair | 93.49 / 3.96 | 95.18 / 3.87 | 102.67 / 3.23 | 140.00 / 5.50 | 95.88 / 3.86 |
+| Sol change | 96.61 / 3.62 | 98.07 / 3.67 | 104.35 / 3.22 | 138.82 / 5.46 | 99.71 / 3.18 |
+
+Short repair ran slower than Rust and faster than Go in all four comparisons. Fixed first-stage build medians rose from 114.09 to 147.26 ms in Astra and from 93.94 to 94.48 ms in Sol. The same control's runtime fell from 4.97 to 4.80 ms in Astra and rose from 3.68 to 3.97 ms in Sol. Avoid attributing differences among independently written programs to compiler changes.
+
+The separate [fixed-source repeat](../bench/blueprints/controls.json) compared 15 builds and 31 processes per stage and toolchain after warm-up. All 64 binaries including warm-ups matched exactly within each stage. Build and runtime medians for stage one were 97.77 / 4.24 ms on 1.0.1 and 99.54 / 4.18 ms on the candidate. Stage two measured 108.78 / 5.12 and 109.39 / 5.14 ms. No difference above 5% repeated.

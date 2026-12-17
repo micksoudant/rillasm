@@ -1,0 +1,964 @@
+{
+  "outcome": {
+    "1a": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 9322.614533,
+      "first_correct_ms": [
+        3679.212097,
+        9322.614533
+      ]
+    },
+    "1b": {
+      "invalid": 0,
+      "first": [
+        false,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 4,
+      "failed": 2,
+      "elapsed_ms": 22364.558415,
+      "first_correct_ms": [
+        16533.048619,
+        22364.558415
+      ]
+    },
+    "1c": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 7682.689975,
+      "first_correct_ms": [
+        2930.719301,
+        7682.689975
+      ]
+    },
+    "1d": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 11991.940283,
+      "first_correct_ms": [
+        5278.359203,
+        11991.940283
+      ]
+    },
+    "1e": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 8690.095716,
+      "first_correct_ms": [
+        2883.580147,
+        8690.095716
+      ]
+    },
+    "2a": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 8756.733153,
+      "first_correct_ms": [
+        3120.199645,
+        8756.733153
+      ]
+    },
+    "2b": {
+      "invalid": 0,
+      "first": [
+        false,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 3,
+      "failed": 1,
+      "elapsed_ms": 17718.348448,
+      "first_correct_ms": [
+        12085.502953,
+        17718.348448
+      ]
+    },
+    "2c": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 7897.322732,
+      "first_correct_ms": [
+        2901.943325,
+        7897.322732
+      ]
+    },
+    "2d": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 9015.721233,
+      "first_correct_ms": [
+        3044.579936,
+        9015.721233
+      ]
+    },
+    "2e": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 9828.645458,
+      "first_correct_ms": [
+        4268.781615,
+        9828.645458
+      ]
+    },
+    "3a": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 9157.650117,
+      "first_correct_ms": [
+        2987.998769,
+        9157.650117
+      ]
+    },
+    "3b": {
+      "invalid": 0,
+      "first": [
+        false,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 4,
+      "failed": 2,
+      "elapsed_ms": 26087.812812,
+      "first_correct_ms": [
+        20307.752404,
+        26087.812812
+      ]
+    },
+    "3c": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 6850.774478,
+      "first_correct_ms": [
+        2926.386898,
+        6850.774478
+      ]
+    },
+    "3d": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 7431.633399,
+      "first_correct_ms": [
+        2873.329955,
+        7431.633399
+      ]
+    },
+    "3e": {
+      "invalid": 0,
+      "first": [
+        false,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 3,
+      "failed": 1,
+      "elapsed_ms": 17566.006749,
+      "first_correct_ms": [
+        12000.630011,
+        17566.006749
+      ]
+    }
+  },
+  "o200k_base": {
+    "authors": {
+      "1a": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 443,
+          "brief": 52,
+          "feedback": 22,
+          "references": 0,
+          "payload": 207,
+          "closing": 1
+        },
+        "total": 804,
+        "final": [
+          102,
+          162
+        ]
+      },
+      "1b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 19,
+          "packet": 165,
+          "brief": 52,
+          "feedback": 75,
+          "references": 233,
+          "payload": 440,
+          "closing": 1
+        },
+        "total": 1058,
+        "final": [
+          116,
+          184
+        ]
+      },
+      "1c": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 170,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 144,
+          "closing": 1
+        },
+        "total": 475,
+        "final": [
+          119,
+          141
+        ]
+      },
+      "1d": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 148,
+          "brief": 52,
+          "feedback": 21,
+          "references": 0,
+          "payload": 319,
+          "closing": 1
+        },
+        "total": 620,
+        "final": [
+          128,
+          191
+        ]
+      },
+      "1e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 171,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 192,
+          "closing": 1
+        },
+        "total": 524,
+        "final": [
+          94,
+          162
+        ]
+      },
+      "2a": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 443,
+          "brief": 52,
+          "feedback": 22,
+          "references": 0,
+          "payload": 191,
+          "closing": 1
+        },
+        "total": 788,
+        "final": [
+          102,
+          161
+        ]
+      },
+      "2b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 165,
+          "brief": 52,
+          "feedback": 53,
+          "references": 99,
+          "payload": 284,
+          "closing": 1
+        },
+        "total": 740,
+        "final": [
+          102,
+          165
+        ]
+      },
+      "2c": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 170,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 166,
+          "closing": 1
+        },
+        "total": 497,
+        "final": [
+          119,
+          163
+        ]
+      },
+      "2d": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 148,
+          "brief": 52,
+          "feedback": 21,
+          "references": 0,
+          "payload": 208,
+          "closing": 1
+        },
+        "total": 509,
+        "final": [
+          100,
+          179
+        ]
+      },
+      "2e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 171,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 254,
+          "closing": 1
+        },
+        "total": 586,
+        "final": [
+          94,
+          160
+        ]
+      },
+      "3a": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 443,
+          "brief": 52,
+          "feedback": 22,
+          "references": 0,
+          "payload": 194,
+          "closing": 1
+        },
+        "total": 791,
+        "final": [
+          102,
+          164
+        ]
+      },
+      "3b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 25,
+          "packet": 165,
+          "brief": 52,
+          "feedback": 75,
+          "references": 462,
+          "payload": 389,
+          "closing": 1
+        },
+        "total": 1242,
+        "final": [
+          110,
+          164
+        ]
+      },
+      "3c": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 170,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 102,
+          "closing": 1
+        },
+        "total": 433,
+        "final": [
+          119,
+          139
+        ]
+      },
+      "3d": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 148,
+          "brief": 52,
+          "feedback": 21,
+          "references": 0,
+          "payload": 139,
+          "closing": 1
+        },
+        "total": 440,
+        "final": [
+          100,
+          149
+        ]
+      },
+      "3e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 15,
+          "packet": 171,
+          "brief": 52,
+          "feedback": 46,
+          "references": 173,
+          "payload": 271,
+          "closing": 1
+        },
+        "total": 802,
+        "final": [
+          94,
+          160
+        ]
+      }
+    },
+    "groups": {
+      "base": {
+        "total": 2383,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 793,
+        "elapsed_ms": 9157.650117,
+        "per_correct": 397.1666666666667
+      },
+      "short": {
+        "total": 3040,
+        "first": 3,
+        "final": 6,
+        "chains": 3,
+        "attempts": 11,
+        "final_source": 841,
+        "elapsed_ms": 22364.558415,
+        "per_correct": 506.6666666666667
+      },
+      "rust": {
+        "total": 1405,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 800,
+        "elapsed_ms": 7682.689975,
+        "per_correct": 234.16666666666666
+      },
+      "go": {
+        "total": 1569,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 847,
+        "elapsed_ms": 9015.721233,
+        "per_correct": 261.5
+      },
+      "method": {
+        "total": 1912,
+        "first": 5,
+        "final": 6,
+        "chains": 3,
+        "attempts": 7,
+        "final_source": 764,
+        "elapsed_ms": 9828.645458,
+        "per_correct": 318.6666666666667
+      }
+    },
+    "contrasts": {
+      "base": {
+        "saving": -0.2757028955098615,
+        "defined": 729,
+        "interval": [
+          -0.5616093880972337,
+          0.06447534766118834
+        ]
+      },
+      "rust": {
+        "saving": -1.1637010676156585,
+        "defined": 729,
+        "interval": [
+          -1.6519572953736654,
+          -0.6052060737527114
+        ]
+      },
+      "go": {
+        "saving": -0.9375398342893564,
+        "defined": 729,
+        "interval": [
+          -1.5500359971202307,
+          -0.451114922813036
+        ]
+      },
+      "method": {
+        "saving": -0.5899581589958158,
+        "defined": 729,
+        "interval": [
+          -1.167686658506732,
+          -0.1589041095890411
+        ]
+      }
+    }
+  },
+  "cl100k_base": {
+    "authors": {
+      "1a": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 448,
+          "brief": 52,
+          "feedback": 22,
+          "references": 0,
+          "payload": 210,
+          "closing": 1
+        },
+        "total": 812,
+        "final": [
+          107,
+          168
+        ]
+      },
+      "1b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 19,
+          "packet": 170,
+          "brief": 52,
+          "feedback": 78,
+          "references": 233,
+          "payload": 452,
+          "closing": 1
+        },
+        "total": 1078,
+        "final": [
+          121,
+          189
+        ]
+      },
+      "1c": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 173,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 141,
+          "closing": 1
+        },
+        "total": 475,
+        "final": [
+          121,
+          143
+        ]
+      },
+      "1d": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 147,
+          "brief": 52,
+          "feedback": 21,
+          "references": 0,
+          "payload": 316,
+          "closing": 1
+        },
+        "total": 616,
+        "final": [
+          127,
+          189
+        ]
+      },
+      "1e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 176,
+          "brief": 52,
+          "feedback": 32,
+          "references": 0,
+          "payload": 197,
+          "closing": 1
+        },
+        "total": 537,
+        "final": [
+          99,
+          168
+        ]
+      },
+      "2a": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 448,
+          "brief": 52,
+          "feedback": 22,
+          "references": 0,
+          "payload": 196,
+          "closing": 1
+        },
+        "total": 798,
+        "final": [
+          107,
+          167
+        ]
+      },
+      "2b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 170,
+          "brief": 52,
+          "feedback": 56,
+          "references": 100,
+          "payload": 292,
+          "closing": 1
+        },
+        "total": 757,
+        "final": [
+          107,
+          170
+        ]
+      },
+      "2c": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 173,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 164,
+          "closing": 1
+        },
+        "total": 498,
+        "final": [
+          121,
+          166
+        ]
+      },
+      "2d": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 147,
+          "brief": 52,
+          "feedback": 21,
+          "references": 0,
+          "payload": 205,
+          "closing": 1
+        },
+        "total": 505,
+        "final": [
+          99,
+          177
+        ]
+      },
+      "2e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 176,
+          "brief": 52,
+          "feedback": 32,
+          "references": 0,
+          "payload": 264,
+          "closing": 1
+        },
+        "total": 604,
+        "final": [
+          99,
+          165
+        ]
+      },
+      "3a": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 448,
+          "brief": 52,
+          "feedback": 22,
+          "references": 0,
+          "payload": 199,
+          "closing": 1
+        },
+        "total": 801,
+        "final": [
+          107,
+          170
+        ]
+      },
+      "3b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 25,
+          "packet": 170,
+          "brief": 52,
+          "feedback": 78,
+          "references": 463,
+          "payload": 403,
+          "closing": 1
+        },
+        "total": 1265,
+        "final": [
+          115,
+          169
+        ]
+      },
+      "3c": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 173,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 99,
+          "closing": 1
+        },
+        "total": 433,
+        "final": [
+          121,
+          141
+        ]
+      },
+      "3d": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 147,
+          "brief": 52,
+          "feedback": 21,
+          "references": 0,
+          "payload": 133,
+          "closing": 1
+        },
+        "total": 433,
+        "final": [
+          99,
+          147
+        ]
+      },
+      "3e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 15,
+          "packet": 176,
+          "brief": 52,
+          "feedback": 49,
+          "references": 173,
+          "payload": 279,
+          "closing": 1
+        },
+        "total": 818,
+        "final": [
+          99,
+          165
+        ]
+      }
+    },
+    "groups": {
+      "base": {
+        "total": 2411,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 826,
+        "elapsed_ms": 9157.650117,
+        "per_correct": 401.8333333333333
+      },
+      "short": {
+        "total": 3100,
+        "first": 3,
+        "final": 6,
+        "chains": 3,
+        "attempts": 11,
+        "final_source": 871,
+        "elapsed_ms": 22364.558415,
+        "per_correct": 516.6666666666666
+      },
+      "rust": {
+        "total": 1406,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 813,
+        "elapsed_ms": 7682.689975,
+        "per_correct": 234.33333333333334
+      },
+      "go": {
+        "total": 1554,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 838,
+        "elapsed_ms": 9015.721233,
+        "per_correct": 259.0
+      },
+      "method": {
+        "total": 1959,
+        "first": 5,
+        "final": 6,
+        "chains": 3,
+        "attempts": 7,
+        "final_source": 795,
+        "elapsed_ms": 9828.645458,
+        "per_correct": 326.5
+      }
+    },
+    "contrasts": {
+      "base": {
+        "saving": -0.28577353795105753,
+        "defined": 729,
+        "interval": [
+          -0.5720795360397681,
+          0.05493133583021226
+        ]
+      },
+      "rust": {
+        "saving": -1.2048364153627311,
+        "defined": 729,
+        "interval": [
+          -1.6991465149359883,
+          -0.6420824295010845
+        ]
+      },
+      "go": {
+        "saving": -0.9948519948519947,
+        "defined": 729,
+        "interval": [
+          -1.6316557257476298,
+          -0.49222797927461137
+        ]
+      },
+      "method": {
+        "saving": -0.5824400204185809,
+        "defined": 729,
+        "interval": [
+          -1.1501787842669846,
+          -0.15714285714285725
+        ]
+      }
+    }
+  }
+}

@@ -249,7 +249,11 @@ def freeze():
 
 
 def costs(rows,scores):
-    return metrics.metrics(rows,scores,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS)
+    # Retain the interruption and its entire extra author-facing instruction.
+    paused=json.loads((HERE/"interruption.json").read_bytes())
+    match=digest(json.dumps(rows["1d"],sort_keys=True))==paused["row_sha256"]
+    extras={"1d":[paused["message"]]} if match else None
+    return metrics.metrics(rows,scores,extras=extras,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS)
 
 
 if __name__=="__main__":

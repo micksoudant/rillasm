@@ -12,7 +12,7 @@ console.log(JSON.stringify(Object.fromEntries(['o200k_base','cl100k_base'].map(k
     const enc=t.getEncoding(k);return [k,texts.map(s=>enc.encode(s,[],[]).length)]}))))"""
 
 
-def metrics(rows,scores,*,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS):
+def metrics(rows,scores,*,extras=None,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS):
     if rows.keys()!=scores.keys() or rows.keys()!=ASSIGN.keys():
         raise ValueError("coverage")
     parts={}
@@ -20,6 +20,8 @@ def metrics(rows,scores,*,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS):
     for key,events in rows.items():
         p=parts[key]=dict(instruction=[(HERE/"instructions.txt").read_text()],commands=[],packet=[],brief=[],
                           feedback=[],references=[],payload=[],closing=["done"],final=[])
+        if extras and key in extras:
+            p["instruction"].extend(extras[key])
         for e in events:
             p["commands"].append(e["cmd"])
             for name in ("packet","brief","payload","feedback"):

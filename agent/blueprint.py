@@ -39,7 +39,8 @@ def expand(source):
                 raise ValueError("Declare scalar fields before methods.")
             args=item.args.args
             if (item.decorator_list or not args or args[0].annotation or item.args.posonlyargs or
-                item.name in occupied or item.name in methods):
+                item.args.vararg or item.args.kwarg or item.args.kwonlyargs or item.args.defaults or
+                getattr(item,"type_params",None) or item.name in occupied or item.name in methods):
                 raise ValueError("Use a unique method and an untyped first parameter.")
             methods[item.name]=(node.name,args[1:])
             args[0].annotation=ast.Subscript(ast.Name("Span",ast.Load()),ast.Name(node.name,ast.Load()),ast.Load())
@@ -56,7 +57,9 @@ def expand(source):
                 if not isinstance(receiver,ast.Name) or call.func.attr not in methods:
                     raise ValueError("Call a declared method on a named record span.")
                 owner,params=methods[call.func.attr]
-                if not call.keywords and len(call.args)!=len(params):
+                if call.keywords or any(isinstance(a,ast.Starred) for a in call.args):
+                    raise Error(call,"E_ARITY","Use explicit positional method arguments.")
+                if len(call.args)!=len(params):
                     args=",".join(p.arg+":"+(ast.unparse(p.annotation) if p.annotation else "u64")
                                   for p in params)
                     raise Error(call,"E_ARITY",f"{owner}.{call.func.attr}({args}) got {len(call.args)}")

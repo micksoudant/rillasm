@@ -39,3 +39,5 @@ The final packaged ten-task rerun matched all speed fixtures. Plain built in les
 ### 2026-12-17 — #38 published
 
 Pushed and verified evidence commit 5b3a1bd on main. The remote annotated tag v1.0.0 resolves to 097c1862f249a22bdb49019d3481ac073d72ed42. Published the [private stable release](https://github.com/micksoudant/rillasm/releases/tag/v1.0.0) under the existing micksoudant user namespace. Both downloaded assets matched local files byte for byte. The checksum passed and `python3 -B tools/release.py verify v1.0.0` with the download directory reproduced the recorded archive digest and 67-file manifest. Keep later evidence commits on main. Reproduce the release from the tag.
+
+GitHub confirmed issue 38 completed. Closed milestone 7 with one completed issue and zero open. The repository remained private, with no open issues at release close.

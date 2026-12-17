@@ -83,7 +83,15 @@ class Apps(unittest.TestCase):
         img = execute(app,"--snapshot",check=True).stdout
         self.assertEqual(len(img),480*270*4)
         self.assertEqual(hashlib.sha256(img).digest(),hashlib.sha256(execute(app,"--snapshot").stdout).digest())
+        self.assertEqual(hashlib.sha256(img).hexdigest(),
+                         "8d4b34557bcf542c493ce622a9292dd6fd8ecbf3ceeebe645060c796b79cd479")
         self.assertGreater(len(set(img)),100)
+
+    @unittest.skipUnless(Path("/usr/include/SDL3/SDL.h").exists(),"requires SDL3")
+    def test_hills(self):
+        # Includes the rare max-height ridge at t=151864 missed by the replay.
+        from bench.sky.hills import run
+        self.assertEqual(run(ROOT/"apps/skylark.rill"),51)
 
 
 class Features(unittest.TestCase):

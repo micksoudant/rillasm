@@ -31,3 +31,7 @@ The integrated SDL dummy test passed. The [1,200-frame run](../../bench/apps.jso
 ### 2026-12-17 — Local preview
 
 Converted the 360-frame replay to a six-second 960×540 H.264 preview with nearest-neighbor scaling. This is a local release artifact. It shows a scripted path and is not evidence of live input latency.
+
+### 2026-12-17 — #22 measured renderer and input coverage
+
+[ADR-0017](0017-raster.md) records the renderer revision and the new checked rectangular fill. Keep the original frame and replay digests as acceptance checks. Use [the additional state oracle](../../bench/sky/states.py) for interactive logic absent from the video. Physical playtesting remains open.

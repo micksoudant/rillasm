@@ -396,3 +396,20 @@ The [baseline profile](../bench/jpeg/profile.json) placed 362 of 1,527 textured-
 The prefix table alone cut the noise median by 18.2% against the otherwise identical full lookup, but raised flat 90 by 5.8%. Noise p90 fell from 18.69 to 13.81 ms against ed79f14. Every current median still exceeded djpeg's, by 0.5% to 56.9%. Small differences and tails need replication. Median peak RSS on noise rose from 6,664 to 6,792 KiB versus 2,580 for djpeg, measured separately with piped output in three runs. Seven builds after warm-up rose from 415.57 ± 1.61 to 427.51 ± 6.10 ms (+2.9%). Linked .text grew from 8,826 to 9,396 bytes (+6.5%). No build or linked-size comparison with djpeg and no ARM hardware timings.
 
 [Cross-target checks](../bench/jpeg/check.json) passed 1,410 strict pixel comparisons and 414 truncation rejections per target. Native AddressSanitizer and UndefinedBehaviorSanitizer matched all 1,410 images first with leak checking disabled and again with default leak detection outside the sandbox. Four wire-read routes (native and emulated, each normal and forced byte-wise) checked 423,226 full values each. The 82-test suite passed, the previous 59 assembly samples were unchanged on their original inputs and the target matrix reproduced [the recorded result](../bench/lanes/conformance.json).
+
+## 2026-12-17 — #22 Skylark software rendering
+
+The [profile](../bench/sky/profile.json) placed hills or ridge in 1,194 of 1,780 samples. [Skylark](../apps/skylark.rill) now visits one ridge layer at a time, reuses neighboring heights, copies only visible sky rows and uses checked rectangular fills. The loop control expands those fills while retaining the other changes.
+
+Linux x86-64 on a Ryzen 9 7940HS, GCC 16.2.1, SDL 3.4.22. Each cell shows 643bb2f → current. Frame values are medians of per-process percentiles in µs over 15 shuffled runs of 1,200 headless frames. The ± values give MAD. Builds use seven runs after warm-up.
+
+| Logical CPU | Frame p50 | Frame p99 | Whole run ms | Build ms |
+|---|---:|---:|---:|---:|
+| [0](../bench/sky/timing.json) | 68.29 ± 2.70 → 39.85 ± 3.32 | 110.39 → 73.98 | 104.82 → 66.42 | 560.82 → 554.38 |
+| [2](../bench/sky/repeat.json) | 61.56 ± 1.66 → 34.43 ± 1.03 | 92.61 → 54.31 | 89.48 → 54.33 | 566.09 → 525.09 |
+
+Frame p50 fell 41.7% and 44.1% respectively, including 18.3% and 21.7% against the loop control. The [first helper](../bench/sky/inline.json) cut p50 by 47.3% in its own run but raised build time by 29.2%. Final linked .text grew 14,723 → 15,075 bytes. Median peak RSS across three runs stayed within 56 KiB of baseline. Launch through snapshot output fell 3.45 → 3.29 ms and 2.82 → 2.67 ms. No physical display latency, native ARM timings, Rust or Go comparison.
+
+[Authored tokens](../bench/sky/tokens.json) fell 3,584 → 3,395 on o200k_base and 3,593 → 3,406 on cl100k_base. Decimal literals alone saved 149 and 147 with identical assembly. Compact source saved only three on each. Dense Han grew three on o200k_base. No full agent cost measured.
+
+[Verification](../bench/sky/check.json) covered all 256 glyphs, 1,023 terrain and 1,023 scene comparisons, 51 independent terrain checks and 672 scripted gameplay frames on native x86-64 and emulated AArch64 with SDL calls substituted. SDL dummy mode and the original 360-frame replay passed separately. Replacing only the benchmark timing print with framebuffer output in separate builds yielded identical bytes across all three stages for all 1,200 frames.

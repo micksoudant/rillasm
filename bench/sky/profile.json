@@ -1,0 +1,28 @@
+{
+  "samples": 1780,
+  "stacks": {
+    "rill_hills": 626,
+    "??": 306,
+    "rill_priv_rem_i64/rill_wave/rill_ridge": 246,
+    "rl_fill32/rill_rect": 155,
+    "rill_rect": 94,
+    "rill_priv_div_i64/rill_ridge": 93,
+    "rl_fill32/rill_hills": 83,
+    "rill_ridge": 71,
+    "rl_fill32/rill_rect/rill_hills": 24,
+    "rill_priv_div_i64/rill_hills": 23,
+    "rill_wave/rill_ridge": 19,
+    "rill_gate": 10,
+    "rill_rect/rill_hills": 8,
+    "rill_letter/rill_label": 7,
+    "rill_plane": 6,
+    "rill_label": 2,
+    "rl_fill32/rill_rect/rill_scene": 1,
+    "rill_priv_pick/rill_glyph/rill_letter/rill_label": 1,
+    "rill_score": 1,
+    "rill_wave/rill_hills": 1,
+    "rill_scene": 1,
+    "rill_priv_div_i64/rill_plane": 1,
+    "rill_priv_div_i64/rill_gate": 1
+  }
+}

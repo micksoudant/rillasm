@@ -1,0 +1,46 @@
+{
+  "glyphs": 256,
+  "hills": 1023,
+  "scene": 1023,
+  "bench": {
+    "frames": 1200,
+    "bytes": 622080000,
+    "sha256": "1e6a0e0e1912728c2d81d43dc4e0f97262587124bb02bfbed7850dde97725d6c"
+  },
+  "terrain": 51,
+  "states": {
+    "baseline": {
+      "frames": 672,
+      "modes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "best": 1,
+      "sha256": "29630e9f9d499e71682356a7c0a0edf642f018299307901643b66e80a84c2e7c"
+    },
+    "x86-64": {
+      "frames": 672,
+      "modes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "best": 1,
+      "sha256": "29630e9f9d499e71682356a7c0a0edf642f018299307901643b66e80a84c2e7c"
+    },
+    "aarch64": {
+      "frames": 672,
+      "modes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "best": 1,
+      "sha256": "29630e9f9d499e71682356a7c0a0edf642f018299307901643b66e80a84c2e7c"
+    }
+  }
+}

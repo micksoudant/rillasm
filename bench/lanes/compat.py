@@ -13,6 +13,7 @@ for folder in ("apps","examples","examples/projects"):
             if src.stem=="skylark" and target=="aarch64": continue
             def asm(base):
                 fixture=root/"bench/jpeg/baseline.rill" if src==root/"apps/gray.rill" else src
+                if src==root/"apps/skylark.rill": fixture=root/"bench/sky/baseline.rill"
                 return sp.check_output([base/"rill","asm",fixture,"--target",target])
             a,b=asm(before),asm(root)
             tag=str(src.relative_to(root))+"/"+target

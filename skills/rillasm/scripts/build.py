@@ -100,6 +100,8 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
     io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
     if io:
         code += BUF + (ROOT/"runtime.h").read_text()
+    if "rl_rows32(" in body:
+        code += (ROOT/"raster.h").read_text()
     if any("rl_"+op+"(" in body for op in ("window","present","keys","ticks","waitns")):
         code += (ROOT/"display.h").read_text()
     dispatch = vector and target=="dispatch" and "main" in funcs

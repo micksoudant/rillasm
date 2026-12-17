@@ -21,3 +21,5 @@ python3 -B bench/lanes/compat.py "$d"
 **Limits.** The shortest representation can lose its interface on editing. The grouped variant applies only to restricted signatures. No result here establishes the shortest possible encoding or fastest possible selection for every computation. The measured Rust comparison is one primitive.
 
 After the JPEG optimization, the compatibility run reads the original [frozen decoder](../jpeg/baseline.rill) for its gray entry. The [new application evidence](../jpeg/README.md) checks the changed source separately.
+
+The archived [original Skylark](../sky/baseline.rill) also remains the compatibility input after the [renderer changes](../sky/README.md).

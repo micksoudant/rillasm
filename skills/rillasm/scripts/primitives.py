@@ -89,6 +89,9 @@ def emit(lower, x, key):
         if key=="digits" and len(args)==1:
             args=[args[0],A.Constant(value=0)]
         result, *params = OPS[key]
+        if key=="fill32" and len(args)==6:
+            params.extend(("u64","u64"))
+            key="rows32"
         if key == "put" and len(args)==3:
             args = [*args, A.Constant(value=64)]
         if len(params)!=len(args):

@@ -20,3 +20,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0014](0014-agent-loop.md) | Agent project interface and measured build reuse | Accepted |
 | [ADR-0015](0015-syntax-gate.md) | Expressible efficient code and stable behavior before syntax freeze | Accepted |
 | [ADR-0016](0016-checked-wire.md) | Checked wire reads and JPEG lookahead | Accepted |
+| [ADR-0017](0017-raster.md) | Checked rectangular fills and Skylark frame time | Accepted |

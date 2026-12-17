@@ -33,10 +33,31 @@ def verify():
     historical={r["name"][5:]:(r["input"],r["output"]) for r in read("more")["results"] if r["name"].startswith("gray/")}
     actual={r["name"]:(r["input"],r["output"]) for r in timing["results"]}
     require(len(historical)==6 and historical.items()<=actual.items(),"gray paired images")
+    sky=read("sky/tokens")
+    require(sources["skylark"]["current"]["sha256"]==digest(BENCH/"sky/baseline.rill")==sky["old"]["sha256"],"Skylark original")
+    require(sky["old"]["assembly"]==sky["decimal"]["assembly"],"Skylark numeric spelling")
+    for run in ("inline","timing","repeat"):
+        data=read("sky/"+run)
+        require(data["video_sha256"]==read("race")["game"]["replay_sha256"],"Skylark video")
+        for stage in ("old","loop","current"):
+            require(data["sources"][stage]==sky[stage]["sha256"],("Skylark",stage))
+            for metric,vals in [("build_ms",data["build_ms"][stage]),*data["times"][stage].items()]:
+                v=vals["samples"]
+                m=median(v)
+                require(len(v)==(7 if metric=="build_ms" else 15) and min(v)>0 and vals["median"]==m
+                        and median(abs(x-m) for x in v)==vals["mad"],("Skylark",run,stage,metric))
+    check=read("sky/check")
+    require(check["bench"]["bytes"]==1200*480*270*4 and check["bench"]["frames"]==1200
+            and check["bench"]["sha256"]=="1e6a0e0e1912728c2d81d43dc4e0f97262587124bb02bfbed7850dde97725d6c",
+            "Skylark benchmark raster")
+    states=check["states"]
+    require(states["baseline"]==states["x86-64"]==states["aarch64"] and states["baseline"]["frames"]==672,
+            "Skylark scripted states")
     for folder in ("apps","examples"):
         for path in (ROOT/folder).glob("*.rill"):
             if folder=="examples" and path.stem not in sources: continue
-            expected=jpeg["current"] if folder=="apps" and path.stem=="gray" else sources[path.stem]["current"]
+            current={"gray":jpeg,"skylark":sky}.get(path.stem) if folder=="apps" else None
+            expected=(current or sources[path.stem])["current"]
             require(expected["sha256"]==digest(path),path.name)
     trials=read("blind/results")
     for tag in "abc":

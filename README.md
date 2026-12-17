@@ -14,7 +14,7 @@ That's **8 source tokens** including the newline on both tested tokenizers. A le
 
 ## Run it
 
-On Linux, use Python 3.10+, a POSIX shell GNU binutils and GCC with libc development files. The compiler needs no pip packages. The native executable runs without Python. Only run trusted programs.
+On Linux, use Python 3.10+, a POSIX shell, GNU binutils and GCC with libc development files. The compiler needs no pip packages. The native executable runs without Python. Only run trusted programs.
 
 ```sh
 git clone https://github.com/micksoudant/rillasm.git
@@ -41,11 +41,30 @@ printf '\000\177\200\377' | ./rill run demos/count.rk
 
 The result is `2`. On 64 MiB + 37 bytes the direct SSE2 program ran in **5.57–5.72 ms** across three trials on one Ryzen 9 7940HS. Hand-vectorized Rust took 5.70–6.16 ms and packed Go took 10.68–11.38 ms. The RillASM and Rust results were close. The third trial used the revised high-bit loop. [Compare all six implementations and the build timings](bench/widen/README.md).
 
+## Five tokens to sum squares
+
+```text
+u64=x*x
+```
+
+Feed [energy](demos/energy.rk) two bytes with values 3 and 4 and it prints 25. Every multiplication uses widened inputs. The default x86-64 build uses SSE2. Choose `--target avx2` for a machine with AVX2.
+
+```sh
+printf '\003\004' | ./rill run demos/energy.rk
+```
+
+| 64 MiB + 37 bytes, lower is better | RillASM | Hand-vectorized Rust | Unrolled Go |
+|---|---:|---:|---:|
+| [SSE2 trials](bench/energy/README.md) | **5.53–5.56 ms** | 5.87–6.01 ms | 24.82–24.90 ms |
+| [AVX2 trials](bench/energy/avx/README.md) | **5.04–5.20 ms** | 5.56–5.72 ms | Unmeasured |
+
+These ranges span two run medians on a Ryzen 9 7940HS including startup and file I/O. The earlier GCC path took 11.44–11.46 ms. At 64 KiB the SSE2 kernel alone improved **4.75–4.76×**. Some short calls regressed. RillASM provides a built-in driver. The other programs supply their own.
+
 ## Generate a native library
 
 ```text
 dot xy=x*y
-clip xk:=x>k?k:x
+clip xk:=min(x,k)
 gain(src,!dst,$m,$b):u16:=src*m+b
 ```
 
@@ -60,9 +79,22 @@ printf 'dot xy=x*y\n' | ./rill asm - --target avx2 --backend direct
 
 The compiler parses `.rk` directly into typed operations. On Linux x86-64, standalone byte filters can go straight to SSE2 assembly and eligible u32 kernels to AVX2. Other supported kernels use C11 and GCC. Linux AArch64 kernels have run under QEMU. See [targets and calling rules](docs/LANGUAGE.md).
 
-## Measured changes since the first 2.0 preview
+## Send only the expression that changes
 
-| Work | First preview | Current | Change |
+```sh
+./rill sig demos/kernels.rk --only clip
+printf 'max(x,k)\n' | ./rill edit demos/kernels.rk --only clip -o changed.rk
+```
+
+This turns a ceiling into a floor. The compiler checks the new expression, preserves the public interface and writes a separate file. To edit several functions, send one `NAME EXPR` line per change. See the [edit guide](skills/rillasm/EDIT.md).
+
+In a [blind comparison](bench/edit/README.md), GPT-6.3 Astra and GPT-6.2 Sol each completed all six edits in both formats. Replies fell from **72–74 tokens to 32**. Including instructions, signatures, commands and receipts, costs fell from **280–282 to 251**. The first pilot failed. We changed the guide and added unsigned `min` and `max` before testing on fresh tasks.
+
+For frequent builds, `./rill prepare` caches checked Python bytecode. In the [final repeat](bench/startup2/README.md), median ROT13 builds fell from 35.43 ms to 28.90 ms, or 23.22 ms after preparation. Preparation itself took 41.54 ms. Unprepared checks got slightly slower.
+
+## Earlier measurements since the first 2.0 preview
+
+| Work | First preview | Measured revision | Change |
 |---|---:|---:|---:|
 | Check 32 distinct files, including interface replies | 704 ms | 24.6 ms batched | **28.6×** |
 | Build 16 distinct edited filters | 1,444 ms | 96.7 ms batched | **14.9×** |
@@ -76,7 +108,7 @@ The compiler parses `.rk` directly into typed operations. On Linux x86-64, stand
 
 ## How much does an agent need to read?
 
-The [current skill](skills/rillasm/SKILL.md) teaches the named form in **103 o200k_base tokens**. In the [final blind trial](bench/author/width/examples/README.md), GPT-6.3 Astra and GPT-6.2 Sol each solved ten tasks on the first attempt with every guide. The full exchange fell from 499 to 462 tokens per author versus the original 140-token guide. Submitted source used 116 tokens in each case. The tests found identical native assembly on four targets.
+The [current skill](skills/rillasm/SKILL.md) teaches the named form in **103 o200k_base tokens**. In the [guide comparison](bench/author/width/examples/README.md), GPT-6.3 Astra and GPT-6.2 Sol each solved ten tasks on the first attempt with every guide. The full exchange fell from 499 to 462 tokens per author versus the original 140-token guide. Submitted source used 116 tokens in each case. The tests found identical native assembly on four targets.
 
 We also tried [packing width digits](bench/author/width/README.md) and [using one numeric suffix](bench/author/width/uniform/README.md). Shorter source sometimes introduced errors. The checkout grammar still supports grouped u32 and fully named signatures.
 

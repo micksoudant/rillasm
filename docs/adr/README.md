@@ -15,4 +15,7 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0058](0058-width-teaching.md) | Separate shorter instructions from grouped width syntax on new briefs | Accepted |
 | [ADR-0059](0059-uniform-widths.md) | Test one numeric suffix on grouped and named unsigned declarations | Rejected |
 | [ADR-0060](0060-example-guide.md) | Evaluate a single example-based teaching form on a final holdout | Accepted |
-| [ADR-0061](0061-expression-edits.md) | Test compiler-checked expression edits with fixed signatures | Proposed |
+| [ADR-0061](0061-expression-edits.md) | Support compiler-checked expression edits with fixed signatures | Accepted |
+| [ADR-0062](0062-extrema.md) | Recognize unsigned min and max and remove redundant clamps | Accepted |
+| [ADR-0063](0063-build-startup.md) | Stage builds with fewer imports and prepare checked bytecode on request | Accepted |
+| [ADR-0064](0064-byte-energy.md) | Reduce byte squares directly on SSE2 and opt-in AVX2 | Accepted |

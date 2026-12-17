@@ -3,4 +3,14 @@ set -eu
 launcher=$0
 if [ -L "$launcher" ]; then launcher=$(readlink -f -- "$launcher"); fi
 case $launcher in */*) root=${launcher%/*} ;; *) root=. ;; esac
-exec python3 -E -S -B "$root/compiler/cli.py" "$@"
+if [ "$#" = 1 ] && [ "$1" = prepare ]; then
+    exec python3 -ISB -m compileall -q -f -l --invalidation-mode checked-hash -- "$root/compiler"
+fi
+# Import the entry point, too, so prepared bytecode covers the entire compiler.
+# Isolated mode excludes the invoking directory and environment search paths.
+exec python3 -ISB --check-hash-based-pycs always -c '
+import sys
+sys.path.insert(0,sys.argv.pop(1))
+from cli import main
+sys.exit(main(sys.argv[1:]))
+' "$root/compiler" "$@"

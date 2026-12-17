@@ -2,17 +2,17 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
-The first baseline compiles compact expressions directly to typed operations. It can build two complete byte filters and a streaming counter. Prioritize a wider range of correct programs per token. The language can change freely. Preserve experiments and failure cases so that each change can be evaluated.
+The first baseline compiles compact expressions directly to typed operations. It can build two complete byte filters, a streaming counter and a sum of squares. Prioritize a wider range of correct programs per token. The language can change freely. Preserve experiments and failure cases so that each change can be evaluated.
 
 ## Agent token budget
 
 [ADR-0060](adr/0060-example-guide.md) selects the 103/102-token example guide after testing [competing syntax and teaching options](../bench/author/width/examples/README.md). Keep the current basic grammar open to revision. Reuse none of the retired authoring tasks. Compare the next alternatives with a fresh control and an independent reviewer.
 
-For #46 and #48, prioritize multi-turn edits with fixed public interfaces. Compare full declarations with expression-only updates, including a handoff without retained context, a change to an unused parameter and a repair after a failed check. Charge the guide, retrieved context, commands, actual diagnostics and retries. Test a grouped-only workload where omitting that shorthand from the starter guide could increase source cost. Report per-model accuracy before aggregate tokens. A scripted repair in [one pilot](../bench/author/width/ready/README.md) cost 50 tokens, more than the 21 saved in the draft.
+[ADR-0061](adr/0061-expression-edits.md) adds compiler-checked expression edits after [three blind comparisons](../bench/edit/README.md). [ADR-0062](adr/0062-extrema.md) adopts unsigned extrema. Test sparse changes on unfamiliar modules next. Require discovery of the right target, preservation of untouched behavior, stale-base detection and open-ended error recovery. Include all retrievals and charge any failed batches. Compare the `--only` query with whole-module retrieval and a grouped-only control.
 
 ## Next experiment
 
-**Exercise widening on new programs before freezing syntax.** [ADR-0055](adr/0055-widening-sums.md) delivers the [stream counter](../demos/count.rk) and explicit widening before arithmetic. Next, test a second reduction and a multi-stage pipeline with unseen briefs. Compare source, instructions and retries against the existing guide. Require correct interface edits, independent expected results, partial blocks and empty input. Measure when a fused implementation beats both separate and tiled loops.
+**Move beyond single expressions.** The [energy demo](../bench/energy/README.md) adds a second widening reduction and [optional AVX2](../bench/energy/avx/README.md). Compare separate, fused and tiled kernels for a pipeline that rescales pixels and accumulates their energy. Require a byte-for-byte reference, timing on another machine and measurements of memory traffic. Test whether sharing the intermediate saves more agent work than introducing a new abstraction costs. Keep the existing editor and [prepared builds](../bench/startup2/README.md) as controls.
 
 | Priority | Investigation | Evidence to collect |
 |---|---|---|
@@ -20,7 +20,7 @@ For #46 and #48, prioritize multi-turn edits with fixed public interfaces. Compa
 | P1 [#49](https://github.com/micksoudant/rillasm/issues/49) | Widening, stream state and reusable functions | Test reductions across blocks, then compose pure operations. Check fusion against a scalar oracle and inspect memory traffic. |
 | P1 [#47](https://github.com/micksoudant/rillasm/issues/47) | Native lowering | Measure mask operations and operand order, then adjacent reads as the language gains bounds and indexing. Compare speed, code size and compiler cost independently. |
 | P1 [#48](https://github.com/micksoudant/rillasm/issues/48) | How little must an agent read? | Compare the checkout skill against shorter examples and on-demand diagnostics on fresh tasks with GPT-6.3 Astra and GPT-6.2 Sol. |
-| P2 [#50](https://github.com/micksoudant/rillasm/issues/50) | Large edits | Consider an editor or MCP only if repeated copying or repair consumes enough tokens to justify it. |
+| P2 [#50](https://github.com/micksoudant/rillasm/issues/50) | Large edits | Measure discovery, multi-file updates and stale revisions before adding a persistent editor service. |
 | P0 [#51](https://github.com/micksoudant/rillasm/issues/51) | Independent replication | Verify untouched workloads, build reproducibility and installations. Publish failures as well as improvements before deciding release scope. |
 
 The longer-term scope includes explicit memory lifetimes, general control flow, reusable data definitions and a graphical application. Choose new demos for their operations. There is no requirement to port the prototype portfolio.

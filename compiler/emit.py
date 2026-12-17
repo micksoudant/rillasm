@@ -100,12 +100,17 @@ def compile_assembly(funcs, target, backend, unroll):
         raise Error("E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
     if (target in ("x86-64","avx2") and backend!="gcc" and
             len(funcs)==1 and funcs[0].name=="main"):
+        stack='.section .note.GNU-stack,"",@progbits\n'
+        if target=="avx2" and funcs[0].lane.kind=="*":
+            import energy_avx
+            if energy_avx.matches(funcs[0]):
+                return energy_avx.emit(unroll)+stack, True
         if funcs[0].output:
             from bytes_x86 import emit as stream
         else:
             from sum_x86 import emit as stream
         try:
-            return stream(funcs[0])+'.section .note.GNU-stack,"",@progbits\n', True
+            return stream(funcs[0])+stack, True
         except Error as exc:
             if backend=="direct" or exc.code!="E_DIRECT":
                 raise

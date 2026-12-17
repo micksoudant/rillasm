@@ -1,0 +1,652 @@
+[
+  {
+    "model": "Astra",
+    "arm": "full",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return complete declarations.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. / % nonzero literals.\ntint(a,$factor,!out,$offset):u16:=\ndistance(x,y):u8->u64=\nmatches($threshold,p):u8->u32=\ngroup(!dst,v):u32:=\nfloorval(src,!z,$low):u16:=\nReplace all five in order.\ntint a times factor minus offset\ndistance sum of squared pairwise sums\nmatches count p at most threshold\ngroup v divided by 7 rounded down\nfloorval larger of src and low\n",
+        "answer": {
+          "o200k_base": 23,
+          "cl100k_base": 23
+        },
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "",
+        "status": "unrelated response, private text omitted",
+        "o200k_base": {
+          "answer": 23,
+          "author": 185,
+          "host": 7,
+          "total": 192
+        },
+        "cl100k_base": {
+          "answer": 23,
+          "author": 183,
+          "host": 7,
+          "total": 190
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\ntint factor only\ndistance sum of pairwise XOR\nmatches count p different from threshold\ngroup v modulo 32\nfloorval src plus low\n",
+        "answer": "tint(a,$factor,!out,$offset):u16:=factor\ndistance(x,y):u8->u64=x^y\nmatches($threshold,p):u8->u32=p!=threshold\ngroup(!dst,v):u32:=v%32\nfloorval(src,!z,$low):u16:=src+low",
+        "commands": [
+          [
+            "./rill",
+            "check",
+            "last.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 68,
+          "author": 108,
+          "host": 14,
+          "total": 122
+        },
+        "cl100k_base": {
+          "answer": 68,
+          "author": 107,
+          "host": 14,
+          "total": 121
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate n divided by 19 rounded down.\nsplit(n,!q):u16:=\nsplit(n,!q):u16:=n/0\nfault.rk:1:20 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the complete declaration only.\n",
+        "answer": "split(n,!q):u16:=n/19",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "fault.rk",
+            "--against",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "two.rk",
+            "--against",
+            "one.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 11,
+          "author": 76,
+          "host": 33,
+          "total": 109
+        },
+        "cl100k_base": {
+          "answer": 11,
+          "author": 75,
+          "host": 33,
+          "total": 108
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 102,
+      "author": 387,
+      "total": 441,
+      "per_edit": 64.5,
+      "total_per_edit": 73.5
+    },
+    "cl100k_base": {
+      "replies": 102,
+      "author": 384,
+      "total": 438,
+      "per_edit": 64.0,
+      "total_per_edit": 73.0
+    }
+  },
+  {
+    "model": "Sol",
+    "arm": "key",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return NAME SPACE EXPR per edit, e.g. mul x*k.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. / % nonzero literals.\ntint(a,$factor,!out,$offset):u16:=\ndistance(x,y):u8->u64=\nmatches($threshold,p):u8->u32=\ngroup(!dst,v):u32:=\nfloorval(src,!z,$low):u16:=\nReplace all five in order.\ntint a times factor minus offset\ndistance sum of squared pairwise sums\nmatches count p at most threshold\ngroup v divided by 7 rounded down\nfloorval larger of src and low\n",
+        "answer": "tint a*factor-offset\ndistance (x+y)*(x+y)\nmatches p<=threshold\ngroup v/7\nfloorval max(src,low)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "next.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 32,
+          "author": 205,
+          "host": 21,
+          "total": 226
+        },
+        "cl100k_base": {
+          "answer": 32,
+          "author": 203,
+          "host": 21,
+          "total": 224
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\ntint factor only\ndistance sum of pairwise XOR\nmatches count p different from threshold\ngroup v modulo 32\nfloorval src plus low\n",
+        "answer": "tint factor\ndistance x^y\nmatches p!=threshold\ngroup v%32\nfloorval src+low",
+        "commands": [
+          [
+            "./rill",
+            "edit",
+            "next.rk",
+            "-o",
+            "last.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 24,
+          "author": 64,
+          "host": 14,
+          "total": 78
+        },
+        "cl100k_base": {
+          "answer": 24,
+          "author": 63,
+          "host": 14,
+          "total": 77
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate n divided by 19 rounded down.\nsplit(n,!q):u16:=\nn/0\n-:1:3 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the expression only.\n",
+        "answer": "n/19",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "one.rk",
+            "--only",
+            "split",
+            "-o",
+            "two.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "one.rk",
+            "--only",
+            "split",
+            "-o",
+            "two.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 3,
+          "author": 57,
+          "host": 39,
+          "total": 96
+        },
+        "cl100k_base": {
+          "answer": 3,
+          "author": 56,
+          "host": 39,
+          "total": 95
+        }
+      }
+    ],
+    "correct": 11,
+    "o200k_base": {
+      "replies": 59,
+      "author": 344,
+      "total": 418,
+      "per_edit": 31.27,
+      "total_per_edit": 38.0
+    },
+    "cl100k_base": {
+      "replies": 59,
+      "author": 341,
+      "total": 415,
+      "per_edit": 31.0,
+      "total_per_edit": 37.73
+    }
+  },
+  {
+    "model": "Astra",
+    "arm": "key",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return NAME SPACE EXPR per edit, e.g. mul x*k.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. / % nonzero literals.\ntint(a,$factor,!out,$offset):u16:=\ndistance(x,y):u8->u64=\nmatches($threshold,p):u8->u32=\ngroup(!dst,v):u32:=\nfloorval(src,!z,$low):u16:=\nReplace all five in order.\ntint a times factor minus offset\ndistance sum of squared pairwise sums\nmatches count p at most threshold\ngroup v divided by 7 rounded down\nfloorval larger of src and low\n",
+        "answer": "tint a*factor-offset\ndistance (x+y)*(x+y)\nmatches p<=threshold\ngroup v/7\nfloorval max(src,low)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "next.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 32,
+          "author": 205,
+          "host": 21,
+          "total": 226
+        },
+        "cl100k_base": {
+          "answer": 32,
+          "author": 203,
+          "host": 21,
+          "total": 224
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\ntint factor only\ndistance sum of pairwise XOR\nmatches count p different from threshold\ngroup v modulo 32\nfloorval src plus low\n",
+        "answer": "tint factor\ndistance x^y\nmatches p!=threshold\ngroup v%32\nfloorval src+low",
+        "commands": [
+          [
+            "./rill",
+            "edit",
+            "next.rk",
+            "-o",
+            "last.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 24,
+          "author": 64,
+          "host": 14,
+          "total": 78
+        },
+        "cl100k_base": {
+          "answer": 24,
+          "author": 63,
+          "host": 14,
+          "total": 77
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate n divided by 19 rounded down.\nsplit(n,!q):u16:=\nn/0\n-:1:3 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the expression only.\n",
+        "answer": "n/19",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "one.rk",
+            "--only",
+            "split",
+            "-o",
+            "two.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "one.rk",
+            "--only",
+            "split",
+            "-o",
+            "two.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 3,
+          "author": 57,
+          "host": 39,
+          "total": 96
+        },
+        "cl100k_base": {
+          "answer": 3,
+          "author": 56,
+          "host": 39,
+          "total": 95
+        }
+      }
+    ],
+    "correct": 11,
+    "o200k_base": {
+      "replies": 59,
+      "author": 344,
+      "total": 418,
+      "per_edit": 31.27,
+      "total_per_edit": 38.0
+    },
+    "cl100k_base": {
+      "replies": 59,
+      "author": 341,
+      "total": 415,
+      "per_edit": 31.0,
+      "total_per_edit": 37.73
+    }
+  },
+  {
+    "model": "Sol",
+    "arm": "full",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return complete declarations.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. / % nonzero literals.\ntint(a,$factor,!out,$offset):u16:=\ndistance(x,y):u8->u64=\nmatches($threshold,p):u8->u32=\ngroup(!dst,v):u32:=\nfloorval(src,!z,$low):u16:=\nReplace all five in order.\ntint a times factor minus offset\ndistance sum of squared pairwise sums\nmatches count p at most threshold\ngroup v divided by 7 rounded down\nfloorval larger of src and low\n",
+        "answer": "tint(a,$factor,!out,$offset):u16:=a*factor-offset\ndistance(x,y):u8->u64=(x+y)*(x+y)\nmatches($threshold,p):u8->u32=p<=threshold\ngroup(!dst,v):u32:=v/7\nfloorval(src,!z,$low):u16:=max(src,low)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "next.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 76,
+          "author": 238,
+          "host": 21,
+          "total": 259
+        },
+        "cl100k_base": {
+          "answer": 76,
+          "author": 236,
+          "host": 21,
+          "total": 257
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\ntint factor only\ndistance sum of pairwise XOR\nmatches count p different from threshold\ngroup v modulo 32\nfloorval src plus low\n",
+        "answer": "tint(a,$factor,!out,$offset):u16:=factor\ndistance(x,y):u8->u64=x^y\nmatches($threshold,p):u8->u32=p!=threshold\ngroup(!dst,v):u32:=v%32\nfloorval(src,!z,$low):u16:=src+low",
+        "commands": [
+          [
+            "./rill",
+            "check",
+            "last.rk",
+            "--against",
+            "next.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 68,
+          "author": 108,
+          "host": 14,
+          "total": 122
+        },
+        "cl100k_base": {
+          "answer": 68,
+          "author": 107,
+          "host": 14,
+          "total": 121
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate n divided by 19 rounded down.\nsplit(n,!q):u16:=\nsplit(n,!q):u16:=n/0\nfault.rk:1:20 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the complete declaration only.\n",
+        "answer": "split(n,!q):u16:=n/19",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "fault.rk",
+            "--against",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "two.rk",
+            "--against",
+            "one.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 11,
+          "author": 76,
+          "host": 33,
+          "total": 109
+        },
+        "cl100k_base": {
+          "answer": 11,
+          "author": 75,
+          "host": 33,
+          "total": 108
+        }
+      }
+    ],
+    "correct": 11,
+    "o200k_base": {
+      "replies": 155,
+      "author": 440,
+      "total": 508,
+      "per_edit": 40.0,
+      "total_per_edit": 46.18
+    },
+    "cl100k_base": {
+      "replies": 155,
+      "author": 437,
+      "total": 505,
+      "per_edit": 39.73,
+      "total_per_edit": 45.91
+    }
+  }
+]

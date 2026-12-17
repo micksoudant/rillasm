@@ -41,6 +41,6 @@ def verify(report, revision):
 
 
 if __name__=="__main__":
-    for name,revision in (("result",BEFORE),("repeat",BEFORE),("shift",None)):
+    for name,revision in (("result",BEFORE),("repeat",BEFORE),("shift","ecdd144d8a1227a1bd74e6c931a68fea5ac8f06d")):
         verify(json.loads((HERE/(name+".json")).read_text()),revision)
         print(name,"saved samples, digests, tokens and counts verified")

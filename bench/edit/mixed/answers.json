@@ -1,0 +1,6 @@
+[
+  ["READY","mask xk:=x&k\nproduct ab=a*b\nbright($gain,p,!out):u8:=p+gain\nabove(row,$cut):u16->u64=row>cut\nrange(!dest,s,$lo,$hi):u32:=min(max(s,lo),hi)\nmain(x,!out):u8:=x^255"],
+  ["READY","mask x&k\nproduct a*b\nbright p+gain\nabove row>cut\nrange min(max(s,lo),hi)\nmain x^255"],
+  ["READY","mask x&k\nproduct a*b\nbright p+gain\nabove row>cut\nrange min(max(s,lo),hi)\nmain x^255"],
+  ["READY","mask xk:=x & k\nproduct ab=a * b\nbright($gain,p,!out):u8:=p + gain\nabove(row,$cut):u16->u64=row > cut\nrange(!dest,s,$lo,$hi):u32:=min(max(s, lo), hi)\nmain(x,!out):u8:=x ^ 255"]
+]

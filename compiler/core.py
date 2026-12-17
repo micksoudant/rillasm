@@ -110,11 +110,22 @@ class Expression:
             left = self.number(token)
             self.advance()
         elif token.isidentifier():
-            if token not in self.roles:
-                fail(self.line,self.pos,"E_INPUT",f"Undeclared input {token!r}.",
-                     "Use a declared input. Output buffers are write-only.")
-            left = Lane("scalar" if token in self.scalars else "load",t,value=token)
+            pos = self.pos
             self.advance()
+            if token in ("min","max") and self.token=="(":
+                if not t.startswith("u"):
+                    fail(self.line,pos,"E_EXPR","min and max require unsigned inputs.")
+                self.advance()
+                a = self.expression(0,depth+1)
+                self.require(",")
+                b = self.expression(0,depth+1)
+                self.require(")")
+                left = Lane(token,t,(a,b))
+            else:
+                if token not in self.roles:
+                    fail(self.line,pos,"E_INPUT",f"Undeclared input {token!r}.",
+                         "Use a declared input. Output buffers are write-only.")
+                left = Lane("scalar" if token in self.scalars else "load",t,value=token)
         else:
             self.error("Expected an input, literal or parenthesized expression.")
 
@@ -163,7 +174,7 @@ def folded(op, t, x, y):
     if op in ("<<",">>"):
         y &= width-1
     operation = {
-        "+":operator.add, "-":operator.sub, "*":operator.mul, "/":operator.floordiv,
+        "min":min, "max":max, "+":operator.add, "-":operator.sub, "*":operator.mul, "/":operator.floordiv,
         "%":operator.mod, "&":operator.and_, "|":operator.or_, "^":operator.xor,
         "<<":operator.lshift, ">>":operator.rshift, "==":operator.eq, "!=":operator.ne,
         "<":operator.lt, ">":operator.gt, "<=":operator.le, ">=":operator.ge,
@@ -171,13 +182,34 @@ def folded(op, t, x, y):
     return Lane("const",t,value=operation(x,y) & ((1<<width)-1))
 
 
-def simplify(node, line, depth=0):
+def extrema(op,t,a,b,input_type):
+    if a==b:
+        return a
+    if a.kind=="const":
+        a,b = b,a
+    if b.kind=="const":
+        if b.value==0:
+            return b if op=="min" else a
+        # Widening changes the lane width, but inputs retain a narrower range.
+        bound = (1<<int(t[1:]))-1
+        if input_type!=t:
+            high = (1<<int(input_type[1:]))-1
+            if a.kind in ("load","scalar"):
+                bound = high
+            elif a.kind=="*" and all(x.kind in ("load","scalar") for x in a.args):
+                bound = min(bound,high*high)
+        if b.value>=bound:
+            return a if op=="min" else b
+    return Lane(op,t,(a,b))
+
+
+def simplify(node, line, input_type, depth=0):
     """Only apply identities after both branches and all operands have passed checks."""
     if depth>256:
         raise Error("E_EXPR","Operation depth exceeds 256.",line)
     if not node.args:
         return node
-    args = tuple(simplify(x,line,depth+1) for x in node.args)
+    args = tuple(simplify(x,line,input_type,depth+1) for x in node.args)
     op,t = node.kind,node.width
     if t.startswith("u"):
         a,b = args[:2]
@@ -188,6 +220,8 @@ def simplify(node, line, depth=0):
                 return b
         elif a.kind==b.kind=="const":
             return folded(op,t,a.value,b.value)
+        if op in ("min","max"):
+            return extrema(op,t,a,b,input_type)
         # Unsigned arithmetic is modular, so subtraction can cancel either addend.
         if op=="-" and a.kind=="+":
             if a.args[0]==b:
@@ -197,9 +231,9 @@ def simplify(node, line, depth=0):
         if op == "select" and a.kind in ("<","<=",">",">="):
             small,large = a.args if a.kind[0]=="<" else a.args[::-1]
             if args[1:]==(small,large):
-                return Lane("min",t,(small,large))
+                return extrema("min",t,small,large,input_type)
             if args[1:]==(large,small):
-                return Lane("max",t,(large,small))
+                return extrema("max",t,large,small,input_type)
         for c,x in ((a,b),(b,a)):
             if c.kind=="const" and c.value==0:
                 if op in ("&","*"):
@@ -270,7 +304,7 @@ def parse(source):
             mapping = stream[1]==":="
             params = (Param("x","in"),Param("out","out")) if mapping else (Param("x","in"),)
             raw = Expression(number,text,stream.end(),params,"u8" if mapping else "u64").read()
-            funcs["main"] = Kernel("main",number,"u8",params,"out" if mapping else "",simplify(raw,number))
+            funcs["main"] = Kernel("main",number,"u8",params,"out" if mapping else "",simplify(raw,number,"u8"))
             continue
         decl = DECL.match(text)
         named = decl is None
@@ -288,7 +322,7 @@ def parse(source):
             if width!="u8" or (compute,roles) not in (("u8",["in","out"]),("u64",["in"])):
                 fail(number,decl.start(1),"E_MAIN","Use main(src,!dst):u8:=EXPR or main(src):u8->u64=EXPR.")
         raw = Expression(number,text,decl.end(),params,compute).read()
-        funcs[name] = Kernel(name,number,width,params,output,simplify(raw,number))
+        funcs[name] = Kernel(name,number,width,params,output,simplify(raw,number,width))
     if not funcs:
         raise Error("E_EMPTY","Expected at least one declaration.")
     return list(funcs.values())

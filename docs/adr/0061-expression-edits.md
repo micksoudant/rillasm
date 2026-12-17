@@ -2,7 +2,7 @@
 
 Date 2026-12-17
 
-Status Proposed
+Status Accepted
 
 ## Context
 
@@ -18,11 +18,11 @@ Numbered slots and position-only patches are sensitive to reordering. Full decla
 
 ## Evidence
 
-An independent reviewer counted 105/104 tokens for eight prior full lines and 36/35 for names and expressions. This excludes the handoff and checks. The [previous scripted comparison](../../bench/protocol/README.md) was sensitive to errors. New author and safety results are pending.
+An independent reviewer counted 105/104 tokens for eight prior full lines and 36/35 for names and expressions. This excludes the handoff and checks. The [previous scripted comparison](../../bench/protocol/README.md) was sensitive to errors. The dated entries below record the subsequent author and safety results.
 
 ## Consequences
 
-The maintainer must test path aliases, line endings, failed transactions, batch isolation, correctness and emitted code before adoption. Passing validation cannot guarantee the intended behavior. The caller must pin a trusted base revision and independently check output.
+The adoption gates cover path aliases, line endings, failed transactions, batch isolation, correctness and emitted code before adoption. Passing validation cannot guarantee the intended behavior. The caller must pin a trusted base revision and independently check output.
 
 ## 2026-12-17 pilot and next test
 
@@ -31,3 +31,9 @@ All four initial handoffs failed. Every author used `min`, and both Sol authors 
 ## 2026-12-17 transfer and replication
 
 Both keyed authors delivered all 11 edits. Sol also delivered all full declarations. The first Astra control handoff received an unrelated status response. Charge its 23/23 tokens and retain only counts for that response. Do not compare unlike denominators. Freeze one [balanced mixed handoff](../../bench/edit/mixed/README.md) before recruitment to cover grouped signatures and seek an intact comparison on both models. Retire all three packets after use.
+
+## 2026-12-17 adoption
+
+Accept `sig`, `edit` and `--only` with [separate edit instructions](../../skills/rillasm/EDIT.md). Keep the original creation guide unchanged. The balanced mixed replication passed 24/24 edits. Astra needed 280→251 tokens and Sol 282→251 including setup and commands on both encodings. In transfer, the paired second change and repair cost 231→174 / 229→172 on each model. These gains survive excluding host commands. The [full accounting](../../bench/edit/README.md) includes errors, protocol deviations and the incomplete control. Do not treat the incomplete control as a performance result.
+
+A reviewer found the single-signature query saves 43 tokens on the five-function transfer file when the target is known. Implement it using the same flag as a single edit. The [CLI tests](../../tests/test_edits.py) cover reordered edits, aliases, failed writes, symlink parents, batch errors, mixed line endings, ABI stability and native execution. The caller chooses which targets must change. Use standalone files to avoid introducing persistent state. See the [ledger](../LEDGER.md) and [next experiments](../ROADMAP.md) for missing discovery, state recovery and generalization evidence.

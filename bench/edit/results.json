@@ -1,0 +1,616 @@
+[
+  {
+    "model": "Astra",
+    "arm": "full",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return complete declarations.\nUnsigned wrap. / % by nonzero literals. =sum :=map. $scalar !out. -> widen before math.\npaint(src,$scale,!dst,$bias):u16:=\nscore(left,right):u8->u64=\nhits($limit,pixels):u8->u32=\nbucket(!out,raw):u32:=\nclamp(data,!result,$cap):u16:=\nReplace all five in order.\npaint src times scale plus bias\nscore sum squared differences\nhits count pixels strictly above limit\nbucket raw modulo 13\nclamp smaller of data and cap\n",
+        "answer": "paint(src,$scale,!dst,$bias):u16:=src*scale+bias\nscore(left,right):u8->u64=(left-right)*(left-right)\nhits($limit,pixels):u8->u32=pixels>limit\nbucket(!out,raw):u32:=raw%13\nclamp(data,!result,$cap):u16:=min(data,cap)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "next.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "next.rk:5:31 E_INPUT Undeclared input 'min'. Use a declared input. Output buffers are write-only.\n",
+        "o200k_base": {
+          "answer": 79,
+          "author": 231,
+          "host": 46,
+          "total": 277
+        },
+        "cl100k_base": {
+          "answer": 77,
+          "author": 226,
+          "host": 46,
+          "total": 272
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\npaint bias only\nscore sum left times right\nhits count pixels equal to limit\nbucket raw divided by 16 rounded down\nclamp data XOR cap\n",
+        "answer": "paint(src,$scale,!dst,$bias):u16:=bias\nscore(left,right):u8->u64=left*right\nhits($limit,pixels):u8->u32=pixels==limit\nbucket(!out,raw):u32:=raw/16\nclamp(data,!result,$cap):u16:=data^cap",
+        "commands": [
+          [
+            "./rill",
+            "check",
+            "last.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 71,
+          "author": 112,
+          "host": 14,
+          "total": 126
+        },
+        "cl100k_base": {
+          "answer": 70,
+          "author": 110,
+          "host": 14,
+          "total": 124
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate samples modulo 17.\nquant(samples,!levels):u16:=\nquant(samples,!levels):u16:=samples%0\nfault.rk:1:37 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the complete declaration only.\n",
+        "answer": "quant(samples,!levels):u16:=samples%17",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "fault.rk",
+            "--against",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "two.rk",
+            "--against",
+            "one.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 11,
+          "author": 73,
+          "host": 33,
+          "total": 106
+        },
+        "cl100k_base": {
+          "answer": 11,
+          "author": 72,
+          "host": 33,
+          "total": 105
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 161,
+      "author": 434,
+      "total": 527,
+      "per_edit": 72.33,
+      "total_per_edit": 87.83
+    },
+    "cl100k_base": {
+      "replies": 158,
+      "author": 427,
+      "total": 520,
+      "per_edit": 71.17,
+      "total_per_edit": 86.67
+    }
+  },
+  {
+    "model": "Sol",
+    "arm": "key",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return NAME SPACE EXPR per edit, e.g. mul x*k.\nUnsigned wrap. / % by nonzero literals. =sum :=map. $scalar !out. -> widen before math.\npaint(src,$scale,!dst,$bias):u16:=\nscore(left,right):u8->u64=\nhits($limit,pixels):u8->u32=\nbucket(!out,raw):u32:=\nclamp(data,!result,$cap):u16:=\nReplace all five in order.\npaint src times scale plus bias\nscore sum squared differences\nhits count pixels strictly above limit\nbucket raw modulo 13\nclamp smaller of data and cap\n",
+        "answer": "paint src*$scale+$bias\nscore ((left->u64)-(right->u64))*((left->u64)-(right->u64))\nhits (pixels>$limit)->u32\nbucket raw%13\nclamp min(data,$cap)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "next.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "-:1:11 E_EXPR Expected an input, literal or parenthesized expression.\n",
+        "o200k_base": {
+          "answer": 51,
+          "author": 214,
+          "host": 37,
+          "total": 251
+        },
+        "cl100k_base": {
+          "answer": 50,
+          "author": 210,
+          "host": 36,
+          "total": 246
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\npaint bias only\nscore sum left times right\nhits count pixels equal to limit\nbucket raw divided by 16 rounded down\nclamp data XOR cap\n",
+        "answer": "paint $bias\nscore (left->u64)*(right->u64)\nhits (pixels==$limit)->u32\nbucket raw/16\nclamp data^$cap",
+        "commands": [
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "last.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "-:1:7 E_EXPR Expected an input, literal or parenthesized expression.\n",
+        "o200k_base": {
+          "answer": 36,
+          "author": 77,
+          "host": 30,
+          "total": 107
+        },
+        "cl100k_base": {
+          "answer": 35,
+          "author": 75,
+          "host": 29,
+          "total": 104
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate samples modulo 17.\nquant(samples,!levels):u16:=\nsamples%0\n-:1:9 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the expression only.\n",
+        "answer": "samples%17",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "one.rk",
+            "--only",
+            "quant",
+            "-o",
+            "two.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "one.rk",
+            "--only",
+            "quant",
+            "-o",
+            "two.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 3,
+          "author": 54,
+          "host": 39,
+          "total": 93
+        },
+        "cl100k_base": {
+          "answer": 3,
+          "author": 53,
+          "host": 39,
+          "total": 92
+        }
+      }
+    ],
+    "correct": 1,
+    "o200k_base": {
+      "replies": 90,
+      "author": 363,
+      "total": 469,
+      "per_edit": 363.0,
+      "total_per_edit": 469.0
+    },
+    "cl100k_base": {
+      "replies": 88,
+      "author": 357,
+      "total": 461,
+      "per_edit": 357.0,
+      "total_per_edit": 461.0
+    }
+  },
+  {
+    "model": "Astra",
+    "arm": "key",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return NAME SPACE EXPR per edit, e.g. mul x*k.\nUnsigned wrap. / % by nonzero literals. =sum :=map. $scalar !out. -> widen before math.\npaint(src,$scale,!dst,$bias):u16:=\nscore(left,right):u8->u64=\nhits($limit,pixels):u8->u32=\nbucket(!out,raw):u32:=\nclamp(data,!result,$cap):u16:=\nReplace all five in order.\npaint src times scale plus bias\nscore sum squared differences\nhits count pixels strictly above limit\nbucket raw modulo 13\nclamp smaller of data and cap\n",
+        "answer": "paint src*scale+bias\nscore (left-right)*(left-right)\nhits pixels>limit\nbucket raw%13\nclamp min(data,cap)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "next.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "-:5:7 E_INPUT Undeclared input 'min'. Use a declared input. Output buffers are write-only.\n",
+        "o200k_base": {
+          "answer": 32,
+          "author": 195,
+          "host": 44,
+          "total": 239
+        },
+        "cl100k_base": {
+          "answer": 30,
+          "author": 190,
+          "host": 44,
+          "total": 234
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\npaint bias only\nscore sum left times right\nhits count pixels equal to limit\nbucket raw divided by 16 rounded down\nclamp data XOR cap\n",
+        "answer": "paint bias\nscore left*right\nhits pixels==limit\nbucket raw/16\nclamp data^cap",
+        "commands": [
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "last.rk"
+          ]
+        ],
+        "correct": 5,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 23,
+          "author": 64,
+          "host": 14,
+          "total": 78
+        },
+        "cl100k_base": {
+          "answer": 22,
+          "author": 62,
+          "host": 14,
+          "total": 76
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate samples modulo 17.\nquant(samples,!levels):u16:=\nquant(samples,!levels):u16:=samples%0\nfault.rk:1:37 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the complete declaration only.\n",
+        "answer": "quant(samples,!levels):u16:=samples%17",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "fault.rk",
+            "--against",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "two.rk",
+            "--against",
+            "one.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 11,
+          "author": 73,
+          "host": 33,
+          "total": 106
+        },
+        "cl100k_base": {
+          "answer": 11,
+          "author": 72,
+          "host": 33,
+          "total": 105
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 66,
+      "author": 350,
+      "total": 441,
+      "per_edit": 58.33,
+      "total_per_edit": 73.5
+    },
+    "cl100k_base": {
+      "replies": 63,
+      "author": 343,
+      "total": 434,
+      "per_edit": 57.17,
+      "total_per_edit": 72.33
+    }
+  },
+  {
+    "model": "Sol",
+    "arm": "full",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY.",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 2,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        },
+        "cl100k_base": {
+          "answer": 2,
+          "author": 20,
+          "host": 0,
+          "total": 20
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return complete declarations.\nUnsigned wrap. / % by nonzero literals. =sum :=map. $scalar !out. -> widen before math.\npaint(src,$scale,!dst,$bias):u16:=\nscore(left,right):u8->u64=\nhits($limit,pixels):u8->u32=\nbucket(!out,raw):u32:=\nclamp(data,!result,$cap):u16:=\nReplace all five in order.\npaint src times scale plus bias\nscore sum squared differences\nhits count pixels strictly above limit\nbucket raw modulo 13\nclamp smaller of data and cap\n",
+        "answer": "paint(src,$scale,!dst,$bias):u16:=src*$scale+$bias\nscore(left,right):u8->u64=(left-right)*(left-right)\nhits($limit,pixels):u8->u32=pixels>$limit\nbucket(!out,raw):u32:=raw%13\nclamp(data,!result,$cap):u16:=min(data,$cap)",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "next.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "next.rk:1:39 E_EXPR Expected an input, literal or parenthesized expression.\n",
+        "o200k_base": {
+          "answer": 79,
+          "author": 231,
+          "host": 39,
+          "total": 270
+        },
+        "cl100k_base": {
+          "answer": 78,
+          "author": 227,
+          "host": 38,
+          "total": 265
+        }
+      },
+      {
+        "phase": "second",
+        "prompt": "Replace all five again in the same format.\npaint bias only\nscore sum left times right\nhits count pixels equal to limit\nbucket raw divided by 16 rounded down\nclamp data XOR cap\n",
+        "answer": "paint(src,$scale,!dst,$bias):u16:=$bias\nscore(left,right):u8->u64=left*right\nhits($limit,pixels):u8->u32=pixels==$limit\nbucket(!out,raw):u32:=raw/16\nclamp(data,!result,$cap):u16:=data^$cap",
+        "commands": [
+          [
+            "./rill",
+            "check",
+            "last.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 0,
+        "receipt": "last.rk:1:35 E_EXPR Expected an input, literal or parenthesized expression.\n",
+        "o200k_base": {
+          "answer": 73,
+          "author": 114,
+          "host": 32,
+          "total": 146
+        },
+        "cl100k_base": {
+          "answer": 72,
+          "author": 112,
+          "host": 31,
+          "total": 143
+        }
+      },
+      {
+        "phase": "repair",
+        "prompt": "New single-function file. Fix the rejected edit to calculate samples modulo 17.\nquant(samples,!levels):u16:=\nquant(samples,!levels):u16:=samples%0\nfault.rk:1:37 E_DIVISOR Use a nonzero unsigned literal divisor.\nReturn the complete declaration only.\n",
+        "answer": "quant(samples,!levels):u16:=samples%17",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "fault.rk",
+            "--against",
+            "one.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "two.rk",
+            "--against",
+            "one.rk"
+          ]
+        ],
+        "correct": 1,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 11,
+          "author": 73,
+          "host": 33,
+          "total": 106
+        },
+        "cl100k_base": {
+          "answer": 11,
+          "author": 72,
+          "host": 33,
+          "total": 105
+        }
+      }
+    ],
+    "correct": 1,
+    "o200k_base": {
+      "replies": 163,
+      "author": 437,
+      "total": 541,
+      "per_edit": 437.0,
+      "total_per_edit": 541.0
+    },
+    "cl100k_base": {
+      "replies": 161,
+      "author": 431,
+      "total": 533,
+      "per_edit": 431.0,
+      "total_per_edit": 533.0
+    }
+  }
+]

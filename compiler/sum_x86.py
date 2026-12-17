@@ -6,7 +6,7 @@ REVERSE = {"==":"==","!=":"!=","<":">",">":"<","<=":">=",">=":"<="}
 
 def emit(fn):
     def unsupported():
-        raise Error("E_DIRECT","Direct byte sums support x, x>>7, constants and x compared with a literal.",
+        raise Error("E_DIRECT","Direct byte sums support x, x*x, x>>7, constants and x compared with a literal.",
                     fn.line,hint="Use --backend gcc for other expressions.")
     lane = fn.lane
     if (fn.name!="main" or fn.width!="u8" or lane.width!="u64"
@@ -16,6 +16,11 @@ def emit(fn):
             ".type rill_main, @function","rill_main:"]
     def finish():
         return "\n".join(code+["    ret",".size rill_main, .-rill_main",""])
+
+    if lane.kind=="*" and all(arg.kind=="load" for arg in lane.args):
+        # The stream ABI admits one input, so both loads refer to the same byte.
+        code.extend(_squares())
+        return finish()
 
     if lane.kind=="const":
         code.extend([f"    mov rax, {lane.value}","    imul rax, rsi"])
@@ -81,3 +86,93 @@ def emit(fn):
     if invert:
         code.extend(["    sub rsi, rax","    mov rax, rsi"])
     return finish()
+
+
+def _squares():
+    # Bound one horizontal sum by 65,536 * 255**2 < 2**32. The 64-bit ABI
+    # accepts larger counts than a single driver read, so loop over blocks.
+    def vector(address,lo,hi):
+        # Split even and odd bytes into nonnegative signed words. PMADDWD
+        # forms exact pair sums of squares, each at most 130,050.
+        return f"""    movdqu xmm0, [{address}]
+    movdqa xmm1, xmm0
+    pand xmm0, xmm7
+    psrlw xmm1, 8
+    pmaddwd xmm0, xmm0
+    pmaddwd xmm1, xmm1
+    paddd xmm{lo}, xmm0
+    paddd xmm{hi}, xmm1"""
+
+    # Share one unrolled scalar epilogue for short calls and final 1..3 bytes.
+    tail=[]
+    for i in range(7):
+        tail.extend([f"    movzx ecx, byte ptr [rdi+{i}]",
+                     "    imul ecx, ecx","    add rax, rcx"])
+        if i!=6:
+            tail.extend(["    dec edx","    jz .Lsq_done"])
+
+    return f"""    xor eax, eax
+    test rsi, rsi
+    jz .Lsq_done
+    mov edx, esi
+    cmp rsi, 8
+    jb .Lsq_tiny
+    pxor xmm4, xmm4
+    pcmpeqw xmm7, xmm7
+    psrlw xmm7, 8
+.Lsq_block:
+    mov edx, 65536
+    cmp rsi, rdx
+    cmovb rdx, rsi
+    sub rsi, rdx
+    pxor xmm2, xmm2
+    pxor xmm3, xmm3
+    pxor xmm5, xmm5
+    pxor xmm6, xmm6
+    sub edx, 32
+    jb .Lsq_parts
+    .p2align 4
+.Lsq_loop:
+{vector("rdi",2,3)}
+{vector("rdi+16",5,6)}
+    add rdi, 32
+    sub edx, 32
+    jae .Lsq_loop
+.Lsq_parts:
+    add edx, 32
+    jz .Lsq_fold
+    test dl, 16
+    jz .Lsq_eight
+{vector("rdi",2,3)}
+    add rdi, 16
+.Lsq_eight:
+    test dl, 8
+    jz .Lsq_four
+    movq xmm0, [rdi]
+    punpcklbw xmm0, xmm4
+    pmaddwd xmm0, xmm0
+    paddd xmm2, xmm0
+    add rdi, 8
+.Lsq_four:
+    test dl, 4
+    jz .Lsq_fold
+    movd xmm1, [rdi]
+    punpcklbw xmm1, xmm4
+    pmaddwd xmm1, xmm1
+    paddd xmm3, xmm1
+    add rdi, 4
+.Lsq_fold:
+    paddd xmm2, xmm5
+    paddd xmm3, xmm6
+    paddd xmm2, xmm3
+    pshufd xmm3, xmm2, 0x4e
+    paddd xmm2, xmm3
+    pshufd xmm3, xmm2, 0xb1
+    paddd xmm2, xmm3
+    movd ecx, xmm2
+    add rax, rcx
+    test rsi, rsi
+    jnz .Lsq_block
+    and edx, 3
+    jz .Lsq_done
+.Lsq_tiny:""".splitlines()+tail+[".Lsq_done:"]

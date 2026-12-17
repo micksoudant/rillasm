@@ -7,20 +7,24 @@ import emit
 VERSION = "RillASM 2.0.0-dev"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
+  rill sig FILE.rk [--only NAME]      declaration prefixes
+  rill edit BASE.rk [PATCH] [-o NEW]  NAME EXPR per line, default stdin
+            [--only NAME]             one expression for the named target
   rill build FILE.rk -o EXECUTABLE
   rill run FILE.rk
   asm/build/run: --target portable|x86-64|avx2|aarch64
                  --backend auto|direct|gcc  --unroll 1|2|4|8
+  rill prepare            cache compiler modules for later processes
   rill batch              one JSON argv array per line, check or emit to file
-  Source may be - except with run and batch. Direct: SSE2 main or AVX2 u32.
+  Use file paths for run, batch and edit bases. Direct: SSE2 or AVX2.
   dot xy=x*y                         sum
   gain(src,!dst,$k):u16:=src*k       map
   :=255-x                           byte stream from stdin to stdout
   u64=x>127                         count high bytes and print decimal
 """
-COMMANDS = ("check","header","c","asm","build","run")
+COMMANDS = ("check","header","c","asm","build","run","edit","sig")
 OPTIONS = {"--target":"target","--backend":"backend","--unroll":"unroll",
-           "--against":"against","-o":"output","--output":"output"}
+           "--only":"only","--against":"against","-o":"output","--output":"output"}
 
 
 def arguments(argv):
@@ -30,7 +34,7 @@ def arguments(argv):
     if not argv or argv[0] not in COMMANDS:
         usage("Expected a command and file.")
     a = SimpleNamespace(command=argv[0],file=None,output=None,against=None,json=False,
-                        target=None,backend=None,unroll=None)
+                        target=None,backend=None,unroll=None,patch=None,only=None)
     it = iter(argv[1:])
     for flag in it:
         if flag=="--json":
@@ -42,10 +46,18 @@ def arguments(argv):
             setattr(a,OPTIONS[flag],value)
         elif flag and (flag=="-" or not flag.startswith("-")) and a.file is None:
             a.file = flag
+        elif a.command=="edit" and a.patch is None and flag and (flag=="-" or not flag.startswith("-")):
+            a.patch = flag
         else:
             usage(f"Unexpected argument {flag!r}.")
     if not a.file:
         usage("Expected a source file.")
+    if a.command=="edit":
+        if a.file=="-":
+            usage("edit requires a base file. Pass edits on stdin or in a second file.")
+        a.patch = a.patch or "-"
+    elif a.only and a.command!="sig":
+        usage("--only requires edit or sig.")
     if a.command=="run" and (a.output or a.file=="-"):
         usage("run requires a source path and uses stdin and stdout for program data.")
     if a.command=="build" and not a.output:
@@ -74,14 +86,14 @@ def protect(a):
     if not a.output:
         return
     import stat
-    for src in (a.file,a.against):
+    for src in (a.file,a.against,a.patch):
         if src and src!="-" and os.path.realpath(src)==os.path.realpath(a.output):
             raise Error("E_PATH","Refusing to overwrite an input.")
     if os.path.lexists(a.output):
         dest = os.lstat(a.output)
         if not stat.S_ISREG(dest.st_mode):
             raise Error("E_PATH","Output must be a regular file.")
-        for src in (a.file,a.against):
+        for src in (a.file,a.against,a.patch):
             if not src:
                 continue
             info = os.fstat(0) if src=="-" else os.stat(src)
@@ -92,28 +104,53 @@ def protect(a):
 def executable(a, asm, standalone, entry):
     runtime = "stream" if entry.output else "sum"
     import subprocess
-    import tempfile
-    from pathlib import Path
+    from contextlib import contextmanager
     driver = emit.cc(a.target)
     if a.command=="run" and driver!="gcc":
         raise Error("E_TARGET","Cross compilation requires build.")
-    # Link beside the destination so a failed toolchain never replaces an existing program.
-    parent = Path(a.output).absolute().parent if a.output else None
-    with tempfile.TemporaryDirectory(dir=parent) as tmp:
-        exe = Path(tmp).absolute()/"program"
+
+    @contextmanager
+    def workspace():
+        if not a.output:
+            import tempfile
+            with tempfile.TemporaryDirectory() as tmp:
+                yield os.path.join(os.getcwd(),tmp)
+            return
+        # A build always stages beside the destination for atomic replacement.
+        # Preserve symlink/.. path semantics and never reuse an existing name.
+        parent = os.path.dirname(os.path.join(os.getcwd(),a.output))
+        tmp = os.path.join(parent,".rill-"+os.urandom(16).hex())
+        os.mkdir(tmp,0o700)
+        try:
+            yield tmp
+        finally:
+            for name in ("program.o","program"):
+                try:
+                    os.unlink(os.path.join(tmp,name))
+                except FileNotFoundError:
+                    pass
+            try:
+                os.rmdir(tmp)
+            except OSError:
+                # Some toolchains leave additional files after a failed link.
+                import shutil
+                shutil.rmtree(tmp)
+
+    with workspace() as tmp:
+        exe = os.path.join(tmp,"program")
         def tool(cmd, text=None):
             p = subprocess.run(cmd,input=text,text=True,capture_output=True)
             if p.returncode:
                 raise Error("E_LINK",p.stderr.strip())
         if standalone and driver=="gcc" and sys.platform=="linux":
-            obj = str(exe)+".o"
-            runtime = Path(__file__).with_name(runtime+".s")
-            tool(["as","--64","-o",obj,"-"],asm+runtime.read_text())
+            obj = exe+".o"
+            with open(os.path.join(os.path.dirname(__file__),runtime+".s"),encoding="utf-8") as file:
+                tool(["as","--64","-o",obj,"-"],asm+file.read())
             tool(["ld","-static","-pie","--no-dynamic-linker","-z","noexecstack",
-                  "-z","noseparate-code","-s",obj,"-o",str(exe)])
+                  "-z","noseparate-code","-s",obj,"-o",exe])
         else:
-            runtime = Path(__file__).with_name(runtime+".c")
-            tool([driver,"-O1","-std=c11",str(runtime),"-x","assembler","-","-o",str(exe)],asm)
+            runtime = os.path.join(os.path.dirname(__file__),runtime+".c")
+            tool([driver,"-O1","-std=c11",runtime,"-x","assembler","-","-o",exe],asm)
         if a.output:
             os.replace(exe,a.output)
             return 0
@@ -124,7 +161,7 @@ def executable(a, asm, standalone, entry):
 def source(path):
     if path=="-":
         return sys.stdin.buffer.read().decode("utf-8")
-    with open(path,encoding="utf-8") as file:
+    with open(path,encoding="utf-8",newline="") as file:
         return file.read()
 
 
@@ -148,8 +185,8 @@ def batch():
 def main(argv,job=False):
     if not job and argv==["batch"]:
         return batch()
-    if job and (not argv or argv[0] not in ("check","build","asm","header","c")):
-        return dict(ok=False,error=dict(code="E_USAGE",message="Expected check, build, asm, header or c."))
+    if job and (not argv or argv[0] not in COMMANDS or argv[0]=="run"):
+        return dict(ok=False,error=dict(code="E_USAGE",message="Expected a check or file emission command."))
     if not argv or argv in (["--help"],["-h"]):
         sys.stdout.write(HELP)
         return 0
@@ -160,16 +197,25 @@ def main(argv,job=False):
     try:
         a = arguments(argv)
         path = a.file
-        if job and (a.file=="-" or (a.command!="check" and not a.output)):
+        if job and (a.file=="-" or a.patch=="-" or (a.command!="check" and not a.output)):
             raise Error("E_USAGE","Batch requires paths for source and emitted files.")
         protect(a)
-        funcs = parse(source(path))
+        text = source(path)
+        funcs = parse(text)
         if a.against:
             path = a.against
             baseline = parse(source(path))
             path = a.file
             check_interface(funcs,baseline)
-        if a.command=="check":
+        if a.command=="edit":
+            import edits
+            path = a.patch
+            out,changed = edits.apply(text,funcs,source(path),a.only)
+            check_interface(changed,funcs)
+        elif a.command=="sig":
+            import edits
+            out = edits.signatures(text,funcs,a.only)
+        elif a.command=="check":
             out = "ok\n"
             if a.json:
                 import json
@@ -191,8 +237,11 @@ def main(argv,job=False):
                 status = executable(a,out,standalone,entry)
                 return dict(ok=True) if job else status
         if a.output:
-            with open(a.output,"w",encoding="utf-8") as file:
-                file.write(out)
+            if a.command=="edit":
+                edits.write(a.output,out)
+            else:
+                with open(a.output,"w",encoding="utf-8") as file:
+                    file.write(out)
         elif job:
             return json.loads(out) if a.json else dict(ok=True)
         else:

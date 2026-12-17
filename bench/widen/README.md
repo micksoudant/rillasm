@@ -10,7 +10,7 @@ Run [count.rk](../../demos/count.rk) on a binary stream. Count every byte in 128
 
 ## Protocol
 
-[measure.py](measure.py) uses the current checkout and records source hashes. It imports the toolchain flags and tokenizer helper from [the earlier comparison](../peers/compare.py). The archived revision used in that study predates widening and is excluded here. Use Linux x86-64, Python 3.10+, GNU binutils, GCC, rustc, Go, Node with js-tiktoken 1.0.21 and executable temporary storage. Pin to an available CPU and run each timing command separately. The driver always builds the checkout. For seeds 5501 and 5502 use [369e646](https://github.com/micksoudant/rillasm/commit/369e6467e8e686cbbe11260b775117c7ca5ac2e0). For seed 5503 and verification use the ADR-0056 revision with Git history.
+[measure.py](measure.py) uses the current checkout and records source hashes. It imports the toolchain flags and tokenizer helper from [the earlier comparison](../peers/compare.py). The archived revision used in that study predates widening and is excluded here. Use Linux x86-64, Python 3.10+, GNU binutils, GCC, rustc, Go, Node with js-tiktoken 1.0.21 and executable temporary storage. Pin to an available CPU and run each timing command separately. The driver always builds the checkout. For seeds 5501 and 5502 use [369e646](https://github.com/micksoudant/rillasm/commit/369e6467e8e686cbbe11260b775117c7ca5ac2e0). For seed 5503 use ecdd144. Verification reads the three archived compiler snapshots from Git history.
 
 ```sh
 taskset -c 6 python3 -B bench/widen/measure.py 5501

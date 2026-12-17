@@ -293,3 +293,79 @@ The [protocol](../bench/author/width/examples/README.md) frozen at [970db12](htt
 The [example guide](../bench/author/width/examples/skill.md) met the [ADR-0060 criteria](adr/0060-example-guide.md). It saved 37 / 37 tokens against base and 9 / 8 against short per session, entirely through instruction savings. The test varied both layout and examples. It did not measure CLI discovery, editing grouped declarations, build time or runtime.
 
 Independent verification reproduced all token totals and the behavioral results. At ecdd144 all 60 lines matched reference operations and headers, with 240 identical assembly comparisons across portable, x86-64, AVX2 and AArch64. A separate C caller checked slot 6’s eight library kernels at 12 lengths through 65,537 on all four routes, using QEMU for AArch64. Both stream programs passed four inputs including empty input and 131,073 zero bytes. Replay the saved responses with `python3 -B bench/author/width/examples/check.py`.
+
+## 2026-12-17 · ADR-0061 fixed-interface edits
+
+The [pilot](../bench/edit/README.md), [transfer](../bench/edit/transfer/README.md) and [mixed handoff](../bench/edit/mixed/README.md) each used four fresh authors, one per model and output format. GPT-6.3 Astra and GPT-6.2 Sol received the existing signatures. Full replies repeat each declaration. Keyed replies supply `NAME EXPR`, or just an expression for a single target selected with `--only`. Each transaction earns credit for all requested edits only after the whole file passes. Costs below pair o200k_base / cl100k_base. Author costs include setup, acknowledgement, prompts, examples, supplied signatures and all replies. Totals add host commands and receipts. File operations, grading, wrappers and internal reasoning are excluded.
+
+**Pilot failed.** All four first transactions used `min` before the parser supported it. Both Sol authors copied `$` into expressions. Both of their second transactions also failed. The [pilot record](../bench/edit/results.json) charges the actual prompts, including the full repair accidentally sent to the keyed Astra author. The repair fault was injected. Neither format passed the adoption criteria. Replaying these answers with new syntax would change the experiment.
+
+**Transfer.** A new brief clarified plain names and automatic widening. The compiler now accepted unsigned extrema. Both keyed authors passed 11/11. Sol also passed 11/11 with full declarations. The Astra full handoff returned an unrelated status. Its 23 / 23 tokens count in [the results](../bench/edit/transfer/results.json), with private text omitted. Only the second transaction and repair have paired responses for both models. Changing both instructions and grammar across different tasks prevents attribution to either change alone.
+
+| Paired comparison | Correct per format | Author full → keyed | Total full → keyed | Total per correct edit full → keyed |
+|---|---:|---:|---:|---:|
+| Transfer, Sol, complete session | 11 | 440 / 437 → 344 / 341 | 508 / 505 → 418 / 415 | 46.18 / 45.91 → 38.00 / 37.73 |
+| Transfer, each model, second change and repair only | 6 | 184 / 182 → 121 / 119 | 231 / 229 → 174 / 172 | 38.50 / 38.17 → 29.00 / 28.67 |
+| Mixed, Astra | 6 | 259 / 259 → 230 / 230 | 280 / 280 → 251 / 251 | 46.67 / 46.67 → 41.83 / 41.83 |
+| Mixed, Sol | 6 | 261 / 261 → 230 / 230 | 282 / 282 → 251 / 251 | 47.00 / 47.00 → 41.83 / 41.83 |
+
+The transfer repair by itself cost 109 / 108 → 96 / 95 including the diagnostic and host commands. The [mixed brief](../bench/edit/mixed/first.txt) included grouped and named headers and explicitly requested extrema. All [24 edits](../bench/edit/mixed/results.json) passed. Keyed answers cost 32 tokens against 72 for Astra and 74 for Sol on either tokenizer. Total savings were 10.36% and 10.99%. Removing setup preserves the absolute savings. These samples cover fixed signatures with a host that knows the relevant file. They leave discovery, changing interfaces and open-ended debugging unmeasured.
+
+Independent recounts matched all three records. The [grader](../bench/edit/check.py) compares headers, typed operations and assembly and runs C callers on portable, x86-64 and AVX2 output. A separate replay of the identical keyed transfer and mixed responses passed all four files through static AArch64 GCC and QEMU using the original headers and the same callers. Replay the primary study with `python3 -B bench/edit/check.py`. Retire all three packets.
+
+A reviewer proposed requesting one header at a time. On [the five-function file](../bench/edit/transfer/start.rk) the command and output for `./rill sig start.rk` cost 7 + 56 tokens. Adding `--only distance` cost 10 + 10 on both encodings. This 63 → 20 saving measures retrieval alone.
+
+## 2026-12-17 · ADR-0062 unsigned extrema
+
+The [library demo](../demos/kernels.rk) now uses `clip xk:=min(x,k)`. Relative to [8b00b07](https://github.com/micksoudant/rillasm/blob/8b00b07/demos/kernels.rk), the full file dropped from 31 to 29 tokens on both encodings. Independent comparisons produced byte-identical assembly for portable, x86-64, AVX2 and AArch64. The [extrema tests](../tests/test_extrema.py) cover wrapping, malformed operands, name reuse, nesting, byte streams and AVX2 maps and sums.
+
+A second review found redundant clamps after widening. On all four targets, `u64=min(x,255)` compiled identically to `u64=x`, `u64=min(x*x,65025)` to `u64=x*x` and `u64=max(x,255)` to `u64=255`. The tighter `min(x*x,255)` still needs the clamp. Input range and calculation width both matter. The assembly checks establish equivalence for these cases. No timing ratio is inferred.
+
+## 2026-12-17 · ADR-0063 startup and build staging
+
+[Isolated experiment](../bench/startup2/README.md) on 8b00b07, Ryzen 9 7940HS Linux x86-64 CPU 10, Python 3.14.10, GNU ld 2.47. [Samples](../bench/startup2/result.json) are fresh processes on a warm filesystem, 15 shuffled rounds after warmup. Times are median ± median absolute deviation in ms. The prepared column includes staging and launcher changes. It excludes the separate preparation step.
+
+| Operation | Baseline | Staging and launcher | Prepared |
+|---|---:|---:|---:|
+| ROT13 build | 40.08 ± 0.99 | 33.94 ± 1.06 | 26.50 ± 0.44 |
+| Eight XOR builds in one batch | 79.11 ± 2.22 | 66.54 ± 4.72 | 58.91 ± 2.69 |
+| ROT13 check | 23.03 ± 1.01 | 23.03 ± 0.51 | 17.12 ± 0.87 |
+| 32 checks in one batch | 26.12 ± 1.75 | 26.57 ± 1.69 | 19.30 ± 0.88 |
+
+`./rill prepare` took 47.77 ± 0.33 ms over nine empty-cache trials and wrote 80,693 bytes of checked bytecode. At the observed medians it took seven ROT13 builds to recover this cost against the unprepared launcher. Ordinary checks showed no clear improvement. All nine binaries matched baseline hashes and independent output checks. These timings isolate compiler changes and establish no runtime benefit.
+
+## 2026-12-17 · ADR-0064 byte energy
+
+The [five-token program](../demos/energy.rk) `u64=x*x` sums squared input bytes modulo 2⁶⁴. The [first comparison](../bench/energy/README.md) used the 8b00b07 launcher and overlaid only the SSE2 reduction. This keeps the startup optimization separate. All timing rows below use a Ryzen 9 7940HS, Linux x86-64 CPU 4, GCC 16.2.1, rustc 1.100.1 and Go 1.27.5. Times are median ± median absolute deviation.
+
+Across [two](../bench/energy/loops.json) [runs](../bench/energy/loops-repeat.json) of 27 kernel samples per size, 64 KiB calls went from 6,258.41 ± 21.52 to 1,315.36 ± 6.26 ns and from 6,241.85 ± 23.17 to 1,314.54 ± 7.95 ns. Object text fell from 645 to 446 bytes. SSE2 lost to GCC at 8 and 16 bytes in the first run and at 0 and 1 byte in the repeat. A larger loop saved about 1% at 64 KiB but cost 152 additional bytes and lost on several small inputs.
+
+[Complete programs](../bench/energy/streams.json) and [repeat](../bench/energy/streams-repeat.json) include nine timed builds and 15 executions per size after warmup. Runs below read 64 MiB + 37 bytes from a regular file and include process launch, I/O and exit. Builds and runs are in ms. Source counts cover complete files including I/O where written explicitly. RillASM supplies a driver. The counts measure source size only.
+
+| Program | Source tokens | Build | Run | Repeat run |
+|---|---:|---:|---:|---:|
+| RillASM via GCC | 5 / 5 | 81.104 ± 0.535 | 11.442 ± 0.083 | 11.455 ± 0.125 |
+| RillASM SSE2 | 5 / 5 | 33.126 ± 0.451 | 5.558 ± 0.082 | 5.531 ± 0.035 |
+| Rust | 129 / 127 | 103.953 ± 0.984 | 19.948 ± 0.143 | 20.049 ± 0.127 |
+| Rust SSE2 | 461 / 460 | 120.180 ± 0.647 | 6.012 ± 0.179 | 5.871 ± 0.136 |
+| Go | 124 / 122 | 91.037 ± 0.694 | 33.306 ± 0.367 | 33.272 ± 0.223 |
+| Go unrolled | 262 / 261 | 92.938 ± 1.344 | 24.824 ± 0.090 | 24.900 ± 0.179 |
+
+The default SSE2 program was 2.06–2.07× as fast as its predecessor, 1.06–1.08× as fast as the hand-vectorized Rust implementation and 4.47–4.50× as fast as unrolled Go on the largest input. Different drivers and linking policies contribute. Every timed program had to match the byte histogram oracle. The [guard tests](../tests/test_energy.py) cover both ends of a buffer, partial vectors and maximum-value streams beyond a 32-bit total. Verify the input digests, output totals, object sizes, token counts and timing statistics with `python3 -B bench/energy/verify.py`. Repeat on other machines before generalizing.
+
+### Opt-in AVX2 on the same program
+
+The [AVX2 experiment](../bench/energy/avx/README.md) kept the source and launcher fixed, changed the target and added a [Rust AVX2 implementation](../bench/energy/avx/avx.rs) at 476 / 475 source tokens. Use the SSE2 control from [these trials](../bench/energy/avx/result.json) and [their repeat](../bench/energy/avx/repeat.json). The 64 KiB kernel took 708.94 ± 3.11 and 731.66 ± 6.54 ns with AVX2, 1.83× as fast as SSE2 in both runs of 24 samples. AVX2 lost on 31-byte inputs. Increasing the unroll factor from four to eight saved under 1% at 64 KiB, increased text size from 498 to 699 bytes and lost at 257 bytes and 4 KiB.
+
+| Same-trial program | Build ms | Run ms, 64 MiB + 37 bytes | Repeat run ms |
+|---|---:|---:|---:|
+| RillASM SSE2 | 33.087 ± 0.438 | 5.681 ± 0.061 | 6.219 ± 0.350 |
+| RillASM AVX2 | 33.264 ± 0.500 | 5.043 ± 0.122 | 5.198 ± 0.087 |
+| RillASM via GCC AVX2 | 81.997 ± 0.989 | 10.099 ± 0.178 | 10.140 ± 0.171 |
+| Rust AVX2 | 122.771 ± 0.938 | 5.558 ± 0.177 | 5.722 ± 0.167 |
+
+The AVX2 executable was 1.13–1.20× as fast as the SSE2 executable and 1.10× as fast as the Rust AVX2 executable. Build times for the two direct targets were within the measured spread. These trials used nine builds and 15 runs per input size after warmup. There was no Go AVX2 control. A separate rerun of the five energy tests passed, including 2,592 guard-page cases for each of SSE2 and the four AVX2 unroll factors. Both archived timing checks passed. Run `python3 -B bench/energy/avx/check.py` after checking the SSE2 results.
+
+## 2026-12-17 · Final integration check
+
+All 56 unit tests passed, including AArch64 replay. The [full compiler repeat](../bench/startup2/repeat.json) matched every executable hash in the first startup study. Median ± MAD times in ms for the unprepared baseline, revised checkout and prepared checkout were 35.43 ± 0.97 → 28.90 ± 0.82 → 23.22 ± 0.39 for ROT13 builds and 18.92 ± 0.16 → 19.36 ± 0.22 → 13.97 ± 0.25 for checks. Preparation cost 41.54 ± 0.39 ms once. Run `python3 -B bench/startup2/verify.py` to recompute the statistics and compare compiler hashes. The [guide replay](../bench/author/width/examples/verify.py) still matched all 60 earlier declarations on four targets.

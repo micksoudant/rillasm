@@ -1,0 +1,326 @@
+[
+  {
+    "model": "Astra",
+    "arm": "full",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return complete declarations.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. Grouped letters u32, k scalar.\nmask xk:=\nproduct ab=\nbright($gain,p,!out):u8:=\nabove(row,$cut):u16->u64=\nrange(!dest,s,$lo,$hi):u32:=\nmain(x,!out):u8:=\nReplace all six in order.\nmask bitwise AND x with k\nproduct sum a times b\nbright p plus gain\nabove count row strictly greater than cut\nrange clamp s between lo and hi inclusive using min and max\nmain invert all eight bits by XOR\n",
+        "answer": "mask xk:=x&k\nproduct ab=a*b\nbright($gain,p,!out):u8:=p+gain\nabove(row,$cut):u16->u64=row>cut\nrange(!dest,s,$lo,$hi):u32:=min(max(s,lo),hi)\nmain(x,!out):u8:=x^255",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "next.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 6,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 72,
+          "author": 241,
+          "host": 21,
+          "total": 262
+        },
+        "cl100k_base": {
+          "answer": 72,
+          "author": 240,
+          "host": 21,
+          "total": 261
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 72,
+      "author": 259,
+      "total": 280,
+      "per_edit": 43.17,
+      "total_per_edit": 46.67
+    },
+    "cl100k_base": {
+      "replies": 72,
+      "author": 259,
+      "total": 280,
+      "per_edit": 43.17,
+      "total_per_edit": 46.67
+    }
+  },
+  {
+    "model": "Sol",
+    "arm": "key",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return NAME SPACE EXPR per edit, e.g. mul x*k.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. Grouped letters u32, k scalar.\nmask xk:=\nproduct ab=\nbright($gain,p,!out):u8:=\nabove(row,$cut):u16->u64=\nrange(!dest,s,$lo,$hi):u32:=\nmain(x,!out):u8:=\nReplace all six in order.\nmask bitwise AND x with k\nproduct sum a times b\nbright p plus gain\nabove count row strictly greater than cut\nrange clamp s between lo and hi inclusive using min and max\nmain invert all eight bits by XOR\n",
+        "answer": "mask x&k\nproduct a*b\nbright p+gain\nabove row>cut\nrange min(max(s,lo),hi)\nmain x^255",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "next.rk"
+          ]
+        ],
+        "correct": 6,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 32,
+          "author": 212,
+          "host": 21,
+          "total": 233
+        },
+        "cl100k_base": {
+          "answer": 32,
+          "author": 211,
+          "host": 21,
+          "total": 232
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 32,
+      "author": 230,
+      "total": 251,
+      "per_edit": 38.33,
+      "total_per_edit": 41.83
+    },
+    "cl100k_base": {
+      "replies": 32,
+      "author": 230,
+      "total": 251,
+      "per_edit": 38.33,
+      "total_per_edit": 41.83
+    }
+  },
+  {
+    "model": "Astra",
+    "arm": "key",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return NAME SPACE EXPR per edit, e.g. mul x*k.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. Grouped letters u32, k scalar.\nmask xk:=\nproduct ab=\nbright($gain,p,!out):u8:=\nabove(row,$cut):u16->u64=\nrange(!dest,s,$lo,$hi):u32:=\nmain(x,!out):u8:=\nReplace all six in order.\nmask bitwise AND x with k\nproduct sum a times b\nbright p plus gain\nabove count row strictly greater than cut\nrange clamp s between lo and hi inclusive using min and max\nmain invert all eight bits by XOR\n",
+        "answer": "mask x&k\nproduct a*b\nbright p+gain\nabove row>cut\nrange min(max(s,lo),hi)\nmain x^255",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "edit",
+            "start.rk",
+            "-o",
+            "next.rk"
+          ]
+        ],
+        "correct": 6,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 32,
+          "author": 212,
+          "host": 21,
+          "total": 233
+        },
+        "cl100k_base": {
+          "answer": 32,
+          "author": 211,
+          "host": 21,
+          "total": 232
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 32,
+      "author": 230,
+      "total": 251,
+      "per_edit": 38.33,
+      "total_per_edit": 41.83
+    },
+    "cl100k_base": {
+      "replies": 32,
+      "author": 230,
+      "total": 251,
+      "per_edit": 38.33,
+      "total_per_edit": 41.83
+    }
+  },
+  {
+    "model": "Sol",
+    "arm": "full",
+    "rounds": [
+      {
+        "phase": "setup",
+        "prompt": "Stand by for the user's next task. Do not use any tools. Reply READY.",
+        "answer": "READY",
+        "commands": [],
+        "receipt": "",
+        "correct": 0,
+        "o200k_base": {
+          "answer": 1,
+          "author": 18,
+          "host": 0,
+          "total": 18
+        },
+        "cl100k_base": {
+          "answer": 1,
+          "author": 19,
+          "host": 0,
+          "total": 19
+        }
+      },
+      {
+        "phase": "handoff",
+        "prompt": "The user resumed work. No tools, files or delegation. Return minimal RillASM only, no fences. Keep every signature exactly. Return complete declarations.\nUnsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. Grouped letters u32, k scalar.\nmask xk:=\nproduct ab=\nbright($gain,p,!out):u8:=\nabove(row,$cut):u16->u64=\nrange(!dest,s,$lo,$hi):u32:=\nmain(x,!out):u8:=\nReplace all six in order.\nmask bitwise AND x with k\nproduct sum a times b\nbright p plus gain\nabove count row strictly greater than cut\nrange clamp s between lo and hi inclusive using min and max\nmain invert all eight bits by XOR\n",
+        "answer": "mask xk:=x & k\nproduct ab=a * b\nbright($gain,p,!out):u8:=p + gain\nabove(row,$cut):u16->u64=row > cut\nrange(!dest,s,$lo,$hi):u32:=min(max(s, lo), hi)\nmain(x,!out):u8:=x ^ 255",
+        "commands": [
+          [
+            "./rill",
+            "sig",
+            "start.rk"
+          ],
+          [
+            "./rill",
+            "check",
+            "next.rk",
+            "--against",
+            "start.rk"
+          ]
+        ],
+        "correct": 6,
+        "receipt": "ok\n",
+        "same_ir": true,
+        "same_assembly": [
+          "portable",
+          "x86-64",
+          "avx2",
+          "aarch64"
+        ],
+        "o200k_base": {
+          "answer": 74,
+          "author": 243,
+          "host": 21,
+          "total": 264
+        },
+        "cl100k_base": {
+          "answer": 74,
+          "author": 242,
+          "host": 21,
+          "total": 263
+        }
+      }
+    ],
+    "correct": 6,
+    "o200k_base": {
+      "replies": 74,
+      "author": 261,
+      "total": 282,
+      "per_edit": 43.5,
+      "total_per_edit": 47.0
+    },
+    "cl100k_base": {
+      "replies": 74,
+      "author": 261,
+      "total": 282,
+      "per_edit": 43.5,
+      "total_per_edit": 47.0
+    }
+  }
+]

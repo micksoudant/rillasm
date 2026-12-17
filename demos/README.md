@@ -2,6 +2,14 @@
 
 Run these examples from the checkout root. Each program reads raw bytes from stdin. Filters write one output byte for every input byte. A sum prints a single decimal result.
 
+## Sum squared bytes
+
+```sh
+printf '\003\004' | ./rill run demos/energy.rk
+```
+
+[Energy](energy.rk) prints `25`. For 255 it contributes 65,025. The total wraps at 64 bits, even when the file is larger than one input buffer. Compare [SSE2, Rust and Go](../bench/energy/README.md) and [opt-in AVX2](../bench/energy/avx/README.md).
+
 ## Count bytes with the high bit set
 
 ```sh

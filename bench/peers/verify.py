@@ -53,11 +53,14 @@ def verify_all(d):
                 verify(row,21)
     for name in (*TABLES,"kernels"):
         src=Path("demos")/(name+".rk")
-        check((ROOT/src).read_bytes()==(d/src).read_bytes())
+        expected=(d/src).read_bytes()
+        if name=="kernels":
+            expected=expected.replace(b"x>k?k:x",b"min(x,k)")
+        check((ROOT/src).read_bytes()==expected)
         if name=="kernels":
             for target in ("x86-64","avx2"):
-                args=["asm",d/src,"--target",target]
-                check(sp.check_output([rill,*args])==sp.check_output([current,*args]))
+                args=["--target",target]
+                check(sp.check_output([rill,"asm",d/src,*args])==sp.check_output([current,"asm",ROOT/src,*args]))
         else:
             for driver,path in ((rill,d/"old"),(current,d/"new")):
                 sp.run([driver,"build",d/src,"-o",path],check=True)

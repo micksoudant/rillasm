@@ -23,7 +23,7 @@ For other types, use the explicit @kernel form. All parameters must have the sam
 ## Ordinary functions
 
 ```python
-def first(a: In[u8], x: u8) -> u64:
+def locate(a: In[u8], x: u8) -> u64:
     for i in range(len(a)):
         if a[i] == x:
             return i
@@ -32,7 +32,7 @@ def first(a: In[u8], x: u8) -> u64:
 def main() -> u32:
     data: Buf[u8] = zeros(16)
     data[7] = 9
-    print(first(data, 9))
+    print(locate(data, 9))
     return 0
 ```
 

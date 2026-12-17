@@ -37,3 +37,7 @@ Created three [GitHub milestones](https://github.com/micksoudant/rillasm/milesto
 ### 2026-12-17 — 0.2 integration
 
 All 23 tests passed, including source-form round trips for both applications and the kernel corpus. Validated the skill manifest, refreshed the local 0.2 installation and compared it with the repository. The installed skill compacted and built the Base64 app, then decoded the wrapped fixture to the original bytes. Mark #3 and the 0.2 milestone complete when this change reaches main. Retain the next two milestones as open work. Archive the committed source for local distribution without Git credentials, project history or machine-specific executables.
+
+### 2026-12-17 — Queue update
+
+[ADR-0009](0009-campaign.md) promotes the benchmark portfolio ahead of the language and architecture roadmap for the current campaign. The second architecture remains a separate milestone.

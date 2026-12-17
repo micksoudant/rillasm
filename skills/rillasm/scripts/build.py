@@ -64,7 +64,7 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
             for kind,op in [("div","/"),("rem","%")]:
                 code += f"static inline {typ} rill_priv_{kind}_{t}({typ} a,{typ} b) {{ if (!b || (a==INT{bits}_MIN && b== -1)) __builtin_trap(); return a {op} b; }}\n"
     body = definitions(funcs,skip)
-    vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body
+    vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body or "RV_MASK_FAST" in body
     io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
     if io:
         code += BUF + (ROOT/"runtime.h").read_text()
@@ -72,8 +72,8 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
         code += (ROOT/"display.h").read_text()
     dispatch = vector and target=="dispatch" and "main" in funcs
     native = vector and target=="native" and cpu_vbmi()
-    if dispatch or native:
-        code += "#include <immintrin.h>\n"
+    if vector and target!="portable" and platform.machine()=="x86_64":
+        code += "#include <immintrin.h>\n#define RL_SIMD\n"
     vec = (ROOT/"vectors.h").read_text() if vector else ""
     if native:
         code += "#define RL_VBMI\n"
@@ -126,7 +126,7 @@ def assemble(funcs, backend, target, unroll, choices=None):
         raise Error(None, "E_DIRECT", "This module has no kernels.")
     asm = ""
     if len(direct) != len(funcs):
-        asm = gcc([*FLAGS, *TARGET[target], "-S", *(["-masm=intel"] if target!="portable" else []), "-x", "c", "-", "-o", "-"],
+        asm = gcc([*FLAGS, *TARGET[target], *(["-ffunction-sections","-fdata-sections"] if "main" in funcs else []), "-S", *(["-masm=intel"] if target!="portable" else []), "-x", "c", "-", "-o", "-"],
                   c_source(funcs, direct, target))
     asm += "".join(direct.values())
     if target!="portable" and ".note.GNU-stack" not in asm:

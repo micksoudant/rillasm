@@ -1,0 +1,81 @@
+# Single-byte field delimiter. Positive fields, ranges, -N and N-.
+def main():
+    delim:u8=9
+    spec=""
+    skip=0
+    while True:
+        opt=option("d/delimiter= f/fields= s/only-delimited")
+        if opt=="": break
+        if opt=="d":
+            d=argument()
+            if len(d)!=1: fail("single byte delimiter required")
+            delim=d[0]
+        if opt=="s": skip=1
+        if opt=="f": spec=argument()
+    if not len(spec) or first()<argc(): fail("expected -f LIST on stdin")
+    spans=buffer(16*len(spec))
+    count=0
+    k=0
+    while k<len(spec):
+        lo=0
+        start=k
+        while k<len(spec) and spec[k]>=48 and spec[k]<=57:
+            if lo>(18446744073709551615-(u64(spec[k])-48))//10: fail("field too large")
+            lo=10*lo+u64(spec[k])-48
+            k+=1
+        if k>start and lo==0: fail("fields start at 1")
+        hi=lo
+        if k<len(spec) and spec[k]==45:
+            if not lo: lo=1
+            k+=1
+            pos=k
+            hi=0
+            while k<len(spec) and spec[k]>=48 and spec[k]<=57:
+                if hi>(18446744073709551615-(u64(spec[k])-48))//10: fail("field too large")
+                hi=10*hi+u64(spec[k])-48
+                k+=1
+            if pos==k:
+                if pos==start+1: fail("empty range")
+                hi=18446744073709551615
+        if not lo or hi<lo: fail("invalid range")
+        save64(spans,count*16,lo)
+        save64(spans,count*16+8,hi)
+        count+=1
+        if k==len(spec): break
+        if spec[k]!=44 or k+1==len(spec): fail("invalid field list")
+        k+=1
+    for data in records(131072):
+        n=len(data)
+        result=buffer(n+1)
+        i=0
+        o=0
+        while i<n:
+            end=find(data,i,n,10)
+            p=find(data,i,end,delim)
+            if p==end and skip:
+                i=end+1
+                continue
+            fieldno=1
+            used=0
+            while True:
+                selected=fieldno==1 and p==end
+                for z in range(count):
+                    if fieldno>=load64(spans,z*16) and fieldno<=load64(spans,z*16+8):
+                        selected=1
+                        break
+                if selected:
+                    if used:
+                        result[o]=delim
+                        o+=1
+                    copy(result,o,data,i,p-i)
+                    o+=p-i
+                    used=1
+                if p==end: break
+                fieldno+=1
+                i=p+1
+                p=find(data,i,end,delim)
+            result[o]=10
+            o+=1
+            i=end+1
+        write(result,o)
+    return 0

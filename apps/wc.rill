@@ -1,0 +1,43 @@
+# LC_ALL=C wc -lwc, stdin or one named file.
+def main():
+    if argc()>2: fail("expected one file")
+    if argc()==2: source(arg(1))
+    size=filesize()
+    width=7
+    if size != 18446744073709551615:
+        width=1
+        while size>=10:
+            size=size//10
+            width+=1
+    data=buffer(131072)
+    lines=0
+    words=0
+    total=0
+    space=1
+    while True:
+        n=read(data)
+        if not n: break
+        total+=n
+        i=0
+        while fastmask() and i+64<=n:
+            x=get(data,i)
+            lf=match(x,10)
+            ws=match(x,32)|match(x,160)|between(x,9,13)
+            lines+=pop(lf)
+            words+=pop(~ws&((ws<<1)|space))
+            space=ws>>63
+            i+=64
+        for j in range(i,n):
+            c=data[j]
+            lines+=c==10
+            blank=c==32 or c==160 or c>=9 and c<=13
+            words+=space & (1-blank)
+            space=blank
+    digits(lines,width)
+    say(" ")
+    digits(words,width)
+    say(" ")
+    digits(total,width)
+    if argc()==2: emit(" ",arg(1))
+    say("\n")
+    return 0

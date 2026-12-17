@@ -1,4 +1,4 @@
-"""RillASM 0.1. The Python parser supplies syntax only. Never execute source."""
+"""RillASM 0.3. The Python parser supplies syntax only. Never execute source."""
 import ast as A
 import difflib
 import re
@@ -14,6 +14,9 @@ EXTRA = {"text":"const char *", "buf":"rl_buf", "v64":"rv_type"}
 CTYPE.update(EXTRA)
 RESERVED = set(prim.RESULT) | set(CTYPE) | {"sum", "store", "kernel", "In", "Out", "Buf", "zeros",
                           "range", "len", "print", "read_byte"}
+# New library functions remain shadowable so that 0.2 source keeps compiling.
+RESERVED -= {"slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
+             "find","filesize","mulmod","ctz","load16","load32","load64","save16","save32","save64"}
 OPS = {A.Add: "+", A.Sub: "-", A.Mult: "*", A.BitXor: "^", A.BitOr: "|",
        A.BitAnd: "&", A.Mod: "%", A.FloorDiv: "/", A.Div: "/",
        A.LShift: "<<", A.RShift: ">>"}
@@ -157,6 +160,9 @@ def signature(f):
         if arg.annotation is None and (reduce or store) and arg.arg not in args:
             args[ident(arg, arg.arg)] = "Out:u32" if arg.arg == dest else "In:u32"
             continue
+        if arg.annotation is None and arg.arg not in args and not f.decorator_list:
+            args[ident(arg,arg.arg)]="u64"
+            continue
         if arg.arg in args or arg.annotation is None:
             raise Error(arg, "E_PARAM", "Every parameter needs a unique name and a type.")
         args[ident(arg, arg.arg)] = annotation(arg.annotation, ("In", "Out"))
@@ -260,7 +266,7 @@ class Lower:
             return "u8" if t in ("buf","text") else elem(t)
         if isinstance(x, A.Call):
             key = name(x.func)
-            if key in prim.RESULT:
+            if key in prim.RESULT and key not in self.funcs:
                 return prim.RESULT[key]
             if key in TYPES:
                 return key
@@ -290,7 +296,7 @@ class Lower:
 
     def invoke(self, x):
         key = name(x.func)
-        if key in prim.RESULT:
+        if key in prim.RESULT and key not in self.funcs:
             try:
                 return prim.emit(self,x,key),prim.RESULT[key]
             except ValueError as e:
@@ -387,21 +393,24 @@ class Lower:
             return "(" + sep.join(self.condition(v) for v in x.values) + ")"
         if isinstance(x, A.Compare) and len(x.ops) == 1 and type(x.ops[0]) in CMP:
             a, b = x.left, x.comparators[0]
-            t = self.natural(a) or self.natural(b) or "u64"
+            ta,tb = self.natural(a),self.natural(b)
+            t = (tb if isinstance(a,A.Constant) and tb else ta) or tb or "u64"
             if t in ("v64","buf") or ":" in t:
                 raise Error(x,"E_TEST","Use scalar or text comparisons.")
             if t == "text":
                 return f"(strcmp({self.expr(a,t)}, {self.expr(b,t)}) {CMP[type(x.ops[0])]} 0)"
             return f"({self.expr(a,t)} {CMP[type(x.ops[0])]} {self.expr(b,t)})"
+        if isinstance(x,A.Constant) and type(x.value) is int:
+            return f"({self.expr(x)} != 0)"
         if self.natural(x) in INT:
             return f"({self.expr(x)} != 0)"
         raise Error(x, "E_TEST", "Use an integer condition or comparison.")
 
-    def block(self, body, index=None):
+    def block(self, body, index=None, index_type="u64"):
         old = self.env.copy(), self.sizes.copy(), self.indices.copy()
         self.depth += 1
         if index:
-            self.declare(index, "u64")
+            self.declare(index, index_type)
             self.indices.add(index.id)
         returns = False
         for s in body:
@@ -437,7 +446,9 @@ class Lower:
             return True
         if isinstance(s, A.AnnAssign) and s.simple and s.value:
             t, x = annotation(s.annotation, ("Buf",)), s.value
-            if t=="buf" and call(x,"buffer",1):
+            if t=="buf" and call(x,"slurp",0) and "slurp" not in self.funcs:
+                self.put(f"rl_buf {self.declare(s.target,t)} __attribute__((cleanup(rl_drop))) = rl_slurp();")
+            elif t=="buf" and call(x,"buffer",1):
                 size = self.expr(x.args[0],"u64")
                 var = self.declare(s.target,t)
                 self.put(f"rl_buf {var} __attribute__((cleanup(rl_drop))) = rl_buffer({size});")
@@ -484,6 +495,38 @@ class Lower:
             self.block(s.body)
             self.loops -= 1
             self.put("}")
+        elif isinstance(s,A.For) and not s.orelse and call(s.iter,"records",1):
+            k=ident(s.target,name(s.target))
+            length=self.expr(s.iter.args[0],"u64")
+            self.put(f"{{ rl_records rec_{k} __attribute__((cleanup(rl_records_drop)))=rl_records_new({length});")
+            self.put(f"for (;;) {{ rl_buf v_{k}=rl_records_next(&rec_{k}); if (!v_{k}.n) break;")
+            self.loops+=1
+            self.block(s.body,s.target,"buf")
+            self.loops-=1
+            self.put("}}")
+        elif isinstance(s,A.For) and not s.orelse and isinstance(s.iter,A.Name) and self.lookup(s.iter) in ("buf","text"):
+            key=ident(s.target,name(s.target))
+            v="v_"+s.iter.id
+            data,length=(v+".p",v+".n") if self.lookup(s.iter)=="buf" else (v,f"strlen({v})")
+            if self.lookup(s.iter)=="text":
+                self.put(f"{{ const char *seq_{key}={v};")
+                data,length=f"seq_{key}",f"strlen(seq_{key})"
+            self.put(f"for (uint64_t it_{key}=0, lim_{key}={length}; it_{key}<lim_{key}; ++it_{key}) {{")
+            self.put(f"    uint8_t v_{key}=(uint8_t){data}[it_{key}];")
+            self.loops+=1
+            self.block(s.body,s.target,"u8")
+            self.loops-=1
+            self.put("}}" if self.lookup(s.iter)=="text" else "}")
+        elif isinstance(s,A.For) and not s.orelse and (call(s.iter,"range",2) or call(s.iter,"range",3)):
+            start,end,*steps=s.iter.args
+            a,b=self.expr(start,"u64"),self.expr(end,"u64")
+            step=self.expr(steps[0],"u64") if steps else "1ULL"
+            i="v_"+ident(s.target,name(s.target))
+            self.put(f"for (uint64_t {i}={a}, end_{i}={b}, inc_{i}=rill_priv_nz_u64({step}); {i}<end_{i}; {i}=(end_{i}-{i}<=inc_{i}?end_{i}:{i}+inc_{i})) {{")
+            self.loops+=1
+            self.block(s.body,s.target)
+            self.loops-=1
+            self.put("}")
         elif isinstance(s, A.For) and not s.orelse and call(s.iter, "range", 1):
             bound = self.expr(s.iter.args[0], "u64")
             i = "v_" + ident(s.target, name(s.target))
@@ -495,7 +538,7 @@ class Lower:
         elif isinstance(s, A.Expr) and isinstance(s.value, A.Call):
             x = s.value
             if (self.fn.ret != "void" and self.fn.node.name != "main"
-                    and name(x.func) not in ("put","copy","fail","write","say")):
+                    and name(x.func) not in ("put","copy","fail","write","say","save16","save32","save64","repeat","fill32")):
                 raise Error(x, "E_EFFECT", "Only main and void functions can perform output.")
             if call(x, "print", 1):
                 arg = x.args[0]
@@ -506,7 +549,7 @@ class Lower:
                     fmt, cast = "%lld","long long"
                 if kind in EXTRA:
                     raise Error(arg,"E_PRINT","Use say for text or print for numbers.")
-                self.put(f'printf("{fmt}\\n", ({cast})({self.expr(arg)})); fflush(stdout);')
+                self.put(f'if (printf("{fmt}\\n", ({cast})({self.expr(arg)})) < 0 || fflush(stdout)) rl_ioerr("write");')
             else:
                 code, ret = self.invoke(x)
                 if ret != "void":

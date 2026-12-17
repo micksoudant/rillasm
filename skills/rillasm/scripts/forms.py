@@ -19,6 +19,9 @@ def expand(source, funcs):
                 node.decorator_list=[A.Name("kernel",A.Load())]
             for a in node.args.args:
                 if not a.annotation:
+                    if self.fn.args[a.arg]=="u64":
+                        a.annotation=A.Name("u64",A.Load())
+                        continue
                     kind,scalar=self.fn.args[a.arg].split(":")
                     a.annotation=A.Subscript(A.Name(kind,A.Load()),A.Name(scalar,A.Load()),A.Load())
             return self.generic_visit(node)
@@ -80,8 +83,12 @@ def compact(source, funcs):
             for arg in f.args.args:
                 if ":" in sig.args[arg.arg]:
                     arg.annotation=None
-        elif sig.ret=="void" or f.name=="main":
-            f.returns=None
+        elif not sig.kernel:
+            if sig.ret=="void" or f.name=="main":
+                f.returns=None
+            for arg in f.args.args:
+                if sig.args[arg.arg]=="u64":
+                    arg.annotation=None
     class Short(A.NodeTransformer):
         def visit_Assign(self,node):
             val=node.value

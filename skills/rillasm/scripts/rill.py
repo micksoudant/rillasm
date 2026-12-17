@@ -76,7 +76,7 @@ def main():
                     if a.file != "-" and Path(exe).resolve() == Path(a.file).resolve():
                         raise Error(None, "E_PATH", "Output would overwrite source.")
                     libs = ["-lSDL3"] if "SDL_" in asm else []
-                    build.gcc(["-x", "assembler", "-", "-o", exe, *libs], asm)
+                    build.gcc(["-x", "assembler", "-", "-o", exe, "-Wl,--gc-sections", *libs], asm)
                     if cmd == "run":
                         rc = subprocess.run([exe,*a.args]).returncode
                         return rc if rc >= 0 else 128 - rc

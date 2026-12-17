@@ -39,6 +39,8 @@ static inline uint64_t rl_number(const char *s) {
     if (end == s || *end) rl_die("invalid number");
     return errno == ERANGE ? UINT64_MAX : (uint64_t)v;
 }
+static inline uint64_t rl_first(void) {return (uint64_t)optind;}
+static inline const char *rl_argument(void) {return optarg ? optarg : "";}
 static inline const char *rl_option(const char *spec, const struct option *opts, const char *const *names) {
     int r = getopt_long(rl_argc, rl_argv, spec, opts, NULL);
     if (r == -1) return "";
@@ -95,5 +97,126 @@ static inline void rl_fill32(rl_buf b, uint64_t index, uint64_t n, uint32_t colo
         p[4*i]=(uint8_t)color; p[4*i+1]=(uint8_t)(color>>8);
         p[4*i+2]=(uint8_t)(color>>16); p[4*i+3]=(uint8_t)(color>>24);
 #endif
+    }
+}
+
+/* Owning input, bounded searches and scalar operations shared by applications. */
+#include <sys/stat.h>
+static inline uint64_t rl_filesize(void) {
+    struct stat s;
+    if (fstat(rl_fd,&s)<0) rl_ioerr(rl_path);
+    return S_ISREG(s.st_mode) && s.st_size>=0 ? (uint64_t)s.st_size : UINT64_MAX;
+}
+static inline rl_buf rl_slurp(void) {
+    uint64_t size=rl_filesize();
+    uint64_t cap=size<PTRDIFF_MAX && size>65536 ? size+1 : 65536;
+    rl_buf b=rl_buffer(cap);
+    uint64_t n=0;
+    for (;;) {
+        if (n==b.n) {
+            if (n>PTRDIFF_MAX/2) rl_die("input too large");
+            uint8_t *p=realloc(b.p,n*2);
+            if (!p) rl_ioerr("read");
+            b=(rl_buf){p,n*2};
+        }
+        uint64_t got=rl_read(b,n,b.n-n);
+        if (!got) break;
+        n+=got;
+    }
+    b.n=n;
+    return b;
+}
+static inline uint64_t rl_find(rl_buf b,uint64_t i,uint64_t end,uint8_t v) {
+    if (end<i) __builtin_trap();
+    uint8_t *p=memchr(rl_at(b,i,end-i),v,end-i);
+    return p ? (uint64_t)(p-b.p) : end;
+}
+static inline uint64_t rl_same(rl_buf b,uint64_t i,const char *s) {
+    size_t n=strlen(s);
+    return i<=b.n && n<=b.n-i && !memcmp(b.p+i,s,n);
+}
+static inline int64_t rl_compare(rl_buf a,rl_buf b) {
+    int r=memcmp(a.p,b.p,a.n<b.n?a.n:b.n);
+    return r ? r : (a.n>b.n)-(a.n<b.n);
+}
+static inline uint64_t rl_ctz(uint64_t a) { return a ? __builtin_ctzll(a) : 64; }
+static inline uint64_t rl_mulmod(uint64_t a,uint64_t b,uint64_t m) {
+    if (!m) __builtin_trap();
+#ifdef __SIZEOF_INT128__
+    return (uint64_t)(((__uint128_t)a*b)%m);
+#else
+    uint64_t v=0;
+    a%=m;
+    for (;b;b>>=1) {
+        if (b&1) v=v>=m-a ? v-(m-a) : v+a;
+        a=a>=m-a ? a-(m-a) : a+a;
+    }
+    return v;
+#endif
+}
+static inline uint64_t rl_readall(rl_buf b) {return rl_read(b,0,b.n);}
+static inline void rl_writeall(rl_buf b) {rl_send(b.p,b.n);}
+static inline void rl_digits(uint64_t n,uint64_t width) {
+    char text[64];
+    if (width>64) __builtin_trap();
+    unsigned i=sizeof text;
+    do {text[--i]='0'+n%10; n/=10;} while (n);
+    while (sizeof text-i<width) text[--i]=' ';
+    rl_send(text+i,sizeof text-i);
+}
+static inline void rl_signed(int64_t n) {
+    if (n<0) rl_say("-");
+    rl_digits(n<0?0-(uint64_t)n:(uint64_t)n,0);
+}
+static inline void rl_repeat(rl_buf b,uint64_t pos,uint64_t distance,uint64_t count) {
+    if (!distance || distance>pos) __builtin_trap();
+    uint8_t *dst=rl_at(b,pos,count);
+    if (distance==1) {memset(dst,dst[-1],count);return;}
+    uint8_t *base=dst-distance;
+    while(count) {
+        uint64_t step=count<distance?count:distance;
+        memcpy(dst,base,step);
+        dst+=step; count-=step; distance+=step;
+    }
+}
+#define RL_PACK(W,T) \
+static inline T rl_load##W(rl_buf b,uint64_t i) { \
+    uint8_t *p=rl_at(b,i,sizeof(T)); T v=0; \
+    for (unsigned j=0;j<sizeof(T);j++) v|=(T)p[j]<<(j*8); \
+    return v; } \
+static inline void rl_save##W(rl_buf b,uint64_t i,T v) { \
+    uint8_t *p=rl_at(b,i,sizeof(T)); \
+    for (unsigned j=0;j<sizeof(T);j++) p[j]=(uint8_t)(v>>(j*8)); }
+RL_PACK(16,uint16_t)
+RL_PACK(32,uint32_t)
+RL_PACK(64,uint64_t)
+#undef RL_PACK
+
+typedef struct { rl_buf storage; uint64_t used, emitted; } rl_records;
+static inline rl_records rl_records_new(uint64_t n) {
+    if (!n) rl_die("zero record block");
+    return (rl_records){rl_buffer(n),0,0};
+}
+static inline void rl_records_drop(rl_records *r) {rl_drop(&r->storage);}
+static inline rl_buf rl_records_next(rl_records *r) {
+    rl_buf *s=&r->storage;
+    r->used-=r->emitted;
+    if (r->used) memmove(s->p,s->p+r->emitted,r->used);
+    for (;;) {
+        if (r->used==s->n) {
+            if (s->n>PTRDIFF_MAX/2) rl_die("record too large");
+            uint8_t *p=realloc(s->p,s->n*2);
+            if (!p) rl_ioerr("record buffer");
+            s->p=p; s->n*=2;
+        }
+        uint64_t n=rl_read(*s,r->used,s->n-r->used);
+        r->used+=n;
+        uint64_t i=r->used;
+        if (n) {
+            while (i>r->used-n && s->p[i-1]!='\n') --i;
+            if (i==r->used-n) continue;
+        }
+        r->emitted=i;
+        return (rl_buf){s->p,i};
     }
 }

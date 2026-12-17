@@ -1,6 +1,12 @@
 /* v64 = 64 unsigned bytes, byte 0 first in memory, little-endian sublanes.
    Included once per target. No application-specific alphabets or transforms. */
 #undef RV_FAST
+#undef RV_MASK_FAST
+#if defined(RL_SIMD) || defined(RL_VBMI)
+#define RV_MASK_FAST 1ULL
+#else
+#define RV_MASK_FAST 0ULL
+#endif
 #ifdef RL_VBMI
 #define RV_FAST 1ULL
 typedef __m512i rv_type;
@@ -21,6 +27,10 @@ static inline rv_type rv_pair8(rv_type a, rv_type b) {return _mm512_maddubs_epi1
 static inline rv_type rv_pair16(rv_type a, rv_type b) {return _mm512_madd_epi16(a,b);}
 static inline uint64_t rv_mask(rv_type a) {return _mm512_movepi8_mask(a);}
 static inline uint64_t rv_match(rv_type a, uint8_t x) {return _mm512_cmpeq_epi8_mask(a,_mm512_set1_epi8(x));}
+static inline uint64_t rv_between(rv_type a,uint8_t lo,uint8_t hi) {
+    if (hi<lo) return 0;
+    return _mm512_cmple_epu8_mask(_mm512_sub_epi8(a,_mm512_set1_epi8(lo)),_mm512_set1_epi8(hi-lo));
+}
 static inline rv_type rv_splat(uint8_t x) {return _mm512_set1_epi8(x);}
 static inline rv_type rv_add(rv_type a, rv_type b) {return _mm512_add_epi8(a,b);}
 static inline rv_type rv_sub(rv_type a, rv_type b) {return _mm512_sub_epi8(a,b);}
@@ -77,16 +87,40 @@ static inline rv_type rv_pair16(rv_type a, rv_type b) {
     }
     return x;
 }
-static inline uint64_t rv_mask(rv_type a) {
+/* Build a 64-bit bitset from two YMM or four XMM registers. */
+static inline uint64_t rv_test(rv_type a,uint8_t lo,uint8_t hi,int mode) {
     uint64_t m=0;
-    for(int i=0;i<64;i++) m|=(uint64_t)(a.v[i]>>7)<<i;
+#if defined(RL_SIMD) && defined(__AVX2__)
+    for(int i=0;i<64;i+=32) {
+        __m256i v; memcpy(&v,a.v+i,sizeof(v));
+        if (mode==1) v=_mm256_cmpeq_epi8(v,_mm256_set1_epi8(lo));
+        if (mode==2) {
+            v=_mm256_sub_epi8(v,_mm256_set1_epi8(lo));
+            v=_mm256_cmpeq_epi8(_mm256_subs_epu8(v,_mm256_set1_epi8(hi-lo)),_mm256_setzero_si256());
+        }
+        m|=(uint64_t)(uint32_t)_mm256_movemask_epi8(v)<<i;
+    }
+#elif defined(RL_SIMD)
+    for(int i=0;i<64;i+=16) {
+        __m128i v; memcpy(&v,a.v+i,sizeof(v));
+        if (mode==1) v=_mm_cmpeq_epi8(v,_mm_set1_epi8(lo));
+        if (mode==2) {
+            v=_mm_sub_epi8(v,_mm_set1_epi8(lo));
+            v=_mm_cmpeq_epi8(_mm_subs_epu8(v,_mm_set1_epi8(hi-lo)),_mm_setzero_si128());
+        }
+        m|=(uint64_t)_mm_movemask_epi8(v)<<i;
+    }
+#else
+    for(int i=0;i<64;i++) {
+        unsigned v=a.v[i];
+        m|=(uint64_t)(mode==0?v>>7:mode==1?v==lo:(lo<=v && v<=hi))<<i;
+    }
+#endif
     return m;
 }
-static inline uint64_t rv_match(rv_type a, uint8_t x) {
-    uint64_t m=0;
-    for(int i=0;i<64;i++) m|=(uint64_t)(a.v[i]==x)<<i;
-    return m;
-}
+static inline uint64_t rv_mask(rv_type a) {return rv_test(a,0,0,0);}
+static inline uint64_t rv_match(rv_type a,uint8_t x) {return rv_test(a,x,x,1);}
+static inline uint64_t rv_between(rv_type a,uint8_t lo,uint8_t hi) {return hi<lo?0:rv_test(a,lo,hi,2);}
 static inline rv_type rv_splat(uint8_t x) {rv_type a; memset(a.v,x,64); return a;}
 #define RV_BIN(NAME,OP) static inline rv_type NAME(rv_type a,rv_type b) { \
     for(int i=0;i<64;i++) a.v[i]=(uint8_t)(a.v[i] OP b.v[i]); return a; }

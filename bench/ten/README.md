@@ -39,3 +39,18 @@ taskset -c 6 python3 -B bench/ten/timing.py --answers "$scratch/answers.json"
 ```
 
 The timing script uses warm dependencies, one warm-up, three shuffled builds per correct final solution in fresh directories, seven shuffled fresh process runs after warm-up, regular files and a separate peak RSS probe. It includes expansion, staging and linking. Go can reuse cached packages. For every task report the median across authors of individual medians. Ratios divide peer time by RillASM time. Separate failure counts accompany conditional timings. Benchmark on native hardware only.
+
+## Results and replay
+
+See [measurements and limitations](../../docs/LEDGER.md), [drafts](answers.json), [token scores](metrics.json), [timings](timing.json) and [the historical rerun](repeat.json). The experiment used 88cd4d8. All authors received the same instruction to work only in the assigned directory, run ./read once, submit via a quoted heredoc, fix public failures and return only the final count. No prior conversation was passed. The task orders matched the packets. One author supplied all ten answers in one batch per context, or seven on 0.2.1. Independent review found 124 distinct texts among 171 drafts. Rust's standard streams may buffer internally. The 4096-byte limit applies to application reads. Error policies for failed streams differ and are outside the study.
+
+For exact replay keep the saved JSON files and use the compiler and trial scripts from 88cd4d8. Use the environment above. The score and arm commands also accept the saved answers as input. Rerun against the original reviewed submissions, then compare the JSON. The rerun script outside this directory pairs the same historical answer with each compiler and checks all output bytes.
+
+```sh
+python3 -B bench/ten/study.py score bench/ten/answers.json > "$scratch/host.json"
+python3 -B bench/ten/study.py arm "$scratch/host.json" > "$scratch/replay.json"
+cmp "$scratch/replay.json" bench/ten/answers.json
+python3 -B bench/ten/metrics.py --check bench/ten/metrics.json
+taskset -c 2 python3 -B bench/ten_repeat.py
+python3 -B tools/check_evidence.py
+```

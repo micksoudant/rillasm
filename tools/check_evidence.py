@@ -21,7 +21,71 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
+def verify_ten():
+    freeze=read("ten/freeze")
+    answers=read("ten/answers")
+    metrics=read("ten/metrics")
+    timing=read("ten/timing")
+    modes=("plain","ascii","han","rust","go","old")
+    expected={f"{block}{letter}":m for block in (1,2,3) for letter,m in zip("abcdef",modes)}
+    require(len(answers)==18 and {r["id"]:r["mode"] for r in answers}==expected,"trial assignments")
+    def fingerprint(s):
+        return hashlib.sha256(s.encode()).hexdigest()
+    for path,h in freeze["sources"].items():
+        if path.startswith("bench/ten/"):
+            require(digest(ROOT/path)==h,path)
+    finalists={str(i):{} for i in range(1,11)}
+    for row in answers:
+        key,m=row["id"],row["mode"]
+        require(fingerprint(row["packet"])==freeze["packets"][key],key+" packet")
+        ids=set(finalists)-({"6","9","10"} if m=="old" else set())
+        require(set(row["tasks"])==ids,key+" tasks")
+        for task,attempts in row["tasks"].items():
+            require(len(attempts)==1,(key,task,"observed first drafts"))
+            a=attempts[0]
+            require(a["compiled"] and a["public"] and a["hidden"] and a["feedback"]==f"@@{task} ok\n"
+                    and a["elapsed_ms"]>=a["ms"]>0,(key,task,"outcome"))
+            if m in modes[:3]: require(a["arm"],(key,task,"AArch64"))
+            finalists[task][m+"/"+key]=fingerprint(a["source"])
+    for m in modes:
+        stats=metrics["outcomes"][m]
+        n=21 if m=="old" else 30
+        require(stats["authors"]==3 and stats["first"]==stats["final"]==stats["submissions"]==n,m)
+        for enc in ("cl100k_base","o200k_base"):
+            v=metrics["tokens"][enc][m]
+            require(sum(v["source_final_by_task"].values())==v["source_all"]==v["source_final"]
+                    and v["proxy"]==v["packet"]+v["source_all"]+v["feedback"]
+                    and v["per_correct"]["value"]==round(v["proxy"]/n,6),(enc,m))
+    repeat=read("ten/repeat")
+    require([r["name"] for r in repeat["results"]]==list("1234578"),"historical tasks")
+    for row in repeat["results"]:
+        t=row["name"]
+        require([row["input"],row["output"]]==freeze["oracles"][t]["speed"][0],"historical fixture")
+        for key in ("1f","2f","3f"):
+            require(row["text"][key+"old"]==row["text"][key+"plain"],(key,t,"linked code"))
+            for k in (key+"old",key+"plain"):
+                require(row["source"][k]==finalists[t]["old/"+key] and len(row["samples_ms"][k])==11 and
+                        len(row["build_ms"][k])==5 and median(row["build_ms"][k])==row["median_build_ms"][k],
+                        (key,t,"paired builds"))
+    require(timing["answers_sha256"]==digest(BENCH/"ten/answers.json"),"trial timing input")
+    require([r["task"] for r in timing["results"]]==list(range(1,11)),"trial timing tasks")
+    for row in timing["results"]:
+        t=str(row["task"])
+        require(row["sources"]==finalists[t] and [row["input"],row["output"]]==freeze["oracles"][t]["speed"][0],
+                (t,"trial timing sources and fixture"))
+        for k in finalists[t]:
+            build=row["build_ms"][k]
+            require(len(build)==3 and min(build)>0 and median(build)==row["median_build_ms"][k]
+                    and len(row["samples_ms"][k])==7 and row["peak_kib"][k]>0,(t,k,"timing"))
+        for m,v in row["by_mode"].items():
+            keys=[k for k in finalists[t] if k.startswith(m+"/")]
+            require(len(keys)==v["n"]==3 and v["build_ms"]==median(row["median_build_ms"][k] for k in keys)
+                    and v["runtime_ms"]==median(row["median_ms"][k] for k in keys)
+                    and v["peak_kib"]==median(row["peak_kib"][k] for k in keys),(t,m,"summary"))
+
+
 def verify():
+    verify_ten()
     sources=read("ledger")["apps"]
     jpeg=read("jpeg/tokens")
     require(sources["gray"]["current"]["sha256"]==digest(BENCH/"jpeg/baseline.rill")==jpeg["old"]["sha256"],"gray baseline")
@@ -86,7 +150,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

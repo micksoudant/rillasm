@@ -435,3 +435,25 @@ The [billion-row run](../bench/stations/billion.json) used one 13.80 GB file and
 [Authored tokens](../bench/stations/tokens.json) grew 1,141 → 1,162 on o200k_base and 1,134 → 1,156 on cl100k_base. Compact, dense ASCII and Han versions took 1,099 / 1,096, 912 / 901 and 928 / 921 respectively, with identical assembly per target. These are source counts only.
 
 All 660 timed outputs across six stages matched the [oracle](../bench/stations/check.json). On each of native x86-64 and emulated AArch64, both updated programs together passed 456 valid cases and rejected 44 malformed inputs. The reader passed 121 cases over 13,124,306 bytes and the UTF-8 validator matched Python on 1,365,233 inputs per target.
+
+## 2026-12-17 — #24 blind development and maintenance
+
+The [frozen trial](../bench/ten/README.md) at 88cd4d8 used 18 fresh contexts, three per group. All [171 first submissions](../bench/ten/answers.json) passed three public cases, 17 hidden cases and a 2 MiB input each on x86-64. The 90 current RillASM submissions also passed under AArch64 emulation. The [reference spellings](../bench/ten/freeze.json) produced identical assembly per target. The five current groups each solved 30/30, clearing the 27/30 threshold. With no rejected drafts, this trial tells us little about recovery from compiler errors.
+
+[Token counts](../bench/ten/metrics.json) charge the packet once per author plus each draft and feedback. Source totals cover 30 solutions each. The two proxy columns give tokens per correct solution. Relative figures divide each peer by the named RillASM variant, Rust first and Go second. Values above one favor RillASM. Timing columns use geometric means of ten task ratios.
+
+| Format | o200k source | o200k proxy | cl100k proxy | o200k peer ratios | Build ratios | Runtime ratios |
+|---|---:|---:|---:|---:|---:|---:|
+| Plain | 1,589 | 219.57 | 220.43 | 0.967 / 0.908 | 0.959 / 1.084 | 1.011 / 1.794 |
+| ASCII | 1,369 | 213.03 | 212.93 | 0.997 / 0.936 | 0.959 / 1.084 | 1.005 / 1.782 |
+| Han | 1,400 | 214.67 | 215.10 | 0.989 / 0.929 | 0.959 / 1.084 | 1.013 / 1.797 |
+| Rust | 2,012 | 212.37 | 211.07 | — | — | — |
+| Go | 1,819 | 199.43 | 198.87 | — | — | — |
+
+ASCII used 32.0% fewer source tokens than Rust and 24.7% fewer than Go. Including the longer packet left it 0.3% above Rust and 6.8% above Go. The 25% proxy saving and 100× ambitions remain unmet. Whole-author resampling gave overlapping o200k ranges for ASCII (212.8–213.4) and Rust (210.7–213.5). Three contexts per group, one model family, fixed tasks and repeated code limit inference. The proxy excludes orchestration, reasoning and cache telemetry.
+
+[Native timings](../bench/ten/timing.json) used Linux, Ryzen 9 7940HS CPU 6, GCC 16.2.1, rustc 1.100.1 -O and Go 1.27.5. Each task compares the median across authors of three timed builds and seven timed runs per author after warm-up. Warm dependencies and possible Go cache reuse affect builds. Runs include startup, regular-file I/O and supplied callers. Plain built faster than Rust on tasks 4, 9 and 10 and faster than Go on eight tasks, losing 7 and 10. Plain ran faster than Rust on 3, 5, 6, 8, 9 and 10 and faster than Go on all ten. Its largest runtime advantage over both was the module transform on 6 (1.14× and 2.94×). Rust won grayscale repair on 7 (3.47 vs 3.83 ms). Median task peak RSS was 3,720 KiB for plain, 4,336 for Rust and 6,592 for Go, one separate sample per author and task. Rust used less on 10.
+
+On the seven tasks supported by 0.2.1, all 21 historical submissions passed. Current plain used 1,097 source tokens versus 1,110 previously. Its packet included three additional tasks. The historical/current geometric ratios were 0.959 for builds and 1.000 for runtime. Task 4 build time rose 5.4% and task 7 runtime rose 7.0%. Different submitted programs and one timing session prevent attributing those changes to the compiler alone.
+
+The [identical-source rerun](../bench/ten/repeat.json) matched all 21 linked .text hashes across the two compilers. Grayscale runtime changed by −0.6% and all task medians stayed within 4%. Clean builds took 3.7–5.005% longer on current, with the largest cost on task 4. Carry this measured compiler overhead forward.

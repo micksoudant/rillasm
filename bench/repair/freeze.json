@@ -1,0 +1,392 @@
+{
+  "baseline": "5909303",
+  "tools": {
+    "gcc": "16.2.1",
+    "python": "Python 3.14.10",
+    "go": "go version go1.27.5-X:nodwarf5 linux/amd64",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25) (Arch Linux rust 1:1.100.1-1)",
+    "arm": "16.2.0",
+    "qemu": "qemu-aarch64 version 11.1.4",
+    "tokens": "1.0.21"
+  },
+  "assignments": {
+    "1a": "plain",
+    "1b": "ascii",
+    "1c": "han",
+    "1d": "rust",
+    "1e": "go",
+    "2a": "plain",
+    "2b": "ascii",
+    "2c": "han",
+    "2d": "rust",
+    "2e": "go",
+    "3a": "plain",
+    "3b": "ascii",
+    "3c": "han",
+    "3d": "rust",
+    "3e": "go"
+  },
+  "budget": 8,
+  "files": {
+    "rill": "a1516f7dfa774ce1408ab2a25d4f4a4e1a40e0484f1cbb460e7bf72cab7fc76a",
+    "agent/dense.py": "aa68f765119a4fb996ab332a17d620de1237162b0185856273e3894f2b7b8d8c",
+    "bench/ten/spec.py": "9a44460cbaa12a1dcf32866d03ae868985fd92a353e3eece5e5136178c1cfd04",
+    "bench/ten/cases.py": "e9a347b64efd857963d8b44858cad7efef26f374d04ee20cb19ef328e01b304a",
+    "bench/portfolio.py": "f5e53847af1ac7fbf042656e0ff4c584dc1ded1d79e7dd9839a8e1c58ca15d85",
+    "bench/jpeg/rss.c": "4015d29a9ebcc3d1a1e70df03e1c506e902bbb0464ea4fc9fd8d4b6e141a74bd",
+    "bench/repair/instructions.txt": "72fb6c35e9c4c7b1ec79d22e4ae54f48ad99831d70b41a23cb11873c350ae48d",
+    "bench/repair/metrics.py": "c1e9bb98733d33ccf641f5a42a5d3bf925f16c2cd4d1746e8710228f8b0020af",
+    "bench/repair/study.py": "b2619909458b2615f49125ff979c69293136dbe40eb5d63c5e90dda9bc199135",
+    "bench/repair/task.py": "abe91b07369b9a93956ad17976cd2ca58712893402e655b8c483f1d5e2c5d7e8",
+    "bench/repair/timing.py": "b813fea238a6ee9e3d66f93a4a8b27fe7dc6c3d984fa3bf31b78673e898a3623",
+    "skills/rillasm/scripts/arithmetic.h": "30baf501aaf1cabd6ac7a83e2982a5008a02379e72173249397e4295008b9f6f",
+    "skills/rillasm/scripts/avx.py": "4ba2f63c056e635208e2910a3ae61ed440c3b3c561d223687c9b2c282d6cdb7a",
+    "skills/rillasm/scripts/build.py": "60db4e8dce01dd7223dd5e317f974db18fc8a184c9a1a9090631491ab4519d8a",
+    "skills/rillasm/scripts/dispatch.h": "bd6798ed807ffaca8c9e7fbc90209ba4405f53b89d9574f963a4a26e1db8d9b5",
+    "skills/rillasm/scripts/display.h": "4661619e032882fa388de29c0330caa37ec872e81437707d37fbb552bfb36cf6",
+    "skills/rillasm/scripts/forms.py": "8d0853f4051cee80893ef63d9d97d50f9e497790749a9d393d8a7dabfcf8d5e8",
+    "skills/rillasm/scripts/lanes.py": "6107b6bcfb4bac636b2fd64303951ab16e396f74a42d97be12669e3277cf51e7",
+    "skills/rillasm/scripts/language.py": "6ed0506cb8dcf99e7127f87469fbcc4bc794f0d8dc2bee209c618a723fc8ab55",
+    "skills/rillasm/scripts/layouts.py": "b086b9887f338b05214ba2a26bcdd322fff32784a79fcfe5dd2d5079f07a847f",
+    "skills/rillasm/scripts/primitives.py": "0c5193158704ef7408f60f7625c7b2b3dbd5a09621505a7f47e516be240c6d66",
+    "skills/rillasm/scripts/projects.py": "4c163d7cadc70d6900b9c5d90e8f2185373faff1a6aa9433ce6d152574629897",
+    "skills/rillasm/scripts/raster.h": "d982f2b2c875b898cecfcba8a9b754b31bf6e38447aa5c2c7c7b966b1b809d03",
+    "skills/rillasm/scripts/reuse.py": "2ba6744151699ce695f3de147dd13a8abf18d8204529af026011f93b9024212c",
+    "skills/rillasm/scripts/rill.py": "c6ea159899cbe2273d2a6807ff0bc2f63d8e14cd70b9aa35331ae001f6ff5c39",
+    "skills/rillasm/scripts/runtime.h": "6a89fecdd8135cb553d58d5ce818f26fe6773f3510bc5711d02aebeefb49ebbf",
+    "skills/rillasm/scripts/storage.py": "5d7b13d17244e42d16b6498830bd4dd606f722028a8502810c04baa50147b0a8",
+    "skills/rillasm/scripts/tune.py": "23ba98b2eec5ff9243d3b1550bec0cbb1dd25c4e1120e5c9ca82f9578b2dd511",
+    "skills/rillasm/scripts/utf8.h": "b8928b234d01c3fdab260e467b2c5c9d8142b895b3877d9fac538cf123bcb357",
+    "skills/rillasm/scripts/vectors.h": "64693aa2a5506ff2f2a83c2f3d450217c4fd7237cfb37a5cac746550828c8cd0",
+    "skills/rillasm/scripts/workspace.py": "9791e32c3fecd412ff1d57b18cb3dd93d11d8d33545a434f64a2baec85db66e1"
+  },
+  "fixtures": {
+    "1": {
+      "public": [
+        [
+          "81265c4fdc589dd2b9a31375005e08eff66108123e0283e7f8a724522fdfb739",
+          "9a665a452eb6f9562b15a9225549fe71995f8dd5ab631ee56dca9c274ce2e3c4"
+        ],
+        [
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "9a3dc14530104324cb4366162fce77456e7ba52332c69ae3f1cdcac72777a226",
+          "647c96755127c1cdd061867195ea6b136d1a8d3b7e03e8bebbb46d51aac8e4c2"
+        ]
+      ],
+      "hidden": [
+        [
+          "f862456deb60da59f296c4414959802bd956d38e1392374501aa969d330ce8c7",
+          "53e1d2bfb92cb3d4f6b5ae69cb4779da92b81edb803b41d35a97d27f593723d0"
+        ],
+        [
+          "12659cc2e632a2077a0af12cd005b46d18d41573df58dbc2f4fe82670fbc3864",
+          "4ffdd05bfb4379326824e071627dfdef01e92bb5f400ec58c23181f2ea3ab4a9"
+        ],
+        [
+          "35a787b0241763679c23bff112dabb3a59f5bba9a0342b76faaa06de7a3bd18f",
+          "9d4e473139f60db99d8827c3b821e4bc8fe1e3fe984c70b1585ef8945dae3dce"
+        ],
+        [
+          "cc04d3912b8f64a2487dd80eb4cd15a63bf6f93fe72bb8f5a49c7d1f37476763",
+          "638c7f7d1d0853e682221f9ddd5edbdfc99aa946e430c4257a26b33b5c9549ac"
+        ],
+        [
+          "a6624bdbe53d59ab2d9a26dae1515b6749d48b5dd2a99d57f484cd242efd2234",
+          "ae3103c241e60196d752eab67186bb5e8bc8837092078504f1a1fd61cf016f4b"
+        ],
+        [
+          "3e9c2e0b4964739e0b4483f0d37fe3b65151f3ef3206e01f8f29fc0fd464a434",
+          "4feae87ddc13628c9184ad628d6c805dda50ee6ec39f22edd5fdbdf1f3272ff8"
+        ],
+        [
+          "d1559c3e497cd8c20d179ee7019ccef77333988b28fa37890733c9f8c08d8c45",
+          "a3f79bb6335c4478cbfb2005a5b4a7a2bdc436fd1a5dd428ce5ac16652889a77"
+        ],
+        [
+          "ce65609cc564ce3d8cb72d46bc44cd5495afbad7bc61b5edfa0799baa5063191",
+          "ce65609cc564ce3d8cb72d46bc44cd5495afbad7bc61b5edfa0799baa5063191"
+        ],
+        [
+          "a97b64a40b193247fd6a1b0230801f1f0d59054f88b84d780191521c715b72fa",
+          "5bced87691cc070612d8aead4773793334a0fe105351bb87a6d660fe02ab32d3"
+        ],
+        [
+          "48f4ee8bac025dc536d6f199b18a9035404f1b8d2ab3674dbab498dc7eb543b8",
+          "8e9d8ad80b14369f5d53c86644c1fb2d7781bf0f7d590c17925bfdea83d8323e"
+        ],
+        [
+          "a32d3ac133c4114e021e95c9c0082e84b3c2213ef383ee0fd8c22abd8e6452a6",
+          "25dde49c613272e2619c5e9c62499618dbb999f39f89be33cdfed69390114d14"
+        ],
+        [
+          "7ec18051854882da927bf2036308ec2918f63f276e1dd8d1aed14cc046890565",
+          "a578ece6690fd17bffe2ec85daaa8f27aca6265d5517d3f18808c4ee29b48ce0"
+        ],
+        [
+          "ccb75f845079d93e3bda6c2e1cf640ab12138ded8fc6aa43e9e7d37289139c48",
+          "e7ce67fe02b4f13acf44ec5f27fa64d667d9a245b07e597e06d2f1ea961ee5a2"
+        ],
+        [
+          "6eb7b9ab73dc2da8c20f6345e2af32dc03ae08d982d4dca0f5f1b45af33bc039",
+          "ce093c63e79496baeebfeb23cc9adef2ee9c85f6f9ab6266a0a976a2bbecff12"
+        ],
+        [
+          "dc6057abae6a43e7eef98aae5ea897ef62c3a96da780e9c4ba9110b4eb8d74a3",
+          "e943054a42cc73373377afd3f19dfc739e5d9b323de8bc64d4e065d53f3ff3eb"
+        ],
+        [
+          "4469e678509e9d912fa968506da6d3de8ecbf50dc907e8c9142a10fe859d1219",
+          "a4485ed00f14a33210702e1f702b3cbd6f3d17b2f0d63af3adb4c3b17307e95e"
+        ],
+        [
+          "a958eea193a0e0efd77889c340bfbd374bf28209054e94dcb2faf1729ec87ffe",
+          "f4d6c0d56dfe93ab5258a8c459f540d1d0d9a2049eea9dd39f5b9bd0d2a6870b"
+        ],
+        [
+          "fbf6d835b3a2d30cbfc7517237f0f98a59f63a576c9aeb08871fd2cb7c79a091",
+          "7d6335445f83dd1a6ceb87706dd8442627162653a8fd97519fdad43280a92cee"
+        ],
+        [
+          "4441cfd3ef506e9dce274437002375535eb8fff79614dc396ac32339d2ae62e6",
+          "a5ba45adcbaa706703df794c5e814d1d75c1d678c2a88eb8a38a353307d5276c"
+        ],
+        [
+          "d4dccf467b4c0949f94096cf26cf3ec45d4843b48bac9016b068e766e088fab6",
+          "6db26766a355edcaf823c0a8b92051006cfaef06142b41d6c4a2263185c1a59c"
+        ],
+        [
+          "eccd4faf9e98377cb1ac7850de1c62c5954467c7464402cc8119becb6fad0272",
+          "795037935b4b125943a89b4048d6da7873d81bb5a7bf198e63f09976006712a1"
+        ],
+        [
+          "2ffb1a7c468634e56cc775b5b5dfc6ccb1c5cd1c82ce3374e8763f61d6ef7646",
+          "af42fdfbfc9a22525f65a8eab67970576f908b285a10dcabb7061deae2956005"
+        ],
+        [
+          "6e28bc4ee450055cb620a49f78d380b5ba38df44745951a080863073261da0ea",
+          "96c58486401205121e00332ef060f98accc1f281e306973b8373f232548a6f96"
+        ],
+        [
+          "b3294711fe361adedde01ef78fd99c6dfe730a15677b46d0e17743d2714a6f97",
+          "83a6e325d50613222a513c4f35c02c618b334bc5ab82b8c496f5e8c2f378d272"
+        ]
+      ],
+      "speed": [
+        [
+          "ec33578a71a92f8ead0a599df741e100c25e03fd42cb390d5b83546109996704",
+          "519d765818177aae7ae2baab8731e3511db878c279e74fa1aa96dcddb03058aa"
+        ]
+      ]
+    },
+    "2": {
+      "public": [
+        [
+          "81265c4fdc589dd2b9a31375005e08eff66108123e0283e7f8a724522fdfb739",
+          "e8d78c89c2d9fb9a8d91428094656e0c1e998cff889addca7762eb303ed2c7b0"
+        ],
+        [
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "9a3dc14530104324cb4366162fce77456e7ba52332c69ae3f1cdcac72777a226",
+          "c1f86cb0457810cdb92604e7020f448c7a0c51f043af92147b5f599a1de1be73"
+        ]
+      ],
+      "hidden": [
+        [
+          "f862456deb60da59f296c4414959802bd956d38e1392374501aa969d330ce8c7",
+          "53e1d2bfb92cb3d4f6b5ae69cb4779da92b81edb803b41d35a97d27f593723d0"
+        ],
+        [
+          "12659cc2e632a2077a0af12cd005b46d18d41573df58dbc2f4fe82670fbc3864",
+          "12659cc2e632a2077a0af12cd005b46d18d41573df58dbc2f4fe82670fbc3864"
+        ],
+        [
+          "35a787b0241763679c23bff112dabb3a59f5bba9a0342b76faaa06de7a3bd18f",
+          "6964f92c88254821f10bbd7fb5cad93a9995985d86c9b7d0573123097d61991a"
+        ],
+        [
+          "cc04d3912b8f64a2487dd80eb4cd15a63bf6f93fe72bb8f5a49c7d1f37476763",
+          "79770ae1fdabc36213d43c4d41c62aaaf040bfa86abc1ee2b0565a0c425372c5"
+        ],
+        [
+          "a6624bdbe53d59ab2d9a26dae1515b6749d48b5dd2a99d57f484cd242efd2234",
+          "c3b66672ab0c5b20763a9650a6cf622b46bc75c157d45a5a5638f7772b68019a"
+        ],
+        [
+          "3e9c2e0b4964739e0b4483f0d37fe3b65151f3ef3206e01f8f29fc0fd464a434",
+          "c979cc52a31f357c729fc8728daf6aa92f9b96f02617bd73f86d7edb89c65de9"
+        ],
+        [
+          "d1559c3e497cd8c20d179ee7019ccef77333988b28fa37890733c9f8c08d8c45",
+          "81a128d7e2fcd5d733dc933101791cb6672f5d717eaf01dec5ddc58e988a62f5"
+        ],
+        [
+          "ce65609cc564ce3d8cb72d46bc44cd5495afbad7bc61b5edfa0799baa5063191",
+          "ce65609cc564ce3d8cb72d46bc44cd5495afbad7bc61b5edfa0799baa5063191"
+        ],
+        [
+          "a97b64a40b193247fd6a1b0230801f1f0d59054f88b84d780191521c715b72fa",
+          "2ed7817e6f68662014864a6cf918fc1949fc7a4f8d5795be080c0dedb9181fbb"
+        ],
+        [
+          "48f4ee8bac025dc536d6f199b18a9035404f1b8d2ab3674dbab498dc7eb543b8",
+          "d0a623a799d4cbe32576d7baaa38df81f007a3756222d43dfabd344b06cbf0fd"
+        ],
+        [
+          "a32d3ac133c4114e021e95c9c0082e84b3c2213ef383ee0fd8c22abd8e6452a6",
+          "339d1e207022c82640afb4ca4a59ba0ffc4eddea0b3772359eebbe5fc535fa02"
+        ],
+        [
+          "7ec18051854882da927bf2036308ec2918f63f276e1dd8d1aed14cc046890565",
+          "6a01ec25993adc928d99285c20e740c1a90a270dbb024d06821a804b0ecf1f2e"
+        ],
+        [
+          "ccb75f845079d93e3bda6c2e1cf640ab12138ded8fc6aa43e9e7d37289139c48",
+          "856803afce26a6eb4ca3cfa1a94f0acaf003548715be26f695b168821ed6ade2"
+        ],
+        [
+          "6eb7b9ab73dc2da8c20f6345e2af32dc03ae08d982d4dca0f5f1b45af33bc039",
+          "ed0f0fcf95b89cd78d0d3e76ec9c7334ddee3f366be7e0c80971ef2d05687804"
+        ],
+        [
+          "dc6057abae6a43e7eef98aae5ea897ef62c3a96da780e9c4ba9110b4eb8d74a3",
+          "aeccda505658b1ea0c5d5874fd1d4aa94d22c2fc91c4775846f7a612bd8f8ec5"
+        ],
+        [
+          "4469e678509e9d912fa968506da6d3de8ecbf50dc907e8c9142a10fe859d1219",
+          "900d685e4b67bc029bdc8374c0e4713c167d8246bc27f67767a4920526d48348"
+        ],
+        [
+          "a958eea193a0e0efd77889c340bfbd374bf28209054e94dcb2faf1729ec87ffe",
+          "c5c925de2e2c65d62b4e72500fb121d36a4522a3f7bc5d57b0c30b74b5e696ed"
+        ],
+        [
+          "fbf6d835b3a2d30cbfc7517237f0f98a59f63a576c9aeb08871fd2cb7c79a091",
+          "ad496be6639d92510c446aa06bf01b8c1cec988f70127c10bfe2900de9602858"
+        ],
+        [
+          "4441cfd3ef506e9dce274437002375535eb8fff79614dc396ac32339d2ae62e6",
+          "c9dccdd79a8130f0a0d0210e43a804b5d9674cb66d2334f3feec5a3a3b352e8f"
+        ],
+        [
+          "d4dccf467b4c0949f94096cf26cf3ec45d4843b48bac9016b068e766e088fab6",
+          "75d3bb4e9cddea5ec96a7ea69e47d624cac6efd5d8633660d4548cb88f363e47"
+        ],
+        [
+          "eccd4faf9e98377cb1ac7850de1c62c5954467c7464402cc8119becb6fad0272",
+          "c81ff3f5b12ee6d9579de3df0bb36c5a4bc49c4062a5e7588af2bc240b99745e"
+        ],
+        [
+          "2ffb1a7c468634e56cc775b5b5dfc6ccb1c5cd1c82ce3374e8763f61d6ef7646",
+          "8e877fcf11530af537906a922670a4e67e1f5649b6bd6691fc9dabf3d2ae79f1"
+        ],
+        [
+          "6e28bc4ee450055cb620a49f78d380b5ba38df44745951a080863073261da0ea",
+          "554dc3a7dfa0936a6e9d49e517d66dcf63fd0ef2ca868e0bc62889d69dcb3b2c"
+        ],
+        [
+          "b3294711fe361adedde01ef78fd99c6dfe730a15677b46d0e17743d2714a6f97",
+          "cd4da920d95100a2e293af80830976a97dbfc6fc3c09adb286f795a6d90c6384"
+        ]
+      ],
+      "speed": [
+        [
+          "ec33578a71a92f8ead0a599df741e100c25e03fd42cb390d5b83546109996704",
+          "7c5febdd8d8dd6aacc78f057bc788af29fd30c4eccb44b39bbc9f6dcbedffb70"
+        ]
+      ]
+    }
+  },
+  "controls": {
+    "plain": {
+      "packet": "acaeee0b624f4b133e1bf7965ba5975cb6fb2df93f0cd8f4d08ef39d27558162",
+      "sources": [
+        "8699cd9ab66f3b5c38a24b6cfda952930b8a44fbeb68f85d85515a3616ddbef9",
+        "71c5532c54014f4b8a2b7bbce11a39162cac80564b6d2eaa9951536df7c2da66",
+        "dfc75f85636a6363e878a60af06ecb6890ada19d2b0b06220c638e4bc713de62"
+      ],
+      "callers": [
+        "f18e3b444acb11373e7af88f2242aec84523725992d41b2e5655f51f2e37cf5a",
+        "d5122cecf076651bb0d39fa6a2860af39c7ac6be52a855031a7b025eceb474a7",
+        "99deb76aabdc10a08ccb55fcb18ff75ca9e36dfb466df96d11329f7284495f7a"
+      ],
+      "diagnostic": "main.rill:12:14 E_MISMATCH Expected u8, found u64. Use u8(value) for an explicit scalar conversion."
+    },
+    "ascii": {
+      "packet": "0857e873fdd4430ad8009b8ca44822b0c765a73563397da11c98976718c031a5",
+      "sources": [
+        "b995b4a9cc91b08786a748dbc98b383510de9a772d1ad2cc853fb75921b97e5f",
+        "2b35fba3d5c108b36528ed60666534ef088c72833cee0a7e49a31f95b1ba75ca",
+        "ba933889268873615911a03067211c5e66949370cf271a2bb54a3eaedb077333"
+      ],
+      "callers": [
+        "a9098c0fe7f49d3af9eebf5a171e6d5a1d37e913d3e392062da5e649d1824960",
+        "60c5d38898dd048f6e4e403d39729b60b1dd42113adb478553b5533d7158bcf3",
+        "7e006a76a1097090fcc068996ee3cd448f19d2335b5432329b7348133d32a65d"
+      ],
+      "diagnostic": "main.rill:13:14 E_MISMATCH Expected u8, found u64. Use u8(value) for an explicit scalar conversion."
+    },
+    "han": {
+      "packet": "8eb92b214b0d25ada67cf7c1ea9311d5977892c6348cd68f4f4a8d71e1c0a154",
+      "sources": [
+        "dd6723c79e022217c6f28f40cb7b2f5fc794ed3e3d3eecee43ca99da72549b34",
+        "efe2bceed74a3340ce1f0222a9f63913b8629b7197fe7c4734d74a472fc4c4de",
+        "c24d1d4abe6eec7063636236903120fe17a9f32e2ffa6cd238c8f38d4f391bb0"
+      ],
+      "callers": [
+        "a9098c0fe7f49d3af9eebf5a171e6d5a1d37e913d3e392062da5e649d1824960",
+        "60c5d38898dd048f6e4e403d39729b60b1dd42113adb478553b5533d7158bcf3",
+        "7e006a76a1097090fcc068996ee3cd448f19d2335b5432329b7348133d32a65d"
+      ],
+      "diagnostic": "main.rill:13:14 E_MISMATCH Expected u8, found u64. Use u8(value) for an explicit scalar conversion."
+    },
+    "rust": {
+      "packet": "aed09d6be3bc3ce686f3115515f846d622a85fe73ad5ee828aa1f37f22e966af",
+      "sources": [
+        "954dc038d22f68903838eca7085c47b21963952989399a492c4546df6bf5107a",
+        "203b3b1f73f6d915c2f48297ea42ad817c57925b207662e4d98e2c69110f58d1",
+        "56a5277f217a4deeac1919c1be22714a9523171d96a24d6a52da348ddea46bcb"
+      ],
+      "callers": [
+        "1332a734befb904f9abb1a5b2763a221ff30f1551834d1e69ceca080637ca073",
+        "e14069dce0ad30ca4946f4a2aa49bcdd925b1f605f930f7791a80a5c0893e504",
+        "cfb769dc6b6e98bd0676734d9b824eb06ea1f37a5de86536c1f3cba3db8c913f"
+      ],
+      "diagnostic": "main.rs:4:146: error[E0308]: mismatched types: expected `u8`, found `u64`"
+    },
+    "go": {
+      "packet": "0ed3af4cd7c615ff3c524e41ab7225646f8c6f086353e4d7beda5fd9b6e865d7",
+      "sources": [
+        "0472067d9a6c5a433ca18bb9ce758e6aaba6f741d2d152c15d97cc636d94b9cf",
+        "38694a16fc91a66b54015dcc10299ad3631b9096835175eff1d8a9545d5ca95d",
+        "f230a99880451d83247fb8890aae2eed8483f18122fd03b5805685e653e429bd"
+      ],
+      "callers": [
+        "551bbaa6f95365f99c9cb14f5f7f987bf2ff6605ec2750d6a7634ade37df33d7",
+        "b5b50822bdb75de456f49495a88d39ea9b45473532e37c92023891bd8b7083c4",
+        "9cfb0595097187a0ed8900112c0eb3771b2dc8bf451683ba35b6448f6995089d"
+      ],
+      "diagnostic": "./main.go:5:134: cannot use t (variable of type uint64) as byte value in assignment"
+    }
+  },
+  "assembly": {
+    "1/x86-64": "91dfd112a38fbc0fa12d9b9a00b25352db4e2d0c1d2235a8b1aea105fd3158a9",
+    "1/aarch64": "bf57460bc3bbfc852e6235f48a39df49691cbd2658c342278e09a5a267cf5097",
+    "2/x86-64": "202cb03a65a91272f953db901e9d2dfd39e3067d60d952b81c9281061ea6c20c",
+    "2/aarch64": "68e54de588a811f78763cb3e779f4de8a2e7befdbfc58efa9adee765ac948680"
+  },
+  "negative": {
+    "boundary": "hidden 0 exit 0",
+    "saturation": "hidden 1 exit 0",
+    "reset": "hidden 3 exit 0",
+    "narrow": "hidden 0 exit 0",
+    "mutation": "hidden 0 exit 0",
+    "position": "hidden 0 exit 0",
+    "carry": "hidden 0 exit 0"
+  }
+}

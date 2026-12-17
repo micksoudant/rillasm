@@ -35,4 +35,4 @@ Separate statements with a semicolon or newline. A closing brace ends a statemen
 
 Both require one kernel per line. Use the existing compiler for other interfaces, scalar functions and programs. See the [experiment](../bench/lanes/README.md) for executable examples, limitations and results.
 
-For the [multi-file trial](../bench/heatmap/README.md), unpack accepts `from view import render` and `@export` at top level. Expand each module separately with `unpack` and save the translated files as siblings. The single-file command still cannot discover dense imports or pack a project. No automatic switching between dense and ordinary files is supported.
+For the [multi-file trial](../bench/heatmap/README.md), unpack accepts `from view import render` and `@export` at top level. Call the Python function `agent.dense.unpack(text,mode)` separately for each module, save the translated files as .rill siblings and run `./rill check` on the entry file. The single-file CLI validates without a module path, so even its unpack command rejects imports. It cannot pack a project. No automatic switching between dense and ordinary files is supported.

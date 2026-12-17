@@ -1,6 +1,6 @@
 # RillASM evidence ledger
 
-17 December 2026 · Baseline **0.2** (`369c7dd`) · Current skill, compiler and demos **0.2.1** (`c52d113`)
+17 December 2026 · Baseline **0.2** (`369c7dd`) · Original campaign skill, compiler and demos **0.2.1** (`c52d113`)
 
 [Reproduce the measurements](../bench/README.md) · [Raw data](../bench/) · [Decisions and reviews](adr/0009-campaign.md) · [Blind trial brief](../bench/blind/brief.md)
 
@@ -545,3 +545,20 @@ All [15 fresh authors](../bench/repair/answers.json) fixed the supplied type err
 ¹ [o200k_base](../bench/repair/metrics.json), median final source and mean visible cost including instructions, starter, edits and feedback. ASCII saved 2.1% over plain but cost 4.3% more than Rust and 12.5% more than Go. On cl100k_base the saving was 1.9%. Private work, orchestration, caching and billing remain unknown. One task, three contexts per form and one model family limit transfer.
 
 [First run](../bench/repair/timing.json) / [repeat](../bench/repair/repeat.json) with compiler 5909303, Ryzen 9 7940HS CPU 6, GCC 16.2.1, Rust 1.100.1 and Go 1.27.5. Medians across author medians from five shuffled builds and eleven fresh processes after warm-up, including caller and file I/O in runtime. Rust took 1.12× / 1.13× as long to build cleanly as plain and 1.07× / 1.05× as long to run. Go took 1.07× / 1.07× and 1.18× / 1.16× respectively. Plain took 5.1% / 6.6% longer on unchanged rebuilds where Go could reuse its main package. RillASM's optional cache was off.
+
+## 2026-12-17 — #34 RillASM 0.5.0 compatibility baseline (ADR-0028)
+
+The [single-file comparison](../bench/surface/results.json) covered seven forms of eleven demos and five examples. All six alternatives matched the original C header for each file and its assembly and backend choices across 100 program and route combinations. That gives 96 header comparisons and 600 assembly comparisons. The [revision check](../bench/surface/compat.json) also matched 66 assembly outputs against 7d5dfd8, including project files.
+
+| Complete source | Authored | Compact | Dense ASCII, short names | Han, short names |
+|---|---:|---:|---:|---:|
+| Demos, o200k_base | 14,153 | 13,330 | 11,340 | 11,503 |
+| Demos, cl100k_base | 14,147 | 13,317 | 11,271 | 11,471 |
+| Examples, o200k_base | 527 | 433 | 367 | 371 |
+| Examples, cl100k_base | 526 | 436 | 364 | 370 |
+
+Short ASCII saved 14.9% and 15.4% over compact demo source. The [repair trial](../bench/repair/metrics.json) saved only 2.1% and 1.9% over plain on its visible cost proxy. Keep ordinary source as the compatibility baseline. Multi-file packing, full agent cost and transfer across model families remain open.
+
+All 116 tests passed. The [matrix](../bench/surface/conformance.json) passed 18 cases and a C caller per Linux route on native x86-64, host portable and emulated AArch64. macOS arm64 linked only. The [Skylark replay](../bench/sky/check.json) and [userspace bitmap probe](../bench/bitmap/results.json) reproduced their saved results.
+
+[Compiler timing](../bench/surface/check.json) used 15 shuffled samples per cell after warm-up on Ryzen 9 7940HS CPU 2, GCC 16.2.1, without assembly caching. Stream build medians were 93.75 ms (MAD 0.42) at c52d113, 81.13 (0.87) at 7d5dfd8 and 80.89 (0.20) at 0.5.0 with identical executables. Stream check time fell 33.8% from c52d113. All three check medians moved within 0.4% of 7d5dfd8. No new application runtime, Rust or Go measurements in this comparison.

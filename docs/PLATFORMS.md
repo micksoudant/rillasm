@@ -1,6 +1,6 @@
-# RillASM 0.3 target matrix
+# RillASM 0.5 target matrix
 
-[Recorded run](../bench/conformance.json) on a Linux x86-64 host with Python 3.14.10. A target row covers 18 cases from 17 programs, plus a separate [C caller](../tools/conformance.py). Input and output digests and compiler flags are in the log. The 18 cases exercise every non-graphical application, including both image and weather migrations. The caller checks arithmetic with wrap, a sentinel after the output, non-vector-aligned starts, every length from 0 to 257 and a little-endian wire read at byte offset 1.
+[0.5.0 run](../bench/surface/conformance.json) on a Linux x86-64 host with Python 3.14.10. A target row covers 18 cases from 17 programs, plus a separate [C caller](../tools/conformance.py). Input and output digests and compiler flags are in the log. The 18 cases exercise every non-graphical application, including both image and weather migrations. The caller checks arithmetic with wrap, a sentinel after the output, non-vector-aligned starts, every length from 0 to 257 and a little-endian wire read at byte offset 1.
 
 | OS and CPU | Route | Evidence |
 |---|---|---|
@@ -36,4 +36,4 @@ int main(void) {
 
 Save as caller.c. Run `aarch64-linux-gnu-gcc -static caller.c kernels.s -o verify` followed by `qemu-aarch64-static ./verify`. See the [contract](../skills/rillasm/references/contract.md) for lifetimes, alignment and symbol visibility. The [project tests](../tests/test_projects.py) and [invalid lifetime examples](../tests/test_records.py) also exercise rejection paths.
 
-[0.4.0 repeat](../bench/lanes/conformance.json) reproduced all recorded results above with the same fixtures, compilers and limitations. The [lane probes](../bench/lanes/README.md) additionally execute explicit AVX2 and cross-compiled high-product cases.
+The [0.3 run](../bench/conformance.json) and [0.4.0 repeat](../bench/lanes/conformance.json) reproduced all recorded results above with the same fixtures, compilers and limitations. The [lane probes](../bench/lanes/README.md) additionally execute explicit AVX2 and cross-compiled high-product cases.

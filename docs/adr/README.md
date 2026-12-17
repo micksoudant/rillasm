@@ -13,7 +13,7 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0007](0007-repository.md) | Private ownership and continuous integration into main | Accepted |
 | [ADR-0008](0008-delivery.md) | Delivery milestones and future app portfolio | Accepted |
 | [ADR-0009](0009-campaign.md) | Portfolio campaign and blind evaluation | Accepted |
-| [ADR-0010](0010-road-to-1-0.md) | Proposed path to RillASM 1.0 | Proposed |
+| [ADR-0010](0010-road-to-1-0.md) | Path to RillASM 1.0 | Accepted |
 | [ADR-0011](0011-agent-first.md) | Agent effectiveness governs language design | Accepted |
 | [ADR-0012](0012-compiler-contract.md) | Source contract and machine diagnostics | Accepted |
 | [ADR-0013](0013-target-matrix.md) | Linux AArch64 execution and target matrix | Accepted |
@@ -31,3 +31,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0025](0025-cli-schema.md) | CLI diagnostics and machine-readable contracts | Accepted |
 | [ADR-0026](0026-scalar-inference.md) | Resolve scalar widths before testing truth | Accepted |
 | [ADR-0027](0027-repair.md) | Successive edits under a fixed caller | Accepted |
+| [ADR-0028](0028-baseline.md) | RillASM 0.5 compatibility baseline | Accepted |

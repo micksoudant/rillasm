@@ -75,7 +75,7 @@ def full_args(argv):
                 failure(Error(None,"E_USAGE",message,"See rill --help."), "<cli>", True)
                 self.exit(2)
             super().error(message)
-    parser = Parser(allow_abbrev=False, description="RillASM 0.4.0 | Linux x86-64 and AArch64")
+    parser = Parser(allow_abbrev=False, description="RillASM 0.5.0 | Linux x86-64 and AArch64")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("--cache", help="trusted private cache directory for generated assembly")
     parser.add_argument("--name", help="filter symbols by local or qualified name")
@@ -88,8 +88,15 @@ def full_args(argv):
     parser.add_argument("--sizes", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
     parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
-    parser.add_argument("--version", action="version", version="RillASM 0.4.0")
+    parser.add_argument("--version", action="version", version="RillASM 0.5.0")
     parser.add_argument("--args", nargs=argparse.REMAINDER, help="pass remaining arguments to run")
+    # argparse consumes a literal -- even in REMAINDER. Keep the child argv opaque.
+    if "--args" in argv:
+        start=argv.index("--args")+1
+        if "--" not in argv[:start]:
+            args=parser.parse_args(argv[:start])
+            args.args=argv[start:]
+            return args
     return parser.parse_args(argv)
 
 
@@ -195,7 +202,7 @@ def main():
                     tag = row["best"]
                     choices[row["kernel"]] = ("gcc", 1) if tag == "gcc" else ("direct", int(tag[1:]))
                 tuned, _ = build.assemble(funcs, "auto", "avx2", 1, choices)
-                Path(a.emit_best).write_text(tuned)
+                Path(a.emit_best).write_text(tuned,encoding="utf-8")
             if a.brief:
                 for row in report["results"]:
                     del row["samples_ns"]
@@ -238,7 +245,7 @@ def main():
                         print(json.dumps(dict(schema=1, ok=True, target=a.target, binary=exe, routes=routes, cache=cache["status"] if cache else "off")))
                     return 0
         if a.output:
-            Path(a.output).write_text(result)
+            Path(a.output).write_text(result,encoding="utf-8")
         else:
             sys.stdout.write(result)
         return 0
@@ -247,4 +254,6 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

@@ -117,7 +117,7 @@ def verify_storage():
     require(set(stress["calls"])==set("01248") and len(stress["lengths"])==19 and
             stress["expressions"]==500 and all(sum(v.values())==19000 for v in stress["calls"].values()),
             "storage stress counts")
-    for name in ("storage/check","contract/check","contract/inference-check"):
+    for name in ("storage/check","contract/check","contract/inference-check","surface/check"):
         for a,b in zip(read("startup/check")["results"],read(name)["results"],strict=True):
             require((a["name"],a["output"])==(b["name"],b["output"]) and
                     a["samples_ms"].keys()==b["samples_ms"].keys() and
@@ -345,7 +345,45 @@ def verify_repair():
                     (m,name,"repair timing"))
 
 
+def verify_surface():
+    data=read("surface/results")
+    matrix=read("surface/conformance")
+    require(matrix==dict(read("lanes/conformance"),version="RillASM 0.5.0"),"0.5 matrix")
+    compat=read("surface/compat")
+    require(len(compat)==66 and all(len(bytes.fromhex(h))==32 for h in compat.values()),"0.5 compatibility")
+    forms=["authored","compact","expanded","ascii","ascii_short","han","han_short"]
+    for folder,size in (("apps",11),("examples",5)):
+        paths=sorted((ROOT/folder).glob("*.rill"))
+        require(len(paths)==size,"0.5 corpus")
+        totals={f:dict.fromkeys(("bytes","characters","o200k_base","cl100k_base"),0) for f in forms}
+        for path in paths:
+            name=path.relative_to(ROOT).as_posix()
+            row=data["programs"][name]
+            counts=row["counts"]
+            require(row["verified"]==forms and set(counts)==set(forms) and
+                    counts["authored"]["sha256"]==digest(path) and len(bytes.fromhex(row["header"]))==32,name)
+            for form in forms:
+                for k in totals[form]:
+                    require(counts[form][k]>0,(name,form,k))
+                    totals[form][k]+=counts[form][k]
+            targets={"x86-64","dispatch","native","avx2","portable"}
+            if path.stem!="skylark":
+                targets.add("aarch64")
+            if path.stem=="kernels":
+                targets.update(("direct-1","direct-2","direct-4","direct-8","gcc-avx2"))
+            require(set(row["assembly"])==targets,name+" routes")
+            for t,asm in row["assembly"].items():
+                require(len(bytes.fromhex(asm["sha256"]))==32 and asm["backends"],(name,t))
+                if t.startswith("direct-"):
+                    require(set(asm["backends"].values())=={"avx2"},(name,t,"fallback"))
+                if t in ("x86-64","dispatch","aarch64") or (t=="avx2" and path.stem=="kernels"):
+                    require(asm["sha256"]==compat[name+"/"+t],(name,t,"compatibility"))
+        require(totals==data["totals"][folder],folder+" surface totals")
+    require(len(data["programs"])==16,"0.5 program count")
+
+
 def verify():
+    verify_surface()
     verify_repair()
     verify_rebuild("rebuild")
     verify_rebuild("guide")
@@ -423,7 +461,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["streams/results","storage/check","contract/check","contract/inference-check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

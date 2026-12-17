@@ -1,6 +1,6 @@
 # RillASM core reference
 
-This documents the original 0.1 subset. The [0.3 contract](contract.md) supersedes restrictions on modules, record declarations and field access. The [application reference](apps.md) supersedes restrictions on strings, local declarations, control flow, mutable byte buffers, application effects and result annotations.
+This covers the kernel and scalar subset. The [0.5 contract](contract.md) supersedes restrictions on modules, record declarations and field access. The [application reference](apps.md) supersedes restrictions on strings, local declarations, control flow, mutable byte buffers, application effects and result annotations.
 
 A UTF-8 module contains one or more functions. Python 3 indentation, comments, expression precedence and integer literal syntax apply. The parser accepts a restricted AST. Imports, classes, comprehensions, attributes, arbitrary decorators, dynamic execution, default arguments and keyword arguments are unavailable. Use ASCII identifiers and avoid built-in names. No overloading or shadowing. Functions may refer to later functions or recurse.
 

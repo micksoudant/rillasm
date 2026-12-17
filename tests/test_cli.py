@@ -39,6 +39,39 @@ class Diagnostics(unittest.TestCase):
         self.assertIn(b"E_SYNTAX",p.stderr)
         self.assertFalse(p.stderr.startswith(b"{"))
 
+    def test_verbatim_suffix(self):
+        src=b"def main():say(arg(1));say(arg(2));say(arg(3));say(arg(4));return 17"
+        for args in (["a","--","b",""],["--","--json","--args","--help"]):
+            p=sp.run([RILL,"run","-","--json","--args",*args],input=src,capture_output=True)
+            self.assertEqual((p.returncode,p.stdout,p.stderr),(17,"".join(args).encode(),b""))
+
+    def test_utf8_outputs(self):
+        # Latin-1 encoding these two characters silently produces valid, different UTF-8.
+        value="\u00c3\u00a9".encode()
+        raw=b'def main():say("'+value+b'");return 0\n'
+        env=dict(os.environ,PYTHONIOENCODING="latin-1",PYTHONUTF8="0",LC_ALL="C",PYTHONCOERCECLOCALE="0")
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"result.rill"
+            for cmd in ("compact","expand","fmt"):
+                with self.subTest(cmd=cmd):
+                    result=sp.check_output([RILL,cmd,"-"],input=raw,env=env)
+                    self.assertEqual(sp.check_output([RILL,"run","-"],input=result),value)
+                    sp.run([RILL,cmd,"-","-o",out],input=raw,check=True,env=env)
+                    self.assertEqual(result,out.read_bytes())
+
+    def test_dense_utf8_streams(self):
+        import sys
+        cmd=[sys.executable,"-B",RILL.parent/"agent/dense.py"]
+        env=dict(os.environ,PYTHONIOENCODING="latin-1")
+        with tempfile.TemporaryDirectory() as d:
+            src=Path(d)/"input.rill"
+            src.write_bytes('def main():say("汉");return 0'.encode())
+            packed=sp.check_output([*cmd,"pack",src,"--mode","han"],env=env)
+            dense=Path(d)/"sample.rd"
+            dense.write_bytes(packed)
+            plain=sp.check_output([*cmd,"unpack",dense,"--mode","han"],env=env)
+            self.assertEqual(sp.check_output([RILL,"run","-"],input=plain),"汉".encode())
+
     def test_strict_stdin(self):
         env=dict(os.environ,PYTHONIOENCODING="latin-1")
         for raw,code in [(b"# bad \xff\ndef main(): return 0","E_INPUT"),

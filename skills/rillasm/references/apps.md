@@ -18,8 +18,8 @@ def main():
 ```
 
 - Uppercase module constants are integer, decimal or text literals declared before use. They are substituted into expressions. Keep names distinct from locals.
-- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. No implicit widening. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.
-- Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment only works on scalar names. Declarations inside a block stay in that block. No shadowing.
+- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. Arithmetic never implicitly widens. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.
+- Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment works on scalar names, record fields and readable, writable elements. In h[x]+=1 the index is checked once and the old value is loaded before the right side. A single unsigned index variable widens to u64. Declarations inside a block stay in that block. No shadowing.
 - Additional integers are u16, i32 and i64. Signed operations use two's-complement wrapping on the supported GCC target. Right shift of a negative signed value is arithmetic. Signed // truncates toward zero and % has the dividend's sign. Zero divisors and signed minimum divided by −1 trap, including remainder. Signed kernels are unavailable.
 - Use separate statements for side effects. GCC evaluation order for different operands and call arguments is unspecified. Do not mix buffered read_byte with raw read. `read` and `option` require standalone assignments.
 
@@ -28,7 +28,7 @@ def main():
 
 ## Text, arguments and I/O
 
-Text is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing and len count bytes. Comparison uses strcmp. A named text variable supports indexing and returns u8. Use `say(s)` for exact output and `fail(s)` for stderr and exit 1.
+Text is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing and len count bytes. Comparison uses strcmp. A named text variable supports indexing and returns u8. Use `say(s)` for exact output without an added newline and `fail(s)` for stderr and exit 1.
 
 - `argc()` includes the executable. `arg(i)` returns text. `source(path)` selects the input file or "-" for stdin.
 - In a loop, assign `opt = option("d/decode w/wrap= help")`. Options return the short name if present or the long name otherwise, and "" ends parsing. An equals sign requires an argument. `argument()` gives the current argument. `first()` is the index of the first remaining operand after parsing. `number(s)` parses unsigned decimal, rejects malformed or negative input and saturates on overflow.

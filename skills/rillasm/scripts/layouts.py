@@ -101,6 +101,6 @@ class Records:
             return rec.fields[x.attr]
         base="v_"+src.id
         if indexed:
-            i=self.expr(x.value.slice,"u64")
+            i=self.index(x.value.slice)
             base=f"(({rec.tag}*){base}.p)[rill_priv_index({i},{base}.n/{rec.stride})]"
         return f"{base}.f_{x.attr}",rec.fields[x.attr]

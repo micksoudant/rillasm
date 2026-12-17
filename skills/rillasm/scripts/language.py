@@ -316,10 +316,16 @@ class Lower(Records):
             return self.natural(x.operand)
         return None
 
+    def index(self, x):
+        # Only a single unsigned name can widen. Arithmetic still needs u64.
+        if isinstance(x, A.Name) and self.lookup(x) in ("u8", "u16", "u32"):
+            return f"((uint64_t)(v_{x.id}))"
+        return self.expr(x, "u64")
+
     def access(self, x, write=False):
         t = self.lookup(x.value)
         if t=="buf" or (t=="text" and not write):
-            i = self.expr(x.slice,"u64")
+            i = self.index(x.slice)
             k = "v_" + name(x.value)
             if t=="buf":
                 return f"(*rl_at({k},{i},1))","u8"
@@ -327,7 +333,7 @@ class Lower(Records):
         if not (t.startswith("Buf:") or t.startswith("Out:" if write else "In:")):
             raise Error(x, "E_ACCESS", "Bad buffer access", "In is read-only, Out write-only, Buf local.")
         k = name(x.value)
-        index = self.expr(x.slice, "u64")
+        index = self.index(x.slice)
         return f"v_{k}[rill_priv_index({index}, {self.sizes[k]})]", elem(t)
 
     def invoke(self, x):
@@ -474,10 +480,20 @@ class Lower(Records):
                 raise Error(s,"E_LOOP","Use break and continue inside loops.")
             self.put("break;" if isinstance(s,A.Break) else "continue;")
             return False
-        if isinstance(s,A.AugAssign) and isinstance(s.target,A.Attribute):
-            lhs,t = self.member(s.target)
+        if isinstance(s,A.AugAssign) and isinstance(s.target,(A.Attribute,A.Subscript)):
+            self.effect = None
+            if isinstance(s.target,A.Attribute):
+                lhs,t = self.member(s.target)
+            else:
+                storage = self.lookup(s.target.value)
+                if storage != "buf" and not storage.startswith("Buf:"):
+                    raise Error(s.target,"E_ACCESS","An update needs readable and writable storage.",
+                                "Use buf or a local Buf.")
+                lhs,t = self.access(s.target, True)
+            # Sequence index evaluation, checked load and RHS even across aliases.
             self.put(f"{{ {CTYPE[t]} *field = &{lhs};")
-            self.put("*field = "+binary(s,t,"*field",self.expr(s.value,t))+"; }")
+            self.put(f"{CTYPE[t]} old = *field;")
+            self.put("*field = "+binary(s,t,"old",self.expr(s.value,t))+"; }")
             return False
         if isinstance(s,A.AugAssign) and isinstance(s.target,A.Name):
             rhs = located(A.BinOp(s.target,s.op,s.value),s)

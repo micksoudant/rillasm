@@ -35,6 +35,8 @@ def expand(source, funcs):
             return node
 
         def visit_AugAssign(self,node):
+            if not isinstance(node.target,A.Name):
+                return node  # Expanding would repeat the index and lose load ordering.
             return A.copy_location(A.Assign([node.target],A.BinOp(node.target,node.op,node.value)),node)
 
     result=A.unparse(A.fix_missing_locations(Explicit().visit(tree)))+"\n"

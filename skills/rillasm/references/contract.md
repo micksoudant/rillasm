@@ -37,6 +37,12 @@ def main():
 
 Fields are scalars with natural alignment equal to width in bytes. Layout follows declaration order with tail padding to the largest alignment. The generated C checks all offsets and size. Wire formats still use explicit byte operations. A zeroed local value `x=Stats()` supports `x.n` and assignment from another declared value of the same type. A zeroed array `a=Stats(n)` owns one heap block until block exit, including break, continue and return. A view `span(a,start,count)` borrows in element units. Use len on an array or view. Range checks precede byte scaling. Accesses are checked. Compound field updates evaluate the index once.
 
+## Checked updates (0.4)
+
+A bare u8, u16 or u32 variable as an index widens losslessly to u64 for text, byte buffers, typed arrays and record spans. Keep index arithmetic explicit with `a[u64(x)+1]`. Other expression and parameter types are unchanged. For example, `if h[x]<255:h[x]+=1` makes a saturating byte counter when h is a byte buffer and x is a byte.
+
+An indexed compound update requires readable and writable storage (buf or a local Buf). In, Out and text cannot be updated this way. For both fields and elements, evaluate the target index once, check bounds, read the old value, evaluate the right side, apply ordinary typed arithmetic and store at the original address. The right side can observe or mutate the same storage. A failed index check prevents its execution. This sequencing also applies to signed division and remainder. These operations provide no concurrency guarantees.
+
 A span may overlap another span. Mutations are visible through aliases. Pass a named array or slice to a Span parameter. Bindings cannot be rebound, returned or stored in fields. There is no conversion between spans and raw buffers. Export a type with @export above @record. The declaring module determines type identity. A function taking Span is internal to the resulting native object.
 
 ## Project commands

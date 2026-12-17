@@ -576,6 +576,18 @@ def verify_transfer():
             for entry in freeze["mutants"].values()),"transfer controls")
     modes=("base","short","rust","go")
     assignment={i+j:m for i in "123" for j,m in zip("abcd",modes)}
+    require(digest(ROOT/"skills/rillasm/SHORT.md")==digest(BENCH/"transfer/card.md"),"short profile")
+    forms=read("transfer/forms")
+    for group,totals in (("apps",[14153,13330,12611,11646,11810]),("astra",[851,910,847,711,729]),
+                         ("sol",[921,937,878,747,766])):
+        rows=forms[group]
+        require([sum(r["forms"][m]["o200k_base"] for r in rows.values()) for m in
+                 ("authored","compact","inline","ascii","han")]==totals,"syntax "+group)
+        for key,row in rows.items():
+            require(set(row["checks"])=={"header","x86-64","dispatch" if key=="skylark" else "aarch64"},
+                    key+" form checks")
+            if group=="apps":
+                require(digest(ROOT/f"apps/{key}.rill")==row["forms"]["authored"]["sha256"],key+" source")
     tuned=read("transfer/tuned")
     require(tuned["tokens"]["o200k_base"]==[56,94,65,63,46,84,52,50],"tuned tokens")
     for row in tuned["results"]:

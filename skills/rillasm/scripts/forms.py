@@ -116,3 +116,38 @@ def compact(source, funcs):
         if agrees(candidate):
             return candidate
     raise Error(None,"E_FORM","Cannot compact this program without changing its lowering.")
+
+
+def inline(code):
+    """Fold adjacent simple statements and leaf suites in already tightened source."""
+    tree=A.parse(code)
+    lines=code.split("\n")
+    simple=(A.Assign,A.AnnAssign,A.AugAssign,A.Expr,A.Return,A.Break,A.Continue)
+    for node in A.walk(tree):
+        for field in ("body","orelse"):
+            seq=getattr(node,field,None)
+            if not isinstance(seq,list):
+                continue
+            prev=0
+            for st in seq:
+                if not isinstance(st,simple) or st.lineno!=st.end_lineno:
+                    prev=0
+                    continue
+                i=st.lineno-1
+                # A nonempty suite only inlines when every statement fits on that line.
+                if (st is seq[0] and i and lines[i-1].endswith(":") and
+                        all(isinstance(s,simple) and s.lineno==s.end_lineno for s in seq)):
+                    prev=i
+                if prev:
+                    tail=lines[prev-1]
+                    lines[prev-1]=tail+("" if tail.endswith(":") else ";")+lines[i].lstrip(" ")
+                    lines[i]=""
+                else:
+                    prev=i+1
+    candidate="\n".join(line for line in lines if line)+"\n"
+    try:
+        if A.dump(A.parse(candidate))==A.dump(tree):
+            return candidate
+    except (SyntaxError,ValueError,RecursionError):
+        pass
+    return code

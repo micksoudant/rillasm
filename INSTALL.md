@@ -24,6 +24,12 @@ printf 'a\nb\n' | rill run examples/lines.rill
 
 Expect a declaration for lines.add, three passing tests and the number 2. Use a separate working directory for new projects and build outputs. For a skill-based agent supply the complete skills/rillasm directory and start with [SKILL.md](skills/rillasm/SKILL.md). Its Python entry point runs independently of the launcher.
 
+## Short agent sessions
+
+Use `rill ref start` to read the optional [short profile](skills/rillasm/SHORT.md). To install this profile for an agent, copy the complete skill to a new trusted directory named rillasm and replace SKILL.md there with SHORT.md. Keep the extracted distribution unchanged. Run `rill ref` to discover focused lookup and `rill ref speed` before tuning. Use `rill compact FILE -q` for a checked, tighter source view.
+
+For repeated builds, optionally make a private working copy of the launcher and skills. From that separate copy run `python3 -E -S -m compileall --invalidation-mode checked-hash -q skills/rillasm/scripts` once. The launcher can read the validated Python bytecode without writing new caches. Use only a directory and generated files you trust. This optimization affects compiler startup. It does not cache generated assembly. Keep these extra files outside the verified distribution.
+
 ## Verify the package
 
 On Linux x86-64 add file, grep, Netpbm, libjpeg-turbo and LZ4 command-line tools. Run the following in a fresh extraction. The check verifies exact membership and hashes before and after the tests. It uses a temporary project and executes native code. Extra files such as compiler outputs cause the membership check to fail.

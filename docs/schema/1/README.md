@@ -9,7 +9,7 @@ Use the launcher as `rill COMMAND [FILE] [OPTIONS]`. The default path is the wor
 | check | Summary or JSON with files, visibility and C signatures | --target, -o, -q |
 | symbols | JSON declarations and layout identities before body checks | --name, -o, -q |
 | fmt | Conservative indentation, entry file only | -o |
-| compact, expand | Rechecked single-file source | -o |
+| compact, expand | Rechecked single-file source | -o, -q on compact |
 | header | Public C declarations | -o |
 | c | C lowering | --target, -o |
 | asm | Assembly | compilation options, -o |
@@ -22,7 +22,11 @@ Compilation options are `--target`, `--backend auto|gcc|direct`, `--unroll 1|2|4
 
 Use `-o PATH` or `--output PATH` for the binary or to redirect a command's normal text output. Place `--json` before `--args`. Everything following the latter belongs to the application, including literal `--` and empty arguments. Source input and compiler text output use UTF-8 regardless of the terminal encoding. Text-producing commands preserve normal success output. Compiler usage errors exit 2 with E_USAGE and file `<cli>`. Source, project, toolchain and test failures exit 1. Run returns the launched application's status, or 128 plus the signal number. Program output and exit codes can overlap compiler diagnostics. Build and launch separately to distinguish them. Run, test and tune execute trusted code.
 
-## Short replies and lookup (1.1 development)
+## Short replies and lookup
+
+Start with `rill ref start` for the [short profile](../../../skills/rillasm/SHORT.md) or `rill ref repair` for a positional-call reminder. Use `rill ref speed` to investigate branch and output costs on representative data. Confirm semantics before buffering output.
+
+Use `rill compact FILE -q` for tighter single-file context. It may put simple statements together and inline a short block after its header. The compiler checks the compact lowering and compares syntax trees before emitting joined lines. This can move diagnostics and discard comments. Keep the original file and use the readout as a separate view. Imports and exports still require the original source.
 
 Use `rill ref` to list topics or `rill ref io,types` for a streaming example and typing rules. `rill ref read,write` returns the built-in overloads without opening the project. Give comma-separated names as one argument. Use [the application reference](../../../skills/rillasm/references/apps.md) for effects and preconditions. For project declarations, including local functions that shadow built-ins, use `rill symbols . -q --name f`.
 

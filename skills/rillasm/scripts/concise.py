@@ -57,6 +57,8 @@ def declarations(funcs, table):
 
 # Topic names do not overlap intrinsic names. Use signatures.txt as the authority for calls.
 TOPICS={
+    "speed":r"""Measure on representative inputs. Integer comparison yields 0 or 1. Try n+=x>p or n=(n+1)*(x>=128) for unpredictable resets. Both sides of * execute. Keep guards for traps and effects.
+For noninteractive output call batch() in main then emit(n,"\n") repeatedly. print flushes. batch(0) flushes before interaction. Traps may lose pending output. Use chunks(65536) for bounded input, slurp() for whole input.""",
     "types":"""u8 u16 u32 u64 i32 i64 f32 f64 text buf v64. Block locals inferred on first assignment. No shadowing. Integers wrap, no implicit widening. Untyped ordinary parameters and unconstrained integers default u64, decimals f64. Use n:u8=0 and u64(n). Omitted return type is void for ordinary procedures, u32 for main and shorthand sum kernels. Split dependent effects.""",
     "loops":"""Python indentation. if/elif/else, while, break, continue, and/or/not, no chained comparisons. for i in range(start,end,step): positive u64 step, exclusive end. for x in b: on named buf or text yields u8. Declare carried state before loop.""",
     "io":"""def main():
@@ -85,14 +87,15 @@ Untyped array parameters are In[u32] or Out[u32]. Pass same-length named arrays,
     "project":"""rill.json beside main.rill:
 {"version":1,"entry":"main.rill","tests":[{"stdin":"a\\n","stdout":"1\\n"}]}
 rill check . -q validates. rill test . -q runs trusted cases. rill build . -o app links.""",
+    "repair":"""RillASM. Calls positional. Cast mixed integer widths. rill ref lists topics.""",
     "edit":"""rill edit FILE [--name f] prints revision then function (default main). Repeat with --apply REV and stdin indented body or JSON [[old,new],...] with unique matches. Rechecks and replaces trusted source. Run tests separately.""",
-    "cli":"""rill COMMAND [file|project|-]. Default project . Use check, symbols [--name f], build [-o app], test with -q for short replies or --json for schema 1. run FILE --args ... executes. asm, header, c, fmt, compact, expand print text. tune measures x86 AVX2 kernels.""",
+    "cli":"""rill COMMAND [file|project|-]. Default project . Use check, symbols [--name f], build [-o app], test with -q for short replies or --json for schema 1. run FILE --args ... executes. asm, header, c, fmt, compact [-q], expand print text. edit [--name f] inspects, --apply REV replaces. tune measures x86 AVX2 kernels.""",
 }
 
 
 def reference(query):
     if query==".":
-        return "rill ref NAME[,NAME...] for built-ins or topics: "+" ".join(TOPICS)+"\n"
+        return "rill ref NAME[,NAME...] for built-ins or topics: start "+" ".join(TOPICS)+"\n"
     path=Path(__file__).resolve().parents[1]/"references/signatures.txt"
     entries={}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -103,7 +106,9 @@ def reference(query):
     entries["sum"]=entries["store"]=[TOPICS["kernel"]]
     result=[]
     for name in dict.fromkeys(part.strip() for part in query.split(",")):
-        if name in TOPICS:
+        if name=="start":
+            result.append((path.parents[1]/"SHORT.md").read_text(encoding="utf-8").rstrip("\n"))
+        elif name in TOPICS:
             result.append(TOPICS[name])
         elif name in entries:
             result.extend(entries[name])

@@ -81,3 +81,45 @@ class CompactReplies(unittest.TestCase):
         error=self.cli("test","-q",status=1)
         self.assertIn("E_TEST",error)
         self.assertIn("Expected exit",error)
+
+    def test_short_profile(self):
+        start=self.cli("ref","start")
+        self.assertEqual(start,(ROOT/"bench/transfer/card.md").read_text())
+        self.assertIn('emit(n,"\\n")',self.cli("ref","speed"))
+        src=start.split("```rill\n")[1].split("```")[0]
+        self.assertEqual(self.cli("check","-","-q",src=src),"ok\n")
+
+    def test_inline(self):
+        src="""@record
+class Item:
+ x:u8
+ y:u16
+def step(x)->u64:
+ if x==0:
+  return 3
+ elif x==1:
+  return x
+ else:
+  return x+1
+def main():
+ a=Item()
+ a.x=1
+ a.y=2
+ say("a:;é")
+ n=0
+ for i in range(3):
+  n+=step(i)
+  if i==0:continue
+  n+=1
+ print(n)
+ return 0
+"""
+        normal=self.cli("compact","-",src=src)
+        short=self.cli("compact","-","-q",src=src)
+        self.assertLess(len(short),len(normal))
+        self.assertIn("if x==0:return 3",short)
+        self.assertIn("a.x=1;a.y=2",short)
+        self.assertEqual(self.cli("compact","-","-q",src=short),short)
+        self.assertEqual(self.cli("asm","-",src=src),self.cli("asm","-",src=short))
+        self.assertEqual(self.cli("run","-",src=short),"a:;é9\n")
+        self.assertIn("E_FORM",self.cli("compact",".","-q",status=1))

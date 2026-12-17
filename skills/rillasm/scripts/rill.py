@@ -92,7 +92,7 @@ def full_args(argv):
     parser.add_argument("--target", choices=build.TARGET)
     parser.add_argument("--backend", choices=BACKENDS)
     parser.add_argument("--unroll", type=int, choices=UNROLL)
-    parser.add_argument("-q", dest="quiet", action="store_true", help="compact check, symbols, build or test replies")
+    parser.add_argument("-q", dest="quiet", action="store_true", help="short check, symbols, build, test and edit replies or tighter compact source")
     parser.add_argument("--json", action="store_true", help="structured checks and diagnostics")
     parser.add_argument("--sizes", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
@@ -117,8 +117,8 @@ def validate(a):
     cmd=a.command
     if not a.file or "" in (a.output,a.emit_best,a.cache,a.name,a.apply):
         usage("Expected a nonempty file, directory or name.")
-    if a.quiet and (a.json or cmd not in ("check","symbols","build","test","edit")):
-        usage("Use -q with check, symbols, edit, build or test without --json.")
+    if a.quiet and (a.json or cmd not in ("check","symbols","build","test","edit","compact")):
+        usage("Use -q with check, symbols, compact, edit, build or test without --json.")
     if cmd=="ref" and a.output is not None:
         usage("ref writes to stdout.")
     if cmd not in ("asm","build","run","test"):
@@ -216,8 +216,10 @@ def main():
             if funcs.project and (len(funcs.files)>1 or any(f.export for f in funcs.values())
                                   or any(r.export for r in funcs.layouts.values())):
                 raise Error(None,"E_FORM","Source forms require a single file without imports or exports.")
-            from forms import compact, expand
+            from forms import compact, expand, inline
             result = (compact if cmd=="compact" else expand)(source,funcs)
+            if a.quiet:
+                result=inline(result)
         elif cmd == "header":
             result = build.header(funcs)
         elif cmd == "c":

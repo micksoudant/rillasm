@@ -44,6 +44,7 @@ examples/scan.rill
 rill
 skills/rillasm/LICENSE
 skills/rillasm/NOTICE
+skills/rillasm/SHORT.md
 skills/rillasm/SKILL.md
 skills/rillasm/agents/openai.yaml
 skills/rillasm/references/apps.md

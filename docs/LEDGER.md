@@ -717,3 +717,15 @@ Both repeats ([Astra](../bench/transfer/astra/repeat.json), [Sol](../bench/trans
 The [known-task rewrites](../bench/transfer/tuned.json) took 232 vs 278 o200k tokens and 234 vs 281 cl100k on Astra 1b. On random input, median milliseconds fell from 11.63 to 5.76 for runs and from 18.30 to 6.37 for records. Holding the rest of the tuned record program fixed, direct prints took 13.69 and branch-based counting took 12.75. Uniform records instead took 6.83 original and 7.02 tuned. The words and filter rewrites also lost on random inputs, 5.81 to 5.88 and 6.95 to 7.11. Fifteen shuffled samples after warm-up on CPU 4. These examples exploit existing language features and successful batch I/O. No blind results were replaced.
 
 The separate [startup retest](../bench/transfer/startup.json) used four fixed control sources and checked complete ELF hashes and outputs. Python 3.14.10 on CPU 6, one discarded and eight measured rounds per program. The paired median 1.0.1 build took 0.26% longer than the ordinary candidate. A private copy with checked-hash Python bytecode cost 57.28 ms to prepare, excluding file copying. Its checks and builds took 33.1% and 12.0% less by paired medians. Absolute medians were 22.25 vs 33.05 ms and 78.40 vs 89.03 ms. Host conditions changed across series. Compare within each interleaving.
+
+## 2026-12-17 — #44 Checked compact source and alternative spellings (ADR-0039)
+
+The [mechanical comparison](../bench/transfer/forms.json) includes all eleven demos and the 24 short-profile CLI programs without renaming. Counts give o200k_base / cl100k_base.
+
+| Workload | Authored | Compact | Compact -q | Dense ASCII | Han |
+|---|---:|---:|---:|---:|---:|
+| Demos | 14,153 / 14,147 | 13,330 / 13,317 | 12,611 / 12,587 | 11,646 / 11,574 | 11,810 / 11,775 |
+| Astra | 851 / 862 | 910 / 921 | 847 / 858 | 711 / 710 | 729 / 723 |
+| Sol | 921 / 932 | 937 / 948 | 878 / 889 | 747 / 752 | 766 / 765 |
+
+All forms preserved headers and matched assembly on two targets per program. Repeated inputs share compilation results. The new view saved 5.4% relative to compact on the demos. Ordinary compact expanded the already terse trial programs. The tighter view saved just four o200k tokens on Astra versus authored code. Dense ASCII remained shortest here. There are no new blind author costs, speed ratios, peer results or build measurements in this source-only comparison.

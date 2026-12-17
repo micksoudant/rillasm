@@ -165,6 +165,9 @@ def main():
                     del row["samples_ns"]
             result = json.dumps(report, indent=None if a.brief else 2) + "\n"
         else:
+            display = build.uses_display(funcs)
+            if cmd!="asm" and display and a.target=="aarch64" and build.HOST!="aarch64":
+                raise Error(None,"E_TARGET","Cross builds do not bundle SDL3.")
             asm, routes = build.assemble(funcs, a.backend, a.target, a.unroll, cache=cache)
             if cmd == "asm":
                 result = asm
@@ -184,10 +187,8 @@ def main():
                     exe = (a.output or "a.out") if cmd == "build" else d + "/run"
                     if a.file != "-" and Path(exe).resolve() == Path(a.file).resolve():
                         raise Error(None, "E_PATH", "Output would overwrite source.")
-                    libs = ["-lSDL3"] if "SDL_" in asm else []
+                    libs = ["-lSDL3"] if display else []
                     if a.target=="aarch64" and build.HOST!="aarch64":
-                        if libs:
-                            raise Error(None,"E_TARGET","Cross builds do not bundle SDL3.")
                         libs = ["-static"]
                     build.gcc(["-x", "assembler", "-", "-o", exe, "-Wl,--gc-sections", *libs], asm, a.target)
                     if cmd == "test":

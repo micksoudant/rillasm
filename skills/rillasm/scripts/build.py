@@ -77,6 +77,10 @@ def definitions(funcs,skip):
     return code
 
 
+def uses_display(funcs):
+    return any(fn.display for fn in funcs.values())
+
+
 def c_source(funcs, skip=(), target="portable"):
     compiler(target)
     code = """#include <stdint.h>
@@ -97,10 +101,12 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
                 code += f"static inline {typ} rill_priv_{kind}_{t}({typ} a,{typ} b) {{ if (!b || (a==INT{bits}_MIN && b== -1)) __builtin_trap(); return a {op} b; }}\n"
     code += "".join(r.definition() for r in getattr(funcs,"layouts",{}).values())
     body = definitions(funcs,skip)
-    if "rill_priv_mulhi(" in body:
+    # Generated identifiers have fixed prefixes. Quoted user bytes are octal.
+    names=set(re.findall(r"\b(?:rill_priv_mulhi|rl_\w+|rv_\w+|RV_CONST|RV_FAST|RV_MASK_FAST|strcmp|strlen)\b",body))
+    if "rill_priv_mulhi" in names:
         code += (ROOT/"arithmetic.h").read_text()
-    vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body or "RV_MASK_FAST" in body
-    io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
+    vector = any(k.startswith(("rv_","RV_")) for k in names)
+    io = vector or any(k.startswith("rl_") or k in ("strcmp","strlen") for k in names)
     if "cleanup(rl_end_batch)" in body:
         code += "#define RL_BATCH\n"
     # A sole, non-repeating records loop in main can keep read-ahead locally.
@@ -110,11 +116,11 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
         code += "#define RL_SHARED_INPUT\n"
     if io:
         code += BUF + (ROOT/"runtime.h").read_text()
-    if re.search(r"\brl_utf8\(",body):
+    if "rl_utf8" in names:
         code += (ROOT/"utf8.h").read_text()
-    if "rl_rows32(" in body:
+    if "rl_rows32" in names:
         code += (ROOT/"raster.h").read_text()
-    if any("rl_"+op+"(" in body for op in ("window","present","keys","ticks","waitns")):
+    if uses_display(funcs):
         code += (ROOT/"display.h").read_text()
     dispatch = vector and target=="dispatch" and "main" in funcs
     native = vector and target=="native" and cpu_vbmi()

@@ -26,3 +26,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0020](0020-startup.md) | Reduce compiler startup time without changing generated code | Accepted |
 | [ADR-0021](0021-storage.md) | Share typed storage facts across native routes | Accepted |
 | [ADR-0022](0022-input.md) | Preserve the selected input stream across readers | Accepted |
+| [ADR-0023](0023-dependencies.md) | Select graphics dependencies from resolved calls | Accepted |

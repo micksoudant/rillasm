@@ -136,6 +136,7 @@ class Function:
         self.params={k:slot(k,t,0,layout=layouts.get(k)) for k,t in args.items()}
         self.bindings={}
         self.inputs=[]
+        self.display=False
 
     @property
     def arrays(self):
@@ -345,6 +346,8 @@ class Lower(Records):
         key = name(x.func)
         if key in prim.RESULT and key not in self.funcs and key not in self.layouts:
             try:
+                if key in ("window","present","keys","ticks","waitns"):
+                    self.fn.display=True
                 if key=="read" or (key=="source" and (self.loops or self.fn.node.name!="main")):
                     self.fn.inputs.append(key)
                 return prim.emit(self,x,key),prim.RESULT[key]

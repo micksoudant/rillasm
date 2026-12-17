@@ -54,3 +54,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0048](0048-syntax-decision.md) | Choose compact ordered inputs for kernel research | Accepted |
 | [ADR-0049](0049-compact-kernels.md) | Try compact ordered ternaries in an isolated kernel frontend | Accepted |
 | [ADR-0050](0050-kernel-teaching.md) | Fix basic expression coverage and measure kernel teaching cost | Accepted |
+| [ADR-0051](0051-kernel-grammar.md) | Complete the standalone kernel grammar with named typed signatures | Accepted |

@@ -1,0 +1,26 @@
+@kernel
+def gain8(src:In[u8],dst:Out[u8],scale:u8,bias:u8,unused:In[u8]):store(dst,src*scale+bias)
+@kernel
+def rank8(threshold:u8,src:In[u8],shift:u8)->u8:return sum(src>>shift if src>=threshold else 0)
+@kernel
+def gain16(src:In[u16],dst:Out[u16],scale:u16,bias:u16,unused:In[u16]):store(dst,src*scale+bias)
+@kernel
+def rank16(threshold:u16,src:In[u16],shift:u16)->u16:return sum(src>>shift if src>=threshold else 0)
+@kernel
+def gain32(src:In[u32],dst:Out[u32],scale:u32,bias:u32,unused:In[u32]):store(dst,src*scale+bias)
+@kernel
+def rank32(threshold:u32,src:In[u32],shift:u32)->u32:return sum(src>>shift if src>=threshold else 0)
+@kernel
+def gain64(src:In[u64],dst:Out[u64],scale:u64,bias:u64,unused:In[u64]):store(dst,src*scale+bias)
+@kernel
+def rank64(threshold:u64,src:In[u64],shift:u64)->u64:return sum(src>>shift if src>=threshold else 0)
+@kernel
+def affine32(src:In[f32],scale:f32,dst:Out[f32],bias:f32):store(dst,src*scale+bias)
+@kernel
+def energy32(left:In[f32],right:In[f32])->f32:return sum(left*right)
+@kernel
+def affine64(src:In[f64],scale:f64,dst:Out[f64],bias:f64):store(dst,src*scale+bias)
+@kernel
+def energy64(left:In[f64],right:In[f64])->f64:return sum(left*right)
+@kernel
+def paint(value:u32,dst:Out[u32]):store(dst,value)

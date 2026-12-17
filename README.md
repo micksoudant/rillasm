@@ -29,12 +29,19 @@ All six 1.0.1 agents opened a long reference. That choice explains much of the d
 
 ## Experimental · Compact kernels
 
-Try the [motion detector](bench/compact/README.md) from a source checkout. Its three kernels take **32 source tokens instead of 52** with o200k_base. Both forms emitted identical assembly on each tested route. The experimental CLI took 1.7–5.1% longer to generate assembly in this small demo.
+Try the [motion detector](bench/compact/README.md) from a source checkout. Its three kernels take **32 source tokens instead of 52** with o200k_base. Both forms emitted identical assembly on each tested route. After [startup tuning](docs/LEDGER.md#compact-cli-startup-with-named-signatures), the experimental CLI took 1.1–2.6% longer to emit assembly to stdout in this demo.
 
 ```text
 delta yx:=y>x?y-x:x-y
 overlay ykx:=x>k?255:y>>1
 changed xk=x>k
+```
+
+The [79-token card](skills/rill-k/SHORT.md) covers grouped u32. For named arguments and six widths, use the [128-token checkout skill](skills/rill-k/SKILL.md). The [typed fixtures](bench/basics/typed/README.md) include multiple scalars and an output in the second position. The 13 kernels used 247 versus 449 o200k source tokens.
+
+```text
+gain(src,!dst,$scale,$bias):u16:=src*scale+bias
+energy(left,right):f32=left*right
 ```
 
 Run `./rill-k expand bench/compact/motion.rk` to see the equivalent 1.1 source. The [kernel guide](agent/KERNEL.md) explains how to emit assembly and check edits against an existing interface. The released `./rill` command is unchanged.

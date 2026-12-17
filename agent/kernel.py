@@ -1,4 +1,4 @@
-"""Experimental ordered u32 kernel grammar. Emit checked 1.1 source, never evaluate it."""
+"""Experimental ordered kernel grammar. Emit checked 1.1 source, never evaluate it."""
 import keyword
 from pathlib import Path
 import re
@@ -7,11 +7,15 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"skills/rillasm/scripts"))
 import build
-from language import Error, parse
-from rill import BACKENDS, UNROLL, failure, protect
+from language import Error, parse, RESERVED
 
-DECL = re.compile(r"[ \t]*([A-Za-z_][A-Za-z_0-9]*)[ \t]+([a-z]+)[ \t]*(:=|=)")
-TOKEN = re.compile(r"[ \t]+|[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+|<<|>>|<=|>=|==|!=|.")
+IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
+DECL = re.compile(rf"[ \t]*({IDENT})[ \t]+([a-z]+)[ \t]*(:=|=)")
+NAMED = re.compile(rf"[ \t]*({IDENT})[ \t]*\(([^()]*)\)[ \t]*:[ \t]*({IDENT})[ \t]*(:=|=)")
+ARG = re.compile(rf"[ \t]*([!$]?)({IDENT})[ \t]*")
+WIDTHS = ("u8","u16","u32","u64","f32","f64")
+NUMBER = r"0[xX][0-9a-fA-F]+|0[bB][01]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+TOKEN = re.compile(rf"[ \t]+|{IDENT}|{NUMBER}|<<|>>|<=|>=|==|!=|.")
 # Preserve RillASM precedence, including bitwise operators above comparisons.
 LEVELS = ("== != < <= > >=", "|", "^", "&", "<< >>", "+ -", "*")
 POWER = {op:i for i,group in enumerate(LEVELS,1) for op in group.split()}
@@ -27,8 +31,8 @@ def fail(line, offset, code, message, hint=""):
 class Expression:
     """Precedence climbing, with a right-associative select below all binary operators."""
 
-    def __init__(self, line, text, start, roles):
-        self.line, self.roles = line, roles
+    def __init__(self, line, text, start, roles, width="u32"):
+        self.line, self.roles, self.width = line, frozenset(roles), width
         self.tokens = ((m[0],m.start()) for m in TOKEN.finditer(text,start)
                        if m[0][0] not in " \t")
         self.end = len(text)
@@ -45,6 +49,24 @@ class Expression:
             self.error(f"Expected {token!r}.")
         self.advance()
 
+    def number(self, token):
+        floating = self.width.startswith("f")
+        base = {"0x":16,"0b":2}.get(token[:2].lower(),10)
+        if base==10 and not token.isdecimal():
+            if not floating:
+                self.error(f"Expected an unsigned integer for {self.width}.")
+            limit = 3.4028234663852886e38 if self.width=="f32" else sys.float_info.max
+            if float(token)>limit:
+                fail(self.line,self.pos,"E_LITERAL",f"Literal does not fit {self.width}.")
+            return token
+        digits = (token if base==10 else token[2:]).lstrip("0") or "0"
+        bits = int(self.width[1:])
+        limit = (1 << bits)-1 if not floating else int(3.4028234663852886e38 if bits==32 else sys.float_info.max)
+        # Bound digits before integer conversion, including on older Python versions.
+        if len(digits)>limit.bit_length() or int(digits,base)>limit:
+            self.error(f"Literal does not fit {self.width}.")
+        return str(int(digits,base))
+
     def expression(self, minimum=0):
         """Return precedence-preserving 1.1 text and whether the root is a comparison."""
         left = self.token
@@ -54,22 +76,22 @@ class Expression:
             left, comparison = self.expression()
             self.require(")")
             left = f"({left})"
-        elif left.isdecimal():
-            left = left.lstrip("0") or "0"
-            if len(left)>10 or int(left)>4294967295:
-                self.error("Expected a u32 literal (0..4294967295).")
+        elif left and (left[0].isdigit() or (left.startswith(".") and len(left)>1)):
+            left = self.number(left)
             self.advance()
         elif left.isidentifier():
-            if len(left)!=1 or left not in self.roles:
+            if left not in self.roles:
                 fail(self.line,self.pos,"E_INPUT",f"Undeclared input {left!r}.",
-                     f"Use only the declared letters {self.roles}.")
+                     "Use only readable inputs. Output buffers are write-only.")
             self.advance()
         else:
-            self.error("Expected an input, decimal u32 or parenthesized expression.")
+            self.error("Expected an input, literal or parenthesized expression.")
 
         seen_compare = False
         while self.token in POWER and POWER[self.token]>=minimum:
             op = self.token
+            if self.width.startswith("f") and op not in ("+","-","*"):
+                self.error(f"{self.width} kernels support only + - *.")
             power = POWER[op]
             if power==1:
                 if seen_compare:
@@ -101,10 +123,62 @@ class Expression:
         return result
 
 
+def identifier(name,line,pos):
+    if keyword.iskeyword(name) or name in RESERVED or name=="__debug__":
+        fail(line,pos,"E_NAME",f"Reserved identifier {name!r}.","Choose a fresh ASCII identifier.")
+
+
+def signature(decl,line,named):
+    """Return parameter types in ABI order, lane width and the output name."""
+    args = {}
+    if not named:
+        _,roles,op = decl.groups()
+        if roles=="k":
+            fail(line,decl.start(2),"E_SIGNATURE","Declare at least one array input.")
+        if op==":=":
+            args["o"] = "Out:u32"
+        for i,c in enumerate(roles):
+            if c=="o" or c in args:
+                fail(line,decl.start(2)+i,"E_SIGNATURE","Inputs must be unique. o is reserved for output.")
+            args[c] = "u32" if c=="k" else "In:u32"
+        return args,"u32","o" if op==":=" else ""
+
+    _,fields,width,op = decl.groups()
+    if width not in WIDTHS:
+        fail(line,decl.start(3),"E_WIDTH","Expected one of "+", ".join(WIDTHS)+".")
+    output = ""
+    pos = decl.start(2)
+    for field in fields.split(","):
+        match = ARG.fullmatch(field)
+        if not match:
+            fail(line,pos,"E_SIGNATURE","Expected an input name, $scalar or !output.")
+        mark,key = match.groups()
+        identifier(key,line,pos+match.start(2))
+        if key in args:
+            fail(line,pos+match.start(2),"E_SIGNATURE",f"Duplicate parameter {key!r}.")
+        if mark=="!":
+            if output or op!=":=":
+                fail(line,pos+match.start(1),"E_SIGNATURE","Only a map may declare one !output.")
+            output = key
+        args[key] = {"!":"Out:","$":"","":"In:"}[mark]+width
+        pos += len(field)+1
+    if op==":=" and not output:
+        fail(line,decl.start(4),"E_SIGNATURE","A named map requires exactly one !output.")
+    if not output and all(t==width for t in args.values()):
+        fail(line,decl.start(2),"E_SIGNATURE","A sum requires an input array.")
+    return args,width,output
+
+
+def annotation(t):
+    kind,sep,width = t.partition(":")
+    return f"{kind}[{width}]" if sep else t
+
+
 def compile_source(source):
     """Expand one declaration per line and check the whole library with RillASM."""
     result = []
     contracts = {}
+    origins = {}
     for number,text in enumerate(source.replace("\r\n","\n").replace("\r","\n").split("\n"),1):
         bad = re.search(r"[^\t -~]",text)
         if bad:
@@ -113,30 +187,33 @@ def compile_source(source):
             result.append("")
             continue
         decl = DECL.match(text)
+        named = decl is None
+        if named:
+            decl = NAMED.match(text)
         if not decl:
-            fail(number,0,"E_DECL","Expected name inputs=expr or name inputs:=expr.",
-                 "Example: split xyk:=y>=k?y-x:x<<y")
-        name,roles,op = decl.groups()
-        if keyword.iskeyword(name):
-            fail(number,decl.start(1),"E_NAME",f"Reserved kernel name {name!r}.",
-                 "Choose a non-keyword ASCII identifier.")
+            fail(number,0,"E_DECL","Expected a grouped or typed kernel.",
+                 "Try dot xy=x*y or dot(left,right):u32=left*right.")
+        name,pos = decl[1],decl.start(1)
+        identifier(name,number,pos)
         if name=="main":
-            fail(number,decl.start(1),"E_MAIN","Choose a kernel name other than main.",
+            fail(number,pos,"E_MAIN","Choose a kernel name other than main.",
                  "Call this library from a separate program.")
         if name in contracts:
-            fail(number,decl.start(1),"E_DUP",f"Duplicate kernel {name!r}.")
-        if roles=="k":
-            fail(number,decl.start(2),"E_SIGNATURE","Declare at least one array input.")
-        args = {"o":"Out:u32"} if op==":=" else {}
-        for i,c in enumerate(roles):
-            if c=="o" or c in args:
-                fail(number,decl.start(2)+i,"E_SIGNATURE","Inputs must be unique. o is reserved for output.")
-            args[c] = "u32" if c=="k" else "In:u32"
-        expr = Expression(number,text,decl.end(),roles).read()
-        params = ",".join("k:u32" if c=="k" else c for c in args)
-        body = f"store(o,{expr})" if op==":=" else f"return sum({expr})"
-        result.append(f"def {name}({params}):{body}")
-        contracts[name] = (number,decl.start(1),args)
+            fail(number,pos,"E_DUP",f"Duplicate kernel {name!r}.")
+        args,width,output = signature(decl,number,named)
+        expr = Expression(number,text,decl.end(),args.keys()-{output},width).read()
+        if named:
+            params = ",".join(f"{key}:{annotation(t)}" for key,t in args.items())
+            result.append("@kernel")
+            origins[len(result)] = (number,pos)
+            ret = "" if output else "->"+width
+        else:
+            params = ",".join("k:u32" if c=="k" else c for c in args)
+            ret = ""
+        body = f"store({output},{expr})" if output else f"return sum({expr})"
+        result.append(f"def {name}({params}){ret}:{body}")
+        origins[len(result)] = (number,pos)
+        contracts[name] = (number,pos,args,output,"void" if output else width)
     expanded = "\n".join(result).rstrip()+"\n"
     try:
         funcs = parse(expanded)
@@ -145,26 +222,31 @@ def compile_source(source):
     except Error as exc:
         if exc.info["code"]=="E_SYNTAX":
             exc.info["hint"]="Check kernel names or reduce expression nesting."
-        # Compiler columns refer to the expansion. Anchor declaration errors on the original name.
-        if 1<=exc.info["line"]<=len(result):
-            col = next((pos for n,pos,_ in contracts.values() if n==exc.info["line"]),0)
-            exc.info.update(column=col+1,end_column=col+2)
+        # Typed expansion adds a decorator line. Anchor backend errors on the authored name.
+        if exc.info["line"] in origins:
+            number,pos = origins[exc.info["line"]]
+            exc.info.update(line=number,end_line=number,column=pos+1,end_column=pos+2)
         raise
-    for name,(number,pos,args) in contracts.items():
+    for name,(number,pos,args,output,ret) in contracts.items():
         f = funcs[name]
-        if not f.kernel or list(f.args.items())!=list(args.items()) or f.output!=("o" if "o" in args else ""):
+        if (not f.kernel or list(f.args.items())!=list(args.items()) or
+                f.output!=output or f.ret!=ret):
             fail(number,pos,"E_SIGNATURE","Expansion changed the kernel interface.")
+        # Direct emission and --against report errors on this function node.
+        f.node.lineno = f.node.end_lineno = number
+        f.node.col_offset,f.node.end_col_offset = pos,pos+len(name)
     return expanded,funcs
 
 
-HELP = """Experimental RillASM u32 kernels
+HELP = """Experimental RillASM kernels
 Usage: rill-k check|expand|header|c|asm FILE [options]
   FILE or - for stdin     -o FILE for output
   --against BASE.rk       require the same public signatures
   --json                  structured check and diagnostic output
   --target TARGET         c or asm, e.g. x86-64, avx2 or aarch64
   --backend auto|gcc|direct  --unroll 1|2|4|8  (asm only)
-dot xy=x*y   |   split xyk:=y>=k?y-x:x<<y   |   k scalar, o implicit map output
+Grouped: dot xy=x*y   |   split xyk:=y>=k?y-x:x<<y   |   k scalar, o implicit output
+Named: gain(!dst,src,$scale,$bias):u16:=src*scale+bias   |   energy(x,y):f32=x*y
 """
 COMMANDS = ("check","expand","header","c","asm")
 OPTIONS = {"--target":"target","--backend":"backend","--unroll":"unroll",
@@ -201,9 +283,9 @@ def arguments(argv):
         usage("--target requires c or asm.")
     if a.target and a.target not in build.TARGET:
         usage("Unknown target. Choose "+", ".join(build.TARGET)+".")
-    if a.backend and a.backend not in BACKENDS:
+    if a.backend and a.backend not in ("auto","gcc","direct"):
         usage("Choose auto, gcc or direct.")
-    if a.unroll and a.unroll not in tuple(map(str,UNROLL)):
+    if a.unroll and a.unroll not in ("1","2","4","8"):
         usage("Choose unroll 1, 2, 4 or 8.")
     return a
 
@@ -227,13 +309,16 @@ def main():
     try:
         a = arguments(argv)
     except Error as exc:
+        from rill import failure
         return failure(exc,"<cli>","--json" in argv)
     path = a.file
     try:
         inputs = [] if a.file=="-" else [a.file]
         if a.against:
             inputs.append(a.against)
-        protect(inputs,[a.output])
+        if a.output:
+            from rill import protect
+            protect(inputs,[a.output])
         src = sys.stdin.buffer.read().decode("utf-8") if a.file=="-" else Path(a.file).read_text(encoding="utf-8")
         expanded,funcs = compile_source(src)
         if a.against:
@@ -261,6 +346,7 @@ def main():
             sys.stdout.write(out)
         return 0
     except (Error,OSError,UnicodeError,ValueError,RecursionError) as exc:
+        from rill import failure
         return failure(exc if isinstance(exc,Error) else Error(None,"E_INPUT",str(exc)),path,a.json)
 
 

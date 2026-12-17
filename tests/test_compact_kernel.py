@@ -1,6 +1,7 @@
 """Experimental ordered declarations must preserve the stable kernel contract."""
 import ast
 import hashlib
+import itertools
 import json
 from pathlib import Path
 import random
@@ -112,6 +113,67 @@ class CompactKernel(unittest.TestCase):
             if build.HOST=="x86_64":
                 asm = build.assemble(funcs,"direct","avx2",4)[0]
                 self.assertEqual(hashlib.sha256(asm.encode()).hexdigest(),score["routes"]["direct"]["asm"],slot)
+
+    def test_explicit_types_and_signature_positions(self):
+        for width in ("u8","u16","u32","u64","f32","f64"):
+            for fields in itertools.permutations(["!result","data","$gain","$bias"]):
+                src = f"scale({','.join(fields)}):{width}:=data*gain+bias"
+                args = {"!result":f"result:Out[{width}]","data":f"data:In[{width}]",
+                        "$gain":f"gain:{width}","$bias":f"bias:{width}"}
+                params = ",".join(args[f] for f in fields)
+                expected = parse(f"@kernel\ndef scale({params}):store(result,data*gain+bias)")
+                expanded,actual = compile_source(src)
+                self.assertEqual(build.header(actual),build.header(expected),src)
+                self.assertEqual(build.c_source(parse(expanded)),build.c_source(expected),src)
+        _,a = compile_source("scale xky:=x*k+y")
+        _,b = compile_source("scale(!o,x,$k,y):u32:=x*k+y")
+        check_interface(a,b)
+        self.assertEqual(build.header(a),build.header(b))
+        for changed in ("scale(!o,x,k,y):u32:=x*k+y","scale(x,!o,$k,y):u32:=x*k+y",
+                        "scale(!o,x,$k,y):u64:=x*k+y","scale(!o,x,$k,$y):u32:=x*k+y"):
+            with self.assertRaises(Error) as err:
+                check_interface(compile_source(changed)[1],b)
+            self.assertEqual(err.exception.info["code"],"E_ABI")
+
+    def test_typed_reductions_and_literals(self):
+        raw = ("below(letters,$bound):u8=letters<bound?0b1:0\n"
+               "fill(!output):u64:=0xffffffffffffffff\n"
+               "coef(samples):f64=samples*.25+2e-2\n"
+               "paint32(!dst,$value):u32:=value\n"
+               "small x=x&0xFF")
+        expanded,prog = compile_source(raw)
+        self.assertEqual(prog["below"].ret,"u8")
+        self.assertEqual(prog["fill"].tree.value,2**64-1)
+        self.assertEqual(prog["coef"].ret,"f64")
+        self.assertEqual(prog["paint32"].output,"dst")
+        self.assertEqual(build.header(prog),build.header(parse(expanded)))
+        self.assertEqual(ast.dump(prog["small"].tree),tree("x&255"))
+
+    def test_invalid_named_forms(self):
+        for text in ("f(src):u8:=src","f(!dst,src):u32=src","f(!a,!b):u32:=0",
+                     "f($factor):u16=factor","f(!dst,src):u32:=dst","f(!x,x):u32:=x",
+                     "f(x,$x):u32=x","f(,x):u8=x","f(x,):u8=x","f():u32=1",
+                     "f(x):i32=x","f(x):u32=x+1.5","f(x):u8=x+256","f(x):u8=0x100",
+                     "f(x):u64=18446744073709551616","f(x):f32=x>0?x:0",
+                     "f(x):f32=x^1","f(x):f32=x+1e40","f(x):f64=1e999",
+                     "f(x,$y):u32=x+$y","f(x):u32=unknown","f(while):u32=1",
+                     "f(x):u32=0x","f(x):u16=0b102","f($x,y)=x+y"):
+            with self.subTest(text=text), self.assertRaises(Error):
+                compile_source(text)
+
+    def test_mixed_source_positions(self):
+        prefix = "initialval(src):u8=src\n\nnextval x=x\n"
+        with self.assertRaises(Error) as err:
+            compile_source(prefix+"  third(src):f32=1e40")
+        self.assertEqual((err.exception.info["line"],err.exception.info["column"]),(4,18))
+        with self.assertRaises(Error) as err:
+            compile_source(prefix+"fourth(src):u16=src?1:0")
+        self.assertEqual((err.exception.info["line"],err.exception.info["code"]),(4,"E_SELECT"))
+        _,old = compile_source(prefix+"last(data,$s):u16=data*s")
+        _,new = compile_source(prefix+"last(data,$s):u8=data*s")
+        with self.assertRaises(Error) as err:
+            check_interface(new,old)
+        self.assertEqual(err.exception.info["line"],4)
 
     def test_cli(self):
         def run(*args,src="dot ab=a*b",code=0):

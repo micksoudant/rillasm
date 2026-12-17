@@ -918,3 +918,43 @@ Both forms produced identical headers and assembly within each route. Baseline x
 | Direct AVX2 | 39.46 ± 0.58 / 36.96 ± 0.21 | 40.63 ± 0.43 / 38.73 ± 0.30 | 63.44 ± 0.38 / 63.10 ± 0.11 |
 
 Both spellings share one binary per route. Runtime measures three kernels on warm in-memory frames. Keep the remaining build cost visible. This comparison provides no new blind author, native ARM speed, Rust or Go measurement.
+
+### Kernel teaching cost
+
+[ADR-0050](adr/0050-kernel-teaching.md) froze the [teaching pilot](../bench/teaching/README.md) at [9caabe2](https://github.com/micksoudant/rillasm/commit/9caabe2). The [ordinary control](../bench/teaching/ordinary.md) and [archived compact skill](../bench/teaching/compact.md) teach the same small u32 task. The [frozen counts](../bench/teaching/freeze.json) show 150 → 136 whole-file o200k tokens and 152 → 137 cl100k tokens. Excluding frontmatter the bodies took 127 → 112 and 129 → 113. The two examples alone went from 29 to 15 on both tokenizers. The prose saved just one o200k token and two cl100k tokens.
+
+The [24 authors](../bench/teaching/answers.json) worked in three fresh contexts per model and condition with seven requested kernels each. Pairs below are **GPT-6.3 Astra / GPT-6.2 Sol**. Arrows run from first to final. Source sums all submitted o200k tokens. The last columns divide [visible protocol tokens](../bench/teaching/metrics.json) by correct final kernels, charging the full card, task, normalized commands, replies and retries.
+
+| Card | Correct kernels | Perfect packets | Source | o200k per correct | cl100k per correct |
+|---|---:|---:|---:|---:|---:|
+| Ordinary | 21→21 / 21→21 | 3→3 / 3→3 | 444 / 444 | 75.29 / 75.29 | 75.86 / 75.86 |
+| Compact | 21→21 / 20→21 | 3→3 / 2→3 | 296 / 389 | 66.24 / 70.90 | 65.81 / 70.29 |
+| Ordinary lite | 21→21 / 21→21 | 3→3 / 3→3 | 477 / 460 | 68.43 / 67.62 | 68.86 / 68.05 |
+| Compact lite | 21→21 / 21→21 | 3→3 / 3→3 | 311 / 293 | 58.81 / 57.95 | 58.38 / 57.52 |
+
+Full compact saved 12.02% / 5.82% versus full ordinary on o200k. Slot 03 used a bare k as a condition and fixed it on retry. Central 95% whole-author resampling ranges were 11.76–12.14% / −7.02–12.33%. Ordinary lite saved 9.11% / 10.18% versus ordinary, below the 10% threshold on Astra.
+
+**Only compact lite versus full compact met all pilot criteria.** The abbreviated 79 o200k / 80 cl100k card retained both examples and the single-comparison rule. It saved 11.21% / 18.27% per correct kernel on o200k with resampling ranges of 10.50–11.70% / 12.18–28.01%. The seven briefs were shared across authors. A single retry affects the estimate substantially. The trial tested prompts after loading, without discovery or billing telemetry. It does not establish a minimum teachable length or fresh agent proficiency with the named and typed grammar.
+
+### Unsigned 32-bit operator coverage
+
+[ADR-0051](adr/0051-kernel-grammar.md) includes a [finite composition check](../bench/basics/README.md). Each of the 14 binary operators was nested inside each other operator, including itself, on both sides. Those 392 cases and 92 select cases yielded 484 expressions tested as both maps and sums. All 36 ungrouped comparison chains were rejected. The [968-kernel replay](../bench/basics/result.json) matched ordinary expression trees, headers and assembly within each route. An independent arithmetic oracle checked 19 scalar inputs and 18 lengths per kernel, including output guards and vector tails. All 331,056 calls per route passed on x86-64 GCC, direct AVX2 and QEMU AArch64 GCC, totaling 993,168. This matrix covers bounded compositions. Neither study measured build time, runtime or a new Rust or Go comparison.
+
+### Named kernel arguments and six widths
+
+[ADR-0051](adr/0051-kernel-grammar.md) adds explicit lane widths and parameter roles alongside grouped u32 declarations. The [13 compact kernels](../bench/basics/typed/lanes.rk) use 247 / 241 o200k / cl100k tokens against 449 / 460 for [explicit 1.1 declarations](../bench/basics/typed/lanes.rill), saving 45.0% / 47.6%. Counts cover each complete hand-written file, including its final newline. The [combined checkout skill](../skills/rill-k/SKILL.md) takes 128 / 127 tokens in full or 104 / 103 for the body alone. It teaches both signature forms and points to a longer manual. The [paired u32 trial](../bench/teaching/README.md) measured earlier cards. Its reliability and total-cost results cannot be transferred to this combined skill.
+
+The [typed fixtures](../bench/basics/typed/README.md) cover u8, u16, u32, u64, f32 and f64, including multiple scalars, unused inputs, outputs beyond first position and a scalar broadcast. Both forms matched on expression trees, headers, backend selection and assembly per route. Each of four routes passed 13 kernels × 8 scalar settings × 21 lengths, or **8,736 calls total** in the [independent replay](../bench/basics/typed/result.json). The routes were x86-64 GCC, portable GCC on x86-64, AVX2 auto and QEMU AArch64 GCC. AVX2 auto emitted three u32 kernels directly and used GCC for the other ten. The selected finite floating-point values test cancellation and separate rounding. Special-value and rounding-mode coverage remains incomplete.
+
+### Compact CLI startup with named signatures
+
+The [motion driver](../bench/compact/demo.py) retested the original three u32 kernels before and after deferring imports of the ordinary CLI helpers. Each archive has its own paired ordinary 1.1 control. Values show fresh CLI build time through assembly output in ms, excluding linking, on Ryzen 9 7940HS CPU 6. Each cell reports median ± median absolute deviation across 11 shuffled samples in each of two series.
+
+| Revision and route | Ordinary build | Compact build | Extra time |
+|---|---:|---:|---:|
+| [Before](../bench/basics/startup-before.json) · x86-64 | 66.161 ± 0.460 / 66.174 ± 0.126 | 68.744 ± 0.538 / 68.662 ± 0.325 | 3.90% / 3.76% |
+| Before · direct AVX2 | 35.172 ± 0.307 / 35.344 ± 0.378 | 38.051 ± 0.251 / 38.510 ± 0.829 | 8.19% / 8.96% |
+| [After](../bench/basics/startup.json) · x86-64 | 65.940 ± 0.463 / 65.730 ± 0.202 | 66.669 ± 0.442 / 66.970 ± 0.857 | 1.11% / 1.89% |
+| After · direct AVX2 | 34.807 ± 0.158 / 35.073 ± 0.137 | 35.709 ± 0.105 / 35.875 ± 0.344 | 2.59% / 2.29% |
+
+All source, header, assembly and overlay hashes matched the [original motion run](../bench/compact/result.json), with 793 oracle cases passing per route. After the change the shared binary took 121.118 ± 1.125 / 120.802 ± 1.093 µs per frame pair on baseline x86-64 and 61.547 ± 0.527 / 61.511 ± 0.262 µs on direct AVX2. These timings describe the motion workload with warm caches. The typed fixtures establish correctness only. No native ARM, Rust or Go timings were taken.

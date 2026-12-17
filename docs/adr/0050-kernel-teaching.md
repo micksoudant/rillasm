@@ -25,3 +25,7 @@ Independent review reproduced a valid 201-term sum rejected by redundant nesting
 ## Consequences
 
 Require fresh author evidence before drawing usability conclusions. Keep the wider evaluation under [#46](https://github.com/micksoudant/rillasm/issues/46) separate. Reserve named parameters, multiple scalar slots and explicit widths for a separate, unambiguous grammar path with checked ABI and target coverage. Do not silently overload the grouped letters.
+
+## 2026-12-17 · Close the teaching comparison
+
+All 24 authors completed the [frozen pilot](../../bench/teaching/README.md#results-and-replay). The compact skill saved 14 / 15 tokens versus a same-scope control. Fourteen came from examples on each tokenizer. The compact card needed a retry on Sol when an author used a bare scalar as the condition. Every final kernel passed. Only the abbreviated compact versus full compact contrast met every pilot cost and correctness criterion. Preserve that exact 79-token card in SHORT.md, retain the earlier full version in the archive and keep the ordinary general-purpose skill unchanged. The independent [ledger](../LEDGER.md#kernel-teaching-cost) reports both models and the effect of the failed submission. The replay helper supplies the archived text to the original harness without changing the protocol. The new combined guide is a separate case under [ADR-0051](0051-kernel-grammar.md).

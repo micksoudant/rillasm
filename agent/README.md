@@ -28,7 +28,7 @@ Separate statements with a semicolon or newline. A closing brace ends a statemen
 
 ## Lane spelling experiments
 
-For the latest [compact ternary experiment](KERNEL.md), use `./rill-k` from the repository root. It accepts arbitrary ordered input letters with k reserved for a scalar and o for output. It is separate from the historical adapters below.
+For the latest [compact ternary experiment](KERNEL.md), use `./rill-k` from the repository root. Grouped u32 reserves k for a scalar and o for output. Named signatures cover all six kernel types and mark scalars and outputs explicitly. It is separate from the historical adapters below.
 
 [ADR-0015](../docs/adr/0015-syntax-gate.md) compares compact u32 kernel forms. Use `from agent.implicit import expand` from the repository root in Python to translate these research formats to checked RillASM. They are separate experiments. Never auto-detect a dialect from a file.
 

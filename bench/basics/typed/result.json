@@ -1,0 +1,66 @@
+{
+  "compact": "b81b8d22cc6d3d30c63c5d8a4c874686d74fd9ac2847d95ad0131a997c441b14",
+  "ordinary": "c4ae5fd0bc0acec8fd5590fbc51ae902edff39cfe38dcd39f646271d461a1963",
+  "types": [
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "f32",
+    "f64"
+  ],
+  "kernels": 13,
+  "lengths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    31,
+    32,
+    33,
+    63,
+    64,
+    65,
+    127,
+    128,
+    129
+  ],
+  "blocks": 8,
+  "header": "920976d5711363fca1b1cf79f7ccb5305c623c88e7c2c860b1ea4c12a59a386d",
+  "caller": "65e3b73be82fcdf896a3a47aaac8ba105c00b309bf5854d62ae9a5922676e4bd",
+  "oracle": "23a593ba99d1c8f75c8b58967da3701665bd675ff83e68ab826de26e62b4cdfa",
+  "routes": {
+    "x86-64": {
+      "direct": [],
+      "assembly": "d982523071a4332eedb82b86cbdbd79f58c0088d4d34d874be00664e0d6d0f67",
+      "calls": 2184
+    },
+    "portable": {
+      "direct": [],
+      "assembly": "fba17b53614a8c95f81d13c9d903c7ecab6f4a36c24562d59879f2e21f5c6ef9",
+      "calls": 2184
+    },
+    "avx2": {
+      "direct": [
+        "gain32",
+        "rank32",
+        "paint"
+      ],
+      "assembly": "310e0644c8af119e97d538bb5d401cad50210383797b8fe80136b82aaa48b2ce",
+      "calls": 2184
+    },
+    "aarch64": {
+      "direct": [],
+      "assembly": "25073a9761f6b03ef9441364265a47d0b872f3c3038c194e41c56884dffc2fa7",
+      "calls": 2184
+    }
+  }
+}

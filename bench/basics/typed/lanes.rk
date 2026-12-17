@@ -1,0 +1,13 @@
+gain8(src,!dst,$scale,$bias,unused):u8:=src*scale+bias
+rank8($threshold,src,$shift):u8=src>=threshold?src>>shift:0
+gain16(src,!dst,$scale,$bias,unused):u16:=src*scale+bias
+rank16($threshold,src,$shift):u16=src>=threshold?src>>shift:0
+gain32(src,!dst,$scale,$bias,unused):u32:=src*scale+bias
+rank32($threshold,src,$shift):u32=src>=threshold?src>>shift:0
+gain64(src,!dst,$scale,$bias,unused):u64:=src*scale+bias
+rank64($threshold,src,$shift):u64=src>=threshold?src>>shift:0
+affine32(src,$scale,!dst,$bias):f32:=src*scale+bias
+energy32(left,right):f32=left*right
+affine64(src,$scale,!dst,$bias):f64:=src*scale+bias
+energy64(left,right):f64=left*right
+paint($value,!dst):u32:=value

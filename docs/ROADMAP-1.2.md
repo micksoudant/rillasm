@@ -26,7 +26,7 @@ The [static scenarios](../bench/strategy/budget.json) also tested a 50-token sta
 
 The [120-context decision](../bench/syntax/RESULTS.md) follows the [eleven-form screen](../bench/notation/README.md). Compact ordered inputs and a map or reduction marker account for about three quarters of the handoff savings. Test grouped ternary first on mixed workloads. Keep postfix for batch comparisons. Neither spelling replaces 1.1. Guided edits saved only 1.6–1.7% from ternary versus ordinary infix, and the two-file program saved under 6% from dense blocks. Preserve the select constraint and compiler hint. The [native audit](../bench/syntax/timing/README.md) identifies operand order and predicate multiplication as separate AVX2 risks.
 
-The [opt-in compact kernel implementation](../agent/KERNEL.md) now supports this spelling in source checkouts. The [motion experiment](../bench/compact/README.md) verifies matching assembly and smaller source. Keep the remaining CLI startup cost and independent mixed-workload evaluation open before promotion.
+The [opt-in compact kernel implementation](../agent/KERNEL.md) supports the grouped form and [explicit typed signatures](../bench/basics/typed/README.md). The [teaching pilot](../bench/teaching/README.md) found that almost all of the matched skill savings came from examples. Preserve the 79-token card for grouped kernels and validate mixed use separately. The [motion experiment](../bench/compact/README.md) verifies matching assembly and smaller source. Keep the remaining CLI startup cost and independent mixed-workload evaluation open before promotion.
 
 ## What to do first
 

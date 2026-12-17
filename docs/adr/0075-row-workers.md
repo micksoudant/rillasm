@@ -23,3 +23,7 @@ Compare `bin/last-berth/berth --bench` against the serial control and the [v0.2.
 ## Consequences
 
 The native application trades additional CPU work for lower latency. Older machines or CPU-constrained environments may benefit from the serial control. Retain the four-way split when porting procedural artwork to the application language. Preserve the published binary as a comparison.
+
+### Owner follow-up · 2026-12-17
+
+Record [visual and motion acceptance criteria](../demos/PIRATE_CREW.md) now. Prioritize language features informed by the independent build before starting another game implementation. Use the existing game as a comparison. The new water, depth and lighting targets are requirements awaiting implementation and review.

@@ -25,9 +25,23 @@ CMP = {A.Eq: "==", A.NotEq: "!=", A.Lt: "<", A.Gt: ">", A.LtE: "<=", A.GtE: ">="
 
 class Error(Exception):
     def __init__(self, node, code, message, hint=""):
-        self.info = dict(code=code, line=getattr(node, "lineno", 1) or 1,
-                         column=getattr(node, "col_offset", 0) + 1,
+        line = getattr(node, "lineno", 1) or 1
+        end = getattr(node, "end_lineno", None) or line
+        source = getattr(node, "source_lines", ())
+        def column(n, offset):
+            if 1 <= n <= len(source):
+                return len(source[n-1].encode("utf-8")[:offset].decode("utf-8")) + 1
+            return offset + 1
+        start = column(line, getattr(node, "col_offset", 0))
+        finish = column(end, getattr(node, "end_col_offset", None) or 0)
+        if isinstance(node, SyntaxError):
+            start = max(1, node.offset or 1)
+            finish = node.end_offset or start
+        self.info = dict(code=code, line=line, column=start, end_line=max(line,end),
+                         end_column=max(start if end<=line else 1,finish),
                          message=message, hint=hint)
+        if getattr(node, "source_file", None):
+            self.info["file"] = node.source_file
         super().__init__(message)
 
 
@@ -541,8 +555,10 @@ class Lower:
         elif isinstance(s, A.Expr) and isinstance(s.value, A.Call):
             x = s.value
             if (self.fn.ret != "void" and self.fn.node.name != "main"
-                    and name(x.func) not in ("put","copy","fail","write","say","save16","save32","save64","repeat","fill32")):
-                raise Error(x, "E_EFFECT", "Only main and void functions can perform output.")
+                    and (name(x.func) in self.funcs or name(x.func) not in
+                         ("put","copy","fail","write","say","save16","save32","save64",
+                          "repeat","fill32","emit","digits","signed"))):
+                raise Error(x, "E_EFFECT", "Use main or a void function for this call.")
             if call(x, "print", 1):
                 arg = x.args[0]
                 fp = self.natural(arg) in FLOAT or (isinstance(arg, A.Constant) and type(arg.value) is float)
@@ -574,13 +590,23 @@ class Lower:
         return "\n".join(decl+self.lines) + "\n"
 
 
-def parse(source):
+def syntax(source, path=None):
     try:
         mod = A.parse(source, filename="input.rill")
     except SyntaxError as e:
         err = Error(e, "E_SYNTAX", e.msg, "Check Python-style indentation and punctuation.")
-        err.info["column"] = e.offset or 1
+        if path:
+            err.info["file"] = str(path)
         raise err from None
+    lines = source.replace("\r\n","\n").replace("\r","\n").split("\n")
+    for node in A.walk(mod):
+        if hasattr(node, "lineno"):
+            node.source_lines, node.source_file = lines, str(path) if path else None
+    return mod
+
+
+def parse(source, path=None):
+    mod = syntax(source, path)
     funcs = {}
     constants = {}
     class Expand(A.NodeTransformer):

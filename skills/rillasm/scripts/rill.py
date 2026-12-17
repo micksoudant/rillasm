@@ -11,8 +11,39 @@ from language import Error, parse
 import build
 
 
+def failure(error, path, structured):
+    info = error.info
+    info.setdefault("file", path)
+    if structured:
+        print(json.dumps(dict(schema=1, ok=False, error=info)), file=sys.stderr)
+    else:
+        print(f"{info['file']}:{info['line']}:{info['column']} {info['code']} {info['message']}", file=sys.stderr)
+        if info['hint']:
+            print("  " + info['hint'], file=sys.stderr)
+    return 1
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        args = sys.argv[1:]
+        if "--json" in args[:args.index("--args") if "--args" in args else None]:
+            failure(Error(None,"E_USAGE",message,"See rill --help."), "<cli>", True)
+            self.exit(2)
+        super().error(message)
+
+
+def protect(inputs, outputs):
+    seen = [Path(p).resolve() for p in inputs]
+    for path in outputs:
+        if path:
+            out = Path(path).resolve()
+            if any(out == p or (out.exists() and p.exists() and out.samefile(p)) for p in seen):
+                raise Error(None, "E_PATH", "Output would overwrite another input or output.")
+            seen.append(out)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="RillASM 0.2.1 | Linux x86-64")
+    parser = Parser(allow_abbrev=False, description="RillASM 0.2.1 | Linux x86-64")
     parser.add_argument("command", choices=["compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
     parser.add_argument("file", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
@@ -29,15 +60,15 @@ def main():
     try:
         if a.emit_best and (a.command != "tune" or "," in a.sizes):
             raise Error(None, "E_PROFILE", "--emit-best requires tune with exactly one --sizes length.")
-        files = [Path(p).resolve() for p in (a.output, a.emit_best) if p]
-        if len(set(files)) != len(files) or (a.file != "-" and Path(a.file).resolve() in files):
-            raise Error(None, "E_PATH", "Output would overwrite source.")
+        outputs = [a.output or ("a.out" if a.command=="build" else None), a.emit_best]
+        protect([] if a.file=="-" else [a.file], outputs)
         source = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
-        funcs = parse(source)
+        funcs = parse(source,a.file)
         cmd = a.command
         if cmd == "check":
-            signatures = {k: {"abi": f.proto(), "kernel": f.kernel} for k, f in funcs.items()}
-            result = (json.dumps(dict(ok=True, functions=signatures)) + "\n" if a.json else
+            signatures = {k: {"abi": None if f.internal else f.proto(), "kernel": f.kernel,
+                              "visibility": "internal" if f.internal else "public"} for k, f in funcs.items()}
+            result = (json.dumps(dict(schema=1, ok=True, target=a.target, functions=signatures)) + "\n" if a.json else
                       f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n")
         elif cmd in ("compact","expand"):
             from forms import compact, expand
@@ -81,7 +112,7 @@ def main():
                         rc = subprocess.run([exe,*a.args]).returncode
                         return rc if rc >= 0 else 128 - rc
                     if a.json:
-                        print(json.dumps(dict(ok=True, binary=exe, routes=routes)))
+                        print(json.dumps(dict(schema=1, ok=True, target=a.target, binary=exe, routes=routes)))
                     return 0
         if a.output:
             Path(a.output).write_text(result)
@@ -89,14 +120,7 @@ def main():
             sys.stdout.write(result)
         return 0
     except (Error, OSError, UnicodeError, RecursionError, ValueError) as e:
-        info = e.info if isinstance(e, Error) else Error(None, "E_INPUT", str(e)).info
-        if a.json:
-            print(json.dumps(dict(ok=False, error=info)), file=sys.stderr)
-        else:
-            print(f"{a.file}:{info['line']}:{info['column']} {info['code']} {info['message']}", file=sys.stderr)
-            if info['hint']:
-                print("  " + info['hint'], file=sys.stderr)
-        return 1
+        return failure(e if isinstance(e, Error) else Error(None, "E_INPUT", str(e)), a.file, a.json)
 
 
 if __name__ == "__main__":

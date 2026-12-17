@@ -1,0 +1,26 @@
+{
+  "1": [
+    "READY",
+    "bright(pixels,$cutoff):u8->u32=pixels>cutoff\nlow(!o,x):u16:=x%256\ncross(b,a):u8->u64=a*b+1\nreplace($fill,old,!dst):u32:=fill\ndistance(x,y):u16->u64=x^y\nmul(!o,x,$k):u32:=x*k\nkeep(left,right):u64=right\nsmall($k,v):u8->u16=v<=k\nu64=x==0\n:=x^17"
+  ],
+  "2": [
+    "READY",
+    "bright(pixels,$cutoff):u8->u32=pixels>cutoff\nlow(!o,x):u16:=x%256\ncross(b,a):u8->u64=a*b+1\nreplace($fill,old,!dst):u32:=fill\ndistance(x,y):u16->u64=x^y\nmul(!o,x,$k):u32:=x*k\nkeep(left,right):u64=right\nsmall($k,v):u8->u16=v<=k\nu64=x==0\n:=x^17"
+  ],
+  "3": [
+    "READY",
+    "bright(pixels,$cutoff):u8->u32=pixels>cutoff\nlow(!o,x):u16:=x%256\ncross(b,a):u8->u64=a*b+1\nreplace($fill,old,!dst):u32:=fill\ndistance(x,y):u16->u64=x^y\nmul(!o,x,$k):u32:=x*k\nkeep(left,right):u64=right\nsmall($k,v):u8->u16=v<=k\nu64=x==0\n:=x^17"
+  ],
+  "4": [
+    "READY",
+    "bright(pixels,$cutoff):u8->u32=pixels>cutoff\nlow(!o,x):u16:=x%256\ncross(b,a):u8->u64=a*b+1\nreplace($fill,old,!dst):u32:=fill\ndistance(x,y):u16->u64=x^y\nmul(!o,x,$k):u32:=x*k\nkeep(left,right):u64=right\nsmall($k,v):u8->u16=v<=k\nu64=x==0\n:=x^17"
+  ],
+  "5": [
+    "READY",
+    "bright(pixels,$cutoff):u8->u32=pixels>cutoff\nlow(!o,x):u16:=x%256\ncross(b,a):u8->u64=a*b+1\nreplace($fill,old,!dst):u32:=fill\ndistance(x,y):u16->u64=x^y\nmul(!o,x,$k):u32:=x*k\nkeep(left,right):u64=right\nsmall($k,v):u8->u16=v<=k\nu64=x==0\n:=x^17"
+  ],
+  "6": [
+    "READY",
+    "bright(pixels,$cutoff):u8->u32=pixels>cutoff  \nlow(!o,x):u16:=x%256  \ncross(b,a):u8->u64=a*b+1  \nreplace($fill,old,!dst):u32:=fill  \ndistance(x,y):u16->u64=x^y  \nmul(!o,x,$k):u32:=x*k  \nkeep(left,right):u64=right  \nsmall($k,v):u8->u16=v<=k  \nu64=x==0  \n:=x^17"
+  ]
+}

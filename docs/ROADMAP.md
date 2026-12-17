@@ -4,6 +4,12 @@
 
 The first baseline compiles compact expressions directly to typed operations. It can build two complete byte filters and a streaming counter. Prioritize a wider range of correct programs per token. The language can change freely. Preserve experiments and failure cases so that each change can be evaluated.
 
+## Agent token budget
+
+[ADR-0060](adr/0060-example-guide.md) selects the 103/102-token example guide after testing [competing syntax and teaching options](../bench/author/width/examples/README.md). Keep the current basic grammar open to revision. Reuse none of the retired authoring tasks. Compare the next alternatives with a fresh control and an independent reviewer.
+
+For #46 and #48, prioritize multi-turn edits with fixed public interfaces. Compare full declarations with expression-only updates, including a handoff without retained context, a change to an unused parameter and a repair after a failed check. Charge the guide, retrieved context, commands, actual diagnostics and retries. Test a grouped-only workload where omitting that shorthand from the starter guide could increase source cost. Report per-model accuracy before aggregate tokens. A scripted repair in [one pilot](../bench/author/width/ready/README.md) cost 50 tokens, more than the 21 saved in the draft.
+
 ## Next experiment
 
 **Exercise widening on new programs before freezing syntax.** [ADR-0055](adr/0055-widening-sums.md) delivers the [stream counter](../demos/count.rk) and explicit widening before arithmetic. Next, test a second reduction and a multi-stage pipeline with unseen briefs. Compare source, instructions and retries against the existing guide. Require correct interface edits, independent expected results, partial blocks and empty input. Measure when a fused implementation beats both separate and tiled loops.

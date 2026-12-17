@@ -145,17 +145,20 @@ class Cli(unittest.TestCase):
 class Guide(unittest.TestCase):
     def test_examples(self):
         guide = (ROOT/"skills/rillasm/SKILL.md").read_text()
-        examples = ["add xk:=x+k","g(a,!b,$c):u16:=a*c","d(x,y):u8->u64=x*y"]
-        entry = ":=255-x"
-        for text in [*examples,entry,(ROOT/"demos/count.rk").read_text().strip()]:
-            self.assertIn(text,guide)
-        add,g,d = parse("\n".join(examples))
-        self.assertEqual(add,parse("add(!o,x,$k):u32:=x+k")[0])
-        self.assertEqual(g.output,"b")
-        self.assertEqual((d.width,d.lane.width),("u8","u64"))
+        self.assertEqual(guide,(ROOT/"bench/author/width/examples/skill.md").read_text())
+        examples = guide.split("```")[1].strip().splitlines()
+        # The last two examples are separate standalone programs, each declaring main.
+        library, entry, counter = examples[:-2], examples[-2], examples[-1]
+        total,mapping,product = parse("\n".join(library))
+        self.assertEqual(total.lane.kind,"load")
+        self.assertEqual(mapping.output,"o")
+        self.assertEqual([p.role for p in mapping.params],["out","in","scalar"])
+        self.assertEqual((product.width,product.lane.width),("u8","u64"))
+        self.assertEqual(counter+"\n",(ROOT/"demos/count.rk").read_text())
         self.assertEqual(len(parse((ROOT/"demos/kernels.rk").read_text())),3)
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp)/"guide.rk"
-            src.write_text(entry)
-            self.assertEqual(sp.check_output([ROOT/"rill","run",src],input=b"\xff\x00\x55"),
-                             b"\x00\xff\xaa")
+            for program,expected in [(entry,b"\x00\xff\xaa"),(counter,b"1\n")]:
+                src.write_text(program)
+                self.assertEqual(sp.check_output([ROOT/"rill","run",src],input=b"\xff\x00\x55"),
+                                 expected)

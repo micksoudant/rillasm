@@ -1,0 +1,188 @@
+{
+  "1": {
+    "model": "astra",
+    "arm": "examples",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 103,
+      "setup": 18,
+      "prompt": 328,
+      "reply": 116,
+      "total": 462
+    },
+    "cl100k_base": {
+      "skill": 102,
+      "setup": 19,
+      "prompt": 326,
+      "reply": 115,
+      "total": 460
+    }
+  },
+  "2": {
+    "model": "sol",
+    "arm": "base",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 140,
+      "setup": 18,
+      "prompt": 365,
+      "reply": 116,
+      "total": 499
+    },
+    "cl100k_base": {
+      "skill": 139,
+      "setup": 19,
+      "prompt": 363,
+      "reply": 115,
+      "total": 497
+    }
+  },
+  "3": {
+    "model": "astra",
+    "arm": "short",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 112,
+      "setup": 18,
+      "prompt": 337,
+      "reply": 116,
+      "total": 471
+    },
+    "cl100k_base": {
+      "skill": 110,
+      "setup": 19,
+      "prompt": 334,
+      "reply": 115,
+      "total": 468
+    }
+  },
+  "4": {
+    "model": "sol",
+    "arm": "examples",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 103,
+      "setup": 18,
+      "prompt": 328,
+      "reply": 116,
+      "total": 462
+    },
+    "cl100k_base": {
+      "skill": 102,
+      "setup": 19,
+      "prompt": 326,
+      "reply": 115,
+      "total": 460
+    }
+  },
+  "5": {
+    "model": "astra",
+    "arm": "base",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 140,
+      "setup": 18,
+      "prompt": 365,
+      "reply": 116,
+      "total": 499
+    },
+    "cl100k_base": {
+      "skill": 139,
+      "setup": 19,
+      "prompt": 363,
+      "reply": 115,
+      "total": 497
+    }
+  },
+  "6": {
+    "model": "sol",
+    "arm": "short",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 112,
+      "setup": 18,
+      "prompt": 337,
+      "reply": 116,
+      "total": 471
+    },
+    "cl100k_base": {
+      "skill": 110,
+      "setup": 19,
+      "prompt": 334,
+      "reply": 115,
+      "total": 468
+    }
+  }
+}

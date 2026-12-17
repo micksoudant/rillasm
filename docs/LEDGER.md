@@ -262,3 +262,34 @@ All six fresh sessions in the [independent trial](../bench/author/width/ready/RE
 The shorter guide and base each passed 16/16. Both models produced identical source under those two guides. The shorter guide saved 28 / 29 tokens per session, or 6.44% / 6.67% including setup. It also won without setup. Group passed 15/16. Sol used `:u8/u16` on a named signature in slot 2, task 6. This missed the perfect-accuracy requirement and raised Sol's cost to 55.14 / 55.00 tokens per correct answer versus 50.88 / 50.75 with the shorter guide.
 
 Independent verification reproduced all six token records from the protocol text. With compiler ecdd144 all 16 base and short pairs matched in typed operations and headers. All 48 assembly comparisons matched across x86-64, AVX2 and AArch64. Replay with `python3 -B bench/author/width/ready/check.py`. ADR-0058 changes the guide only. This trial measured one typed-kernel-heavy brief per model and guide. It establishes no general ranking, build speedup or runtime gain.
+
+## 2026-12-17 · ADR-0059 uniform unsigned widths
+
+The [protocol](../bench/author/width/uniform/README.md) frozen at [98d69bd](https://github.com/micksoudant/rillasm/commit/98d69bd) tested a common numeric width suffix on grouped and named parameters. Each model saw one [ten-task brief](../bench/author/width/uniform/task.txt) per guide in separate sessions. [Replies](../bench/author/width/uniform/answers.json) include acknowledgements. [Costs](../bench/author/width/uniform/results.json) below are o200k_base / cl100k_base tokens. Total includes setup, acknowledgement, assignment with the guide and all submitted source. Slot 1 paid one extra token for punctuation in its acknowledgement. No author tools or repairs occurred.
+
+| Slot | Model | Guide | Correct | Source | Total | Without setup | Total per correct line |
+|---|---|---|---:|---:|---:|---:|---:|
+| 1 | GPT-6.2 Sol | Uniform | 7/10 | 106 / 104 | 463 / 460 | 444 / 440 | 66.14 / 65.71 |
+| 2 | GPT-6.3 Astra | Short | 7/10 | 106 / 104 | 463 / 459 | 445 / 440 | 66.14 / 65.57 |
+| 3 | GPT-6.3 Astra | Uniform | 8/10 | 95 / 93 | 451 / 448 | 433 / 429 | 56.38 / 56.00 |
+| 4 | GPT-6.2 Sol | Short | 10/10 | 116 / 114 | 473 / 469 | 455 / 450 | 47.30 / 46.90 |
+
+Slot 1 omitted the required named width and prefixed both stream entries with `x.`. Slot 2 put types before three grouped declarations. Slot 3 omitted the named output and merged two parameter names into `ab`. Every rejected line failed before execution. Uniform reduced source tokens for each model but passed 15/20 against 17/20 for short. Its cost per correct answer improved for Astra and regressed for Sol. Keep the existing guide under [ADR-0059](adr/0059-uniform-widths.md).
+
+Independent checks reproduced the counts and all eight failures. After expanding the experimental signatures, all 32 valid lines matched the corresponding slot 4 declarations in typed operations, headers and emitted assembly for portable, x86-64, AVX2 and AArch64 at ecdd144. Replay the behavioral checks with `python3 -B bench/author/width/uniform/check.py`. No timing study was performed. The brief oversampled width changes. A useful next test would isolate named examples and put only executable source on example lines to avoid suggesting leading type labels.
+
+## 2026-12-17 · ADR-0060 final instruction holdout
+
+The [protocol](../bench/author/width/examples/README.md) frozen at [970db12](https://github.com/micksoudant/rillasm/commit/970db12) used one new [ten-task brief](../bench/author/width/examples/task.txt) per guide and model. All six sessions acknowledged setup with `READY`. All 60 lines passed, including edits that kept unused arguments. The [raw answers](../bench/author/width/examples/answers.json) preserve slot 6’s two trailing spaces on nine lines. These changed neither token count. All six answers used 116 / 115 tokens on o200k_base / cl100k_base.
+
+[Results](../bench/author/width/examples/results.json) were identical for GPT-6.3 Astra and GPT-6.2 Sol within each guide. Each total below covers one session including setup, acknowledgement, assignment with the complete guide and full response. No author tools or repairs occurred.
+
+| Guide | Correct across both models | Guide tokens | Total | Without setup | Total per correct line |
+|---|---:|---:|---:|---:|---:|
+| Base | 20/20 | 140 / 139 | 499 / 497 | 481 / 478 | 49.9 / 49.7 |
+| Short | 20/20 | 112 / 110 | 471 / 468 | 453 / 449 | 47.1 / 46.8 |
+| Fenced examples | 20/20 | 103 / 102 | 462 / 460 | 444 / 441 | 46.2 / 46.0 |
+
+The [example guide](../bench/author/width/examples/skill.md) met the [ADR-0060 criteria](adr/0060-example-guide.md). It saved 37 / 37 tokens against base and 9 / 8 against short per session, entirely through instruction savings. The test varied both layout and examples. It did not measure CLI discovery, editing grouped declarations, build time or runtime.
+
+Independent verification reproduced all token totals and the behavioral results. At ecdd144 all 60 lines matched reference operations and headers, with 240 identical assembly comparisons across portable, x86-64, AVX2 and AArch64. A separate C caller checked slot 6’s eight library kernels at 12 lengths through 65,537 on all four routes, using QEMU for AArch64. Both stream programs passed four inputs including empty input and 131,073 zero bytes. Replay the saved responses with `python3 -B bench/author/width/examples/check.py`.

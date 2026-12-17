@@ -1,10 +1,13 @@
 ---
 name: rillasm
-description: RillASM 2.0 .rk
+description: RillASM .rk
 ---
-=sum :=map. Unsigned wrap. / % nonzero literals.
-u32 add xk:=x+k omits first output o. k scalar.
-Named g(a,!b,$c):u16:=a*c
-d(x,y):u8->u64=x*y widens before math.
-Stdin bytes x. :=255-x filters, u64=x>127 prints count.
+```
+s(x):u32=x
+m(!o,x,$k):u16:=x+k
+d(a,b):u8->u64=a*b
+:=255-x
+u64=x>127
+```
+=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.
 ./rill check FILE run build -o APP asm header

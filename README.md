@@ -74,6 +74,12 @@ The compiler parses `.rk` directly into typed operations. On Linux x86-64, stand
 
 [Local medians](bench/speed/README.md) on Linux x86-64, Ryzen 9 7940HS. The original CLI launched once per job. [Batch mode](docs/LANGUAGE.md#batch-compilation) shares startup and compiles each input anew. Repeated individual checks took slightly longer. The [small agent comparison](bench/author/transfer/README.md) used the same compiler for both guides, one four-task brief and o200k_base. Both arms passed 16/16 after an [earlier pilot failed](bench/author/README.md). These rows compare RillASM revisions or guides.
 
+## How much does an agent need to read?
+
+The [current skill](skills/rillasm/SKILL.md) teaches the named form in **103 o200k_base tokens**. In the [final blind trial](bench/author/width/examples/README.md), GPT-6.3 Astra and GPT-6.2 Sol each solved ten tasks on the first attempt with every guide. The full exchange fell from 499 to 462 tokens per author versus the original 140-token guide. Submitted source used 116 tokens in each case. The tests found identical native assembly on four targets.
+
+We also tried [packing width digits](bench/author/width/README.md) and [using one numeric suffix](bench/author/width/uniform/README.md). Shorter source sometimes introduced errors. The checkout grammar still supports grouped u32 and fully named signatures.
+
 ## How it compares with Rust and Go
 
 On the same Ryzen 9 7940HS, both filters built faster in RillASM. Tuned Rust tied on large ROT13 streams. Rust also led on most array operations. Go took longer on every array case tested.

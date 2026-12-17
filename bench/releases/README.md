@@ -28,3 +28,10 @@ The first JSON object identifies the archive. The installation log holds the ind
 The [launcher comparison](launcher.json) follows the [startup protocol](../startup/README.md) with 968b434 as the previous compiler and c52d113 as the older control. Keep the timing command separate from installation checks.
 
 [0.5.0](0.5.0.json) uses revision `9fe46659fb93c75a6c09396373ac66927c5d8cea`. Its two build summaries are first and second. Installation holds the execution log, and manifest records the contents of the tar. The rejected list records failures on four disposable extractions. Add an extra file, modify a demo, remove execute permission from rill or omit runtime.h. Each must fail inspection.
+
+[0.9.0](0.9.0.json) uses revision `821bf8d01cb9f3fe5ec1a6f711a3ed24494a40e1`. After running the procedure above, return to the repository root at the evidence revision. Use the same scratch and revision variables. This will compare both tar files against a reconstruction of the pinned tree, verify the extracted files against Git, check the installed matrix, test altered copies and regenerate the report. For 0.5.0 use bench/surface/conformance.json and the corresponding revision and output name.
+
+```sh
+python3 -B bench/releases/report.py "$revision" "$scratch" bench/candidate/conformance.json > "$scratch/receipt.json"
+cmp "$scratch/receipt.json" bench/releases/0.9.0.json
+```

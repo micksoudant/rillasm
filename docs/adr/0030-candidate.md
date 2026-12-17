@@ -27,3 +27,9 @@ The [migration report](../../bench/candidate/README.md) checked 38 historical fi
 ## Consequences
 
 Use the candidate revision as an immutable control. Replay the standalone package and archived examples through real execution with independent reviewers and fresh contexts. Record any new blocker with a reproducer and retest after correction. Do not tag 1.0, expand platform promises or infer total token savings from these checks.
+
+### 2026-12-17 — Freeze the #37 replay input
+
+Confirmed private main at 821bf8d01cb9f3fe5ec1a6f711a3ed24494a40e1 and closure of issue 36. Fix this revision as the independent replay input for issue 37. The [0.9.0 artifact report](../../bench/releases/0.9.0.json) records 66 payload files and two byte-identical builds. Recheck the two archives, relocated files, installed matrix and four altered copies with a [repeatable audit](../../bench/releases/report.py). The same procedure regenerated the preceding 0.5.0 report exactly. Include the new report in offline checks. The installer passed its three project cases, cache invalidation, 54 execution fixtures and three C caller runs. Darwin linked only.
+
+This establishes the archive identity for independent review. Historical example execution, fresh agent checks, broader optimized routes and a final defect audit remain open under issue 37. Keep the candidate separate from any subsequent fixes or stable release.

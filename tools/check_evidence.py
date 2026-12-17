@@ -421,6 +421,9 @@ def verify_candidate():
 
 def verify():
     verify_candidate()
+    verify_distribution("0.9.0","821bf8d01cb9f3fe5ec1a6f711a3ed24494a40e1",
+            "26fda77d0e07733dc785073f6d7292613e330786f2f0a2f1249c943840114f71",
+            66,327680,read("candidate/conformance"))
     verify_distribution("0.5.0","9fe46659fb93c75a6c09396373ac66927c5d8cea",
             "f1322b0e7aaa17297b6d0efff377d1ebe0eede5948700b666f584d5e149b1384",
             62,317440,read("surface/conformance"))

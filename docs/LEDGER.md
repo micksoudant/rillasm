@@ -521,3 +521,11 @@ The [CLI checks](../tests/test_cli.py) cover 22 invalid option combinations. The
 | Stream build | 95.37 (0.32) | 81.53 (0.32) | 81.31 (0.50) |
 
 Median milliseconds (MAD), 15 shuffled fresh processes per cell after warm-up, no assembly cache, Ryzen 9 7940HS CPU 2 and GCC 16.2.1. All three checks took 0.7–1.0% longer than 1675ee8. The 0.3% build improvement reversed on independent replay, so there is no clear build speed change. The stream executable matched both controls exactly. These runs measured compiler latency only. Application runtime, token costs and Rust or Go comparisons remain unmeasured here.
+
+## 2026-12-17 — #32 scalar width inference (ADR-0026)
+
+The [tone curve](../bench/contract/tone.rill) now compacts from 71 to 63 source tokens on both o200k_base and cl100k_base, a reduction of 11.3%. Four local f32 annotations became redundant. Compiler 71198c5 needed all four for its compact output and rejected the shorter source with `E_MISMATCH`. The [comparison](../bench/contract/tone.py) verified identical C headers and byte-identical assembly per target for the old explicit form and both new forms.
+
+The [replay](../bench/contract/tone.json) matched the independent binary32 oracle on 65,546 inputs each on native x86-64 and emulated AArch64. One binary per target exercised the shared assembly through a C caller. This measures mechanical compression on one function. Build time, runtime, total agent cost and Rust or Go comparisons remain unmeasured here.
+
+The separate [CLI probe](../bench/contract/inference-check.json) measured the same streaming and weather sources as #31 against 71198c5. The stream build went from 80.62 ms (MAD 0.56) to 80.50 ms (MAD 0.41). Check medians moved by −0.40% to +0.24%. Same host, CPU, samples and method as #31. The [compatibility grid](../bench/contract/differential.json) retained matching output for 230 changed lowerings on both tested CPUs, with 592 new acceptances and 18 newly rejected mixed-width conditional tests.

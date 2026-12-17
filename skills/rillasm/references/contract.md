@@ -45,6 +45,12 @@ An indexed compound update requires readable and writable storage (buf or a loca
 
 A span may overlap another span. Mutations are visible through aliases. Pass a named array or slice to a Span parameter. Bindings cannot be rebound, returned or stored in fields. There is no conversion between spans and raw buffers. Export a type with @export above @record. The declaring module determines type identity. A function taking Span is internal to the resulting native object.
 
+## Scalar inference (0.4)
+
+An expected width or typed operand fixes ordinary arithmetic and both arms of a conditional, including in an integer truth test. A decimal literal or a literal-only decimal expression defaults to f64 when unconstrained. With x:f32, both 1.5+x and x+1.5 infer f32. An explicit f64 cast stays f64. Without a fixed operand use the first default width from left to right, then u64. The result of not applied to an integer defaults to its operand width. Comparisons and and/or produce 0 or 1. Integer truth tests accept arithmetic and evaluate only the selected conditional arm.
+
+Earlier 0.4 builds accepted different widths in a conditional used directly as a test. Give both arms one type. With a:u8 and b:u16, use `if (u16(a) if k else b):` or `if (a!=0 if k else b!=0):`.
+
 ## Project commands
 
 Use a directory containing rill.json, or pass rill.json directly. The default argument is the working directory. Paths are relative to the manifest. Example manifest with UTF-8 test cases.

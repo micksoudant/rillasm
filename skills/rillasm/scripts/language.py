@@ -241,6 +241,21 @@ def kernel_body(fn):
 from layouts import Records
 
 
+class DefaultWidth:
+    """A preferred type when no typed operand constrains the expression."""
+    __slots__ = ("type",)
+
+    def __init__(self, t):
+        self.type = t
+
+
+DEFAULT_WIDTH = {t:DefaultWidth(t) for t in (*INT,"f64")}
+
+
+def resolve_width(t):
+    return t.type if isinstance(t,DefaultWidth) else t
+
+
 class Lower(Records):
     """Type-check functions while lowering into a small subset of C11."""
     def __init__(self, fn, funcs, layouts):
@@ -293,15 +308,27 @@ class Lower(Records):
         return "v_" + k
 
     def natural(self, x):
+        return resolve_width(self.infer(x))
+
+    def common(self, a, b):
+        # Prefer the first fixed operand, then the first default width.
+        # expr still checks both operands against the chosen type.
+        left = self.infer(a)
+        if isinstance(left,str):
+            return left
+        right = self.infer(b)
+        return right if isinstance(right,str) else left or right
+
+    def infer(self, x):
         if isinstance(x,A.Attribute):
             return self.member(x,True)
         if isinstance(x,A.Constant):
             if type(x.value) is str:
                 return "text"
             if type(x.value) is float:
-                return "f64"
+                return DEFAULT_WIDTH["f64"]
         if isinstance(x,A.IfExp):
-            return self.natural(x.body) or self.natural(x.orelse)
+            return self.common(x.body,x.orelse)
         if isinstance(x, A.Name):
             return self.lookup(x)
         if isinstance(x, A.Subscript):
@@ -318,9 +345,12 @@ class Lower(Records):
             if key == "len":
                 return "u64"
         if isinstance(x, A.BinOp):
-            return self.natural(x.left) or self.natural(x.right)
+            return self.common(x.left,x.right)
         if isinstance(x, A.UnaryOp):
-            return self.natural(x.operand)
+            operand = self.infer(x.operand)
+            if isinstance(x.op,A.Not) and operand in INT:
+                return DEFAULT_WIDTH[operand]
+            return operand
         return None
 
     def index(self, x):
@@ -379,7 +409,7 @@ class Lower(Records):
         return f"{fn.symbol}({', '.join(values)})", fn.ret
 
     def expr(self, x, t=None):
-        t = t or self.natural(x) or ("f64" if isinstance(x, A.Constant) and type(x.value) is float else "u64")
+        t = t or self.natural(x) or "u64"
         if t not in TYPES and t not in EXTRA:
             raise Error(x, "E_SCALAR", "Expected a scalar expression.")
         if (isinstance(x,(A.Compare,A.BoolOp)) or (isinstance(x,A.Constant) and type(x.value) is bool)
@@ -439,8 +469,6 @@ class Lower(Records):
         return val
 
     def condition(self, x):
-        if isinstance(x,A.IfExp):
-            return f"({self.condition(x.test)} ? {self.condition(x.body)} : {self.condition(x.orelse)})"
         if isinstance(x,A.Constant) and type(x.value) is bool:
             return "(1)" if x.value else "(0)"
         if isinstance(x,A.UnaryOp) and isinstance(x.op,A.Not):
@@ -451,17 +479,19 @@ class Lower(Records):
             return "(" + sep.join(self.condition(v) for v in x.values) + ")"
         if isinstance(x, A.Compare) and len(x.ops) == 1 and type(x.ops[0]) in CMP:
             a, b = x.left, x.comparators[0]
-            ta,tb = self.natural(a),self.natural(b)
-            t = (tb if isinstance(a,A.Constant) and tb else ta) or tb or "u64"
+            t = resolve_width(self.common(a,b)) or "u64"
             if t in ("v64","buf") or ":" in t:
                 raise Error(x,"E_TEST","Use scalar or text comparisons.")
             if t == "text":
                 return f"(strcmp({self.expr(a,t)}, {self.expr(b,t)}) {CMP[type(x.ops[0])]} 0)"
             return f"({self.expr(a,t)} {CMP[type(x.ops[0])]} {self.expr(b,t)})"
-        if isinstance(x,A.Constant) and type(x.value) is int:
-            return f"({self.expr(x)} != 0)"
-        if self.natural(x) in INT:
-            return f"({self.expr(x)} != 0)"
+        # Infer the whole value first, including the unselected ternary arm.
+        # Applying truth separately to each arm can lose a narrow width.
+        t = self.natural(x)
+        if t is None and isinstance(x,(A.Constant,A.BinOp,A.UnaryOp,A.IfExp)):
+            t = "u64"
+        if t in INT:
+            return f"({self.expr(x,t)} != 0)"
         raise Error(x, "E_TEST", "Use an integer condition or comparison.")
 
     def block(self, body, index=None, index_type="u64"):
@@ -635,14 +665,13 @@ class Lower(Records):
                 raise Error(x, "E_EFFECT", "Use main or a void function for this call.")
             if call(x, "print", 1):
                 arg = x.args[0]
-                fp = self.natural(arg) in FLOAT or (isinstance(arg, A.Constant) and type(arg.value) is float)
-                fmt, cast = ("%.17g", "double") if fp else ("%llu", "unsigned long long")
-                kind = self.natural(arg)
+                kind = self.natural(arg) or "u64"
+                fmt, cast = ("%.17g", "double") if kind in FLOAT else ("%llu", "unsigned long long")
                 if kind in ("i32","i64"):
                     fmt, cast = "%lld","long long"
                 if kind in EXTRA:
                     raise Error(arg,"E_PRINT","Use say for text or print for numbers.")
-                self.put(f'if (printf("{fmt}\\n", ({cast})({self.expr(arg)})) < 0 || fflush(stdout)) rl_ioerr("write");')
+                self.put(f'if (printf("{fmt}\\n", ({cast})({self.expr(arg,kind)})) < 0 || fflush(stdout)) rl_ioerr("write");')
             else:
                 code, ret = self.invoke(x)
                 if ret != "void":

@@ -1,0 +1,22 @@
+{
+  "baseline": "71198c5",
+  "explicit": "a847df702a4a4945ee5cce609b529f600c06f1b15ee20960fa52f03b137c6b33",
+  "compact": "ca9415db375259da98c61fbe8089a4ed864215cebe3b4fd357d6812964b73b0d",
+  "tokens": {
+    "o200k_base": [
+      71,
+      63
+    ],
+    "cl100k_base": [
+      71,
+      63
+    ]
+  },
+  "cases": 65546,
+  "input": "47576d33696e4e4b436d92e51c06aa1da9633c7c0d658e2f61047f0b83ba3dc6",
+  "output": "857566606f90bcbbe583751542b37852667e0ec555c91cea47c88c97b6acbbbe",
+  "assembly": {
+    "x86-64": "f66b5a95435536a8407a3c80e6a682e159328673991f58a0d931e4ef4e01ef18",
+    "aarch64": "1209e5b7f65b66820217a4543acdda7243efa188b42344300ca7c5cc56f7e660"
+  }
+}

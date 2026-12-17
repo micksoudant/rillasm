@@ -29,3 +29,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0023](0023-dependencies.md) | Select graphics dependencies from resolved calls | Accepted |
 | [ADR-0024](0024-rebuild.md) | Rebuild Skylark from the packaged skill | Accepted |
 | [ADR-0025](0025-cli-schema.md) | CLI diagnostics and machine-readable contracts | Accepted |
+| [ADR-0026](0026-scalar-inference.md) | Resolve scalar widths before testing truth | Accepted |

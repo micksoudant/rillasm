@@ -117,11 +117,29 @@ def verify_storage():
     require(set(stress["calls"])==set("01248") and len(stress["lengths"])==19 and
             stress["expressions"]==500 and all(sum(v.values())==19000 for v in stress["calls"].values()),
             "storage stress counts")
-    for name in ("storage/check","contract/check"):
+    for name in ("storage/check","contract/check","contract/inference-check"):
         for a,b in zip(read("startup/check")["results"],read(name)["results"],strict=True):
             require((a["name"],a["output"])==(b["name"],b["output"]) and
                     a["samples_ms"].keys()==b["samples_ms"].keys() and
                     all(len(v)==15 for v in b["samples_ms"].values()),name+" CLI")
+
+
+def verify_inference():
+    tone=read("contract/tone")
+    text=(BENCH/"contract/tone.rill").read_bytes()
+    require(tone["baseline"]=="71198c5" and hashlib.sha256(text).hexdigest()==tone["explicit"]
+            and hashlib.sha256(text.replace(b":f32=",b"=")).hexdigest()==tone["compact"],"tone source")
+    require(tone["tokens"]=={"o200k_base":[71,63],"cl100k_base":[71,63]} and
+            tone["cases"]==65546 and set(tone["assembly"])=={"x86-64","aarch64"},"tone comparison")
+    grid=read("contract/differential")
+    require(grid["baseline"]==tone["baseline"] and grid["cases"]==22758 and
+            grid["accepted_before"]==4128 and grid["new"]==592 and len(grid["lost"])==18 and
+            all(" if True else " in s and e=="E_MISMATCH" for s,e in grid["lost"].items()) and
+            grid["accepted_after"]==grid["accepted_before"]+grid["new"]-len(grid["lost"]),
+            "expression changes")
+    require(grid["changed"]==230 and len(set(grid["outputs"].values()))==1 and
+            set(grid["outputs"])=={f"{target}-{version}" for target in tone["assembly"]
+                                  for version in ("before","after")},"expression outputs")
 
 
 def verify_rebuild(group):
@@ -244,6 +262,7 @@ def verify():
             all(r["status"]==0 and set(r["samples_ms"])=={"before","current"} and
                 all(len(v)==15 for v in r["samples_ms"].values()) for r in streams["results"]),"stream trials")
     verify_storage()
+    verify_inference()
     verify_startup()
     verify_ten()
     sources=read("ledger")["apps"]
@@ -310,7 +329,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["streams/results","storage/check","contract/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["streams/results","storage/check","contract/check","contract/inference-check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

@@ -1,0 +1,12 @@
+Unsigned wrap. / % by nonzero literals. =sum :=map. $scalar !out. -> widen before math.
+paint(src,$scale,!dst,$bias):u16:=
+score(left,right):u8->u64=
+hits($limit,pixels):u8->u32=
+bucket(!out,raw):u32:=
+clamp(data,!result,$cap):u16:=
+Replace all five in order.
+paint src times scale plus bias
+score sum squared differences
+hits count pixels strictly above limit
+bucket raw modulo 13
+clamp smaller of data and cap

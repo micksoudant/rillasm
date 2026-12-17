@@ -1,0 +1,25 @@
+# ADR-0061 — Measure compiler-checked expression edits
+
+Date 2026-12-17
+
+Status Proposed
+
+## Context
+
+The owner renewed the agent-efficiency and native performance objective. The previous [guide experiment](0060-example-guide.md) saved setup tokens. Repeated signatures dominated many longer edits. Address #46, #48 and #50 without altering program grammar.
+
+## Decision
+
+Freeze a [fresh author comparison](../../bench/edit/README.md) for a handoff, five follow-on changes and a separate repair. Test a prefix query, target-keyed expression changes and an explicit host-selected target. Validate the original and the reconstructed programs and their interfaces, emit a separate source file only on success and report locations relative to the submitted patch. Keep machine syntax and CLI command syntax distinct.
+
+## Alternatives
+
+Numbered slots and position-only patches are sensitive to reordering. Full declarations can change a signature and repeat tokens. Bare bodies suit a single target known to the host. A keyed edit needs the name but supports multiple targets and order-independent application. A whitespace separator keeps comparisons like `x==0` unambiguous. Reusing the checked parser avoids maintaining a second expression grammar.
+
+## Evidence
+
+An independent reviewer counted 105/104 tokens for eight prior full lines and 36/35 for names and expressions. This excludes the handoff and checks. The [previous scripted comparison](../../bench/protocol/README.md) was sensitive to errors. New author and safety results are pending.
+
+## Consequences
+
+The maintainer must test path aliases, line endings, failed transactions, batch isolation, correctness and emitted code before adoption. Passing validation cannot guarantee the intended behavior. The caller must pin a trusted base revision and independently check output.

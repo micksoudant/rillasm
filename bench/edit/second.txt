@@ -1,0 +1,6 @@
+Replace all five again in the same format.
+paint bias only
+score sum left times right
+hits count pixels equal to limit
+bucket raw divided by 16 rounded down
+clamp data XOR cap

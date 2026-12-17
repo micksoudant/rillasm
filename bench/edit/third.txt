@@ -1,0 +1,2 @@
+New single-function file. Fix the rejected edit to calculate samples modulo 17.
+quant(samples,!levels):u16:=

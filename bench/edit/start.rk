@@ -1,0 +1,5 @@
+paint(src,$scale,!dst,$bias):u16:=src
+score(left,right):u8->u64=left
+hits($limit,pixels):u8->u32=pixels
+bucket(!out,raw):u32:=raw
+clamp(data,!result,$cap):u16:=data

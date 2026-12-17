@@ -38,8 +38,8 @@ def inputs(fn, n, seed):
     rng = random.Random(seed)
     args = {}
     keep = []
-    for key, t in fn.args.items():
-        if ":" in t:
+    for key, param in fn.params.items():
+        if param.array:
             # One word off alignment, with sentinels before and after the output.
             data = (U * (n + 2))()
             data[0] = data[n+1] = 0xDEADBEEF
@@ -53,7 +53,7 @@ def inputs(fn, n, seed):
 
 
 def verify(lib, fn, variants, lengths):
-    kinds = [P if ":" in t else U for t in fn.args.values()]
+    kinds = [P if p.array else U for p in fn.params.values()]
     for n in lengths:
         args, keep = inputs(fn, n, 0xFACE + n)
         expected = [oracle(fn.tree, {k: (v[i] if isinstance(v, P) else v)
@@ -158,7 +158,7 @@ static uint64_t now(void) {
                 timers = {}
                 for tag in candidates(fn):
                     f = getattr(lib, "time_" + tag + "_" + fn.symbol)
-                    f.argtypes = [P if ":" in t else U for t in fn.args.values()] + [N, N]
+                    f.argtypes = [P if p.array else U for p in fn.params.values()] + [N, N]
                     f.restype = N
                     timers[tag] = f
                 for n in sizes:

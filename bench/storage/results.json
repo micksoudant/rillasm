@@ -1,0 +1,115 @@
+{
+  "source": "c11c92f9635efa76c6cbe442d7239985434f4a9cec9f428bb32f7a7d6601af97",
+  "header": "bb6050dcf16ad5ba912bb3d851aad4504dd63998a16e02c0d3fa7807337168ce",
+  "caller": "3265c5121bd234b057f9daa4506eac96dad16a6ae09ca3cf5b51b551f5fb2e2d",
+  "lengths": [
+    0,
+    257
+  ],
+  "input_offsets_words": [
+    0,
+    1,
+    -1,
+    7,
+    -7,
+    300
+  ],
+  "results": {
+    "x86-64-gcc": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "gcc",
+        "mix": "gcc",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "84a2ffae9e6075289a044155950ecb7768a829e85b400d8bf1673070d7c5b21b"
+    },
+    "portable-gcc": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "gcc",
+        "mix": "gcc",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "cf3584237f451d6b01235b0e8a0907c4e53e8809258810f8aaea38efb711e420"
+    },
+    "aarch64-gcc": {
+      "gcc": "16.2.0",
+      "runner": "qemu-aarch64-static",
+      "routes": {
+        "dot": "gcc",
+        "mix": "gcc",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "c8246dd9535b9836ad656e3092db1da5804b3d3444ca5c229d1857bee30adf7f"
+    },
+    "avx2-gcc": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "gcc",
+        "mix": "gcc",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "0042a31c2efe4162f4a5de75ffe3246612376b3b86b16604e8021a4b6d60ddcc"
+    },
+    "avx2-direct1": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "avx2",
+        "mix": "avx2",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "23f5088a569c8f525d1a5573f6c0195d54be4e9cac2e04562a73af35ac2b082b"
+    },
+    "avx2-direct2": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "avx2",
+        "mix": "avx2",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "2b7bcf3ac1844dfa322b2b15ff25516d5d12f3a44db6b12c4a8a3c76493dd88b"
+    },
+    "avx2-direct4": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "avx2",
+        "mix": "avx2",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "fe9239e3af01619e9093a70d7e45d180a971cb83a979e8632c2e7168a3a1e406"
+    },
+    "avx2-direct8": {
+      "gcc": "16.2.1",
+      "runner": "native",
+      "routes": {
+        "dot": "avx2",
+        "mix": "avx2",
+        "square": "gcc",
+        "spread": "gcc"
+      },
+      "calls": 3612,
+      "asm": "e5f2c438f47b786d58565a9619822593190af4e78c7cacc82ba8220bbf56260f"
+    }
+  }
+}

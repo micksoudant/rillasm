@@ -9,8 +9,8 @@ def checked(x,fn,t):
     from language import Error, INT, CMP, OPS, literal
     def sub(y):
         return checked(y,fn,t)
-    if isinstance(x,A.Name) and x.id in fn.args and x.id!=fn.output:
-        return Lane("load" if x.id in fn.arrays else "scalar",t,value=x.id)
+    if isinstance(x,A.Name) and x.id in fn.params and fn.params[x.id].kind!="Out":
+        return Lane("load" if fn.params[x.id].array else "scalar",t,value=x.id)
     if isinstance(x,A.Constant):
         literal(x,t)
         return Lane("const",t,value=x.value)

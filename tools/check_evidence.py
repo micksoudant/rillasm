@@ -103,7 +103,27 @@ def verify_startup():
     require(all(len(s)==15 for r in probe["results"] for s in r["samples_ms"].values()),"startup repetitions")
 
 
+def verify_storage():
+    report=read("storage/results")
+    require(report["caller"]==digest(BENCH/"storage/check.c"),"storage caller")
+    require(report["lengths"]==[0,257] and report["input_offsets_words"]==[0,1,-1,7,-7,300],"storage cases")
+    routes={"x86-64-gcc","aarch64-gcc","portable-gcc","avx2-gcc",*(f"avx2-direct{u}" for u in (1,2,4,8))}
+    require(set(report["results"])==routes,"storage targets")
+    for tag,row in report["results"].items():
+        kernel="avx2" if "direct" in tag else "gcc"
+        require(row["calls"]==3612 and len(row["asm"])==64 and
+                row["routes"]==dict(dot=kernel,mix=kernel,square="gcc",spread="gcc"),tag)
+    stress=read("storage/stress")
+    require(set(stress["calls"])==set("01248") and len(stress["lengths"])==19 and
+            stress["expressions"]==500 and all(sum(v.values())==19000 for v in stress["calls"].values()),
+            "storage stress counts")
+    for a,b in zip(read("startup/check")["results"],read("storage/check")["results"],strict=True):
+        require((a["name"],a["output"])==(b["name"],b["output"]) and
+                all(len(v)==15 for v in b["samples_ms"].values()),"storage CLI")
+
+
 def verify():
+    verify_storage()
     verify_startup()
     verify_ten()
     sources=read("ledger")["apps"]
@@ -170,7 +190,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["storage/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

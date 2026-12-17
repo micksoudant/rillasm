@@ -3,6 +3,7 @@ import ast as A
 import re
 import warnings
 import primitives as prim
+from storage import slot, array_argument, width
 
 INT = {"u8": 8, "u16": 16, "i32": 32, "i64": 64, "u32": 32, "u64": 64}
 FLOAT = {"f32", "f64"}
@@ -126,20 +127,22 @@ def binary(node, t, left, right, kernel=False):
 
 
 class Function:
-    def __init__(self,node,args,ret,kernel):
+    def __init__(self,node,args,ret,kernel,layouts):
         self.node,self.args,self.ret,self.kernel=node,args,ret,kernel
         self.module=self.output=self.body=""
         self.export=False
         self.tree=self.lane=None
         self.inferred={}
+        self.params={k:slot(k,t,0,layout=layouts.get(k)) for k,t in args.items()}
+        self.bindings={}
 
     @property
     def arrays(self):
-        return [k for k, v in self.args.items() if ":" in v]
+        return [k for k,p in self.params.items() if p.array]
 
     @property
     def internal(self):
-        return any(t.startswith("Span$") for t in self.args.values()) or bool(self.module) or "v64" in self.args.values() or self.ret=="v64"
+        return any(p.layout for p in self.params.values()) or bool(self.module) or "v64" in self.args.values() or self.ret=="v64"
 
     @property
     def symbol(self):
@@ -147,15 +150,7 @@ class Function:
         return prefix + self.node.name
 
     def proto(self):
-        params = []
-        for k, t in self.args.items():
-            if t.startswith("Span$"):
-                params.append(f"rl_buf v_{k}")
-                continue
-            ptr = "*" if ":" in t else ""
-            const = "const " if t.startswith("In:") else ""
-            restrict = "restrict " if ptr and self.kernel else ""
-            params.append(f"{const}{CTYPE[elem(t)]} {ptr}{restrict}v_{k}")
+        params = [p.parameter(self.kernel) for p in self.params.values()]
         if self.arrays:
             params.append("uint64_t count")
         return f"{CTYPE[self.ret]} {self.symbol}({', '.join(params) or 'void'})"
@@ -176,7 +171,7 @@ def signature(f, layouts):
     reduce = isinstance(simple, A.Return) and call(simple.value, "sum", 1)
     store = isinstance(simple, A.Expr) and call(simple.value, "store", 2)
     dest = name(simple.value.args[0]) if store else ""
-    args = {}
+    args,records = {},{}
     for arg in a.args:
         if arg.annotation is None and (reduce or store) and arg.arg not in args:
             args[ident(arg, arg.arg)] = "Out:u32" if arg.arg == dest else "In:u32"
@@ -192,6 +187,7 @@ def signature(f, layouts):
             if key not in layouts or reduce or store or f.decorator_list:
                 raise Error(ann,"E_SPAN","Expected Span[Record] in a regular function.")
             args[ident(arg,arg.arg)] = "Span$"+layouts[key].tag
+            records[arg.arg]=layouts[key]
         else:
             args[ident(arg, arg.arg)] = annotation(ann, ("In", "Out"))
     ret = "u32" if reduce else "void" if store else name(f.returns)
@@ -205,12 +201,12 @@ def signature(f, layouts):
         raise Error(f, "E_MAIN", "Use def main() -> u32:")
     if ret != "void" and any(t.startswith("Out:") for t in args.values()):
         raise Error(f, "E_EFFECT", "Only void functions may write Out buffers.")
-    return Function(f, args, ret, bool(f.decorator_list or reduce or store))
+    return Function(f, args, ret, bool(f.decorator_list or reduce or store),records)
 
 
 def kernel_body(fn):
     f = fn.node
-    outputs = [k for k, v in fn.args.items() if v.startswith("Out:")]
+    outputs = [k for k,p in fn.params.items() if p.kind=="Out"]
     if not fn.arrays or len(f.body) != 1:
         raise Error(f, "E_KERNEL", "A kernel needs a buffer and exactly one sum or store.")
     s = f.body[0]
@@ -219,13 +215,13 @@ def kernel_body(fn):
     elif (isinstance(s, A.Expr) and call(s.value, "store", 2) and
           fn.ret == "void" and outputs == [name(s.value.args[0])]):
         fn.output, fn.tree = outputs[0], s.value.args[1]
-        t = elem(fn.args[fn.output])
+        t = fn.params[fn.output].element
     else:
         raise Error(s, "E_KERNEL", "Expected return sum(expr) or store(out, expr).",
                     "A store requires one Out[T] and -> void.")
     if t not in TYPES or t.startswith("i"):
         raise Error(f, "E_WIDTH","Use unsigned integer or float kernels.")
-    if any(elem(v) != t for v in fn.args.values()):
+    if any(p.element != t for p in fn.params.values()):
         raise Error(f, "E_WIDTH", "All kernel operands must share the element type.")
 
     from lanes import checked, c_expr
@@ -247,10 +243,10 @@ class Lower(Records):
     """Type-check functions while lowering into a small subset of C11."""
     def __init__(self, fn, funcs, layouts):
         self.layouts = layouts
-        self.by_tag = {r.tag:r for r in layouts.values()}
         self.fn, self.funcs = fn, funcs
-        self.env = fn.args.copy()
-        self.sizes = {k: "count" for k in fn.arrays}
+        self.env = fn.params.copy()
+        self.scopes = [0]
+        self.next_scope = 1
         self.indices = set()
         self.locals_bytes = 0
         self.tables = {}
@@ -262,7 +258,7 @@ class Lower(Records):
     def put(self, s):
         self.lines.append("    " * self.depth + s)
 
-    def lookup(self, x):
+    def binding(self, x):
         k = name(x)
         if k not in self.env:
             import difflib
@@ -271,11 +267,27 @@ class Lower(Records):
                         f"Did you mean {near[0]}?" if near else "Declare a typed local before use.")
         return self.env[k]
 
-    def declare(self, x, t):
+    def lookup(self,x):
+        return self.binding(x).type
+
+    def roots(self,x):
+        # Called after checking a borrowed byte-buffer expression. Owned allocations
+        # are only permitted in declarations, never inside a conditional or slice.
+        if isinstance(x,A.IfExp):
+            return self.roots(x.body) | self.roots(x.orelse)
+        if call(x,"slice",3):
+            return self.roots(x.args[0])
+        return self.binding(x).roots
+
+    def declare(self, x, t, **facts):
         k = ident(x, name(x))
         if k in self.env:
             raise Error(x, "E_SHADOW", f"{k} is already declared.", "Use assignment or a fresh name.")
-        self.env[k] = t
+        p = slot(k,t,self.scopes[-1],**facts)
+        if any(scope not in self.scopes for scope,_ in p.roots):
+            raise Error(x,"E_LIFETIME","View would outlive its storage.")
+        self.env[k] = p
+        self.fn.bindings[(x.lineno,x.col_offset)] = p
         return "v_" + k
 
     def natural(self, x):
@@ -316,18 +328,17 @@ class Lower(Records):
         return self.expr(x, "u64")
 
     def access(self, x, write=False):
-        t = self.lookup(x.value)
-        if t=="buf" or (t=="text" and not write):
+        p = self.binding(x.value)
+        k = "v_"+p.name
+        if p.type=="text" and not write:
             i = self.index(x.slice)
-            k = "v_" + name(x.value)
-            if t=="buf":
-                return f"(*rl_at({k},{i},1))","u8"
             return f"((const uint8_t*){k})[rill_priv_index({i},strlen({k}))]","u8"
-        if not (t.startswith("Buf:") or t.startswith("Out:" if write else "In:")):
+        if not (p.array or p.kind=="buf") or ("w" if write else "r") not in p.access:
             raise Error(x, "E_ACCESS", "Bad buffer access", "In is read-only, Out write-only, Buf local.")
-        k = name(x.value)
         index = self.index(x.slice)
-        return f"v_{k}[rill_priv_index({index}, {self.sizes[k]})]", elem(t)
+        if p.kind=="buf":
+            return f"(*rl_at({k},{index},1))",p.element
+        return f"{k}[rill_priv_index({index}, {p.length()})]",p.element
 
     def invoke(self, x):
         key = name(x.func)
@@ -341,28 +352,24 @@ class Lower(Records):
         fn = self.funcs[key]
         if not call(x, key, len(fn.args)):
             raise Error(x, "E_ARITY", f"Expected {len(fn.args)} positional arguments for {key}.")
-        values, buffers = [], {}
-        for arg, t in zip(x.args, fn.args.values()):
-            if t.startswith("Span$"):
-                if self.lookup(arg)!=t:
+        values, seen, extents = [], {}, {}
+        for arg,p in zip(x.args,fn.params.values()):
+            if p.kind=="Span":
+                actual=self.binding(arg)
+                if actual.kind!="Span" or actual.layout is not p.layout:
                     raise Error(arg,"E_SPAN","Pass a named span of the declared record type.")
-                values.append("v_"+name(arg))
-                continue
-            if ":" not in t:
-                values.append(self.expr(arg, t))
-                continue
-            actual, k = self.lookup(arg), name(arg)
-            if actual not in (t, "Buf:" + elem(t)):
-                raise Error(arg, "E_BUFFER", f"Expected {t}, found {actual}.")
-            if k in buffers and "Out" in (t + buffers[k]):
-                raise Error(arg, "E_ALIAS", "An output cannot overlap another argument.")
-            buffers[k] = t
-            values.append("v_" + k)
-        if buffers:
-            sizes = {self.sizes[k] for k in buffers}
-            if len(sizes) != 1:
+                values.append("v_"+actual.name)
+            elif p.array:
+                actual=self.binding(arg)
+                array_argument(arg,actual,p,seen)
+                extents[actual.extent]=actual
+                values.append("v_"+actual.name)
+            else:
+                values.append(self.expr(arg,p.type))
+        if extents:
+            if len(extents)!=1:
                 raise Error(x, "E_LENGTH", "All buffers must have the same proven length.")
-            values.append(sizes.pop())
+            values.append(next(iter(extents.values())).length())
         return f"{fn.symbol}({', '.join(values)})", fn.ret
 
     def expr(self, x, t=None):
@@ -397,10 +404,9 @@ class Lower(Records):
         elif call(x,"len",1):
             arg = x.args[0]
             actual = "u64"
-            if name(arg) and self.lookup(arg).startswith("Span$"):
-                val = f"(v_{arg.id}.n/{self.by_tag[self.lookup(arg)[5:]].stride})"
-            elif name(arg) in self.sizes:
-                val = self.sizes[name(arg)]
+            binding=self.binding(arg) if name(arg) else None
+            if binding and binding.extent is not None:
+                val = binding.length()
             elif self.natural(arg)=="text":
                 val = f'((uint64_t)strlen({self.expr(arg,"text")}))'
             elif self.natural(arg)=="buf":
@@ -453,10 +459,12 @@ class Lower(Records):
         raise Error(x, "E_TEST", "Use an integer condition or comparison.")
 
     def block(self, body, index=None, index_type="u64"):
-        old = self.env.copy(), self.sizes.copy(), self.indices.copy()
+        old = self.env.copy(), self.indices.copy()
+        self.scopes.append(self.next_scope)
+        self.next_scope += 1
         self.depth += 1
         if index:
-            self.declare(index, index_type)
+            self.declare(index, index_type, iteration=index_type=="buf")
             self.indices.add(index.id)
         returns = False
         for s in body:
@@ -464,7 +472,8 @@ class Lower(Records):
                 raise Error(s, "E_DEAD", "Statement after unconditional return.")
             returns = self.statement(s)
         self.depth -= 1
-        self.env, self.sizes, self.indices = old
+        self.scopes.pop()
+        self.env, self.indices = old
         return returns
 
     def statement(self, s):
@@ -478,8 +487,8 @@ class Lower(Records):
             if isinstance(s.target,A.Attribute):
                 lhs,t = self.member(s.target)
             else:
-                storage = self.lookup(s.target.value)
-                if storage != "buf" and not storage.startswith("Buf:"):
+                storage = self.binding(s.target.value)
+                if storage.kind not in ("buf","Buf") or storage.access!="rw":
                     raise Error(s.target,"E_ACCESS","An update needs readable and writable storage.",
                                 "Use buf or a local Buf.")
                 lhs,t = self.access(s.target, True)
@@ -520,18 +529,19 @@ class Lower(Records):
                         and type(x.args[0].value) is int and 1 <= x.args[0].value <= 65536):
                     raise Error(x, "E_SIZE", "Use zeros(N) with literal N in 1..65536.")
                 n = x.args[0].value
-                self.locals_bytes += n * (INT.get(elem(t), 32 if elem(t) == "f32" else 64) // 8)
+                self.locals_bytes += n * width(elem(t))
                 if self.locals_bytes > 65536:
                     raise Error(x, "E_STACK", "Local buffers exceed 64 KiB in one function.")
-                var = self.declare(s.target, t)
-                self.sizes[s.target.id] = str(n) + "ULL"
+                var = self.declare(s.target, t, size=n)
                 self.put(f"{CTYPE[elem(t)]} {var}[{n}] = {{0}};")
             else:
                 if call(x, "read_byte", 0) and self.fn.node.name == "main" and t == "u32":
                     rhs = "((uint32_t)getchar())"
                 else:
                     rhs = self.expr(x, t)
-                self.put(f"{CTYPE[t]} {self.declare(s.target, t)} = {rhs};")
+                roots = self.roots(x) if t=="buf" else None
+                var = self.declare(s.target,t,borrow=roots)
+                self.put(f"{CTYPE[t]} {var} = {rhs};")
         elif isinstance(s, A.Assign) and len(s.targets) == 1:
             dst = s.targets[0]
             if isinstance(dst,A.Attribute):

@@ -61,7 +61,7 @@ def symbols(funcs,query):
             return t.replace(":","[")+("]" if ":" in t else "")
         result[key]=dict(file=f.node.source_file,line=f.node.lineno,args={k:display(t) for k,t in f.args.items()},
                          returns=f.ret,kernel=f.kernel,export=f.export)
-        identities={k:funcs.layouts[t[5:]].key for k,t in f.args.items() if t.startswith("Span$")}
+        identities={k:p.layout.key for k,p in f.params.items() if p.layout}
         if identities:
             result[key]["layouts"]=identities
     for layout in funcs.layouts.values():

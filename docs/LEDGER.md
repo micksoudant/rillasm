@@ -465,3 +465,11 @@ The [paired build run](../bench/startup/build.json) reused the [ten-task submiss
 [Four timed rounds after warm-up](../bench/startup/run.py) yielded 480 shuffled builds across three authors per group, including source staging with warm dependencies and possible Go cache reuse. All 600 executables passed the large cases. All 30 RillASM pairs matched byte for byte. This measures a 16.5% build-time reduction against the paired control. Source costs stayed fixed and application runtime was unmeasured.
 
 [Single-shot CLI medians](../bench/startup/check.json) on CPU 2 fell from 52.66 to 31.45 ms for the streaming check, 52.64 to 32.91 ms for invalid input, 56.15 to 35.33 ms for records and 98.53 to 79.38 ms for the streaming build (historical 94.37 ms). The [harness](../bench/startup/check.py) checked diagnostics and binaries across 15 timed processes per variant after warm-up.
+
+## 2026-12-17 — #26 shared storage checks (ADR-0021)
+
+The [guarded C caller](../bench/storage/check.c) passed **28,896 calls per compiler** for the same four functions on the storage revision and `9aba5b1`. The [reports](../bench/storage/results.json) matched byte for byte, including the header and eight assembly hashes. Each route tested lengths 0–257, coincident, partially overlapping and disjoint inputs, and separate outputs. Four GCC configurations included emulated AArch64. Direct AVX2 used unroll factors 1, 2, 4 and 8 with GCC wrappers. The [current](../bench/startup/compat.json) and [archived](../bench/lanes/compat.json) assembly controls also matched all 66 and 59 entries respectively.
+
+[Fresh CLI medians](../bench/storage/check.json) on Ryzen 9 7940HS CPU 2 rose from 31.39 to 31.76 ms for the streaming check, 33.47 to 33.63 ms for invalid input, 35.39 to 35.99 ms for weather and 79.74 to 80.66 ms for the streaming build. All four rose by 0.5–1.7% in one shuffled session of 15 timed samples per variant after warm-up. Current median absolute deviations ranged from 0.11 to 0.69 ms. Diagnostics and the executable matched. Application sources stayed fixed. Runtime, agent cost and Rust or Go comparisons were outside this retest.
+
+The [seeded stress run](../bench/storage/stress.json) passed all 95,000 calls, including 70,832 direct calls and 24,168 GCC calls. Larger unroll factors increased fallback frequency.

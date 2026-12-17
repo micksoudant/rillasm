@@ -1,6 +1,6 @@
 """Direct AVX2 backend for unsigned 32-bit lane expressions, SysV x86-64."""
 from lanes import Lane, strength
-from language import Error, elem
+from language import Error
 
 GPR = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 LOW = ("edi", "esi", "edx", "ecx", "r8d")
@@ -15,12 +15,12 @@ def emit(fn, unroll):
         raise Error(fn.node, "E_DIRECT", reason, "Use --backend gcc or reduce --unroll.")
     if type(unroll) is not int or unroll not in (1,2,4,8):
         raise Error(fn.node,"E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
-    if not fn.kernel or len(fn.args) > 5 or any(elem(v) != "u32" for v in fn.args.values()):
+    if not fn.kernel or len(fn.params) > 5 or any(p.element != "u32" for p in fn.params.values()):
         unsupported("Direct kernels take up to five u32 / buffer arguments.")
     sym = fn.symbol
-    n = GPR[len(fn.args)]
-    ptr = dict(zip(fn.args, GPR))
-    scalar = dict(zip(fn.args, LOW))
+    n = GPR[len(fn.params)]
+    ptr = {p.name:GPR[i] for i,p in enumerate(fn.params.values()) if p.array}
+    scalar = {p.name:LOW[i] for i,p in enumerate(fn.params.values()) if not p.array}
     label = ".L_" + sym + "_"
     acc = 0 if fn.output else unroll
     out = [".intel_syntax noprefix", ".text", ".p2align 5", f".globl {sym}",
@@ -76,8 +76,9 @@ def emit(fn, unroll):
         ins(f"vpbroadcastd ymm{r}, xmm{r}")
 
     def address(k, offset):
-        disp = f" + {offset * 4}" if offset else ""
-        return f"[{ptr[k]} + rax*4{disp}]"
+        scale = fn.params[k].stride
+        disp = f" + {offset * scale}" if offset else ""
+        return f"[{ptr[k]} + rax*{scale}{disp}]"
 
     def lane(offset, slot, width=8):
         reg = "ymm" if width == 8 else "xmm"

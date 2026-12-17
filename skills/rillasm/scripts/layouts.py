@@ -1,6 +1,7 @@
 """Scalar-only value layouts and typed, block-scoped record storage."""
 import ast as A
 from collections import namedtuple
+from storage import width
 
 
 class Layout(namedtuple("Layout","tag fields offsets stride name key file line export")):
@@ -15,7 +16,7 @@ class Layout(namedtuple("Layout","tag fields offsets stride name key file line e
 
 
 def layout(node, module, export):
-    from language import Error, INT, TYPES, ident, name
+    from language import Error, TYPES, ident, name
     from primitives import RESULT
     key = ident(node,node.name)
     if (key in RESULT and key not in {"batch","utf8"}) or key in ("main","span","Span"):
@@ -33,11 +34,11 @@ def layout(node, module, export):
             raise Error(field,"E_LIFETIME","Only fixed-width scalar fields may be stored.")
         if k in fields or not k.isascii():
             raise Error(field,"E_FIELD","Use distinct ASCII field names.")
-        width = INT.get(t,32 if t=="f32" else 64)//8
-        alignment = max(alignment,width)
-        offsets[k] = (size+width-1)//width*width
+        size_bytes = width(t)
+        alignment = max(alignment,size_bytes)
+        offsets[k] = (size+size_bytes-1)//size_bytes*size_bytes
         fields[k] = t
-        size = offsets[k]+width
+        size = offsets[k]+size_bytes
     return Layout(f"rl_rec_{len(module)}_{module}_{key}",fields,offsets,
                   (size+alignment-1)//alignment*alignment,key,
                   f"{module}.{key}" if module else key,node.source_file,node.lineno,export)
@@ -55,11 +56,11 @@ class Records:
                 self.locals_bytes += rec.stride
                 if self.locals_bytes>65536:
                     raise Error(x,"E_STACK","Local storage exceeds 64 KiB.")
-                var = self.declare(dst,"Value$"+rec.tag)
+                var = self.declare(dst,"Value$"+rec.tag,layout=rec)
                 self.put(f"{rec.tag} {var} = {{0}};")
             elif call(x,key,1):
                 count = self.expr(x.args[0],"u64")
-                var = self.declare(dst,"Span$"+rec.tag)
+                var = self.declare(dst,"Span$"+rec.tag,layout=rec)
                 self.put(f"rl_buf {var} __attribute__((cleanup(rl_drop))) = rl_array({count},{rec.stride});")
             else:
                 raise Error(x,"E_RECORD","Use Type() or Type(count).")
@@ -68,12 +69,12 @@ class Records:
             if not call(x,"span",3):
                 raise Error(x,"E_ARITY","Use span(array,start,length).")
             src,start,count=x.args
-            t=self.lookup(src)
-            if not t.startswith("Span$"):
+            p=self.binding(src)
+            if p.kind!="Span":
                 raise Error(src,"E_SPAN","Expected a record array.")
             offset,n=self.expr(start,"u64"),self.expr(count,"u64")
-            var=self.declare(dst,t)
-            stride=self.by_tag[t[5:]].stride
+            var=self.declare(dst,p.type,layout=p.layout,borrow=p.roots)
+            stride=p.stride
             self.put(f"rl_buf {var} = rl_span(v_{src.id},{offset},{n},{stride});")
             return True
         return False
@@ -82,10 +83,10 @@ class Records:
         from language import Error
         indexed = isinstance(x.value,A.Subscript)
         src = x.value.value if indexed else x.value
-        t = self.lookup(src)
-        if not t.startswith("Span$" if indexed else "Value$"):
+        p = self.binding(src)
+        if p.kind!=("Span" if indexed else "Value"):
             raise Error(x,"E_FIELD","Use value.field or rows[i].field.")
-        rec = self.by_tag[t.split("$")[1]]
+        rec = p.layout
         if x.attr not in rec.fields:
             raise Error(x,"E_FIELD",f"Unknown field {x.attr!r}.","Choose "+", ".join(rec.fields))
         if type_only:
@@ -93,5 +94,5 @@ class Records:
         base="v_"+src.id
         if indexed:
             i=self.index(x.value.slice)
-            base=f"(({rec.tag}*){base}.p)[rill_priv_index({i},{base}.n/{rec.stride})]"
+            base=f"(({rec.tag}*){base}.p)[rill_priv_index({i},{base}.n/{p.stride})]"
         return f"{base}.f_{x.attr}",rec.fields[x.attr]

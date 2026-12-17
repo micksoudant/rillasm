@@ -22,3 +22,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0016](0016-checked-wire.md) | Checked wire reads and JPEG lookahead | Accepted |
 | [ADR-0017](0017-raster.md) | Checked rectangular fills and Skylark frame time | Accepted |
 | [ADR-0018](0018-stations.md) | Checked station aggregation, buffered output and record spelling | Accepted |
+| [ADR-0019](0019-ten-tasks.md) | Blind ten-task development and maintenance trial | Accepted |

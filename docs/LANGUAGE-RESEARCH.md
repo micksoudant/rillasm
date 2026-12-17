@@ -1,6 +1,6 @@
 # Which ideas should RillASM borrow?
 
-Use [ADR-0042](adr/0042-agent-priority.md) when ranking proposals. A familiar construct earns its place when fresh agents reliably use it with less total context and the compiler keeps the required behavior and speed. These are investigations from three independent reviews. Only the existing ordinary forms and documented CLI features ship in 1.1.
+Use [ADR-0042](adr/0042-agent-priority.md) when ranking proposals. A familiar construct earns its place when fresh agents reliably use it with less total context and the compiler keeps the required behavior and speed. The [1.2 roadmap](ROADMAP-1.2.md) prioritizes the next experiments. These are investigations from three independent reviews. Only the existing ordinary forms and documented CLI features ship in 1.1.
 
 ## Test first
 

@@ -1,0 +1,94 @@
+{
+  "tiny": "def main():\n b=slurp();n=0\n for x in b:n+=u64(x)\n print(n);return 0\nu8 bytes, u64 ints. Cast widths. write(b) raw. Never run as Python.\n",
+  "sketch": "RillASM. print(sum(stdin>9)) counts bytes above nine. write emits raw. split(b,d) splits, drops only final empty. runs(mask) yields true lengths. words16le ignores odd tail. adjacent pairs overlap. scan(op,b,reset=x) resets at x, includes x.\n",
+  "hypothetical": [
+    "print(max(runs(stdin>=128),default=0))\n",
+    "for r in split(stdin,255):print(max(runs(r>=128),default=0))\n",
+    "print(sum(b>a for a,b in adjacent(words16le(stdin))))\n",
+    "write(scan(max,stdin,reset=0))\n"
+  ],
+  "o200k_base": {
+    "card": 148,
+    "tiny": 50,
+    "sketch": 62,
+    "sketch_packet": 107,
+    "programs": [
+      12,
+      20,
+      14,
+      10
+    ],
+    "astra": {
+      "total": 2169,
+      "go": 1734,
+      "rust": 2095,
+      "target": 1213,
+      "submitted": 851,
+      "other": 1318,
+      "go_other": 735,
+      "submitted_budget_at_parity": 478,
+      "extra_cut": 373,
+      "tiny_only": 1875,
+      "ascii_only": 2029,
+      "tiny_plus_ascii": 1735,
+      "optimistic_sketch": 1083
+    },
+    "sol": {
+      "total": 2248,
+      "go": 2015,
+      "rust": 2220,
+      "target": 1410,
+      "submitted": 921,
+      "other": 1327,
+      "go_other": 735,
+      "submitted_budget_at_parity": 675,
+      "extra_cut": 246,
+      "tiny_only": 1954,
+      "ascii_only": 2074,
+      "tiny_plus_ascii": 1780,
+      "optimistic_sketch": 1083
+    }
+  },
+  "cl100k_base": {
+    "card": 149,
+    "tiny": 51,
+    "sketch": 62,
+    "sketch_packet": 107,
+    "programs": [
+      12,
+      20,
+      14,
+      10
+    ],
+    "astra": {
+      "total": 2180,
+      "go": 1688,
+      "rust": 2088,
+      "target": 1181,
+      "submitted": 862,
+      "other": 1318,
+      "go_other": 732,
+      "submitted_budget_at_parity": 449,
+      "extra_cut": 413,
+      "tiny_only": 1886,
+      "ascii_only": 2028,
+      "tiny_plus_ascii": 1734,
+      "optimistic_sketch": 1080
+    },
+    "sol": {
+      "total": 2259,
+      "go": 1988,
+      "rust": 2216,
+      "target": 1391,
+      "submitted": 932,
+      "other": 1327,
+      "go_other": 732,
+      "submitted_budget_at_parity": 659,
+      "extra_cut": 273,
+      "tiny_only": 1965,
+      "ascii_only": 2079,
+      "tiny_plus_ascii": 1785,
+      "optimistic_sketch": 1080
+    }
+  }
+}

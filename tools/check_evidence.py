@@ -756,7 +756,56 @@ def verify_release_11():
                         median(rt["samples_ms"][mode])==rt["median_ms"][mode],"1.1 repair timings")
 
 
+def verify_strategy():
+    budget=read("strategy/budget")
+    forms=read("transfer/forms")
+    for enc in ("o200k_base","cl100k_base"):
+        data=budget[enc]
+        for model in ("astra","sol"):
+            stats=read("transfer/"+model+"/metrics")[enc]
+            def parts(letter):
+                rows=[r["parts"] for k,r in stats["authors"].items() if k.endswith(letter)]
+                return {k:sum(r[k] for r in rows) for k in rows[0]}
+            r,g=parts("b"),parts("d")
+            go=sum(g.values())
+            rust=stats["groups"]["rust"]["total"]
+            limit=min(go,rust)*7//10
+            other=sum(r.values())-r["payload"]
+            parity=go-g["payload"]
+            ascii_cost=other+sum(row["forms"]["ascii"][enc] for row in forms[model].values())
+            saved=3*(data["card"]-data["tiny"])
+            require(data[model]==dict(total=sum(r.values()),go=go,rust=rust,target=limit,
+                    submitted=r["payload"],other=other,go_other=parity,submitted_budget_at_parity=limit-parity,
+                    extra_cut=r["payload"]+parity-limit,tiny_only=sum(r.values())-saved,
+                    ascii_only=ascii_cost,tiny_plus_ascii=ascii_cost-saved,
+                    optimistic_sketch=parity-g["packet"]+3*(data["sketch_packet"]+sum(data["programs"]))),
+                    "planning scenarios "+model+enc)
+    frozen=read("strategy/words-1")
+    for name in ("pilot-1","pilot-2","pilot-verify","words-1","words-2","words-verify"):
+        report=read("strategy/"+name)
+        keys={k for k in frozen["linked_text"] if not name.startswith("pilot") or not k.endswith("_checked")}
+        require(len(keys)==(4 if name.startswith("pilot") else 6) and report["cases_per_binary"]==76
+                and report["linked_text"]=={k:frozen["linked_text"][k] for k in keys},name+" coverage")
+        for arch in ("x86-64","armv8-a"):
+            programs=report["targets"][arch]["programs"]
+            reference=frozen["targets"][arch]["programs"]
+            require(programs=={k:reference[k] for k in keys},name+" assembly")
+            for loop in ("current","adjacent"):
+                checked=reference[loop+"_checked"]
+                require(checked["asm"]==reference[loop+"_proven"]["asm"] and
+                        bool(checked["vectorized"])==(loop=="adjacent") and not reference[loop]["vectorized"],
+                        name+" vectorization")
+        for row,old in zip(report["results"],frozen["results"],strict=True):
+            require(all(row[k]==old[k] for k in ("name","input","output","bytes")) and row["status"]==0
+                    and row["samples_ms"].keys()==keys,name+" fixtures")
+            for k,values in row["samples_ms"].items():
+                mid=median(values)
+                require(len(values)==21 and mid==row["median_ms"][k] and
+                        median(abs(x-mid) for x in values)==row["mad_ms"][k],name+" timing")
+
+
 def verify():
+    verify_strategy()
     verify_release_11()
     verify_blueprints()
     verify_blueprints(True)

@@ -809,3 +809,22 @@ Medians in milliseconds on a Ryzen 9 7940HS, CPU 6, Linux x86-64, Python 3.14.10
 | Fixed change run | 5.506 → 5.510 | 5.480 → 5.484 |
 
 Both versions slowed between CLI series. Within each series ordinary and short reply medians differed by less than 1%. Warm checks used 32.1% and 33.3% less time than short checks by median paired change. Warm builds used 11.4% and 11.8% less time. The second repair stage built roughly 0.6% slower twice. No repeatable regression above 5% on these controls. Performance of different authored programs varies much more. Keep the 30% peer cost goal open. Even at perfect success, the four-task study requires another 956 visible tokens saved on Astra and 838 on Sol across each group of 12 solutions to reach that target.
+
+### Adjacent 16-bit words
+
+The [six-way probe](../bench/strategy/words.py) varies generated C for one [known program](../bench/transfer/tuned/3.rill) that counts strict increases in little-endian u16 words. RillASM source stays fixed at 52 o200k / 53 cl100k tokens. No production compiler changes, new agent trials, build timings or peer comparisons. Each series checked 76 inputs per variant per target including repeated cases, empty input, odd tails, unsigned extremes and an 8 MiB limit case. Native Linux x86-64 and AArch64 under QEMU matched the oracle.
+
+Median process ms from [first](../bench/strategy/words-1.json) / [repeat](../bench/strategy/words-2.json), 21 shuffled observations after warm-up per cell. Linux x86-64, Ryzen 9 7940HS CPU 6, GCC 16.2.1, warm regular files including startup and I/O. Both large inputs have 2,097,151 bytes. Raw reports include median absolute deviations.
+
+| Generated loop and bounds | Random | Uniform | 4,097 bytes | Linked .text bytes |
+|---|---:|---:|---:|---:|
+| Original | 2.989 / 3.016 | 2.910 / 2.884 | 1.525 / 1.614 | 933 |
+| Original, word check | 2.818 / 2.772 | 2.759 / 2.837 | 1.521 / 1.601 | 933 |
+| Adjacent, byte check | 3.103 / 3.316 | 3.071 / 3.079 | 1.548 / 1.681 | 996 |
+| Adjacent, word check | 2.648 / 2.744 | 2.608 / 2.689 | 1.528 / 1.648 | 1,276 |
+
+GCC vectorized adjacent reads with word checks on both targets. Each word-checked variant matched its unchecked control in assembly. The two unchecked rows remain in the raw reports. Timing differences between identical outputs illustrate noise. The checked adjacent loop cut median time by 9.0–11.4% on random input and 6.8–10.4% on uniform input, grew linked code by 36.8% and took 0.2–2.1% longer on small input. Adjacent reads alone slowed uniform input by 5.5–6.8%. Keep the scalar word check as a smaller alternative. It saved 5.7–8.1% on random input without vectorizing.
+
+This fixed loop starts with the maximum u16, so its first comparison cannot contribute. For 1 ≤ i < floor(bytes / 2), both words exist and doubling the index cannot wrap. No input mutation occurs. Require these facts or an equivalent proof before generalizing. Timing covers one host and these fixtures only.
+
+The [token budget analysis](../bench/strategy/budget.json) uses the frozen 1.1 development data. Giving the short profile Go's entire non-submission cost would still leave another 373 Astra and 246 Sol payload tokens to save over 12 solutions per group. The [roadmap](ROADMAP-1.2.md) separates observed, hypothetical and proposed measurements.

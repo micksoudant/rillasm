@@ -1,0 +1,6 @@
+{
+ "1":["READY.","dark($k,p)8/32=p<k\ntint(!o,x,$k)8:=x+k\ncost(units,price)16/64=units*price\nassign(v,$step,!dst)16:=step\nerr(a,b)32/64=(a-b)*(a-b)\nswap(!o,b,a)64:=b^a\nhigh(data,$limit)8/64=data>=limit\nodd(x)=x%2\nx.u64=x\nx.:=x/3"],
+ "2":["READY","dark($k,p):u8->u32=p<k\nu8 tint xk:=x+k\ncost(units,price):u16->u64=units*price\nassign(v,$step,!dst):u16:=step\nerr(a,b):u32->u64=(a-b)*(a-b)\nu64 swap ba:=b^a\nhigh(data,$limit):u8->u64=data>=limit\nu32 odd x=x%2\nu64=x\n:=x/3"],
+ "3":["READY","dark($k,p)8/32=p<k\ntint(x,$k)8:=x+k\ncost(units,price)16/64=units*price\nassign(v,$step,!dst)16:=step\nerr(ab)32/64=(a-b)*(a-b)\nswap ba64:=b^a\nhigh(data,$limit)8/64=data>=limit\nodd x=x%2\nu64=x\n:=x/3"],
+ "4":["READY","dark($k,p):u8->u32=p<k\ntint(!o,x,$k):u8:=x+k\ncost(units,price):u16->u64=units*price\nassign(v,$step,!dst):u16:=step\nerr(a,b):u32->u64=(a-b)*(a-b)\nswap(!o,b,a):u64:=b^a\nhigh(data,$limit):u8->u64=data>=limit\nodd(x):u32=x%2\nu64=x\n:=x/3"]
+}

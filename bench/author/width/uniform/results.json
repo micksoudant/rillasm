@@ -1,0 +1,126 @@
+{
+  "1": {
+    "model": "sol",
+    "arm": "uniform",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "syntax",
+      "syntax",
+      "syntax"
+    ],
+    "correct": 7,
+    "o200k_base": {
+      "skill": 111,
+      "setup": 19,
+      "prompt": 338,
+      "reply": 106,
+      "total": 463
+    },
+    "cl100k_base": {
+      "skill": 110,
+      "setup": 20,
+      "prompt": 336,
+      "reply": 104,
+      "total": 460
+    }
+  },
+  "2": {
+    "model": "astra",
+    "arm": "short",
+    "results": [
+      "pass",
+      "syntax",
+      "pass",
+      "pass",
+      "pass",
+      "syntax",
+      "pass",
+      "syntax",
+      "pass",
+      "pass"
+    ],
+    "correct": 7,
+    "o200k_base": {
+      "skill": 112,
+      "setup": 18,
+      "prompt": 339,
+      "reply": 106,
+      "total": 463
+    },
+    "cl100k_base": {
+      "skill": 110,
+      "setup": 19,
+      "prompt": 336,
+      "reply": 104,
+      "total": 459
+    }
+  },
+  "3": {
+    "model": "astra",
+    "arm": "uniform",
+    "results": [
+      "pass",
+      "syntax",
+      "pass",
+      "pass",
+      "syntax",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 8,
+    "o200k_base": {
+      "skill": 111,
+      "setup": 18,
+      "prompt": 338,
+      "reply": 95,
+      "total": 451
+    },
+    "cl100k_base": {
+      "skill": 110,
+      "setup": 19,
+      "prompt": 336,
+      "reply": 93,
+      "total": 448
+    }
+  },
+  "4": {
+    "model": "sol",
+    "arm": "short",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 10,
+    "o200k_base": {
+      "skill": 112,
+      "setup": 18,
+      "prompt": 339,
+      "reply": 116,
+      "total": 473
+    },
+    "cl100k_base": {
+      "skill": 110,
+      "setup": 19,
+      "prompt": 336,
+      "reply": 114,
+      "total": 469
+    }
+  }
+}

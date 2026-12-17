@@ -35,6 +35,12 @@ WIDTHS=("8","16","32","64")
 
 def expand(src,arm):
     """Expand only the frozen grouped alternatives. The baseline rejects all other changes."""
+    if arm=="uniform":
+        named=re.fullmatch(r"\s*(\w+\([^()]*\))(8|16|32|64)(?:/(8|16|32|64))?([:=].*)",src,re.ASCII)
+        if named:
+            head,width,wider,rest=named.groups()
+            return head+":u"+width+("->u"+wider if wider else "")+rest
+        arm="group"
     if arm not in ("packed","split","group"):
         return src
     match=re.fullmatch(r"\s*([A-Za-z_]\w*)[ \t]+([a-z]+)([0-9/]+)[ \t]*(:=|=)(.*)",src,re.ASCII)
@@ -88,7 +94,9 @@ def stream(rill,src,brief,d):
     for data in (b"",bytes(range(256))*257+b"\x24\x25\xff"):
         expected={"a":f"{sum(x*x for x in data)}\n".encode(),
                   "b":bytes(x%128 for x in data),"c":f"{sum(x<37 for x in data)}\n".encode(),
-                  "d":bytes(x%10 for x in data)}[brief]
+                  "d":bytes(x%10 for x in data),
+                  "f":f"{sum(data)}\n".encode(),"g":bytes(x//3 for x in data),
+                  "h":f"{data.count(0)}\n".encode(),"i":bytes(x^17 for x in data)}[brief]
         if sp.check_output([app],input=data,timeout=10)!=expected:
             return False
     return True

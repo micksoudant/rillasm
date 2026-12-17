@@ -2,7 +2,7 @@
 
 Date 2026-12-17
 
-Status Proposed
+Status Rejected
 
 ## Context
 
@@ -23,3 +23,7 @@ Previous named punctuation includes both the colon and u marker. Dropping those 
 ## Consequences
 
 The maintainer must guard against accepting ambiguous declarations, verify the existing assembly and record the cost on files that have no opportunity to benefit. Wider applicability needs independent replication.
+
+### 2026-12-17 · Decline the numeric suffix
+
+The [results](../../bench/author/width/uniform/README.md#results) were 15/20 for uniform and 17/20 for short. Both authors made errors under uniform. The candidate failed before the assembly equivalence gate. Retain the grammar and record this limitation in the progress ledger. The accepted short guide also showed transfer failures. Test delimited examples on a final holdout.

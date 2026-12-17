@@ -13,4 +13,5 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0056](0056-high-bit-reduction.md) | Lower byte high-bit sums to SSE2 shifts and masks | Accepted |
 | [ADR-0057](0057-grouped-widths.md) | Evaluate agent cost of grouped unsigned widths before adoption | Rejected |
 | [ADR-0058](0058-width-teaching.md) | Separate shorter instructions from grouped width syntax on new briefs | Accepted |
-| [ADR-0059](0059-uniform-widths.md) | Test one numeric suffix on grouped and named unsigned declarations | Proposed |
+| [ADR-0059](0059-uniform-widths.md) | Test one numeric suffix on grouped and named unsigned declarations | Rejected |
+| [ADR-0060](0060-example-guide.md) | Evaluate a single example-based teaching form on a final holdout | Proposed |

@@ -111,4 +111,4 @@ def reference(query):
             raise Error(None,"E_SYMBOL",f"Unknown reference {name!r}.","Use rill ref for topics.")
     if "emit(item,...)->void" in result:
         result.append("item = text, integer or buf. ... repeats the preceding argument zero or more times.")
-    return "\n".join(result)+"\n"
+    return "\n".join(dict.fromkeys(result))+"\n"

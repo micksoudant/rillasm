@@ -41,3 +41,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0035](0035-agent-efficiency.md) | RillASM 1.1 agent efficiency and baseline | Accepted |
 | [ADR-0036](0036-compact-cli.md) | Compact CLI replies and on-demand lookup | Accepted |
 | [ADR-0037](0037-edit.md) | Guard function edits and measure their cost | Accepted |
+| [ADR-0038](0038-transfer.md) | Freeze fresh CLI development and transfer trials | Accepted |

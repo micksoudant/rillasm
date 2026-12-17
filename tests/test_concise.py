@@ -69,6 +69,8 @@ class CompactReplies(unittest.TestCase):
         self.assertIn("item = text, integer or buf",self.cli("ref","types, emit"))
         self.assertIn("decimals f64",self.cli("ref","types"))
         self.assertIn("records(u64)",self.cli("ref","records"))
+        self.assertEqual(self.cli("ref","chunks,records"),self.cli("ref","chunks"))
+        self.assertEqual(self.cli("ref","sum,store,kernel"),self.cli("ref","kernel"))
         self.assertIn("E_SYMBOL",self.cli("ref","write,unknown",status=1))
         self.assertIn("E_USAGE",self.cli("ref","types","-o","rill.json",status=2))
         self.assertEqual((self.d/"rill.json").read_text(),"bad manifest")

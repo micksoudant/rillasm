@@ -828,3 +828,9 @@ GCC vectorized adjacent reads with word checks on both targets. Each word-checke
 This fixed loop starts with the maximum u16, so its first comparison cannot contribute. For 1 ≤ i < floor(bytes / 2), both words exist and doubling the index cannot wrap. No input mutation occurs. Require these facts or an equivalent proof before generalizing. Timing covers one host and these fixtures only.
 
 The [token budget analysis](../bench/strategy/budget.json) uses the frozen 1.1 development data. Giving the short profile Go's entire non-submission cost would still leave another 373 Astra and 246 Sol payload tokens to save over 12 solutions per group. The [roadmap](ROADMAP-1.2.md) separates observed, hypothetical and proposed measurements.
+
+### Alternative syntax before 1.2
+
+The [six-kernel screen](../bench/notation/README.md) compares eleven spellings. Ordinary source cost 93/94 o200k/cl100k tokens, grouped declarations with explicit inputs and compact map/sum conventions 61/60, grouped ternary 58/57, grouped formula 59/58 and grouped postfix 57/57. Isolated postfix expressions cost more than ternary on both encodings. Complete-module token boundaries reverse that ordering on o200k. The [raw counts](../bench/notation/result.json) include every spelling and expression.
+
+All normalized syntax trees and C headers matched. Each of five routes had identical assembly across spellings and matched the previously recorded kernel hash. The shared binary per route passed 18,576 C oracle calls. Static test only. No timing, agent, training-data or peer advantage measured. The [next trial](https://github.com/micksoudant/rillasm/issues/52) requires unseen programs and fresh authors.

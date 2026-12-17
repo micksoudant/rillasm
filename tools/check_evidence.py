@@ -804,7 +804,25 @@ def verify_strategy():
                         median(abs(x-mid) for x in values)==row["mad_ms"][k],name+" timing")
 
 
+def verify_notation():
+    report=read("notation/result")
+    archive=read("lanes/results")["assembly"]
+    require(digest(BENCH/"notation/result.json")==
+            "f49c81622fa85ef7cea67726f341d73a8afb7a530f7266b67b4eafe787992dff","notation snapshot")
+    require(len(report["sources"])==11 and len(report["names"])==6 and len(report["routes"])==5,
+            "notation coverage")
+    for route,data in report["routes"].items():
+        name={"x86":"baseline","avx":"gcc"}.get(route,route)
+        require(data["assembly"]==archive[name]["kernel"] and data["oracle"]=="18576 correct calls",
+                "notation "+route)
+    for rows in report["tokens"].values():
+        require(rows.keys()==report["sources"].keys() and all(
+                len(r["lines"])==len(r["isolated_expressions"])==6 and sum(r["lines"])==r["module"]
+                for r in rows.values()),"notation token counts")
+
+
 def verify():
+    verify_notation()
     verify_strategy()
     verify_release_11()
     verify_blueprints()

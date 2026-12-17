@@ -33,3 +33,7 @@ The maintainer can proceed from the protocol issue to independent compiler and a
 ### 2026-12-17 — Verification
 
 All 147 regression tests passed. Reproduced the budget file byte for byte and verified the historical README tables. Extended the offline audit to check both token budgets against prior authors, variant coverage and paired assembly hashes, fixture consistency, sample medians and dispersion. The audit, local roadmap links and staged ADR checks passed.
+
+### 2026-12-17 — Compare syntax first
+
+The [successor for experiment order](0045-notation.md) places the blind syntax comparison after protocol design and before compiler, guide and API pilots. The Python-shaped sketch remains illustrative. All other evidence and compatibility gates remain in force.

@@ -22,18 +22,23 @@ The table uses o200k totals for three agents per model, four tasks each, all 12 
 
 The [static scenarios](../bench/strategy/budget.json) also tested a 50-token starter and dense ASCII together. Optimistically holding behavior fixed, they project 1,735 and 1,780 tokens. Both miss the target even before paying to teach dense syntax. Keep ASCII and Han as controls. A shorter alphabet alone has low priority.
 
+## First question · Which syntax transfers best?
+
+Treat Python-shaped syntax as one control. Compare it with equations, brace blocks, prefix, postfix and familiar conditional forms before choosing an API or an agent guide. The [eleven-form screen](../bench/notation/README.md) found that grouped declarations and compact map/sum conventions took six kernels from 93 to 61 o200k tokens. With the declaration fixed, postfix used 57, ternary 58 and spreadsheet-style formulas 59. All forms preserved the checked tree, C header and per-route assembly. These are source counts. Only blind creation, repair and handoff can test which notation the models actually use best.
+
 ## What to do first
 
 | Order | Work and owner role | Decision to make |
 |---|---|---|
 | 1 · P0 | [#46 · Evaluation](https://github.com/micksoudant/rillasm/issues/46) | Freeze fair comparisons, held-out families, oracles and stop rules before recruiting agents. |
-| 2A · P1 | [#47 · Compiler](https://github.com/micksoudant/rillasm/issues/47) | Test checked word indexing on existing loops, then measure whether vectorizing adjacent reads earns the extra code size. |
-| 2B · P1 | [#48 · Agent tools](https://github.com/micksoudant/rillasm/issues/48) | Find the smallest example and type information that preserve first-draft success. |
-| 3 · P1 | [#49 · Language and library](https://github.com/micksoudant/rillasm/issues/49) | Test reusable operations independently of how the agent spells them. Reuse 2A for lowering and 2B for guidance. |
+| 2 · P0 | [#52 · Syntax](https://github.com/micksoudant/rillasm/issues/52) | Run the [blind notation comparison](../bench/notation/README.md#design-for-the-first-blind-comparison) first. Record a shortlist or an inconclusive outcome before dependent work. |
+| 3A · P1 | [#47 · Compiler](https://github.com/micksoudant/rillasm/issues/47) | Test checked word indexing on existing loops, then measure whether vectorizing adjacent reads earns the extra code size. |
+| 3B · P1 | [#48 · Agent tools](https://github.com/micksoudant/rillasm/issues/48) | Find the smallest example and type information that preserve first-draft success. |
+| 4 · P1 | [#49 · Language and library](https://github.com/micksoudant/rillasm/issues/49) | Test reusable operations independently of how the agent spells them. Reuse 3A for lowering and 3B for guidance. |
 | Conditional · P2 | [#50 · Editor](https://github.com/micksoudant/rillasm/issues/50) | Proceed only if large edits spend enough tokens repeating unchanged text to pay for a new interface. |
-| 4 · P0 | [#51 · Independent verification](https://github.com/micksoudant/rillasm/issues/51) | Replicate on untouched tasks, retain losses and decide what qualifies for 1.2. A documented rejection can close an experiment. |
+| 5 · P0 | [#51 · Independent verification](https://github.com/micksoudant/rillasm/issues/51) | Replicate on untouched tasks, retain losses and decide what qualifies for 1.2. A documented rejection can close an experiment. |
 
-The two P1 studies in step 2 can run independently. Keep their results separate before measuring the combination. Record decisions and results in ADRs, refresh the ledger with an independent reviewer and integrate verified changes on main.
+The two P1 studies in step 3 can run independently. Keep their results separate before measuring the combination. Record decisions and results in ADRs, refresh the ledger with an independent reviewer and integrate verified changes on main.
 
 ## Make ordinary code faster by default
 
@@ -71,7 +76,7 @@ This **14-token sketch** is a research question. It does not compile in 1.1.
 print(sum(b>a for a,b in adjacent(words16le(stdin))))
 ```
 
-Try a library using ordinary functions first. Then test a restricted Python-shaped adapter that constructs typed operations without executing Python. Compare against hand-written loops and equally capable Rust and Go libraries. Keep the 1.x source as an inspectable expansion. Require a useful operation on two independent task families before adding syntax. Reject a helper that merely encodes a benchmark answer.
+Try a library using ordinary functions first. Then express the same typed operations in the shortlisted notations from #52. The sketch illustrates one possible spelling. If results are inconclusive, retain the current control. Compare against hand-written loops and equally capable Rust and Go libraries. Keep the 1.x source as an inspectable expansion. Require a useful operation on two independent task families before adding syntax. Reject a helper that merely encodes a benchmark answer.
 
 - **Adjacent values and wide reductions.** Decode complete little-endian pairs, ignore one trailing byte and carry partial words across chunks. Specify the width of each lane separately from the accumulator. Test 255, 256 and 257 hits, unsigned wrap and signed comparisons. Avoid allocating an intermediate array for each operation. [Futhark's fusion rules](https://futhark-book.readthedocs.io/en/latest/fusion.html) motivate this separation.
 - **Reusable state across chunks.** A block of true/false values can report its length, longest prefix, longest suffix and longest internal run. Combine neighbors by considering the left suffix plus right prefix. Test every split of short sequences before optimizing. Try segmented maximum with resets separately. Include empty records, consecutive delimiters and a state machine that cannot be combined this way.

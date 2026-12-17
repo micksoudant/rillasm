@@ -25,7 +25,7 @@ Start with [148 tokens](skills/rillasm/SHORT.md). Ask for just the operations yo
 
 All six 1.0.1 agents opened a long reference. That choice explains much of the difference. With the short profile, agents wrote less source than either peer, but both peers still used fewer total tokens. We missed our target of a 30% lead. These small trials use `o200k_base` and exclude private reasoning, orchestration and billing data.
 
-[Trial and timings](bench/transfer/README.md) · [Repair results](bench/blueprints/README.md#follow-up-results) · [1.2 research roadmap](docs/ROADMAP-1.2.md) · [Language ideas](docs/LANGUAGE-RESEARCH.md) · [Release notes](RELEASE.md)
+[Trial and timings](bench/transfer/README.md) · [Repair results](bench/blueprints/README.md#follow-up-results) · [1.2 research roadmap](docs/ROADMAP-1.2.md) · [Syntax comparison](bench/notation/README.md) · [Language ideas](docs/LANGUAGE-RESEARCH.md) · [Release notes](RELEASE.md)
 
 ## RillASM vs Rust and Go
 

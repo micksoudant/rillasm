@@ -216,6 +216,16 @@ def parse(source):
             fail(number,bad.start(),"E_INPUT","Use ASCII and ordinary line endings.")
         if not text.strip():
             continue
+        # A leading map marker has one fixed, public byte-stream interface.
+        stripped = text.lstrip()
+        if stripped.startswith(":="):
+            start = len(text)-len(stripped)
+            if "main" in funcs:
+                fail(number,start,"E_DUP","Duplicate main.")
+            params = (Param("x","in"),Param("out","out"))
+            raw = Expression(number,text,start+2,params,"u8").read()
+            funcs["main"] = Kernel("main",number,"u8",params,"out",simplify(raw,number))
+            continue
         decl = DECL.match(text)
         named = decl is None
         if named:

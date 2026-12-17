@@ -11,10 +11,11 @@ HELP = VERSION + """
   rill run FILE.rk
   asm/build/run: --target portable|x86-64|avx2|aarch64
                  --backend auto|direct|gcc  --unroll 1|2|4|8
-  Source may be - for stdin except with run. Direct requires AVX2 and u32.
+  rill batch              one JSON argv array per line, check or emit to file
+  Source may be - except with run and batch. Direct: SSE2 main or AVX2 u32.
   dot xy=x*y                         sum
   gain(src,!dst,$k):u16:=src*k       map
-  main(x,!y):u8:=255-x               byte stream from stdin to stdout
+  :=255-x                           byte stream from stdin to stdout
 """
 COMMANDS = ("check","header","c","asm","build","run")
 OPTIONS = {"--target":"target","--backend":"backend","--unroll":"unroll",
@@ -56,7 +57,6 @@ def arguments(argv):
         usage("Choose auto, gcc or direct.")
     if a.unroll and a.unroll not in ("1","2","4","8"):
         usage("Choose unroll 1, 2, 4 or 8.")
-    a.target = a.target or "portable"
     return a
 
 
@@ -84,7 +84,7 @@ def protect(a):
                 raise Error("E_PATH","Refusing to overwrite an input.")
 
 
-def executable(a, asm):
+def executable(a, asm, standalone):
     import subprocess
     import tempfile
     from pathlib import Path
@@ -95,11 +95,19 @@ def executable(a, asm):
     parent = Path(a.output).absolute().parent if a.output else None
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
         exe = Path(tmp).absolute()/"program"
-        runtime = Path(__file__).with_name("stream.c")
-        cmd = [driver,"-O1","-std=c11",str(runtime),"-x","assembler","-","-o",str(exe)]
-        p = subprocess.run(cmd,input=asm,text=True,capture_output=True)
-        if p.returncode:
-            raise Error("E_LINK",p.stderr.strip())
+        def tool(cmd, text=None):
+            p = subprocess.run(cmd,input=text,text=True,capture_output=True)
+            if p.returncode:
+                raise Error("E_LINK",p.stderr.strip())
+        if standalone and driver=="gcc" and sys.platform=="linux":
+            obj = str(exe)+".o"
+            runtime = Path(__file__).with_name("stream.s")
+            tool(["as","--64","-o",obj,"-"],asm+runtime.read_text())
+            tool(["ld","-static","-pie","--no-dynamic-linker","-z","noexecstack",
+                  "-z","noseparate-code","-s",obj,"-o",str(exe)])
+        else:
+            runtime = Path(__file__).with_name("stream.c")
+            tool([driver,"-O1","-std=c11",str(runtime),"-x","assembler","-","-o",str(exe)],asm)
         if a.output:
             os.replace(exe,a.output)
             return 0
@@ -114,7 +122,28 @@ def source(path):
         return file.read()
 
 
-def main(argv):
+def batch():
+    """Amortize imports across independent jobs. No socket, shell, or result cache."""
+    import json
+    failed = False
+    for line in sys.stdin.buffer:
+        try:
+            args = json.loads(line)
+            if not isinstance(args,list) or not all(isinstance(s,str) and "\0" not in s for s in args):
+                raise ValueError
+            reply = main(args,job=True)
+        except (ValueError,RecursionError):
+            reply = dict(ok=False,error=dict(code="E_USAGE",message="Expected a JSON array of strings."))
+        failed |= not reply["ok"]
+        print(json.dumps(reply),flush=True)
+    return int(failed)
+
+
+def main(argv,job=False):
+    if not job and argv==["batch"]:
+        return batch()
+    if job and (not argv or argv[0] not in ("check","build","asm","header","c")):
+        return dict(ok=False,error=dict(code="E_USAGE",message="Expected check, build, asm, header or c."))
     if not argv or argv in (["--help"],["-h"]):
         sys.stdout.write(HELP)
         return 0
@@ -125,6 +154,8 @@ def main(argv):
     try:
         a = arguments(argv)
         path = a.file
+        if job and (a.file=="-" or (a.command!="check" and not a.output)):
+            raise Error("E_USAGE","Batch requires paths for source and emitted files.")
         protect(a)
         funcs = parse(source(path))
         if a.against:
@@ -144,21 +175,31 @@ def main(argv):
         else:
             if a.command!="asm" and not any(f.name=="main" for f in funcs):
                 raise Error("E_MAIN","A program needs main(src,!dst):u8:=EXPR.")
-            out = emit.assemble(funcs,a.target,a.backend or "auto",int(a.unroll or 4))
+            if not a.target:
+                native = sys.platform=="linux" and os.uname().machine=="x86_64"
+                stream = len(funcs)==1 and funcs[0].name=="main"
+                a.target = "x86-64" if native and stream else "portable"
+            out,standalone = emit.compile_assembly(funcs,a.target,a.backend or "auto",int(a.unroll or 4))
             if a.command!="asm":
-                return executable(a,out)
+                status = executable(a,out,standalone)
+                return dict(ok=True) if job else status
         if a.output:
             with open(a.output,"w",encoding="utf-8") as file:
                 file.write(out)
+        elif job:
+            return json.loads(out) if a.json else dict(ok=True)
         else:
             sys.stdout.write(out)
-        return 0
-    except (Error,OSError,UnicodeError,RecursionError) as exc:
+        return dict(ok=True) if job else 0
+    except (Error,OSError,ValueError,RecursionError) as exc:
         e = exc if isinstance(exc,Error) else Error("E_INPUT",str(exc))
-        if "--json" in argv:
+        if "--json" in argv or job:
             import json
-            print(json.dumps(dict(ok=False,error=dict(file=path,line=e.line,column=e.column,
-                  code=e.code,message=str(e),hint=e.hint))),file=sys.stderr)
+            reply = dict(ok=False,error=dict(file=path,line=e.line,column=e.column,
+                                             code=e.code,message=str(e),hint=e.hint))
+            if job:
+                return reply
+            print(json.dumps(reply),file=sys.stderr)
         else:
             print(f"{path}:{e.line}:{e.column} {e.code} {e} {e.hint}".rstrip(),file=sys.stderr)
         return 2 if e.code=="E_USAGE" else 1

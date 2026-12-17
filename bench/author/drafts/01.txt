@@ -1,0 +1,4 @@
+main(x,!out):u8:=x<20?20:x>210?210:x
+main(x,!out):u8:=x<<4|x>>4
+diff yx=(y-x)*(y-x)
+add($bias,values,!dest):u16:=values+bias

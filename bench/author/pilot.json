@@ -1,0 +1,162 @@
+{
+  "01": {
+    "model": "sol",
+    "guide": "before",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "source": 61,
+      "visible": 379
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "source": 60,
+      "visible": 379
+    }
+  },
+  "02": {
+    "model": "astra",
+    "guide": "after",
+    "results": [
+      "pass",
+      "E_EXPR",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 331
+    },
+    "cl100k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 332
+    }
+  },
+  "03": {
+    "model": "sol",
+    "guide": "after",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 114,
+      "source": 47,
+      "visible": 332
+    },
+    "cl100k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 332
+    }
+  },
+  "04": {
+    "model": "astra",
+    "guide": "before",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "source": 61,
+      "visible": 379
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "source": 60,
+      "visible": 379
+    }
+  },
+  "05": {
+    "model": "astra",
+    "guide": "before",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "source": 61,
+      "visible": 379
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "source": 60,
+      "visible": 379
+    }
+  },
+  "06": {
+    "model": "sol",
+    "guide": "after",
+    "results": [
+      "pass",
+      "E_EXPR",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 331
+    },
+    "cl100k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 332
+    }
+  },
+  "07": {
+    "model": "astra",
+    "guide": "after",
+    "results": [
+      "pass",
+      "E_EXPR",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 331
+    },
+    "cl100k_base": {
+      "skill": 114,
+      "source": 46,
+      "visible": 332
+    }
+  },
+  "08": {
+    "model": "sol",
+    "guide": "before",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "source": 61,
+      "visible": 379
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "source": 60,
+      "visible": 379
+    }
+  }
+}

@@ -23,3 +23,9 @@ Pending. Preserve the full pilot including failures. Require independent expecte
 ## Consequences
 
 The pilot cannot establish reliability on new task families. The wider evaluation stays open. Do not equate any single favorable ratio with overall performance.
+
+### 2026-12-17 · First implementation and pilot
+
+Implement `:=EXPR` with an implicit byte input x and output out. The [first pilot](../../bench/author/README.md) lost first-pass parity, 13/16 versus 16/16. Retain the candidate guide for testing only. Three drafts used unsupported integer division. One control author required a permission clarification. Retain that deviation and keep all drafts. Freeze this implementation for replay before investigating division.
+
+The direct AVX2 backend now evaluates a [constant term](../../bench/invariant/README.md) once per unsigned reduction. For eligible standalone byte maps use direct SSE2 with checked register allocation, stack-free code and a Linux x86-64 read/write driver. Fall back to the portable path for unsupported operations. Batch mode amortizes CLI startup across independent file jobs. It cannot run programs. Test guard pages, numerical equivalence, partial blocks, I/O errors, batch failures and ABI checks. Fresh timing and further authoring evidence remain pending.

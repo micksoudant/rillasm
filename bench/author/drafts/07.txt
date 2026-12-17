@@ -1,0 +1,4 @@
+:=x<20?20:x>210?210:x
+:=x*16+x/16
+diff yx=(y-x)*(y-x)
+add($bias,values,!dest):u16:=values+bias

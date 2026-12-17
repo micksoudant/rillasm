@@ -85,12 +85,25 @@ def c_source(funcs):
 
 
 def assemble(funcs, target, backend, unroll):
+    return compile_assembly(funcs,target,backend,unroll)[0]
+
+
+def compile_assembly(funcs, target, backend, unroll):
+    """Return assembly and whether the standalone syscall driver can link it."""
     if target not in FLAGS:
         raise Error("E_TARGET", f"Unknown target {target}.")
     if backend not in ("auto","direct","gcc"):
         raise Error("E_BACKEND", f"Unknown backend {backend}.")
     if type(unroll) is not int or unroll not in (1,2,4,8):
         raise Error("E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
+    if (target in ("x86-64","avx2") and backend!="gcc" and
+            len(funcs)==1 and funcs[0].name=="main"):
+        from bytes_x86 import emit as byte_map
+        try:
+            return byte_map(funcs[0])+'.section .note.GNU-stack,"",@progbits\n', True
+        except Error as exc:
+            if backend=="direct" or exc.code!="E_DIRECT":
+                raise
     if backend=="direct" and target!="avx2":
         raise Error("E_DIRECT","Direct emission requires --target avx2.")
     direct, general = [], []
@@ -119,4 +132,4 @@ def assemble(funcs, target, backend, unroll):
         direct.insert(0,p.stdout)
     else:
         direct.append('.section .note.GNU-stack,"",@progbits\n')
-    return "".join(direct)
+    return "".join(direct), False

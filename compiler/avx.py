@@ -2,7 +2,7 @@
 from core import Error, Lane
 
 GPR = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
-LOW = ("edi", "esi", "edx", "ecx", "r8d")
+LOW = ("edi", "esi", "edx", "ecx", "r8d", "r9d")
 INST = {"+":"vpaddd", "-":"vpsubd", "*":"vpmulld", "|":"vpor", "&":"vpand", "^":"vpxor",
         "min":"vpminud","max":"vpmaxud"}
 COMPARE={"==","!=","<","<=",">",">="}
@@ -75,6 +75,17 @@ def emit(fn, unroll):
         return Lane(x.kind,"u32",args)
 
     tree=simplify(tree)
+
+    # A pure sum whose checked tree no longer reads arrays has one term
+    # repeated count times. Keep all declared inputs in their ABI positions.
+    # Arithmetic is modulo 2**32, so only the low count word contributes.
+    def reads_array(x):
+        return x.kind=="load" or any(reads_array(a) for a in x.args)
+
+    invariant = not fn.output and not reads_array(tree)
+    if invariant:
+        acc = 0
+
     inv = {}
     def broadcasts(x, as_mask=False):
         if x.kind in ("const","scalar"):
@@ -89,7 +100,7 @@ def emit(fn, unroll):
                 yield from broadcasts(child, i==0 and x.kind in ("select","gate","unless"))
             if x.kind in COMPARE and not as_mask:
                 yield 1
-    for key in broadcasts(tree):
+    for key in (() if invariant and not tree.args else broadcasts(tree)):
         if key in inv:
             continue
         r = 15 - len(inv)
@@ -99,7 +110,8 @@ def emit(fn, unroll):
         if isinstance(key, int):
             ins(f"mov r11d, {key}")
         ins(f"vmovd xmm{r}, " + ("r11d" if isinstance(key, int) else scalar[key]))
-        ins(f"vpbroadcastd ymm{r}, xmm{r}")
+        if not invariant:
+            ins(f"vpbroadcastd ymm{r}, xmm{r}")
 
     def address(k, offset):
         scale = 4
@@ -206,8 +218,38 @@ def emit(fn, unroll):
         result = walk(tree)
         if fn.output:
             ins(f"{mov} {address(fn.output, offset)}, {reg}{result}")
+        elif invariant:
+            ins(f"vmovd eax, xmm{result}")
         else:
             ins(f"vpaddd {reg}{slot}, {reg}{slot}, {reg}{result}")
+
+    def finish():
+        for factor in factors:
+            if factor.kind=="const":
+                signed = (factor.value + 2**31) % 2**32 - 2**31
+                ins(f"imul eax, eax, {signed}")
+            else:
+                ins(f"imul eax, {scalar[factor.value]}")
+        if not invariant:
+            ins("vzeroupper")
+        ins("ret")
+        out.append(f".size {sym}, .-{sym}")
+        return "\n".join(out) + "\n"
+
+    if invariant:
+        if tree.kind=="const":
+            if not tree.value:
+                ins("xor eax, eax")
+                return finish()
+            ins(f"mov eax, {tree.value}")
+        elif tree.kind=="scalar":
+            ins(f"mov eax, {scalar[tree.value]}")
+        else:
+            # Reuse the scalar tail for a single term. VEX.128 instructions
+            # never dirty the upper halves. No input pointer is dereferenced.
+            lane(0, 0, 1)
+        ins(f"imul eax, {LOW[len(fn.params)]}")
+        return finish()
 
     ins("xor eax, eax")
     for j in range(acc):
@@ -253,13 +295,4 @@ def emit(fn, unroll):
     out.append(label + "done:")
     if acc:
         ins("vmovd eax, xmm0")
-        for factor in factors:
-            if factor.kind=="const":
-                signed = (factor.value + 2**31) % 2**32 - 2**31
-                ins(f"imul eax, eax, {signed}")
-            else:
-                ins(f"imul eax, {scalar[factor.value]}")
-    ins("vzeroupper")
-    ins("ret")
-    out.append(f".size {sym}, .-{sym}")
-    return "\n".join(out) + "\n"
+    return finish()

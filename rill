@@ -1,3 +1,5 @@
 #!/bin/sh
-case $0 in */*) root=${0%/*} ;; *) root=. ;; esac
-exec python3 -S -B "$root/skills/rillasm/scripts/rill.py" "$@"
+launcher=$0
+if [ -L "$launcher" ]; then launcher=$(readlink -f -- "$launcher") || exit 1; fi
+case $launcher in */*) root=${launcher%/*} ;; *) root=. ;; esac
+exec python3 -E -S -B "$root/skills/rillasm/scripts/rill.py" "$@"

@@ -39,11 +39,12 @@ class Startup(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="rill launch ") as tmp:
             d=Path(tmp)
             (d/"rill").symlink_to(ROOT/"rill")
-            (d/"skills").symlink_to(ROOT/"skills")
+            # Only the launcher is on PATH. Resolve its nested symlink to the package.
+            (d/"command").symlink_to("rill")
             source=b"def main(): return 0"
-            for cmd in (["sh","rill"],["./rill"],["rill"]):
+            for cmd in (["sh","rill"],["./rill"],["rill"],["./command"]):
                 p=sp.run([*cmd,"check","-"],input=source,cwd=d,capture_output=True,
-                         env=dict(os.environ,PATH=str(d)+os.pathsep+os.environ["PATH"]))
+                         env=dict(os.environ,PYTHONSAFEPATH="1",PYTHONHOME="/nonexistent",PATH=str(d)+os.pathsep+os.environ["PATH"]))
                 self.assertEqual((p.returncode,p.stdout),(0,b"OK: 1 functions, 0 kernels\n"),p.stderr)
 
     def test_toolchain_error(self):

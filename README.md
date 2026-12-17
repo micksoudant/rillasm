@@ -12,6 +12,8 @@ This defines a dot product of two equal-length arrays of unsigned 32-bit integer
 
 ## Project
 
+[Install the standalone distribution](INSTALL.md) · [Create and verify an archive](bench/releases/README.md)
+
 [Semantics, modules, records and diagnostics](skills/rillasm/references/contract.md) · [Project examples](examples/projects/) · [Target support and C caller](docs/PLATFORMS.md)
 
 [Experimental agent syntax](agent/README.md) · [Agent effectiveness governs language design](docs/adr/0011-agent-first.md). Human readability carries zero weight. Test correctness, assembly quality and the agent cost of writing and repairing programs.

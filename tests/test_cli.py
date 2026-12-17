@@ -3,10 +3,12 @@ import json
 import os
 from pathlib import Path
 import subprocess as sp
+import sys
 import tempfile
 import unittest
 
 RILL=Path(__file__).resolve().parents[1]/"rill"
+RAW=[sys.executable,"-S","-B",RILL.parent/"skills/rillasm/scripts/rill.py"]
 
 
 class Diagnostics(unittest.TestCase):
@@ -54,13 +56,12 @@ class Diagnostics(unittest.TestCase):
             out=Path(d)/"result.rill"
             for cmd in ("compact","expand","fmt"):
                 with self.subTest(cmd=cmd):
-                    result=sp.check_output([RILL,cmd,"-"],input=raw,env=env)
+                    result=sp.check_output([*RAW,cmd,"-"],input=raw,env=env)
                     self.assertEqual(sp.check_output([RILL,"run","-"],input=result),value)
-                    sp.run([RILL,cmd,"-","-o",out],input=raw,check=True,env=env)
+                    sp.run([*RAW,cmd,"-","-o",out],input=raw,check=True,env=env)
                     self.assertEqual(result,out.read_bytes())
 
     def test_dense_utf8_streams(self):
-        import sys
         cmd=[sys.executable,"-B",RILL.parent/"agent/dense.py"]
         env=dict(os.environ,PYTHONIOENCODING="latin-1")
         with tempfile.TemporaryDirectory() as d:
@@ -76,7 +77,7 @@ class Diagnostics(unittest.TestCase):
         env=dict(os.environ,PYTHONIOENCODING="latin-1")
         for raw,code in [(b"# bad \xff\ndef main(): return 0","E_INPUT"),
                          ('def main():\r say("é");print(oops)\r'.encode(),"E_UNKNOWN")]:
-            p=sp.run([RILL,"check","-","--json"],input=raw,env=env,capture_output=True)
+            p=sp.run([*RAW,"check","-","--json"],input=raw,env=env,capture_output=True)
             self.assertEqual(p.returncode,1,p.stdout)
             err=json.loads(p.stderr)["error"]
             self.assertEqual((err["file"],err["code"]),("-",code))

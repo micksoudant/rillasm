@@ -1,0 +1,28 @@
+# Reproduce a private source distribution
+
+See [ADR-0029](../../docs/adr/0029-release.md). Start with a reviewed revision and the full commit hash recorded in its report. Use the same revision of the release tool. Use Python 3.10+, Git, GNU tar, sha256sum and the [installation prerequisites](../../INSTALL.md). Set scratch to a fresh absolute directory outside the repository. This procedure never modifies a tag, pushes an artifact or fetches from a hosting service.
+
+```sh
+set -eu
+mkdir -p "$scratch/relocated package"
+git clone --quiet --no-local . "$scratch/source"
+git -C "$scratch/source" checkout --quiet --detach "$revision"
+python3 -B tools/release.py create "$revision" "$scratch/a" > "$scratch/first.json"
+(
+    cd "$scratch/source"
+    umask 077
+    TZ=UTC LC_ALL=C python3 -B tools/release.py create "$revision" "$scratch/b"
+) > "$scratch/second.json"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/a/SHA256SUMS" "$scratch/b/SHA256SUMS"
+cmp "$scratch/a/"*.tar "$scratch/b/"*.tar
+python3 -B tools/release.py verify "$revision" "$scratch/b"
+(cd "$scratch/a" && sha256sum -c SHA256SUMS)
+tar xf "$scratch/a/"*.tar -C "$scratch/relocated package"
+cd "$scratch/relocated package"
+python3 -E -S -B rillasm-*/tools/install_check.py x86-64 portable aarch64 macos-arm64 > "$scratch/installation.json"
+```
+
+The first JSON object identifies the archive. The installation log holds the independent C caller and program results. Testing a different compiler version can change generated assembly. Reproducibility here concerns the source archive, including file modes, metadata and embedded commit ID. A new commit creates a new archive even if the package sources are unchanged. Always use a new directory. A trusted SHA-256 or reviewed commit is required to establish provenance. Never extract or execute an unknown package to check its authenticity.
+
+The [launcher comparison](launcher.json) follows the [startup protocol](../startup/README.md) with 968b434 as the previous compiler and c52d113 as the older control. Keep the timing command separate from installation checks.

@@ -32,3 +32,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0026](0026-scalar-inference.md) | Resolve scalar widths before testing truth | Accepted |
 | [ADR-0027](0027-repair.md) | Successive edits under a fixed caller | Accepted |
 | [ADR-0028](0028-baseline.md) | RillASM 0.5 compatibility baseline | Accepted |
+| [ADR-0029](0029-release.md) | Reproducible private source distribution and standalone installation | Accepted |

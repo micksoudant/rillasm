@@ -117,7 +117,7 @@ def verify_storage():
     require(set(stress["calls"])==set("01248") and len(stress["lengths"])==19 and
             stress["expressions"]==500 and all(sum(v.values())==19000 for v in stress["calls"].values()),
             "storage stress counts")
-    for name in ("storage/check","contract/check","contract/inference-check","surface/check"):
+    for name in ("storage/check","contract/check","contract/inference-check","surface/check","releases/launcher"):
         for a,b in zip(read("startup/check")["results"],read(name)["results"],strict=True):
             require((a["name"],a["output"])==(b["name"],b["output"]) and
                     a["samples_ms"].keys()==b["samples_ms"].keys() and
@@ -461,7 +461,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","releases/launcher","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

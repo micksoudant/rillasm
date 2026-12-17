@@ -3,7 +3,7 @@ name: rillasm
 description: Build, test and tune RillASM (.rill) for Linux x86-64 or AArch64.
 ---
 
-Use rill or `python3 -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.
+Use rill or `python3 -E -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.
 
 For repairs start with the caller and `rill symbols . --name f`. Use the signature to order arguments. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.
 

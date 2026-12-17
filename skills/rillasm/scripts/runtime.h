@@ -60,6 +60,15 @@ static inline rl_buf rl_buffer(uint64_t n) {
     if (!p) rl_ioerr("allocation");
     return (rl_buf){p,n};
 }
+static inline rl_buf rl_array(uint64_t n, uint64_t stride) {
+    if (n > PTRDIFF_MAX/stride) rl_die("record allocation too large");
+    return rl_buffer(n*stride);
+}
+static inline rl_buf rl_span(rl_buf b, uint64_t start, uint64_t count, uint64_t stride) {
+    uint64_t n=b.n/stride;
+    if (start>n || count>n-start) __builtin_trap();
+    return (rl_buf){b.p+start*stride,count*stride};
+}
 static inline void rl_drop(rl_buf *b) { free(b->p); }
 static inline uint8_t *rl_at(rl_buf b, uint64_t pos, uint64_t len) {
     if (pos > b.n || len > b.n-pos) __builtin_trap();

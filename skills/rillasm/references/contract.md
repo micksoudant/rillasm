@@ -14,3 +14,27 @@ Use the [grammar examples and C interface](language.md) and [intrinsic signature
 Start a file with `from pnm import token,raster`. Every dependency must be a regular, non-symlink sibling named with an ASCII identifier and .rill. Imports require a named entry file. Use `@export` above a function in pnm.rill, before any kernel decorator. The import exposes only the named functions to that file. Module constants and helpers stay local. There are no aliases, stars, cycles, nested paths, module main or dynamic loading. Dependencies are checked once, including unused functions. A module export is internal to the resulting native object. Imported kernels currently use GCC. Check JSON includes files in discovery order and module-qualified function keys. Only single-file functions can use compact and expand. The examples/projects directory in the repository contains complete image applications.
 
 Floating literal tokens with a decimal point or exponent are parsed as binary64 before conversion. Integer literals in float context round directly to the target width. The rounding mode is nearest with ties to even. The names chunks and records are reserved. Invalid string escapes are syntax errors.
+
+## Records and spans
+
+```rill
+@record
+class Stats:
+    n:u64
+    total:i64
+
+def add(a:Span[Stats],v:i64):
+    a[0].n+=1
+    a[0].total+=v
+
+def main():
+    a=Stats(3)
+    b=span(a,1,2)
+    add(b,-7)
+    print(a[1].total)
+    return 0
+```
+
+Fields are scalars with natural alignment equal to width in bytes. Layout follows declaration order with tail padding to the largest alignment. The generated C checks all offsets and size. Wire formats still use explicit byte operations. A zeroed local value `x=Stats()` supports `x.n` and assignment from another declared value of the same type. A zeroed array `a=Stats(n)` owns one heap block until block exit, including break, continue and return. A view `span(a,start,count)` borrows in element units. Use len on an array or view. Range checks precede byte scaling. Accesses are checked. Compound field updates evaluate the index once.
+
+A span may overlap another span. Mutations are visible through aliases. Pass a named array or slice to a Span parameter. Bindings cannot be rebound, returned or stored in fields. There is no conversion between spans and raw buffers. Export a type with @export above @record. The declaring module determines type identity. A function taking Span is internal to the resulting native object.

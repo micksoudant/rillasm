@@ -66,6 +66,7 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
         if t.startswith("i"):
             for kind,op in [("div","/"),("rem","%")]:
                 code += f"static inline {typ} rill_priv_{kind}_{t}({typ} a,{typ} b) {{ if (!b || (a==INT{bits}_MIN && b== -1)) __builtin_trap(); return a {op} b; }}\n"
+    code += "".join(r.definition() for r in getattr(funcs,"layouts",{}).values())
     body = definitions(funcs,skip)
     vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body or "RV_MASK_FAST" in body
     io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body

@@ -259,3 +259,21 @@ For the next checkpoint, repeat independent builds with balanced groups and more
 The [proxy](../bench/density/trial/results.json) counts one brief, card and edit input per context plus all drafts and feedback. Against plain, ASCII saved 5.0% / 6.0% and Han saved 4.2% / 4.3%. Charging the card per task cuts ASCII savings to 1.4% / 1.8% and makes Han 0.5% more expensive on cl100k_base. Other tool traffic and reasoning are excluded. No retries occurred. Time, build latency, runtime and memory remain unmeasured. Repeat on new tasks and models with longer edits and full token accounting.
 
 Only 10 distinct draft strings occurred. Both authors in each dense group submitted identical source per task. The supplied repair closely resembled the examples. The authors shared a filesystem and were separated by instructions and fresh contexts. This study has six sessions on three small tasks. It cannot establish that unfamiliar syntax is equally reliable in general.
+
+## 2026-12-17 — Shared image parser and weather records
+
+The [harness](../bench/migrations.py) rebuilt the single-file controls in `apps/` and the [projects](../examples/projects/) with the same x86-64 compiler. Life and transpose share `pnm.rill`. Weather stores station statistics in a `Totals` record array. [Raw samples and hashes](../bench/migrations.json) cover 11 shuffled rounds after one warm-up per build on Ryzen 9 7940HS logical CPU 0 with GCC 16.2.1. Each process used warm file input and regular file output without fsync.
+
+Arrows run from control to project. Source tokens include dependencies per build, in o200k_base / cl100k_base order. Times show median ± MAD.
+
+| Fixture | Source tokens | Control ms | Project ms | Linked `.text` bytes | Allocation calls |
+|---|---:|---:|---:|---:|---:|
+| Life, 4096 × 4096 P4 | 912 / 912 → 926 / 926 | 9.185 ± 0.313 | 9.211 ± 0.449 | 3,764 → 3,700 | 4 → 3 |
+| Transpose, 2048 × 2048 P6 | 449 / 450 → 463 / 464 | 32.504 ± 0.414 | 32.426 ± 0.814 | 2,356 → 2,484 | 3 → 2 |
+| Weather, 1 million rows | 1,141 / 1,134 → 1,106 / 1,101 | 63.421 ± 4.126 | 59.520 ± 2.539 | 5,362 → 5,218 | 4 → 5 |
+
+**Reuse and losses.** Each image build costs 14 extra source tokens on both encodings. Counting the 210-token parser once across the pair reduces 1,361 / 1,362 to 1,179 / 1,180, saving 182 tokens each. Both image runtimes fall in the tie band. Life took 0.3% longer and transpose added 128 bytes of linked code. Weather took 6.2% less time and added one allocation call at both 10,000 and 1 million rows.
+
+**Correctness.** Every warm-up and timed run exited 0 and matched the control output SHA-256. All ten [project](../tests/test_projects.py) and [record](../tests/test_records.py) tests passed, including comparisons with `pbmlife` and `pamflip -transpose` at four sizes each, expected weather output for rounding and Unicode ordering, and four malformed-row rejections.
+
+**Limits.** Weather repeats one 10,000-row block 100 times. Separate instrumented builds count program calls to `malloc`, `calloc` and `realloc`, excluding libc internals. Peak memory, build latency, total agent cost including retries, and peer or original runtimes remain unmeasured for these fixtures.

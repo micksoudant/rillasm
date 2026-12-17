@@ -145,7 +145,7 @@ class Function:
 
     @property
     def internal(self):
-        return bool(self.module) or "v64" in self.args.values() or self.ret=="v64"
+        return any(t.startswith("Span$") for t in self.args.values()) or bool(self.module) or "v64" in self.args.values() or self.ret=="v64"
 
     @property
     def symbol(self):
@@ -155,6 +155,9 @@ class Function:
     def proto(self):
         params = []
         for k, t in self.args.items():
+            if t.startswith("Span$"):
+                params.append(f"rl_buf v_{k}")
+                continue
             ptr = "*" if ":" in t else ""
             const = "const " if t.startswith("In:") else ""
             restrict = "restrict " if ptr and self.kernel else ""
@@ -164,7 +167,7 @@ class Function:
         return f"{CTYPE[self.ret]} {self.symbol}({', '.join(params) or 'void'})"
 
 
-def signature(f):
+def signature(f, layouts):
     if not isinstance(f, A.FunctionDef):
         raise Error(f, "E_TOP", "Only function definitions are allowed.")
     ident(f, f.name)
@@ -189,11 +192,18 @@ def signature(f):
             continue
         if arg.arg in args or arg.annotation is None:
             raise Error(arg, "E_PARAM", "Every parameter needs a unique name and a type.")
-        args[ident(arg, arg.arg)] = annotation(arg.annotation, ("In", "Out"))
+        ann = arg.annotation
+        if isinstance(ann,A.Subscript) and name(ann.value)=="Span":
+            key = name(ann.slice)
+            if key not in layouts or reduce or store or f.decorator_list:
+                raise Error(ann,"E_SPAN","Expected Span[Record] in a regular function.")
+            args[ident(arg,arg.arg)] = "Span$"+layouts[key].tag
+        else:
+            args[ident(arg, arg.arg)] = annotation(ann, ("In", "Out"))
     ret = "u32" if reduce else "void" if store else name(f.returns)
     if not f.returns and not ret and not f.decorator_list:
         ret = "u32" if f.name == "main" else "void"
-    if ret == "buf":
+    if ret == "buf" or (isinstance(f.returns,A.Subscript) and name(f.returns.value)=="Span"):
         raise Error(f, "E_LIFETIME","A borrowed buffer cannot escape its owner.")
     if ret not in CTYPE:
         raise Error(f, "E_RETURN", "Specify a return type, e.g. -> u64 or -> void.")
@@ -243,9 +253,14 @@ def kernel_body(fn):
     return f"{pre}    for (uint64_t i = 0; i < count; ++i) {{\n        {action}\n    }}\n{post}"
 
 
-class Lower:
+from layouts import Records
+
+
+class Lower(Records):
     """Type-check functions while lowering into a small subset of C11."""
-    def __init__(self, fn, funcs):
+    def __init__(self, fn, funcs, layouts):
+        self.layouts = layouts
+        self.by_tag = {r.tag:r for r in layouts.values()}
         self.fn, self.funcs = fn, funcs
         self.env = fn.args.copy()
         self.sizes = {k: "count" for k in fn.arrays}
@@ -276,6 +291,8 @@ class Lower:
         return "v_" + k
 
     def natural(self, x):
+        if isinstance(x,A.Attribute):
+            return self.member(x,True)
         if isinstance(x,A.Constant):
             if type(x.value) is str:
                 return "text"
@@ -332,6 +349,11 @@ class Lower:
             raise Error(x, "E_ARITY", f"Expected {len(fn.args)} positional arguments for {key}.")
         values, buffers = [], {}
         for arg, t in zip(x.args, fn.args.values()):
+            if t.startswith("Span$"):
+                if self.lookup(arg)!=t:
+                    raise Error(arg,"E_SPAN","Pass a named span of the declared record type.")
+                values.append("v_"+name(arg))
+                continue
             if ":" not in t:
                 values.append(self.expr(arg, t))
                 continue
@@ -362,6 +384,8 @@ class Lower:
             return literal(x, t)
         if isinstance(x, A.Name):
             val, actual = "v_" + x.id, self.lookup(x)
+        elif isinstance(x, A.Attribute):
+            val, actual = self.member(x)
         elif isinstance(x, A.Subscript):
             val, actual = self.access(x)
         elif isinstance(x,A.IfExp):
@@ -379,7 +403,9 @@ class Lower:
         elif call(x,"len",1):
             arg = x.args[0]
             actual = "u64"
-            if name(arg) in self.sizes:
+            if name(arg) and self.lookup(arg).startswith("Span$"):
+                val = f"(v_{arg.id}.n/{self.by_tag[self.lookup(arg)[5:]].stride})"
+            elif name(arg) in self.sizes:
                 val = self.sizes[name(arg)]
             elif self.natural(arg)=="text":
                 val = f'((uint64_t)strlen({self.expr(arg,"text")}))'
@@ -453,11 +479,18 @@ class Lower:
                 raise Error(s,"E_LOOP","Use break and continue inside loops.")
             self.put("break;" if isinstance(s,A.Break) else "continue;")
             return False
+        if isinstance(s,A.AugAssign) and isinstance(s.target,A.Attribute):
+            lhs,t = self.member(s.target)
+            self.put(f"{{ {CTYPE[t]} *field = &{lhs};")
+            self.put("*field = "+binary(s,t,"*field",self.expr(s.value,t))+"; }")
+            return False
         if isinstance(s,A.AugAssign) and isinstance(s.target,A.Name):
             rhs = located(A.BinOp(s.target,s.op,s.value),s)
             s = located(A.Assign([s.target],rhs),s)
         if isinstance(s,A.Assign) and len(s.targets)==1 and isinstance(s.targets[0],A.Name):
             dst = s.targets[0]
+            if self.record_binding(dst,s.value):
+                return False
             if dst.id not in self.env:
                 t = self.natural(s.value) or "u64"
                 if t not in TYPES and t not in EXTRA:
@@ -497,11 +530,16 @@ class Lower:
                 self.put(f"{CTYPE[t]} {self.declare(s.target, t)} = {rhs};")
         elif isinstance(s, A.Assign) and len(s.targets) == 1:
             dst = s.targets[0]
-            if isinstance(dst, A.Subscript):
+            if isinstance(dst,A.Attribute):
+                lhs,t = self.member(dst)
+            elif isinstance(dst, A.Subscript):
                 lhs, t = self.access(dst, True)
             elif isinstance(dst, A.Name) and dst.id not in self.indices:
                 lhs, t = "v_" + dst.id, self.lookup(dst)
-                if t=="buf":
+                if t.startswith("Value$") and isinstance(s.value,A.Name) and self.lookup(s.value)==t:
+                    self.put(f"{lhs} = v_{s.value.id};")
+                    return False
+                if t=="buf" or t.startswith("Span$"):
                     raise Error(s,"E_LIFETIME","Buffer bindings are fixed. Create a fresh slice.")
             else:
                 raise Error(dst, "E_ASSIGN", "Assign to a scalar or writable element.")
@@ -618,7 +656,7 @@ def syntax(source, path=None):
     return mod
 
 
-def signatures(nodes):
+def signatures(nodes,layouts):
     funcs = {}
     constants = {}
     class Expand(A.NodeTransformer):
@@ -631,6 +669,8 @@ def signatures(nodes):
     for f in nodes:
         if isinstance(f,A.Assign) and len(f.targets)==1 and name(f.targets[0]).isupper():
             k = ident(f,name(f.targets[0]))
+            if k in layouts:
+                raise Error(f,"E_DUP",f"Constant conflicts with record {k}.")
             if k in constants or not isinstance(f.value,A.Constant) or type(f.value.value) not in (int,float,str):
                 raise Error(f,"E_CONST","Use unique uppercase names for literal constants.")
             constants[k]=f.value.value
@@ -639,7 +679,7 @@ def signatures(nodes):
             if f.name in constants or any(a.arg in constants for a in f.args.args):
                 raise Error(f,"E_CONST","A constant cannot be shadowed.")
             Expand().visit(f)
-        fn = signature(f)
+        fn = signature(f,layouts)
         if f.name in funcs:
             raise Error(f, "E_DUP", "Duplicate function name.")
         funcs[f.name] = fn

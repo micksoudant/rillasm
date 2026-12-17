@@ -1,0 +1,2 @@
+New single-function file. Fix the rejected edit to calculate n divided by 19 rounded down.
+split(n,!q):u16:=

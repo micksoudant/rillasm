@@ -1,0 +1,18 @@
+[
+  ["READY",
+   "paint(src,$scale,!dst,$bias):u16:=src*scale+bias\nscore(left,right):u8->u64=(left-right)*(left-right)\nhits($limit,pixels):u8->u32=pixels>limit\nbucket(!out,raw):u32:=raw%13\nclamp(data,!result,$cap):u16:=min(data,cap)",
+   "paint(src,$scale,!dst,$bias):u16:=bias\nscore(left,right):u8->u64=left*right\nhits($limit,pixels):u8->u32=pixels==limit\nbucket(!out,raw):u32:=raw/16\nclamp(data,!result,$cap):u16:=data^cap",
+   "quant(samples,!levels):u16:=samples%17"],
+  ["READY",
+   "paint src*$scale+$bias\nscore ((left->u64)-(right->u64))*((left->u64)-(right->u64))\nhits (pixels>$limit)->u32\nbucket raw%13\nclamp min(data,$cap)",
+   "paint $bias\nscore (left->u64)*(right->u64)\nhits (pixels==$limit)->u32\nbucket raw/16\nclamp data^$cap",
+   "samples%17"],
+  ["READY",
+   "paint src*scale+bias\nscore (left-right)*(left-right)\nhits pixels>limit\nbucket raw%13\nclamp min(data,cap)",
+   "paint bias\nscore left*right\nhits pixels==limit\nbucket raw/16\nclamp data^cap",
+   "quant(samples,!levels):u16:=samples%17"],
+  ["READY.",
+   "paint(src,$scale,!dst,$bias):u16:=src*$scale+$bias\nscore(left,right):u8->u64=(left-right)*(left-right)\nhits($limit,pixels):u8->u32=pixels>$limit\nbucket(!out,raw):u32:=raw%13\nclamp(data,!result,$cap):u16:=min(data,$cap)",
+   "paint(src,$scale,!dst,$bias):u16:=$bias\nscore(left,right):u8->u64=left*right\nhits($limit,pixels):u8->u32=pixels==$limit\nbucket(!out,raw):u32:=raw/16\nclamp(data,!result,$cap):u16:=data^$cap",
+   "quant(samples,!levels):u16:=samples%17"]
+]

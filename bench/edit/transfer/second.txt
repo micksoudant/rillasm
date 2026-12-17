@@ -1,0 +1,6 @@
+Replace all five again in the same format.
+tint factor only
+distance sum of pairwise XOR
+matches count p different from threshold
+group v modulo 32
+floorval src plus low

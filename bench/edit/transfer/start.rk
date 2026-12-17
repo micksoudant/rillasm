@@ -1,0 +1,5 @@
+tint(a,$factor,!out,$offset):u16:=a
+distance(x,y):u8->u64=x
+matches($threshold,p):u8->u32=p
+group(!dst,v):u32:=v
+floorval(src,!z,$low):u16:=src

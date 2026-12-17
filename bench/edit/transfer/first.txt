@@ -1,0 +1,12 @@
+Unsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. / % nonzero literals.
+tint(a,$factor,!out,$offset):u16:=
+distance(x,y):u8->u64=
+matches($threshold,p):u8->u32=
+group(!dst,v):u32:=
+floorval(src,!z,$low):u16:=
+Replace all five in order.
+tint a times factor minus offset
+distance sum of squared pairwise sums
+matches count p at most threshold
+group v divided by 7 rounded down
+floorval larger of src and low

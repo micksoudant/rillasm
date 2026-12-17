@@ -23,3 +23,7 @@ An independent reviewer counted 105/104 tokens for eight prior full lines and 36
 ## Consequences
 
 The maintainer must test path aliases, line endings, failed transactions, batch isolation, correctness and emitted code before adoption. Passing validation cannot guarantee the intended behavior. The caller must pin a trusted base revision and independently check output.
+
+## 2026-12-17 pilot and next test
+
+All four initial handoffs failed. Every author used `min`, and both Sol authors repeated dollar signs in expressions. One also wrote explicit arrows. I mistakenly delivered the full repair to the third author. Preserve the [actual responses](../../bench/edit/answers.json), count the delivered prompts and exclude this pilot from adoption evidence. Keep the tool experimental. Freeze the [second packet](../../bench/edit/transfer/README.md) before trying a more explicit guide and native unsigned extrema on fresh tasks. No changes to the pilot or replacement sessions.

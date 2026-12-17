@@ -1,0 +1,1225 @@
+{
+  "A": {
+    "o200k_base": {
+      "astra-braces": {
+        "saving": 4.230006609385328,
+        "interval": [
+          3.59281437125748,
+          4.545454545454552
+        ],
+        "drop_range": [
+          4.230006609385328,
+          4.230006609385328
+        ],
+        "lines": {
+          "new": 333,
+          "edit": 63
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 96,
+          "starter": 69,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 396,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-formula": {
+        "saving": 14.60674157303371,
+        "interval": [
+          14.038589487691278,
+          14.953886693017138
+        ],
+        "drop_range": [
+          14.606741573033721,
+          14.606741573033721
+        ],
+        "lines": {
+          "new": 239,
+          "edit": 48
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 84,
+          "examples": 66,
+          "starter": 54,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 287,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-grouped": {
+        "saving": 12.095175148711167,
+        "interval": [
+          11.510312707917493,
+          12.4505928853755
+        ],
+        "drop_range": [
+          12.09517514871118,
+          12.09517514871118
+        ],
+        "lines": {
+          "new": 253,
+          "edit": 57
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 72,
+          "starter": 60,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 310,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          -0.6653359946773296,
+          0.6609385327164596
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 359,
+          "edit": 77
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 108,
+          "starter": 81,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 436,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-postfix": {
+        "saving": 15.135492399206873,
+        "interval": [
+          14.57085828343313,
+          15.41501976284585
+        ],
+        "drop_range": [
+          15.135492399206885,
+          15.135492399206885
+        ],
+        "lines": {
+          "new": 213,
+          "edit": 42
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 129,
+          "examples": 54,
+          "starter": 45,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 255,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-prefix": {
+        "saving": 7.7990746860541975,
+        "interval": [
+          7.18562874251496,
+          8.102766798418982
+        ],
+        "drop_range": [
+          7.7990746860541975,
+          7.7990746860541975
+        ],
+        "lines": {
+          "new": 282,
+          "edit": 54
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 132,
+          "examples": 69,
+          "starter": 57,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 336,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-ternary": {
+        "saving": 15.003304692663576,
+        "interval": [
+          14.437791084497665,
+          15.349143610013183
+        ],
+        "drop_range": [
+          15.003304692663589,
+          15.003304692663589
+        ],
+        "lines": {
+          "new": 236,
+          "edit": 48
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 84,
+          "examples": 63,
+          "starter": 54,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 284,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-braces": {
+        "saving": 4.545454545454552,
+        "interval": [
+          4.545454545454552,
+          4.545454545454552
+        ],
+        "drop_range": [
+          4.545454545454541,
+          4.545454545454541
+        ],
+        "lines": {
+          "new": 333,
+          "edit": 63
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 96,
+          "starter": 69,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 396,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-formula": {
+        "saving": 14.822134387351793,
+        "interval": [
+          14.822134387351793,
+          14.822134387351793
+        ],
+        "drop_range": [
+          14.822134387351781,
+          14.822134387351781
+        ],
+        "lines": {
+          "new": 240,
+          "edit": 48
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 84,
+          "examples": 66,
+          "starter": 54,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 288,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-grouped": {
+        "saving": -20.948616600790505,
+        "interval": [
+          null,
+          12.252964426877478
+        ],
+        "drop_range": [
+          -20.948616600790526,
+          -20.948616600790526
+        ],
+        "lines": {
+          "new": 170,
+          "edit": 38
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 72,
+          "starter": 60,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 4,
+          "payload": 208,
+          "replies": 4,
+          "closing": 3
+        }
+      },
+      "sol-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 363,
+          "edit": 78
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 108,
+          "starter": 81,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 441,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-postfix": {
+        "saving": 15.41501976284585,
+        "interval": [
+          15.41501976284585,
+          15.41501976284585
+        ],
+        "drop_range": [
+          15.41501976284585,
+          15.41501976284585
+        ],
+        "lines": {
+          "new": 213,
+          "edit": 42
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 129,
+          "examples": 54,
+          "starter": 45,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 255,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-prefix": {
+        "saving": 8.102766798418982,
+        "interval": [
+          8.102766798418982,
+          8.102766798418982
+        ],
+        "drop_range": [
+          8.102766798418969,
+          8.102766798418969
+        ],
+        "lines": {
+          "new": 282,
+          "edit": 54
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 132,
+          "examples": 69,
+          "starter": 57,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 336,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-ternary": {
+        "saving": 15.217391304347839,
+        "interval": [
+          15.217391304347839,
+          15.217391304347839
+        ],
+        "drop_range": [
+          15.217391304347816,
+          15.217391304347816
+        ],
+        "lines": {
+          "new": 237,
+          "edit": 48
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 84,
+          "examples": 63,
+          "starter": 54,
+          "brief": 393,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 285,
+          "replies": 6,
+          "closing": 3
+        }
+      }
+    },
+    "cl100k_base": {
+      "astra-braces": {
+        "saving": 4.196721311475415,
+        "interval": [
+          3.5643564356435564,
+          4.509803921568634
+        ],
+        "drop_range": [
+          4.196721311475415,
+          4.196721311475415
+        ],
+        "lines": {
+          "new": 342,
+          "edit": 63
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 96,
+          "starter": 72,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 405,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-formula": {
+        "saving": 15.67213114754098,
+        "interval": [
+          15.115511551155103,
+          16.013071895424847
+        ],
+        "drop_range": [
+          15.672131147540991,
+          15.672131147540991
+        ],
+        "lines": {
+          "new": 239,
+          "edit": 45
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 84,
+          "examples": 63,
+          "starter": 54,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 284,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-grouped": {
+        "saving": 13.180327868852459,
+        "interval": [
+          12.6072607260726,
+          13.52941176470589
+        ],
+        "drop_range": [
+          13.180327868852459,
+          13.180327868852459
+        ],
+        "lines": {
+          "new": 253,
+          "edit": 54
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 69,
+          "starter": 60,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 307,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          -0.660066006600668,
+          0.6557377049180357
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 368,
+          "edit": 77
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 108,
+          "starter": 84,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 445,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-postfix": {
+        "saving": 15.409836065573767,
+        "interval": [
+          14.851485148514843,
+          15.686274509803921
+        ],
+        "drop_range": [
+          15.409836065573767,
+          15.409836065573767
+        ],
+        "lines": {
+          "new": 216,
+          "edit": 42
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 129,
+          "examples": 54,
+          "starter": 48,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 258,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-prefix": {
+        "saving": 8.32786885245902,
+        "interval": [
+          7.722772277227719,
+          8.62745098039216
+        ],
+        "drop_range": [
+          8.32786885245902,
+          8.32786885245902
+        ],
+        "lines": {
+          "new": 285,
+          "edit": 54
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 129,
+          "examples": 69,
+          "starter": 60,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 339,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-ternary": {
+        "saving": 16.065573770491813,
+        "interval": [
+          15.51155115511551,
+          16.405228758169944
+        ],
+        "drop_range": [
+          16.065573770491802,
+          16.065573770491802
+        ],
+        "lines": {
+          "new": 236,
+          "edit": 45
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 84,
+          "examples": 60,
+          "starter": 54,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 281,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-braces": {
+        "saving": 4.509803921568634,
+        "interval": [
+          4.509803921568634,
+          4.509803921568634
+        ],
+        "drop_range": [
+          4.509803921568622,
+          4.509803921568622
+        ],
+        "lines": {
+          "new": 342,
+          "edit": 63
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 96,
+          "starter": 72,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 405,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-formula": {
+        "saving": 15.882352941176482,
+        "interval": [
+          15.882352941176482,
+          15.882352941176482
+        ],
+        "drop_range": [
+          15.88235294117647,
+          15.88235294117647
+        ],
+        "lines": {
+          "new": 240,
+          "edit": 45
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 84,
+          "examples": 63,
+          "starter": 54,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 285,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-grouped": {
+        "saving": -19.509803921568626,
+        "interval": [
+          null,
+          13.33333333333333
+        ],
+        "drop_range": [
+          -19.509803921568626,
+          -19.509803921568626
+        ],
+        "lines": {
+          "new": 170,
+          "edit": 36
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 69,
+          "starter": 60,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 4,
+          "payload": 206,
+          "replies": 4,
+          "closing": 3
+        }
+      },
+      "sol-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 372,
+          "edit": 78
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 108,
+          "starter": 84,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 450,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-postfix": {
+        "saving": 15.686274509803921,
+        "interval": [
+          15.686274509803921,
+          15.686274509803921
+        ],
+        "drop_range": [
+          15.686274509803921,
+          15.686274509803921
+        ],
+        "lines": {
+          "new": 216,
+          "edit": 42
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 129,
+          "examples": 54,
+          "starter": 48,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 258,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-prefix": {
+        "saving": 8.62745098039216,
+        "interval": [
+          8.62745098039216,
+          8.62745098039216
+        ],
+        "drop_range": [
+          8.627450980392148,
+          8.627450980392148
+        ],
+        "lines": {
+          "new": 285,
+          "edit": 54
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 129,
+          "examples": 69,
+          "starter": 60,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 339,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-ternary": {
+        "saving": 16.27450980392158,
+        "interval": [
+          16.27450980392158,
+          16.27450980392158
+        ],
+        "drop_range": [
+          16.274509803921568,
+          16.274509803921568
+        ],
+        "lines": {
+          "new": 237,
+          "edit": 45
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 84,
+          "examples": 60,
+          "starter": 54,
+          "brief": 396,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 282,
+          "replies": 6,
+          "closing": 3
+        }
+      }
+    }
+  },
+  "B": {
+    "o200k_base": {
+      "astra-grouped": {
+        "saving": 14.714714714714717,
+        "interval": [
+          14.714714714714717,
+          14.714714714714717
+        ],
+        "drop_range": [
+          14.714714714714706,
+          14.714714714714706
+        ],
+        "lines": {
+          "new": 168,
+          "edit": 147
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 72,
+          "starter": 318,
+          "brief": 504,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 315,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 246,
+          "edit": 198
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 108,
+          "starter": 447,
+          "brief": 504,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 444,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-postfix": {
+        "saving": 19.519519519519523,
+        "interval": [
+          19.519519519519523,
+          19.519519519519523
+        ],
+        "drop_range": [
+          19.519519519519523,
+          19.519519519519523
+        ],
+        "lines": {
+          "new": 138,
+          "edit": 114
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 129,
+          "examples": 54,
+          "starter": 261,
+          "brief": 504,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 252,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-grouped": {
+        "saving": 14.271306101865866,
+        "interval": [
+          12.95442908346135,
+          15.01501501501501
+        ],
+        "drop_range": [
+          14.271306101865866,
+          14.271306101865866
+        ],
+        "lines": {
+          "new": 168,
+          "edit": 145
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 72,
+          "starter": 316,
+          "brief": 504,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 313,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          -1.5360983102918668,
+          1.5128593040847238
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 242,
+          "edit": 192
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 87,
+          "examples": 108,
+          "starter": 442,
+          "brief": 504,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 434,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-postfix": {
+        "saving": 19.01159858799798,
+        "interval": [
+          17.76753712237583,
+          19.71971971971972
+        ],
+        "drop_range": [
+          19.01159858799798,
+          19.01159858799798
+        ],
+        "lines": {
+          "new": 138,
+          "edit": 112
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 216,
+          "guide": 129,
+          "examples": 54,
+          "starter": 261,
+          "brief": 504,
+          "protocol": 114,
+          "commands": 6,
+          "payload": 250,
+          "replies": 6,
+          "closing": 3
+        }
+      }
+    },
+    "cl100k_base": {
+      "astra-grouped": {
+        "saving": 15.797317436661707,
+        "interval": [
+          15.797317436661707,
+          15.797317436661707
+        ],
+        "drop_range": [
+          15.797317436661695,
+          15.797317436661695
+        ],
+        "lines": {
+          "new": 162,
+          "edit": 147
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 69,
+          "starter": 318,
+          "brief": 507,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 309,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 246,
+          "edit": 201
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 108,
+          "starter": 459,
+          "brief": 507,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 447,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "astra-postfix": {
+        "saving": 19.672131147540984,
+        "interval": [
+          19.672131147540984,
+          19.672131147540984
+        ],
+        "drop_range": [
+          19.672131147540984,
+          19.672131147540984
+        ],
+        "lines": {
+          "new": 138,
+          "edit": 117
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 129,
+          "examples": 54,
+          "starter": 267,
+          "brief": 507,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 255,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-grouped": {
+        "saving": 15.47320981472209,
+        "interval": [
+          14.096692111959285,
+          16.24441132637854
+        ],
+        "drop_range": [
+          15.47320981472209,
+          15.47320981472209
+        ],
+        "lines": {
+          "new": 159,
+          "edit": 145
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 69,
+          "starter": 316,
+          "brief": 507,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 304,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-ordinary": {
+        "saving": 0.0,
+        "interval": [
+          -1.6284987277353835,
+          1.6024036054081203
+        ],
+        "drop_range": [
+          0.0,
+          0.0
+        ],
+        "lines": {
+          "new": 241,
+          "edit": 195
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 87,
+          "examples": 108,
+          "starter": 454,
+          "brief": 507,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 436,
+          "replies": 6,
+          "closing": 3
+        }
+      },
+      "sol-postfix": {
+        "saving": 19.12869303955935,
+        "interval": [
+          17.811704834605603,
+          19.870839542970696
+        ],
+        "drop_range": [
+          19.12869303955933,
+          19.12869303955933
+        ],
+        "lines": {
+          "new": 138,
+          "edit": 115
+        },
+        "sections": {
+          "instruction": 57,
+          "read": 6,
+          "rules": 207,
+          "guide": 129,
+          "examples": 54,
+          "starter": 267,
+          "brief": 507,
+          "protocol": 120,
+          "commands": 6,
+          "payload": 253,
+          "replies": 6,
+          "closing": 3
+        }
+      }
+    }
+  },
+  "deviation": {
+    "offline": {
+      "ok": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "errors": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "source": "290b59d6e094a7d3fe60c3f94bc528fb13db2291c8e00fd549d9d9d5641099a9",
+      "expanded": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+      "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+      "routes": {
+        "x86": {
+          "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+          "passed": "1111111"
+        },
+        "direct": {
+          "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+          "passed": "1111111"
+        },
+        "arm": {
+          "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+          "passed": "1111111"
+        }
+      }
+    },
+    "costs": {
+      "o200k_base": {
+        "extra": 190,
+        "with_messages_per_correct": 101.0,
+        "hypothetical_submitted_per_correct": 63.42857142857143
+      },
+      "cl100k_base": {
+        "extra": 187,
+        "with_messages_per_correct": 100.42857142857143,
+        "hypothetical_submitted_per_correct": 63.142857142857146
+      }
+    }
+  }
+}

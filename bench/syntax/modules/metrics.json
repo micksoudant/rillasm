@@ -1,0 +1,420 @@
+{
+  "outcome": {
+    "71": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "72": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "73": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "74": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "75": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "76": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "77": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "78": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "79": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "80": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "81": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    },
+    "82": {
+      "first": true,
+      "final": true,
+      "attempts": 1
+    }
+  },
+  "o200k_base": {
+    "authors": {
+      "71": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 100,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 377,
+        "final_source": 100
+      },
+      "72": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 104,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 381,
+        "final_source": 104
+      },
+      "73": {
+        "parts": {
+          "prompt": 19,
+          "packet": 259,
+          "commands": 4,
+          "payload": 117,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 402,
+        "final_source": 117
+      },
+      "74": {
+        "parts": {
+          "prompt": 19,
+          "packet": 259,
+          "commands": 4,
+          "payload": 115,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 400,
+        "final_source": 115
+      },
+      "75": {
+        "parts": {
+          "prompt": 19,
+          "packet": 259,
+          "commands": 4,
+          "payload": 117,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 402,
+        "final_source": 117
+      },
+      "76": {
+        "parts": {
+          "prompt": 19,
+          "packet": 259,
+          "commands": 4,
+          "payload": 114,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 399,
+        "final_source": 114
+      },
+      "77": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 102,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 379,
+        "final_source": 102
+      },
+      "78": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 104,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 381,
+        "final_source": 104
+      },
+      "79": {
+        "parts": {
+          "prompt": 19,
+          "packet": 259,
+          "commands": 4,
+          "payload": 115,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 400,
+        "final_source": 115
+      },
+      "80": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 104,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 381,
+        "final_source": 104
+      },
+      "81": {
+        "parts": {
+          "prompt": 19,
+          "packet": 259,
+          "commands": 4,
+          "payload": 109,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 394,
+        "final_source": 109
+      },
+      "82": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 100,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 377,
+        "final_source": 100
+      }
+    },
+    "groups": {
+      "astra-plain": {
+        "first": 3,
+        "final": 3,
+        "total": 1202,
+        "per_correct": 400.6666666666667,
+        "final_source": 347
+      },
+      "astra-dense": {
+        "first": 3,
+        "final": 3,
+        "total": 1133,
+        "per_correct": 377.6666666666667,
+        "final_source": 302
+      },
+      "sol-plain": {
+        "first": 3,
+        "final": 3,
+        "total": 1195,
+        "per_correct": 398.3333333333333,
+        "final_source": 340
+      },
+      "sol-dense": {
+        "first": 3,
+        "final": 3,
+        "total": 1143,
+        "per_correct": 381.0,
+        "final_source": 312
+      }
+    }
+  },
+  "cl100k_base": {
+    "authors": {
+      "71": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 101,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 378,
+        "final_source": 101
+      },
+      "72": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 106,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 383,
+        "final_source": 106
+      },
+      "73": {
+        "parts": {
+          "prompt": 19,
+          "packet": 261,
+          "commands": 4,
+          "payload": 122,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 409,
+        "final_source": 122
+      },
+      "74": {
+        "parts": {
+          "prompt": 19,
+          "packet": 261,
+          "commands": 4,
+          "payload": 120,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 407,
+        "final_source": 120
+      },
+      "75": {
+        "parts": {
+          "prompt": 19,
+          "packet": 261,
+          "commands": 4,
+          "payload": 122,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 409,
+        "final_source": 122
+      },
+      "76": {
+        "parts": {
+          "prompt": 19,
+          "packet": 261,
+          "commands": 4,
+          "payload": 119,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 406,
+        "final_source": 119
+      },
+      "77": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 105,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 382,
+        "final_source": 105
+      },
+      "78": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 106,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 383,
+        "final_source": 106
+      },
+      "79": {
+        "parts": {
+          "prompt": 19,
+          "packet": 261,
+          "commands": 4,
+          "payload": 120,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 407,
+        "final_source": 120
+      },
+      "80": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 106,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 383,
+        "final_source": 106
+      },
+      "81": {
+        "parts": {
+          "prompt": 19,
+          "packet": 261,
+          "commands": 4,
+          "payload": 114,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 401,
+        "final_source": 114
+      },
+      "82": {
+        "parts": {
+          "prompt": 19,
+          "packet": 251,
+          "commands": 4,
+          "payload": 101,
+          "feedback": 2,
+          "closing": 1
+        },
+        "total": 378,
+        "final_source": 101
+      }
+    },
+    "groups": {
+      "astra-plain": {
+        "first": 3,
+        "final": 3,
+        "total": 1223,
+        "per_correct": 407.6666666666667,
+        "final_source": 362
+      },
+      "astra-dense": {
+        "first": 3,
+        "final": 3,
+        "total": 1138,
+        "per_correct": 379.3333333333333,
+        "final_source": 307
+      },
+      "sol-plain": {
+        "first": 3,
+        "final": 3,
+        "total": 1216,
+        "per_correct": 405.3333333333333,
+        "final_source": 355
+      },
+      "sol-dense": {
+        "first": 3,
+        "final": 3,
+        "total": 1149,
+        "per_correct": 383.0,
+        "final_source": 318
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "71": [
+    {
+      "raw": "from shape import peak\n{n=0;l:u8=255;m:u8=255;@b:chunks(61){@r:b{?r==255{l=255;m=255}:{?l!=255{n+=peak(r,l,m)}l=m;m=r}}}print(n);=0}\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64{=1 if m>l and m>=r else 0}\n",
+      "reply": "ok\n"
+    }
+  ],
+  "72": [
+    {
+      "raw": "from shape import peak\n{n=0;s=0;l:u8=0;m:u8=0;@b:chunks(61){@r:b{?r==255{s=0}:{?s==2{n+=peak(r,l,m)}:{s+=1}l=m;m=r}}}print(n);=0}\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64{=1 if m>l and m>=r else 0}\n",
+      "reply": "ok\n"
+    }
+  ],
+  "73": [
+    {
+      "raw": "from shape import peak\ndef main():\n n=0;k=0;l:u8=0;m:u8=0\n for b in chunks(61):\n  for r in b:\n   if r==255:k=0\n   else:\n    if k==2:n+=peak(r,l,m)\n    else:k+=1\n    l=m\n    m=r\n print(n)\n return 0\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64:\n return 1 if m>l and m>=r else 0\n",
+      "reply": "ok\n"
+    }
+  ],
+  "74": [
+    {
+      "raw": "from shape import peak\ndef main():\n n=0;k=0;l:u8=0;m:u8=0\n for b in chunks(61):\n  for r in b:\n   if r==255:k=0\n   else:\n    if k==2:n+=peak(r,l,m)\n    else:k+=1\n    l=m;m=r\n print(n)\n return 0\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64:\n return 1 if m>l and m>=r else 0\n",
+      "reply": "ok\n"
+    }
+  ],
+  "75": [
+    {
+      "raw": "from shape import peak\ndef main():\n n=0;k=0;l:u8=0;m:u8=0\n for b in chunks(61):\n  for r in b:\n   if r==255:k=0\n   else:\n    if k==2:n+=peak(r,l,m)\n    else:k+=1\n    l=m\n    m=r\n print(n)\n return 0\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64:\n return 1 if m>l and m>=r else 0\n",
+      "reply": "ok\n"
+    }
+  ],
+  "76": [
+    {
+      "raw": "from shape import peak\ndef main():\n n=0\n l:u8=255\n m:u8=255\n for b in chunks(61):\n  for r in b:\n   if r==255:m=255\n   else:\n    if l!=255 and m!=255:n+=peak(r,l,m)\n   l=m\n   m=r\n print(n)\n return 0\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64:\n return 1 if m>l and m>=r else 0\n",
+      "reply": "ok\n"
+    }
+  ],
+  "77": [
+    {
+      "raw": "from shape import peak\n{n=0;k=0;l:u8=0;m:u8=0;@b:chunks(61){@r:b{?r==255{k=0}:{?k<2{k+=1}:{n+=peak(r,l,m)}l=m;m=r}}}print(n);=0}\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64{=1 if m>l and m>=r else 0}\n",
+      "reply": "ok\n"
+    }
+  ],
+  "78": [
+    {
+      "raw": "from shape import peak\n{n=0;s=0;l:u8=0;m:u8=0;@b:chunks(61){@r:b{?r==255{s=0}:{?s==2{n+=peak(r,l,m)}:{s+=1}l=m;m=r}}}print(n);=0}\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64{=1 if m>l and m>=r else 0}\n",
+      "reply": "ok\n"
+    }
+  ],
+  "79": [
+    {
+      "raw": "from shape import peak\ndef main():\n n=0;k=0;l:u8=0;m:u8=0\n for b in chunks(61):\n  for r in b:\n   if r==255:k=0\n   else:\n    if k==2:n+=peak(r,l,m)\n    else:k+=1\n    l=m;m=r\n print(n)\n return 0\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64:\n return 1 if m>l and m>=r else 0\n",
+      "reply": "ok\n"
+    }
+  ],
+  "80": [
+    {
+      "raw": "from shape import peak\n{n=0;k=0;l:u8=0;m:u8=0;@b:chunks(61){@r:b{?r==255{k=0}:{?k==2{n+=peak(r,l,m)}:{k+=1}l=m;m=r}}}print(n);=0}\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64{=1 if m>l and m>=r else 0}\n",
+      "reply": "ok\n"
+    }
+  ],
+  "81": [
+    {
+      "raw": "from shape import peak\ndef main():\n n=0;l:u8=255;m:u8=255\n for b in chunks(61):\n  for r in b:\n   if r==255:l=255;m=255\n   else:\n    if l!=255:n+=peak(r,l,m)\n    l=m;m=r\n print(n)\n return 0\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64:\n return 1 if m>l and m>=r else 0\n",
+      "reply": "ok\n"
+    }
+  ],
+  "82": [
+    {
+      "raw": "from shape import peak\n{n=0;l:u8=255;m:u8=255;@b:chunks(61){@r:b{?r==255{l=255;m=255}:{?l<255{n+=peak(r,l,m)}l=m;m=r}}}print(n);=0}\n---\n@export\ndef peak(r:u8,l:u8,m:u8)->u64{=1 if m>l and m>=r else 0}\n",
+      "reply": "ok\n"
+    }
+  ]
+}

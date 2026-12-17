@@ -834,3 +834,38 @@ The [token budget analysis](../bench/strategy/budget.json) uses the frozen 1.1 d
 The [six-kernel screen](../bench/notation/README.md) compares eleven spellings. Ordinary source cost 93/94 o200k/cl100k tokens, grouped declarations with explicit inputs and compact map/sum conventions 61/60, grouped ternary 58/57, grouped formula 59/58 and grouped postfix 57/57. Isolated postfix expressions cost more than ternary on both encodings. Complete-module token boundaries reverse that ordering on o200k. The [raw counts](../bench/notation/result.json) include every spelling and expression.
 
 All normalized syntax trees and C headers matched. Each of five routes had identical assembly across spellings and matched the previously recorded kernel hash. The shared binary per route passed 18,576 C oracle calls. Static test only. No timing, agent, training-data or peer advantage measured. The [next trial](https://github.com/micksoudant/rillasm/issues/52) requires unseen programs and fresh authors.
+
+### Blind syntax pilots
+
+[ADR-0046](adr/0046-syntax-trials.md) froze [the protocol](../bench/syntax/README.md) at [f52d98f](https://github.com/micksoudant/rillasm/commit/f52d98fa377a7bb8b975d5ffbe3fedaa159d8894). Each model and form had three fresh authors per wave. [Wave A](../bench/syntax/A.json) gave each author six new kernels and a repair. [Wave B](../bench/syntax/B.json) mixed three edits with four held-out kernels. Seventeen B starters came from the other model. Slot 53 used the frozen reference because slot 01 gave an answer outside the submission tool. That missed submission counts as seven failures and carries its fixed 336 o200k tokens. The frozen measure excludes the off-protocol answer.
+
+All 59 submitted packets passed on the first attempt. Each of the 413 submitted kernels passed 1,012 caller checks per route on baseline x86-64, direct AVX2 and QEMU AArch64. Matched reference spellings gave identical headers and assembly per route. Distinct algorithms can produce different assembly.
+
+Pairs below are **GPT-6.3 Astra / GPT-6.2 Sol**. Each cell covers 21 requested kernels per model. The [A](../bench/syntax/A-metrics.json) and [B](../bench/syntax/B-metrics.json) counts charge instructions, card sections, examples, starters, normalized commands, submissions, feedback and closing. The source column sums submitted o200k tokens. The last two columns divide total protocol cost by correct kernels.
+
+| Wave and form | Correct first and final | Submitted source | o200k per correct | cl100k per correct |
+|---|---:|---:|---:|---:|
+| A ordinary 1.1 | 21 / 21 | 436 / 441 | 72.05 / 72.29 | 72.62 / 72.86 |
+| A grouped | 21 / 14 | 310 / 208 | 63.33 / 87.43 | 63.05 / 87.07 |
+| A braces | 21 / 21 | 396 / 396 | 69.00 / 69.00 | 69.57 / 69.57 |
+| A prefix | 21 / 21 | 336 / 336 | 66.43 / 66.43 | 66.57 / 66.57 |
+| A formula | 21 / 21 | 287 / 288 | 61.52 / 61.57 | 61.24 / 61.29 |
+| A ternary | 21 / 21 | 284 / 285 | 61.24 / 61.29 | 60.95 / 61.00 |
+| A postfix | 21 / 21 | 255 / 255 | 61.14 / 61.14 | 61.43 / 61.43 |
+| B ordinary 1.1 | 21 / 21 | 444 / 434 | 95.14 / 94.43 | 95.86 / 95.10 |
+| B grouped | 21 / 21 | 315 / 313 | 81.14 / 80.95 | 80.71 / 80.38 |
+| B postfix | 21 / 21 | 252 / 250 | 76.57 / 76.48 | 77.00 / 76.90 |
+
+Postfix saved 15.1% / 15.4% versus ordinary on A and 19.5% / 19.0% on B. Across 729 ordered whole-author resampling pairs the central 95% ranges were 14.6–15.4% / 15.4–15.4% and 19.5–19.5% / 17.8–19.7%. Zero width means the sampled authors had identical totals. Dropping any one task from credit while keeping all costs leaves these ratios unchanged. Three authors per cell and repeated tasks give little information on variation across new programs.
+
+In B, grouping alone saved 294 / 283 of the 390 / 377 o200k tokens saved by grouped postfix versus ordinary. In A, postfix edged ternary by just 2 / 3 total o200k tokens and **lost** by 10 / 9 cl100k tokens. Only postfix advanced alongside the two controls. The data support compact declarations for these single-letter u32 kernels. The best expression order remains uncertain.
+
+All 12 [two-file streaming submissions](../bench/syntax/modules/answers.json) passed on the first attempt, including the [dependency substitution probe](../bench/syntax/modules/scores.json) on both architectures. With dense ASCII the [visible o200k cost](../bench/syntax/modules/metrics.json) per correct program fell from 400.7 to 377.7 on Astra and 398.3 to 381.0 on Sol. Savings of 5.7% / 4.4% fell short of 10% despite submitted source savings of 13.0% / 8.2%. This separate trial combined creation and repair on one task.
+
+In the [mechanical app study](../bench/syntax/apps/README.md), ten spellings across eleven apps preserved each header and both target assemblies. Inline 1.1 used 12,611 / 12,587 o200k / cl100k tokens. Dense ASCII with aliases used 11,646 / 11,574. Changing control words to symbols with full call names saved only 47 / 69 across all eleven and cost 6 / 8 extra on unlz4. The [replay](../bench/syntax/apps/apps.json) includes eleven CLI cases, Skylark's 672 scripted frames plus 325 input and exit frames per target, and 34 heatmap cases per form and target. These are source and correctness results.
+
+Isolation relied on instructions. The proxy excludes private work, shell wrappers and service metadata. Billing and time to first correct are unknown. No simultaneous Rust, Go or original-app speed comparison was made. Keep the broader [replication gates](ROADMAP-1.2.md#how-to-decide) open for new families, longer edits and matched peers.
+
+The [offline slot 01 check](../bench/syntax/analysis.json) passes after splitting the message into seven lines. Including off-protocol communication adds 190 o200k to the failed delivery. Its arm then costs 101 per correct result. No reclassification.
+
+The [native audit](../bench/syntax/timing/README.md) normalized function order and found five authored tree combinations across 59 submissions. Equivalent trees gave identical code within each route. In two series on a Ryzen 9 7940HS, reference generation from expanded source to assembly took 52.48 / 51.88 ms on A and 54.61 / 54.13 ms on B for baseline x86-64, versus 1.39 / 1.21 and 1.15 / 1.23 ms for direct AVX2. Respective baseline times in ns per lane per kernel were 0.1361 / 0.1327 and 0.1258 / 0.1260, direct 0.0519 / 0.0521 and 0.0600 / 0.0596. See [samples and dispersion](../bench/syntax/timing/result.json). In direct AVX2 the operand swap cost 4.11% / 4.05% on A skew. Slot 56's multiplication choice cost 8.55% / 8.41% on B skew against the matched select. These are authored arithmetic differences. No speed gain follows from syntax alone.

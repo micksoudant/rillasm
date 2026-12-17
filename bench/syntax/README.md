@@ -32,3 +32,13 @@ done
 ```
 
 For the original collection `prepare A DIR` created cards. After recruitment `collect A DIR` wrote A.json. Then `prepare B DIR` used the selection and peer starters, followed by `collect B DIR`. The module study has separate replay instructions.
+
+## Closed pilot
+
+See the [model-level table and raw data](../../docs/LEDGER.md#blind-syntax-pilots) and [cost breakdown](analysis.json). Reproduce the latter with `python3 -B bench/syntax/analyze.py | cmp - bench/syntax/analysis.json`. The line totals count new versus edited definitions separately with their LF. They exclude shared task overhead. Null indicates an unbounded loss in the lower tail when resampling three missing answers. The [module](modules/README.md), [app](apps/README.md) and [native timing](timing/README.md) checks have separate replay instructions.
+
+**Decision for these tasks.** Grouped postfix cleared the preset cost and correctness threshold versus ordinary 1.1. In B, 75–76% of that token saving came from the grouped declaration and map/reduce convention with ordinary infix. In A, postfix answers saved 29 / 30 o200k tokens versus ternary across three authors per model. The extra teaching and starter cost used 27 of them. The cl100k ranking reversed. Keep both expression orders under consideration. Compact blocks in the streaming CLI saved under 6% and did not clear the threshold. Manual review confirmed all 12 module answers use bounded state, chunks(61), a genuine dependency and the specified signature. No author needed a retry, so this pilot gives little evidence about diagnostic quality.
+
+**Deviation.** Slot 01 asked about authorization and passed a draft outside the tool. No follow-up or replacement. The frozen score charges fixed costs and counts zero successes. Replaying the [messages](deviation.json) offline with the specified line breaks passed all routes. Charging the actual messages instead of nominal closing adds 190 o200k and raises Sol grouped to 101 tokens per correct kernel. Had the draft been submitted through the normal tool it would have been 63.43 per correct. Neither sensitivity changes the frozen result or the fallback starter in slot 53. Slot 60 was still running during a preliminary local read. The complete archive includes its submission, and only the complete B collection enters the results.
+
+The new [known-signature study](edits/README.md) uses other tasks. It does not change A/B selection or ranking.

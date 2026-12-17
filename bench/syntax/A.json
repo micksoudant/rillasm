@@ -1,0 +1,2312 @@
+{
+  "01": {
+    "model": "sol",
+    "mode": "grouped",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=(b if (a>k) else (a+1))\n",
+      "starter": "Starter\nmend xyk:=((x-k) if (y<k) else k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": []
+  },
+  "02": {
+    "model": "sol",
+    "mode": "ordinary",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use def, return sum or store. Output o first for maps. Only scalar k has :u32. Select T if C else F.\n",
+      "examples": "def dot(a,b):return sum((a*b))\ndef cap(o,a,b,k:u32):store(o,(b if (a>k) else (a+1)))\n",
+      "starter": "Starter\ndef mend(o,x,y,k:u32):store(o,((x-k) if (y<k) else k))\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "def skew(y,x):return sum((y-(3*x)))\ndef twist(o,x):store(o,((x>>9)|(x<<23)))\ndef near(x,y,k:u32):return sum(((x^y)<k))\ndef split(o,x,y,k:u32):store(o,((y-x) if (y>=k) else (x<<y)))\ndef bend(o,y,x,k:u32):store(o,((y+k)^(x>>k)))\ndef charge(x,y,k:u32):return sum(((3*y) if (x>k) else (x-y)))\ndef mend(o,x,y,k:u32):store(o,((k-x) if (x<k) else 0))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "expanded": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "03": {
+    "model": "sol",
+    "mode": "postfix",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\n",
+      "examples": "dot ab=a b *\ncap abk:=a k > b a 1 + ?\n",
+      "starter": "Starter\nmend xyk:=y k < x k - k ?\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=x y ^ k <\nsplit xyk:=y k >= y x - x y << ?\nbend yxk:=y k + x k >> ^\ncharge xyk=x k > 3 y * x y - ?\nmend xyk:=x k < k x - 0 ?\nskew yx=y 3 x * -\ntwist x:=x 9 >> x 23 << |\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "69c197675c6eadd7ce5fe3b83e37a0e500038d0926c9ee5f5823b91cf9ccd608",
+          "expanded": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "04": {
+    "model": "sol",
+    "mode": "postfix",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\n",
+      "examples": "dot ab=a b *\ncap abk:=a k > b a 1 + ?\n",
+      "starter": "Starter\nmend xyk:=y k < x k - k ?\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=y k + x k >> ^\ncharge xyk=x k > y 3 * x y - ?\nmend xyk:=x k < k x - 0 ?\nskew yx=y x 3 * -\ntwist x:=x 9 >> x 23 << |\nnear xyk=x y ^ k <\nsplit xyk:=y k >= y x - x y << ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "20a1e0f6ffe0ee0b5ec89fb4877fc2e3183a1144b993e689daa4d637a397f931",
+          "expanded": "49b4cde6ac99a6421d8b8262dd14f4053c43c22f113b612006e9c4a8374ac5fb",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "953ff7a0da65ee911dd6958439e79878bf8abc635c132c9bf9dba74b39648e5e",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "05": {
+    "model": "astra",
+    "mode": "grouped",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=(b if (a>k) else (a+1))\n",
+      "starter": "Starter\nmend xyk:=((x-k) if (y<k) else k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=y-(3*x)\ntwist x:=(x>>9)|(x<<23)\nnear xyk=(x^y)<k\nsplit xyk:=(y-x) if (y>=k) else (x<<y)\nbend yxk:=(y+k)^(x>>k)\ncharge xyk=(3*y) if (x>k) else (x-y)\nmend xyk:=(k-x) if (x<k) else 0\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "9f155dc6d908117c47569ac3f1c3924e7bc16e3c091bcce58747b0485978ef36",
+          "expanded": "cb07bb50efa7def1de3ae7feb2ee49f335bbf549b7bd509ff15a5b7708b2d435",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "06": {
+    "model": "astra",
+    "mode": "ternary",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=((a>k)?b:(a+1))\n",
+      "starter": "Starter\nmend xyk:=((y<k)?(x-k):k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=y-(3*x)\ntwist x:=(x>>9)|(x<<23)\nnear xyk=(x^y)<k\nsplit xyk:=(y>=k)?(y-x):(x<<y)\nbend yxk:=(y+k)^(x>>k)\ncharge xyk=(x>k)?(3*y):(x-y)\nmend xyk:=(x<k)?(k-x):0\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "9cc743ea3d0f140fb64ebf82816d9aff8dcd0e3bf702c3de139903d0e21d4111",
+          "expanded": "e3e18b6047d06fecc134da60cc87864ccefe0b2ef4cb6c35b70526d360211c08",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "07": {
+    "model": "astra",
+    "mode": "ordinary",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use def, return sum or store. Output o first for maps. Only scalar k has :u32. Select T if C else F.\n",
+      "examples": "def dot(a,b):return sum((a*b))\ndef cap(o,a,b,k:u32):store(o,(b if (a>k) else (a+1)))\n",
+      "starter": "Starter\ndef mend(o,x,y,k:u32):store(o,((x-k) if (y<k) else k))\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "def near(x,y,k:u32):return sum((x^y)<k)\ndef split(o,x,y,k:u32):store(o,(y-x) if (y>=k) else (x<<y))\ndef bend(o,y,x,k:u32):store(o,(y+k)^(x>>k))\ndef charge(x,y,k:u32):return sum((3*y) if (x>k) else (x-y))\ndef mend(o,x,y,k:u32):store(o,(k-x) if (x<k) else 0)\ndef skew(y,x):return sum(y-(3*x))\ndef twist(o,x):store(o,(x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "35bf79069648caae85a334b72e47f53e9aeac418c1c92038a0fadf9e05d0d748",
+          "expanded": "35bf79069648caae85a334b72e47f53e9aeac418c1c92038a0fadf9e05d0d748",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "08": {
+    "model": "astra",
+    "mode": "formula",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select if(C,T,F).\n",
+      "examples": "dot ab=(a*b)\ncap abk:=if((a>k),b,(a+1))\n",
+      "starter": "Starter\nmend xyk:=if((y<k),(x-k),k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=((x^y)<k)\nsplit xyk:=if((y>=k),(y-x),(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=if((x>k),(3*y),(x-y))\nmend xyk:=if((x<k),(k-x),0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "f15cd8f555ed617f0fd75716d4242cc523511435aed4d2cf7db549e0fd8abd46",
+          "expanded": "d45f1e1db5035a2f7b9109d5bfa16e53a84dbae8f80b10e16224c014548cf942",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "09": {
+    "model": "astra",
+    "mode": "ordinary",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use def, return sum or store. Output o first for maps. Only scalar k has :u32. Select T if C else F.\n",
+      "examples": "def dot(a,b):return sum((a*b))\ndef cap(o,a,b,k:u32):store(o,(b if (a>k) else (a+1)))\n",
+      "starter": "Starter\ndef mend(o,x,y,k:u32):store(o,((x-k) if (y<k) else k))\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "def skew(y,x):return sum((y-(3*x)))\ndef twist(o,x):store(o,((x>>9)|(x<<23)))\ndef near(x,y,k:u32):return sum(((x^y)<k))\ndef split(o,x,y,k:u32):store(o,((y-x) if (y>=k) else (x<<y)))\ndef bend(o,y,x,k:u32):store(o,((y+k)^(x>>k)))\ndef charge(x,y,k:u32):return sum(((3*y) if (x>k) else (x-y)))\ndef mend(o,x,y,k:u32):store(o,((k-x) if (x<k) else 0))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "expanded": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "10": {
+    "model": "sol",
+    "mode": "grouped",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=(b if (a>k) else (a+1))\n",
+      "starter": "Starter\nmend xyk:=((x-k) if (y<k) else k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=((x^y)<k)\nsplit xyk:=((y-x) if (y>=k) else (x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=((3*y) if (x>k) else (x-y))\nmend xyk:=((k-x) if (x<k) else 0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "53a12fda02190d73b36e3c5cf91ea75075786b01c2a230ce156ec3850359baa2",
+          "expanded": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "11": {
+    "model": "sol",
+    "mode": "ternary",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=((a>k)?b:(a+1))\n",
+      "starter": "Starter\nmend xyk:=((y<k)?(x-k):k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=((y>=k)?(y-x):(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=((x>k)?(3*y):(x-y))\nmend xyk:=((x<k)?(k-x):0)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "10215538253eecf451cc0d91b7c3bc8e4ecdb7883f2186c85f5f9c4fc2e069d3",
+          "expanded": "79aaf720e2c03c7773b18a31eafd272dc6a24df91f1bc6fa33bece3e0d57a505",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "12": {
+    "model": "sol",
+    "mode": "ternary",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=((a>k)?b:(a+1))\n",
+      "starter": "Starter\nmend xyk:=((y<k)?(x-k):k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=((x^y)<k)\nsplit xyk:=((y>=k)?(y-x):(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=((x>k)?(3*y):(x-y))\nmend xyk:=((x<k)?(k-x):0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "b32ed92c8015fc5f443fd05eadb29c1b932fe0746b8725a35207b0c79d7e81e1",
+          "expanded": "d45f1e1db5035a2f7b9109d5bfa16e53a84dbae8f80b10e16224c014548cf942",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "13": {
+    "model": "sol",
+    "mode": "prefix",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Parenthesized prefix. (- x y) subtracts y from x. Select (if C T F).\n",
+      "examples": "dot ab=(* a b)\ncap abk:=(if (> a k) b (+ a 1))\n",
+      "starter": "Starter\nmend xyk:=(if (< y k) (- x k) k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=(- y (* 3 x))\ntwist x:=(| (>> x 9) (<< x 23))\nnear xyk=(< (^ x y) k)\nsplit xyk:=(if (>= y k) (- y x) (<< x y))\nbend yxk:=(^ (+ y k) (>> x k))\ncharge xyk=(if (> x k) (* 3 y) (- x y))\nmend xyk:=(if (< x k) (- k x) 0)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "244ebb3455e27438bc25802dc6a5d78727f809f9747f22e27b1174ee38f7ce7f",
+          "expanded": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "14": {
+    "model": "sol",
+    "mode": "ternary",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=((a>k)?b:(a+1))\n",
+      "starter": "Starter\nmend xyk:=((y<k)?(x-k):k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=((y+k)^(x>>k))\ncharge xyk=((x>k)?(3*y):(x-y))\nmend xyk:=((x<k)?(k-x):0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=((y>=k)?(y-x):(x<<y))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "fff92dfc08f5d3fb9e58fd3ae75b0fc3d21c0029ddf3a52d3bc3ab0b86ae282c",
+          "expanded": "520849d614b6db8ce00f091c3a82deb0b18e56649e13589c39eae3f448924cf7",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "15": {
+    "model": "astra",
+    "mode": "braces",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use fn, return sum or assign o. Output o first for maps. Only scalar k has :u32. Select C?T:F.\n",
+      "examples": "fn dot(a,b){return sum((a*b))}\nfn cap(o,a,b,k:u32){o=((a>k)?b:(a+1))}\n",
+      "starter": "Starter\nfn mend(o,x,y,k:u32){o=((y<k)?(x-k):k)}\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "fn bend(o,y,x,k:u32){o=((y+k)^(x>>k))}\nfn charge(x,y,k:u32){return sum(((x>k)?(3*y):(x-y)))}\nfn mend(o,x,y,k:u32){o=((x<k)?(k-x):0)}\nfn skew(y,x){return sum((y-(3*x)))}\nfn twist(o,x){o=((x>>9)|(x<<23))}\nfn near(x,y,k:u32){return sum(((x^y)<k))}\nfn split(o,x,y,k:u32){o=((y>=k)?(y-x):(x<<y))}\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "448a0543e6fda18e6f5349460ca94bdb7508c1ae4757b50e1cc120caed9a22c7",
+          "expanded": "520849d614b6db8ce00f091c3a82deb0b18e56649e13589c39eae3f448924cf7",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "16": {
+    "model": "sol",
+    "mode": "ordinary",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use def, return sum or store. Output o first for maps. Only scalar k has :u32. Select T if C else F.\n",
+      "examples": "def dot(a,b):return sum((a*b))\ndef cap(o,a,b,k:u32):store(o,(b if (a>k) else (a+1)))\n",
+      "starter": "Starter\ndef mend(o,x,y,k:u32):store(o,((x-k) if (y<k) else k))\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "def bend(o,y,x,k:u32):store(o,((y+k)^(x>>k)))\ndef charge(x,y,k:u32):return sum(((3*y) if (x>k) else (x-y)))\ndef mend(o,x,y,k:u32):store(o,((k-x) if (x<k) else 0))\ndef skew(y,x):return sum((y-(3*x)))\ndef twist(o,x):store(o,((x>>9)|(x<<23)))\ndef near(x,y,k:u32):return sum(((x^y)<k))\ndef split(o,x,y,k:u32):store(o,((y-x) if (y>=k) else (x<<y)))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+          "expanded": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "17": {
+    "model": "sol",
+    "mode": "formula",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select if(C,T,F).\n",
+      "examples": "dot ab=(a*b)\ncap abk:=if((a>k),b,(a+1))\n",
+      "starter": "Starter\nmend xyk:=if((y<k),(x-k),k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=if((y>=k),(y-x),(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=if((x>k),(3*y),(x-y))\nmend xyk:=if((x<k),(k-x),0)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "77356372f38a650554719ed373518fa9199aca422b87412fe0d76803bf980c8b",
+          "expanded": "79aaf720e2c03c7773b18a31eafd272dc6a24df91f1bc6fa33bece3e0d57a505",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "18": {
+    "model": "sol",
+    "mode": "braces",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use fn, return sum or assign o. Output o first for maps. Only scalar k has :u32. Select C?T:F.\n",
+      "examples": "fn dot(a,b){return sum((a*b))}\nfn cap(o,a,b,k:u32){o=((a>k)?b:(a+1))}\n",
+      "starter": "Starter\nfn mend(o,x,y,k:u32){o=((y<k)?(x-k):k)}\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "fn skew(y,x){return sum((y-(3*x)))}\nfn twist(o,x){o=((x>>9)|(x<<23))}\nfn near(x,y,k:u32){return sum(((x^y)<k))}\nfn split(o,x,y,k:u32){o=((y>=k)?(y-x):(x<<y))}\nfn bend(o,y,x,k:u32){o=((y+k)^(x>>k))}\nfn charge(x,y,k:u32){return sum(((x>k)?(3*y):(x-y)))}\nfn mend(o,x,y,k:u32){o=((x<k)?(k-x):0)}\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "e5e173a596dec208516fb980c4e42ff817965083b99726ecf3c69a1b391e02bb",
+          "expanded": "79aaf720e2c03c7773b18a31eafd272dc6a24df91f1bc6fa33bece3e0d57a505",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "19": {
+    "model": "sol",
+    "mode": "postfix",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\n",
+      "examples": "dot ab=a b *\ncap abk:=a k > b a 1 + ?\n",
+      "starter": "Starter\nmend xyk:=y k < x k - k ?\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=y x 3 * -\ntwist x:=x 9 >> x 23 << |\nnear xyk=x y ^ k <\nsplit xyk:=y k >= y x - x y << ?\nbend yxk:=y k + x k >> ^\ncharge xyk=x k > y 3 * x y - ?\nmend xyk:=x k < k x - 0 ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "4e76614f202702fdc06bb488283e9add51ab9ff4b070b090d09778f30c0630fa",
+          "expanded": "3e819f91a2cac62707b883db3b76cdf0835912ab8cea1b0fc2b3cda8e9763100",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "14bc859b6b674ca0aee8cc924671067b008518f9e91d79f82f2d0970d8b58c2f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "20": {
+    "model": "astra",
+    "mode": "ternary",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=((a>k)?b:(a+1))\n",
+      "starter": "Starter\nmend xyk:=((y<k)?(x-k):k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=((x^y)<k)\nsplit xyk:=((y>=k)?(y-x):(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=((x>k)?(3*y):(x-y))\nmend xyk:=((x<k)?(k-x):0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "b32ed92c8015fc5f443fd05eadb29c1b932fe0746b8725a35207b0c79d7e81e1",
+          "expanded": "d45f1e1db5035a2f7b9109d5bfa16e53a84dbae8f80b10e16224c014548cf942",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "21": {
+    "model": "astra",
+    "mode": "formula",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select if(C,T,F).\n",
+      "examples": "dot ab=(a*b)\ncap abk:=if((a>k),b,(a+1))\n",
+      "starter": "Starter\nmend xyk:=if((y<k),(x-k),k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=(y+k)^(x>>k)\ncharge xyk=if((x>k),(3*y),(x-y))\nmend xyk:=if((x<k),(k-x),0)\nskew yx=y-(3*x)\ntwist x:=(x>>9)|(x<<23)\nnear xyk=(x^y)<k\nsplit xyk:=if((y>=k),(y-x),(x<<y))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "a76dc8b75758068b67834a3d72b4675f890b7b014fdc44047b2f24723a33634b",
+          "expanded": "567e19ce3d02a36067909d22d042e4602172448271c7d81668af2051d281f7a4",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "22": {
+    "model": "astra",
+    "mode": "postfix",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\n",
+      "examples": "dot ab=a b *\ncap abk:=a k > b a 1 + ?\n",
+      "starter": "Starter\nmend xyk:=y k < x k - k ?\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=x y ^ k <\nsplit xyk:=y k >= y x - x y << ?\nbend yxk:=y k + x k >> ^\ncharge xyk=x k > y 3 * x y - ?\nmend xyk:=x k < k x - 0 ?\nskew yx=y x 3 * -\ntwist x:=x 9 >> x 23 << |\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "52551c4dc40babd51ef173eaaf58243bf3b178d211307ebaa24094e9af4b6317",
+          "expanded": "37b869137d72475b8adae4c0083dc91e0e8f0de56ef9a9b82d8d16eefc5c9085",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "404c401d805ad73c5f0fd39de2a19e71d32382fbb2349c32224803eb5fe728dd",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "23": {
+    "model": "astra",
+    "mode": "grouped",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=(b if (a>k) else (a+1))\n",
+      "starter": "Starter\nmend xyk:=((x-k) if (y<k) else k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=((x^y)<k)\nsplit xyk:=((y-x) if (y>=k) else (x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=((3*y) if (x>k) else (x-y))\nmend xyk:=((k-x) if (x<k) else 0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "53a12fda02190d73b36e3c5cf91ea75075786b01c2a230ce156ec3850359baa2",
+          "expanded": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "24": {
+    "model": "astra",
+    "mode": "formula",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select if(C,T,F).\n",
+      "examples": "dot ab=(a*b)\ncap abk:=if((a>k),b,(a+1))\n",
+      "starter": "Starter\nmend xyk:=if((y<k),(x-k),k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=if((y>=k),(y-x),(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=if((x>k),(3*y),(x-y))\nmend xyk:=if((x<k),(k-x),0)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "77356372f38a650554719ed373518fa9199aca422b87412fe0d76803bf980c8b",
+          "expanded": "79aaf720e2c03c7773b18a31eafd272dc6a24df91f1bc6fa33bece3e0d57a505",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "25": {
+    "model": "sol",
+    "mode": "grouped",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=(b if (a>k) else (a+1))\n",
+      "starter": "Starter\nmend xyk:=((x-k) if (y<k) else k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=((y-x) if (y>=k) else (x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=((3*y) if (x>k) else (x-y))\nmend xyk:=((k-x) if (x<k) else 0)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "d91c9c04686e7ed661f905a9f425808ad18dfec80179ad80bae263ce7ca430bc",
+          "expanded": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "26": {
+    "model": "sol",
+    "mode": "ordinary",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use def, return sum or store. Output o first for maps. Only scalar k has :u32. Select T if C else F.\n",
+      "examples": "def dot(a,b):return sum((a*b))\ndef cap(o,a,b,k:u32):store(o,(b if (a>k) else (a+1)))\n",
+      "starter": "Starter\ndef mend(o,x,y,k:u32):store(o,((x-k) if (y<k) else k))\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "def near(x,y,k:u32):return sum(((x^y)<k))\ndef split(o,x,y,k:u32):store(o,((y-x) if (y>=k) else (x<<y)))\ndef bend(o,y,x,k:u32):store(o,((y+k)^(x>>k)))\ndef charge(x,y,k:u32):return sum(((3*y) if (x>k) else (x-y)))\ndef mend(o,x,y,k:u32):store(o,((k-x) if (x<k) else 0))\ndef skew(y,x):return sum((y-(3*x)))\ndef twist(o,x):store(o,((x>>9)|(x<<23)))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "expanded": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "27": {
+    "model": "sol",
+    "mode": "formula",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select if(C,T,F).\n",
+      "examples": "dot ab=(a*b)\ncap abk:=if((a>k),b,(a+1))\n",
+      "starter": "Starter\nmend xyk:=if((y<k),(x-k),k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=((x^y)<k)\nsplit xyk:=if((y>=k),(y-x),(x<<y))\nbend yxk:=((y+k)^(x>>k))\ncharge xyk=if((x>k),(3*y),(x-y))\nmend xyk:=if((x<k),(k-x),0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "f15cd8f555ed617f0fd75716d4242cc523511435aed4d2cf7db549e0fd8abd46",
+          "expanded": "d45f1e1db5035a2f7b9109d5bfa16e53a84dbae8f80b10e16224c014548cf942",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "28": {
+    "model": "astra",
+    "mode": "prefix",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Parenthesized prefix. (- x y) subtracts y from x. Select (if C T F).\n",
+      "examples": "dot ab=(* a b)\ncap abk:=(if (> a k) b (+ a 1))\n",
+      "starter": "Starter\nmend xyk:=(if (< y k) (- x k) k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=(^ (+ y k) (>> x k))\ncharge xyk=(if (> x k) (* 3 y) (- x y))\nmend xyk:=(if (< x k) (- k x) 0)\nskew yx=(- y (* 3 x))\ntwist x:=(| (>> x 9) (<< x 23))\nnear xyk=(< (^ x y) k)\nsplit xyk:=(if (>= y k) (- y x) (<< x y))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "9a7e77b4d8d17c28c18b3a012e46410033f8b05c3f01159dc992d73c8552a489",
+          "expanded": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "29": {
+    "model": "sol",
+    "mode": "braces",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use fn, return sum or assign o. Output o first for maps. Only scalar k has :u32. Select C?T:F.\n",
+      "examples": "fn dot(a,b){return sum((a*b))}\nfn cap(o,a,b,k:u32){o=((a>k)?b:(a+1))}\n",
+      "starter": "Starter\nfn mend(o,x,y,k:u32){o=((y<k)?(x-k):k)}\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "fn bend(o,y,x,k:u32){o=((y+k)^(x>>k))}\nfn charge(x,y,k:u32){return sum(((x>k)?(3*y):(x-y)))}\nfn mend(o,x,y,k:u32){o=((x<k)?(k-x):0)}\nfn skew(y,x){return sum((y-(3*x)))}\nfn twist(o,x){o=((x>>9)|(x<<23))}\nfn near(x,y,k:u32){return sum(((x^y)<k))}\nfn split(o,x,y,k:u32){o=((y>=k)?(y-x):(x<<y))}\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "448a0543e6fda18e6f5349460ca94bdb7508c1ae4757b50e1cc120caed9a22c7",
+          "expanded": "520849d614b6db8ce00f091c3a82deb0b18e56649e13589c39eae3f448924cf7",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "30": {
+    "model": "astra",
+    "mode": "ordinary",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use def, return sum or store. Output o first for maps. Only scalar k has :u32. Select T if C else F.\n",
+      "examples": "def dot(a,b):return sum((a*b))\ndef cap(o,a,b,k:u32):store(o,(b if (a>k) else (a+1)))\n",
+      "starter": "Starter\ndef mend(o,x,y,k:u32):store(o,((x-k) if (y<k) else k))\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "def bend(o,y,x,k:u32):store(o,((y+k)^(x>>k)))\ndef charge(x,y,k:u32):return sum(((3*y) if (x>k) else (x-y)))\ndef mend(o,x,y,k:u32):store(o,((k-x) if (x<k) else 0))\ndef skew(y,x):return sum((y-(3*x)))\ndef twist(o,x):store(o,((x>>9)|(x<<23)))\ndef near(x,y,k:u32):return sum(((x^y)<k))\ndef split(o,x,y,k:u32):store(o,((y-x) if (y>=k) else (x<<y)))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+          "expanded": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "31": {
+    "model": "astra",
+    "mode": "braces",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use fn, return sum or assign o. Output o first for maps. Only scalar k has :u32. Select C?T:F.\n",
+      "examples": "fn dot(a,b){return sum((a*b))}\nfn cap(o,a,b,k:u32){o=((a>k)?b:(a+1))}\n",
+      "starter": "Starter\nfn mend(o,x,y,k:u32){o=((y<k)?(x-k):k)}\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "fn near(x,y,k:u32){return sum(((x^y)<k))}\nfn split(o,x,y,k:u32){o=((y>=k)?(y-x):(x<<y))}\nfn bend(o,y,x,k:u32){o=((y+k)^(x>>k))}\nfn charge(x,y,k:u32){return sum(((x>k)?(3*y):(x-y)))}\nfn mend(o,x,y,k:u32){o=((x<k)?(k-x):0)}\nfn skew(y,x){return sum((y-(3*x)))}\nfn twist(o,x){o=((x>>9)|(x<<23))}\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "59bc5f297cffc53c5d0f065360c9783aed4788b4e930526acd16e89172e64844",
+          "expanded": "d45f1e1db5035a2f7b9109d5bfa16e53a84dbae8f80b10e16224c014548cf942",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "32": {
+    "model": "sol",
+    "mode": "prefix",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Parenthesized prefix. (- x y) subtracts y from x. Select (if C T F).\n",
+      "examples": "dot ab=(* a b)\ncap abk:=(if (> a k) b (+ a 1))\n",
+      "starter": "Starter\nmend xyk:=(if (< y k) (- x k) k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=(^ (+ y k) (>> x k))\ncharge xyk=(if (> x k) (* 3 y) (- x y))\nmend xyk:=(if (< x k) (- k x) 0)\nskew yx=(- y (* 3 x))\ntwist x:=(| (>> x 9) (<< x 23))\nnear xyk=(< (^ x y) k)\nsplit xyk:=(if (>= y k) (- y x) (<< x y))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "9a7e77b4d8d17c28c18b3a012e46410033f8b05c3f01159dc992d73c8552a489",
+          "expanded": "91e44693826d6602f778f8e454d3b03b5d3b66d34ae8d730b3425fbab0b592e1",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "33": {
+    "model": "sol",
+    "mode": "formula",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select if(C,T,F).\n",
+      "examples": "dot ab=(a*b)\ncap abk:=if((a>k),b,(a+1))\n",
+      "starter": "Starter\nmend xyk:=if((y<k),(x-k),k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=((y+k)^(x>>k))\ncharge xyk=if((x>k),(3*y),(x-y))\nmend xyk:=if((x<k),(k-x),0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=if((y>=k),(y-x),(x<<y))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "28c63c924669d9c81cc55807f0608d4d6fa553a8ee48192c823b067f00f370dd",
+          "expanded": "520849d614b6db8ce00f091c3a82deb0b18e56649e13589c39eae3f448924cf7",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "34": {
+    "model": "astra",
+    "mode": "grouped",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=(b if (a>k) else (a+1))\n",
+      "starter": "Starter\nmend xyk:=((x-k) if (y<k) else k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=(y+k)^(x>>k)\ncharge xyk=(3*y) if (x>k) else (x-y)\nmend xyk:=(k-x) if (x<k) else 0\nskew yx=y-(3*x)\ntwist x:=(x>>9)|(x<<23)\nnear xyk=(x^y)<k\nsplit xyk:=(y-x) if (y>=k) else (x<<y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "4a3795856693afe73748e0c62a26fa51b09ee84e289ed791bb1413678e0f163e",
+          "expanded": "fbf17b8179e6a6db4e447e1a05f1e68919eefd2ea71b3d5c7cf112395d335124",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "35": {
+    "model": "astra",
+    "mode": "postfix",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\n",
+      "examples": "dot ab=a b *\ncap abk:=a k > b a 1 + ?\n",
+      "starter": "Starter\nmend xyk:=y k < x k - k ?\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=y k + x k >> ^\ncharge xyk=x k > y 3 * x y - ?\nmend xyk:=x k < k x - 0 ?\nskew yx=y x 3 * -\ntwist x:=x 9 >> x 23 << |\nnear xyk=x y ^ k <\nsplit xyk:=y k >= y x - x y << ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "20a1e0f6ffe0ee0b5ec89fb4877fc2e3183a1144b993e689daa4d637a397f931",
+          "expanded": "49b4cde6ac99a6421d8b8262dd14f4053c43c22f113b612006e9c4a8374ac5fb",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "953ff7a0da65ee911dd6958439e79878bf8abc635c132c9bf9dba74b39648e5e",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "36": {
+    "model": "astra",
+    "mode": "ternary",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F.\n",
+      "examples": "dot ab=(a*b)\ncap abk:=((a>k)?b:(a+1))\n",
+      "starter": "Starter\nmend xyk:=((y<k)?(x-k):k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "bend yxk:=((y+k)^(x>>k))\ncharge xyk=((x>k)?(3*y):(x-y))\nmend xyk:=((x<k)?(k-x):0)\nskew yx=(y-(3*x))\ntwist x:=((x>>9)|(x<<23))\nnear xyk=((x^y)<k)\nsplit xyk:=((y>=k)?(y-x):(x<<y))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "fff92dfc08f5d3fb9e58fd3ae75b0fc3d21c0029ddf3a52d3bc3ab0b86ae282c",
+          "expanded": "520849d614b6db8ce00f091c3a82deb0b18e56649e13589c39eae3f448924cf7",
+          "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+          "routes": {
+            "x86": {
+              "asm": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "37": {
+    "model": "astra",
+    "mode": "prefix",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Parenthesized prefix. (- x y) subtracts y from x. Select (if C T F).\n",
+      "examples": "dot ab=(* a b)\ncap abk:=(if (> a k) b (+ a 1))\n",
+      "starter": "Starter\nmend xyk:=(if (< y k) (- x k) k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=(- y (* 3 x))\ntwist x:=(| (>> x 9) (<< x 23))\nnear xyk=(< (^ x y) k)\nsplit xyk:=(if (>= y k) (- y x) (<< x y))\nbend yxk:=(^ (+ y k) (>> x k))\ncharge xyk=(if (> x k) (* 3 y) (- x y))\nmend xyk:=(if (< x k) (- k x) 0)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "244ebb3455e27438bc25802dc6a5d78727f809f9747f22e27b1174ee38f7ce7f",
+          "expanded": "b01598ae7764ee7f3e3c5640fc2fe112d02d1a8adc6802e96362450afa853071",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "38": {
+    "model": "astra",
+    "mode": "prefix",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Parenthesized prefix. (- x y) subtracts y from x. Select (if C T F).\n",
+      "examples": "dot ab=(* a b)\ncap abk:=(if (> a k) b (+ a 1))\n",
+      "starter": "Starter\nmend xyk:=(if (< y k) (- x k) k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=(< (^ x y) k)\nsplit xyk:=(if (>= y k) (- y x) (<< x y))\nbend yxk:=(^ (+ y k) (>> x k))\ncharge xyk=(if (> x k) (* 3 y) (- x y))\nmend xyk:=(if (< x k) (- k x) 0)\nskew yx=(- y (* 3 x))\ntwist x:=(| (>> x 9) (<< x 23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "2708c1fd8f7ccc1b18be627609e939aadc9ac4524b6d997d14ed9d24cd3797fb",
+          "expanded": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "39": {
+    "model": "astra",
+    "mode": "braces",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use fn, return sum or assign o. Output o first for maps. Only scalar k has :u32. Select C?T:F.\n",
+      "examples": "fn dot(a,b){return sum((a*b))}\nfn cap(o,a,b,k:u32){o=((a>k)?b:(a+1))}\n",
+      "starter": "Starter\nfn mend(o,x,y,k:u32){o=((y<k)?(x-k):k)}\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "fn skew(y,x){return sum((y-(3*x)))}\nfn twist(o,x){o=((x>>9)|(x<<23))}\nfn near(x,y,k:u32){return sum(((x^y)<k))}\nfn split(o,x,y,k:u32){o=((y>=k)?(y-x):(x<<y))}\nfn bend(o,y,x,k:u32){o=((y+k)^(x>>k))}\nfn charge(x,y,k:u32){return sum(((x>k)?(3*y):(x-y)))}\nfn mend(o,x,y,k:u32){o=((x<k)?(k-x):0)}\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "e5e173a596dec208516fb980c4e42ff817965083b99726ecf3c69a1b391e02bb",
+          "expanded": "79aaf720e2c03c7773b18a31eafd272dc6a24df91f1bc6fa33bece3e0d57a505",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "40": {
+    "model": "sol",
+    "mode": "braces",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "Use fn, return sum or assign o. Output o first for maps. Only scalar k has :u32. Select C?T:F.\n",
+      "examples": "fn dot(a,b){return sum((a*b))}\nfn cap(o,a,b,k:u32){o=((a>k)?b:(a+1))}\n",
+      "starter": "Starter\nfn mend(o,x,y,k:u32){o=((y<k)?(x-k):k)}\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "fn near(x,y,k:u32){return sum(((x^y)<k))}\nfn split(o,x,y,k:u32){o=((y>=k)?(y-x):(x<<y))}\nfn bend(o,y,x,k:u32){o=((y+k)^(x>>k))}\nfn charge(x,y,k:u32){return sum(((x>k)?(3*y):(x-y)))}\nfn mend(o,x,y,k:u32){o=((x<k)?(k-x):0)}\nfn skew(y,x){return sum((y-(3*x)))}\nfn twist(o,x){o=((x>>9)|(x<<23))}\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "59bc5f297cffc53c5d0f065360c9783aed4788b4e930526acd16e89172e64844",
+          "expanded": "d45f1e1db5035a2f7b9109d5bfa16e53a84dbae8f80b10e16224c014548cf942",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "41": {
+    "model": "sol",
+    "mode": "prefix",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Parenthesized prefix. (- x y) subtracts y from x. Select (if C T F).\n",
+      "examples": "dot ab=(* a b)\ncap abk:=(if (> a k) b (+ a 1))\n",
+      "starter": "Starter\nmend xyk:=(if (< y k) (- x k) k)\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "near xyk=(< (^ x y) k)\nsplit xyk:=(if (>= y k) (- y x) (<< x y))\nbend yxk:=(^ (+ y k) (>> x k))\ncharge xyk=(if (> x k) (* 3 y) (- x y))\nmend xyk:=(if (< x k) (- k x) 0)\nskew yx=(- y (* 3 x))\ntwist x:=(| (>> x 9) (<< x 23))\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "2708c1fd8f7ccc1b18be627609e939aadc9ac4524b6d997d14ed9d24cd3797fb",
+          "expanded": "156058fd52e80c0790a675d8011ed0e497756a8d3ade6d567d4ed360f66bcffc",
+          "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+          "routes": {
+            "x86": {
+              "asm": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "42": {
+    "model": "astra",
+    "mode": "postfix",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. One definition per line, no semicolons. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. Parenthesize mixed infix operations (Python precedence). No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\n",
+      "examples": "dot ab=a b *\ncap abk:=a k > b a 1 + ?\n",
+      "starter": "Starter\nmend xyk:=y k < x k - k ?\n",
+      "brief": "Preserve the exact input letters and order, including unused inputs.\nskew yx sum y minus three times x\ntwist x map x rotated right 9 bits\nnear xyk count lanes where (x xor y) is strictly below k\nsplit xyk map y minus x if y is at least k, otherwise x shifted left by y\nbend yxk map (y plus k) xor (x shifted right by k)\ncharge xyk sum three times y if x exceeds k, otherwise x minus y\nmend xyk repair starter. Map k minus x if x is below k, otherwise zero. Keep unused y\n",
+      "protocol": "Submit seven lines in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit all seven once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "skew yx=y x 3 * -\ntwist x:=x 9 >> x 23 << |\nnear xyk=x y ^ k <\nsplit xyk:=y k >= y x - x y << ?\nbend yxk:=y k + x k >> ^\ncharge xyk=x k > y 3 * x y - ?\nmend xyk:=x k < k x - 0 ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "4e76614f202702fdc06bb488283e9add51ab9ff4b070b090d09778f30c0630fa",
+          "expanded": "3e819f91a2cac62707b883db3b76cdf0835912ab8cea1b0fc2b3cda8e9763100",
+          "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+          "routes": {
+            "x86": {
+              "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "14bc859b6b674ca0aee8cc924671067b008518f9e91d79f82f2d0970d8b58c2f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

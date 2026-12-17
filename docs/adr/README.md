@@ -51,3 +51,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0045](0045-notation.md) | Compare alternative syntax before API and tooling decisions | Accepted |
 | [ADR-0046](0046-syntax-trials.md) | Freeze the agent syntax pilots before authorship | Accepted |
 | [ADR-0047](0047-edit-syntax.md) | Shortlist compact ordered kernels and isolate edit cost | Accepted |
+| [ADR-0048](0048-syntax-decision.md) | Choose compact ordered inputs for kernel research | Accepted |

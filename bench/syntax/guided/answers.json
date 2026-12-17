@@ -1,0 +1,1322 @@
+{
+  "131": {
+    "model": "astra",
+    "mode": "full",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\ncap ab:=b if a>b else a+1\n",
+      "starter": "swap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven full definitions with unchanged signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nswap xk:=x>>k|x<<(32-k)\nflag yxk=((x^y)<k)&(x!=y)\nspill xyk:=k if x+y<x else x+y if x<k else y\nlow yxk:=x&4294967040|y&255\nblend xyk:=y*5-x if x>k else x*3+y\nquota xyk=(k if y==0 else x-k) if x>k else y\ndelta yx:=255 if (y-x if x<y else x-y)>255 else y-x if x<y else x-y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "35f46e1e2ed82513e2f840c025227c8deafeca0b56b5aec29784772b95f7c910",
+          "expanded": "45bd7943db6c879548055e58bde3b6ce0f40677682418df29c00012b6da2b452",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "48ede58bee854480871adea62825191119f362b1c0e60d9fbc4f5a3c379cc70c",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "132": {
+    "model": "sol",
+    "mode": "grouped",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\nb if a>b else a+1\n",
+      "starter": "spill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nk if x+y<x else x+y if x<k else y\nx&4294967040|y&255\ny*5-x if x>k else x*3+y\n(k if y==0 else x-k) if x>k else y\n(255 if y-x>255 else y-x) if x<y else 255 if x-y>255 else x-y\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "62ec44ccbeab067f6f4269eeb916ddc9bf59c96f4f39413854786d41514b8568",
+          "expanded": "8514f184d9564f7a49b7a625a30e0bf32bb146e87f7d030a7bdf0c240b72cc7c",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "133": {
+    "model": "sol",
+    "mode": "grouped",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\nb if a>b else a+1\n",
+      "starter": "swap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nk if x+y<x else x+y if x<k else y\nx&4294967040|y&255\ny*5-x if x>k else x*3+y\n(k if y==0 else x-k) if x>k else y\n(255 if y-x>255 else y-x) if x<y else 255 if x-y>255 else x-y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "93fc7879ae4b10602c54298a71155af327cf183a6effa5ab9a08b956c783b517",
+          "expanded": "2c00bd20dc93213e10a97d3cb7797d7107f5305d94cfaa3dc54bfdd18587f76a",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "134": {
+    "model": "astra",
+    "mode": "ternary",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F. Parenthesize nested selects. Other operators use Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na>b?b:a+1\n",
+      "starter": "quota xyk=x>k?x-k:y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x<y?y-x:x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x<k?x+y:y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x>k?x*3+y:y*5-x  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx>k?(y==0?k:x-k):y\nx<y?(y-x>255?255:y-x):(x-y>255?255:x-y)\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nx+y<x?k:(x<k?x+y:y)\nx&4294967040|y&255\nx>k?y*5-x:x*3+y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "31fe089c2abdd9e8c6b5737abaed174eccd8baf0c9b3307f384696b87b19fc9c",
+          "expanded": "743eee9d12cf21bb99d3a8542b0b0fc763a03b61d49e8df209e97616fae3c0db",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "135": {
+    "model": "astra",
+    "mode": "full",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\ncap ab:=b if a>b else a+1\n",
+      "starter": "spill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven full definitions with unchanged signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nspill xyk:=k if x+y<x else x+y if x<k else y\nlow yxk:=x&4294967040|y&255\nblend xyk:=y*5-x if x>k else x*3+y\nquota xyk=(k if y==0 else x-k) if x>k else y\ndelta yx:=255 if (y-x if x<y else x-y)>255 else y-x if x<y else x-y\nswap xk:=x>>k|x<<(32-k)\nflag yxk=((x^y)<k)&(x!=y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "c46a8d650cac7d90849b94c8e3790290b73ddfaacd36661a24f13f14bb27485a",
+          "expanded": "ece9e28882b0caf2cfae8dcca75c08bc64eff1a2e473d01efa91a7509ed24e27",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "4e4498ecf2a047f90bb320cad0b031fdad2c409956b4622a40d72da1b83058e5",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "136": {
+    "model": "sol",
+    "mode": "ternary",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F. Parenthesize nested selects. Other operators use Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na>b?b:a+1\n",
+      "starter": "spill xyk:=x<k?x+y:y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x>k?x*3+y:y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x>k?x-k:y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x<y?y-x:x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx+y<x?k:(x<k?x+y:y)\nx&4294967040|y&255\nx>k?y*5-x:x*3+y\nx>k?(y==0?k:x-k):y\nx<y?(y-x>255?255:y-x):(x-y>255?255:x-y)\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "b4a78169a220e54f6f657715f16d9f9a67916847d3388634052a094d2cb342c7",
+          "expanded": "e2111ea2eff888f2ddf805049b04f24dfa1e400e6c200fa173628b42b8823b67",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "137": {
+    "model": "sol",
+    "mode": "grouped",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\nb if a>b else a+1\n",
+      "starter": "quota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\n(x-k if y!=0 else k) if x>k else y\n(255 if y-x>255 else y-x) if x<y else 255 if x-y>255 else x-y\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nk if x+y<x else x+y if x<k else y\nx&4294967040|y&255\ny*5-x if x>k else x*3+y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "ef5752f27cfa69a9aa5251343dcd524dba8b247d9e44e0c7e902d6c86bcfdf7a",
+          "expanded": "ee0f9dc54d3bac877c5655dfe50edaeb49d7b3de335b183d9c450e8f04993e99",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "138": {
+    "model": "sol",
+    "mode": "ternary",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F. Parenthesize nested selects. Other operators use Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na>b?b:a+1\n",
+      "starter": "quota xyk=x>k?x-k:y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x<y?y-x:x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x<k?x+y:y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x>k?x*3+y:y*5-x  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx>k?(y==0?k:x-k):y\nx<y?(y-x>255?255:y-x):(x-y>255?255:x-y)\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nx+y<x?k:(x<k?x+y:y)\nx&4294967040|y&255\nx>k?y*5-x:x*3+y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "31fe089c2abdd9e8c6b5737abaed174eccd8baf0c9b3307f384696b87b19fc9c",
+          "expanded": "743eee9d12cf21bb99d3a8542b0b0fc763a03b61d49e8df209e97616fae3c0db",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "139": {
+    "model": "sol",
+    "mode": "full",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\ncap ab:=b if a>b else a+1\n",
+      "starter": "spill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven full definitions with unchanged signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nspill xyk:=k if x+y<x else x+y if x<k else y\nlow yxk:=x&4294967040|y&255\nblend xyk:=y*5-x if x>k else x*3+y\nquota xyk=(k if y==0 else x-k) if x>k else y\ndelta yx:=255 if (y-x if x<y else x-y)>255 else y-x if x<y else x-y\nswap xk:=x>>k|x<<(32-k)\nflag yxk=((x^y)<k)&(x!=y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "c46a8d650cac7d90849b94c8e3790290b73ddfaacd36661a24f13f14bb27485a",
+          "expanded": "ece9e28882b0caf2cfae8dcca75c08bc64eff1a2e473d01efa91a7509ed24e27",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "4e4498ecf2a047f90bb320cad0b031fdad2c409956b4622a40d72da1b83058e5",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "140": {
+    "model": "astra",
+    "mode": "grouped",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\nb if a>b else a+1\n",
+      "starter": "swap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nk if x+y<x else x+y if x<k else y\nx&4294967040|y&255\ny*5-x if x>k else x*3+y\n(k if y==0 else x-k) if x>k else y\n(255 if y-x>255 else y-x) if x<y else (255 if x-y>255 else x-y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "ad21c444a7843a518630f8d7bc4594fe0fca239968766ff898b14cbed44f43d1",
+          "expanded": "9b63c95c5517a8dd433c7c0549f9412c91fb700993b96387736708fb502d58d6",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "141": {
+    "model": "sol",
+    "mode": "ternary",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F. Parenthesize nested selects. Other operators use Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na>b?b:a+1\n",
+      "starter": "swap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x<k?x+y:y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x>k?x*3+y:y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x>k?x-k:y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x<y?y-x:x-y  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nx+y<x?k:(x<k?x+y:y)\nx&4294967040|y&255\nx>k?y*5-x:x*3+y\nx>k?(y==0?k:x-k):y\nx<y?(y-x>255?255:y-x):(x-y>255?255:x-y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "eb2480bb0f12ed9082dda6f166c31ac53caed6ddbe9dc4632d7813ee7b18b938",
+          "expanded": "25e278fd2b89a60cc22ae88f71c424399705b53dfa6d9a9f1522e6dbf2525fa4",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "142": {
+    "model": "sol",
+    "mode": "full",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\ncap ab:=b if a>b else a+1\n",
+      "starter": "swap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven full definitions with unchanged signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nswap xk:=x>>k|x<<(32-k)\nflag yxk=((x^y)<k)&(x!=y)\nspill xyk:=k if x+y<x else x+y if x<k else y\nlow yxk:=x&4294967040|y&255\nblend xyk:=y*5-x if x>k else x*3+y\nquota xyk=(k if y==0 else x-k) if x>k else y\ndelta yx:=(255 if y-x>255 else y-x) if x<y else 255 if x-y>255 else x-y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "93fc7879ae4b10602c54298a71155af327cf183a6effa5ab9a08b956c783b517",
+          "expanded": "2c00bd20dc93213e10a97d3cb7797d7107f5305d94cfaa3dc54bfdd18587f76a",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "143": {
+    "model": "astra",
+    "mode": "postfix",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na b > b a 1 + ?\n",
+      "starter": "quota xyk=x k > x k - y ?  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x y < y x - x y - ?  Clamp the absolute difference at 255.\nswap xk:=x k << x 32 k - >> |  Rotate right by k instead of left.\nflag yxk=x y ^ k <  Count only those matches with x different from y.\nspill xyk:=x k < x y + y ?  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x 4294967040 & k 255 & |  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x k > x 3 * y + y 5 * x - ?  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx k > y 0 == k x k - ? y ?\nx y < y x - x y - ? 255 > 255 x y < y x - x y - ? ?\nx k >> x 32 k - << |\nx y ^ k < x y != &\nx y + x < k x k < x y + y ? ?\nx 4294967040 & y 255 & |\nx k > y 5 * x - x 3 * y + ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "fe429e17d3a31a9e7c92e8e1c1471ebaff9d2baec5067c0c2c1b157ce46be172",
+          "expanded": "b38f21a765ee085f880da657e6c0b191810513bef64570d8fd901ab55ca03cc1",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "23f6d131097a511ba8661ea59f52d6f87da3e195d36fc66ba9219da46362084a",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "144": {
+    "model": "astra",
+    "mode": "full",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\ncap ab:=b if a>b else a+1\n",
+      "starter": "quota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven full definitions with unchanged signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nquota xyk=(k if y==0 else x-k) if x>k else y\ndelta yx:=(255 if y-x>255 else y-x) if x<y else (255 if x-y>255 else x-y)\nswap xk:=x>>k|x<<(32-k)\nflag yxk=((x^y)<k)&(x!=y)\nspill xyk:=k if x+y<x else (x+y if x<k else y)\nlow yxk:=x&4294967040|y&255\nblend xyk:=y*5-x if x>k else x*3+y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "a91fee99b7d754b958fc10e3eb69fa5c5cdee9871f7c3b387d1814198d6a38e7",
+          "expanded": "40c047ea8a17ec1bd11092a1a576b16e628926cf0ed327d31c893b34c817860b",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "145": {
+    "model": "sol",
+    "mode": "postfix",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na b > b a 1 + ?\n",
+      "starter": "quota xyk=x k > x k - y ?  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x y < y x - x y - ?  Clamp the absolute difference at 255.\nswap xk:=x k << x 32 k - >> |  Rotate right by k instead of left.\nflag yxk=x y ^ k <  Count only those matches with x different from y.\nspill xyk:=x k < x y + y ?  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x 4294967040 & k 255 & |  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x k > x 3 * y + y 5 * x - ?  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx k > y 0 == k x k - ? y ?\nx y < y x - 255 > 255 y x - ? x y - 255 > 255 x y - ? ?\nx k >> x 32 k - << |\nx y ^ k < x y != &\nx y + x < k x k < x y + y ? ?\nx 4294967040 & y 255 & |\nx k > y 5 * x - x 3 * y + ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "1568a0e1f77ab78b640cfd0efeaf8c2aacf78250770ebe66246367973da144a2",
+          "expanded": "786726790f63d95a5e90e2f1134fd1ddb1b38bd4e941cf1795c4441d78ab8216",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "146": {
+    "model": "astra",
+    "mode": "grouped",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\nb if a>b else a+1\n",
+      "starter": "quota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\n(k if y==0 else x-k) if x>k else y\n(255 if y-x>255 else y-x) if x<y else (255 if x-y>255 else x-y)\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nk if x+y<x else (x+y if x<k else y)\nx&4294967040|y&255\ny*5-x if x>k else x*3+y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "a91fee99b7d754b958fc10e3eb69fa5c5cdee9871f7c3b387d1814198d6a38e7",
+          "expanded": "40c047ea8a17ec1bd11092a1a576b16e628926cf0ed327d31c893b34c817860b",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "147": {
+    "model": "astra",
+    "mode": "postfix",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na b > b a 1 + ?\n",
+      "starter": "spill xyk:=x k < x y + y ?  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x 4294967040 & k 255 & |  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x k > x 3 * y + y 5 * x - ?  Exchange the two branch results without changing the threshold.\nquota xyk=x k > x k - y ?  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x y < y x - x y - ?  Clamp the absolute difference at 255.\nswap xk:=x k << x 32 k - >> |  Rotate right by k instead of left.\nflag yxk=x y ^ k <  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx y + x < k x k < x y + y ? ?\nx 4294967040 & y 255 & |\nx k > y 5 * x - x 3 * y + ?\nx k > y 0 == k x k - ? y ?\nx y < y x - x y - ? 255 > 255 x y < y x - x y - ? ?\nx k >> x 32 k - << |\nx y ^ k < x y != &\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "6f29489e1324e1c479040ff4b0c160fef95ff193c32df932a823c901f55177ef",
+          "expanded": "a8a18bd12a14a5604e2684990707699f92fc006634bf75b7e439c2093fdef759",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "4e4498ecf2a047f90bb320cad0b031fdad2c409956b4622a40d72da1b83058e5",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "148": {
+    "model": "sol",
+    "mode": "postfix",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na b > b a 1 + ?\n",
+      "starter": "spill xyk:=x k < x y + y ?  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x 4294967040 & k 255 & |  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x k > x 3 * y + y 5 * x - ?  Exchange the two branch results without changing the threshold.\nquota xyk=x k > x k - y ?  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x y < y x - x y - ?  Clamp the absolute difference at 255.\nswap xk:=x k << x 32 k - >> |  Rotate right by k instead of left.\nflag yxk=x y ^ k <  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx y + x < k x k < x y + y ? ?\nx 4294967040 & y 255 & |\nx k > y 5 * x - x 3 * y + ?\nx k > y 0 == k x k - ? y ?\nx y < y x - 255 > 255 y x - ? x y - 255 > 255 x y - ? ?\nx k >> x 32 k - << |\nx y ^ k < x y != &\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "f92aa00a80d951f66725d03f94e5e0d9fbf933e1d71e9c19ba6e340f5fcaa935",
+          "expanded": "a17046c9ffab5c8deb4867ceba179d1f18b58652da7562fc5be97adeb100e45c",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "149": {
+    "model": "sol",
+    "mode": "full",
+    "block": 0,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\ncap ab:=b if a>b else a+1\n",
+      "starter": "quota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\n",
+      "protocol": "Submit v7 on line one then seven full definitions with unchanged signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nquota xyk=(k if y==0 else x-k) if x>k else y\ndelta yx:=(255 if y-x>255 else y-x) if x<y else 255 if x-y>255 else x-y\nswap xk:=x>>k|x<<(32-k)\nflag yxk=((x^y)<k)&(x!=y)\nspill xyk:=k if x+y<x else x+y if x<k else y\nlow yxk:=x&4294967040|y&255\nblend xyk:=y*5-x if x>k else x*3+y\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "aba12f5d753c5c11c073950d052cb2ed4eef3f5749896ed8fc5031a6bf786294",
+          "expanded": "385fc39a61c21455e7c4c3a65846bb1f7ca6502dabb921ba9e8eace54c1978e0",
+          "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+          "routes": {
+            "x86": {
+              "asm": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "150": {
+    "model": "astra",
+    "mode": "postfix",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na b > b a 1 + ?\n",
+      "starter": "swap xk:=x k << x 32 k - >> |  Rotate right by k instead of left.\nflag yxk=x y ^ k <  Count only those matches with x different from y.\nspill xyk:=x k < x y + y ?  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x 4294967040 & k 255 & |  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x k > x 3 * y + y 5 * x - ?  Exchange the two branch results without changing the threshold.\nquota xyk=x k > x k - y ?  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x y < y x - x y - ?  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx k >> x 32 k - << |\nx y ^ k < x y != &\nx y + x < k x k < x y + y ? ?\nx 4294967040 & y 255 & |\nx k > y 5 * x - x 3 * y + ?\nx k > y 0 == k x k - ? y ?\nx y < y x - x y - ? 255 > 255 x y < y x - x y - ? ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "5b53f29fb5c7cc4bb51750bc11d9cced8e9873fd042049affc0f076bb345fb91",
+          "expanded": "b56b2aadf52fd427a30d82b77e23541a82a6e0f28a99d11b0165f5807cc8f416",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "48ede58bee854480871adea62825191119f362b1c0e60d9fbc4f5a3c379cc70c",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "151": {
+    "model": "astra",
+    "mode": "ternary",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F. Parenthesize nested selects. Other operators use Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na>b?b:a+1\n",
+      "starter": "swap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\nspill xyk:=x<k?x+y:y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x>k?x*3+y:y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x>k?x-k:y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x<y?y-x:x-y  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\nx+y<x?k:(x<k?x+y:y)\nx&4294967040|y&255\nx>k?y*5-x:x*3+y\nx>k?(y==0?k:x-k):y\nx<y?(y-x>255?255:y-x):(x-y>255?255:x-y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "eb2480bb0f12ed9082dda6f166c31ac53caed6ddbe9dc4632d7813ee7b18b938",
+          "expanded": "25e278fd2b89a60cc22ae88f71c424399705b53dfa6d9a9f1522e6dbf2525fa4",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "152": {
+    "model": "sol",
+    "mode": "postfix",
+    "block": 1,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Space-separated postfix. x y - subtracts y from x. Select C T F ?. No parentheses.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na b > b a 1 + ?\n",
+      "starter": "swap xk:=x k << x 32 k - >> |  Rotate right by k instead of left.\nflag yxk=x y ^ k <  Count only those matches with x different from y.\nspill xyk:=x k < x y + y ?  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x 4294967040 & k 255 & |  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x k > x 3 * y + y 5 * x - ?  Exchange the two branch results without changing the threshold.\nquota xyk=x k > x k - y ?  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x y < y x - x y - ?  Clamp the absolute difference at 255.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx k >> x 0 k - << |\nx y ^ k < x y != &\nx y + x < k x k < x y + y ? ?\nx 4294967040 & y 255 & |\nx k > y 5 * x - x 3 * y + ?\nx k > y 0 == k x k - ? y ?\nx y < y x - x y - ? 255 > 255 x y < y x - x y - ? ?\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "d10d77166660dc56fd08dc88c1c243d175db281000d8d184ac5c1783ab8aa4a0",
+          "expanded": "87743a055f87242d1e65d2259f0b4d13479b4fdc98c0730ff471cac24989149d",
+          "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+          "routes": {
+            "x86": {
+              "asm": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "aaa32b5c606776c9dad45c6184a813c7cbe25a1a79ab036b3394229f2ad1aaee",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "153": {
+    "model": "astra",
+    "mode": "ternary",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select C?T:F. Parenthesize nested selects. Other operators use Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\na>b?b:a+1\n",
+      "starter": "spill xyk:=x<k?x+y:y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x>k?x*3+y:y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x>k?x-k:y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=x<y?y-x:x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nx+y<x?k:(x<k?x+y:y)\nx&4294967040|y&255\nx>k?y*5-x:x*3+y\nx>k?(y==0?k:x-k):y\nx<y?(y-x>255?255:y-x):(x-y>255?255:x-y)\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "b4a78169a220e54f6f657715f16d9f9a67916847d3388634052a094d2cb342c7",
+          "expanded": "e2111ea2eff888f2ddf805049b04f24dfa1e400e6c200fa173628b42b8823b67",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "154": {
+    "model": "astra",
+    "mode": "grouped",
+    "block": 2,
+    "packet": {
+      "rules": "Minimize tokens. Edit revision 7. Preserve all behavior outside requested changes. Unsigned 32-bit lanes wrap, shifts mask by 31, comparisons give 0/1. Binary + - * ^ & | << >> < <= > >= == !=. Decimal constants. No indexing, comments or helpers.\n",
+      "guide": "List input letters together in order. Only k is scalar. = sums, := maps with implicit output o. Select T if C else F. Python precedence.\nEvery select condition must be one comparison, never a bare number, variable or bit mask.\n",
+      "examples": "Example output line\nb if a>b else a+1\n",
+      "starter": "spill xyk:=x+y if x<k else y  If adding x and y would overflow, use k regardless of the old condition.\nlow yxk:=x&4294967040|k&255  Replace the low byte with the low byte of y instead of k.\nblend xyk:=x*3+y if x>k else y*5-x  Exchange the two branch results without changing the threshold.\nquota xyk=x-k if x>k else y  When x exceeds k and y is zero, contribute k. Otherwise keep original behavior.\ndelta yx:=y-x if x<y else x-y  Clamp the absolute difference at 255.\nswap xk:=x<<k|x>>(32-k)  Rotate right by k instead of left.\nflag yxk=(x^y)<k  Count only those matches with x different from y.\n",
+      "protocol": "Submit v7 on line one then seven expressions only without signatures in order to ./put in this folder via quoted heredoc. Only if reply differs from ok, resubmit once. No other commands. Finish with only done.\n"
+    },
+    "events": [
+      {
+        "payload": "v7\nk if x+y<x else x+y if x<k else y\nx&4294967040|y&255\ny*5-x if x>k else x*3+y\n(k if y==0 else x-k) if x>k else y\n(255 if y-x>255 else y-x) if x<y else 255 if x-y>255 else x-y\nx>>k|x<<(32-k)\n((x^y)<k)&(x!=y)\n",
+        "reply": "ok\n",
+        "score": {
+          "ok": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "errors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "source": "62ec44ccbeab067f6f4269eeb916ddc9bf59c96f4f39413854786d41514b8568",
+          "expanded": "8514f184d9564f7a49b7a625a30e0bf32bb146e87f7d030a7bdf0c240b72cc7c",
+          "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+          "routes": {
+            "x86": {
+              "asm": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+              "passed": "1111111"
+            },
+            "direct": {
+              "asm": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+              "passed": "1111111"
+            },
+            "arm": {
+              "asm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425",
+              "passed": "1111111"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

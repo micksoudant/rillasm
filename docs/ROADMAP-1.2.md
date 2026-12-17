@@ -24,16 +24,16 @@ The [static scenarios](../bench/strategy/budget.json) also tested a 50-token sta
 
 ## First question · Which syntax transfers best?
 
-Treat Python-shaped syntax as one control. Compare it with equations, brace blocks, prefix, postfix and familiar conditional forms before choosing an API or an agent guide. The [eleven-form screen](../bench/notation/README.md) found that grouped declarations and compact map/sum conventions took six kernels from 93 to 61 o200k tokens. With the declaration fixed, postfix used 57, ternary 58 and spreadsheet-style formulas 59. All forms preserved the checked tree, C header and per-route assembly. These are source counts. Only blind creation, repair and handoff can test which notation the models actually use best.
+The [120-context decision](../bench/syntax/RESULTS.md) follows the [eleven-form screen](../bench/notation/README.md). Compact ordered inputs and a map or reduction marker account for about three quarters of the handoff savings. Test grouped ternary first on mixed workloads. Keep postfix for batch comparisons. Neither spelling replaces 1.1. Guided edits saved only 1.6–1.7% from ternary versus ordinary infix, and the two-file program saved under 6% from dense blocks. Preserve the select constraint and compiler hint. The [native audit](../bench/syntax/timing/README.md) identifies operand order and predicate multiplication as separate AVX2 risks.
 
 ## What to do first
 
 | Order | Work and owner role | Decision to make |
 |---|---|---|
-| 1 · P0 | [#46 · Evaluation](https://github.com/micksoudant/rillasm/issues/46) | Freeze fair comparisons, held-out families, oracles and stop rules before recruiting agents. |
-| 2 · P0 | [#52 · Syntax](https://github.com/micksoudant/rillasm/issues/52) | Run the [blind notation comparison](../bench/notation/README.md#design-for-the-first-blind-comparison) first. Record a shortlist or an inconclusive outcome before dependent work. |
-| 3A · P1 | [#47 · Compiler](https://github.com/micksoudant/rillasm/issues/47) | Test checked word indexing on existing loops, then measure whether vectorizing adjacent reads earns the extra code size. |
-| 3B · P1 | [#48 · Agent tools](https://github.com/micksoudant/rillasm/issues/48) | Find the smallest example and type information that preserve first-draft success. |
+| 1 · P0 | [#46 · Evaluation](https://github.com/micksoudant/rillasm/issues/46) | Syntax pilots frozen and complete. Freeze wider comparisons, new families, peer guidance, repeated edits and stopping rules before further recruitment. |
+| 2 · Done | [#52 · Syntax](https://github.com/micksoudant/rillasm/issues/52) | [Shortlist recorded](adr/0048-syntax-decision.md). Retain the 1.1 default. |
+| 3A · P1 | [#47 · Compiler](https://github.com/micksoudant/rillasm/issues/47) | Isolate the two observed AVX2 losses. Test checked word indexing on existing loops, then measure whether vectorizing adjacent reads earns the extra code size. |
+| 3B · P1 | [#48 · Agent tools](https://github.com/micksoudant/rillasm/issues/48) | Preserve actionable select diagnostics. Find the smallest example and type information that preserve first-draft success. |
 | 4 · P1 | [#49 · Language and library](https://github.com/micksoudant/rillasm/issues/49) | Test reusable operations independently of how the agent spells them. Reuse 3A for lowering and 3B for guidance. |
 | Conditional · P2 | [#50 · Editor](https://github.com/micksoudant/rillasm/issues/50) | Proceed only if large edits spend enough tokens repeating unchanged text to pay for a new interface. |
 | 5 · P0 | [#51 · Independent verification](https://github.com/micksoudant/rillasm/issues/51) | Replicate on untouched tasks, retain losses and decide what qualifies for 1.2. A documented rejection can close an experiment. |

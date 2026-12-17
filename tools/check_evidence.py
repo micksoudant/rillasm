@@ -821,7 +821,97 @@ def verify_notation():
                 for r in rows.values()),"notation token counts")
 
 
+def verify_syntax():
+    """Catch missing trials, altered cards, substituted successes and stale totals offline."""
+    folder=BENCH/"syntax"
+    def sha(text):
+        return hashlib.sha256(text.encode()).hexdigest()
+    for f,h in read("syntax/archive").items():
+        require(digest(folder/f)==h,"syntax archive "+f)
+    freeze=read("syntax/freeze")
+    for f,h in freeze["hashes"].items():
+        require(digest(folder/f)==h,f)
+    for name,count,attempts,first,final in [
+            ("A",42,41,287,287),("B",18,18,126,126),
+            ("edits",24,32,151,156),("guided",24,24,168,168)]:
+        edit=name in ("edits","guided")
+        data=read("syntax/"+name+("/answers" if edit else ""))
+        metrics=read("syntax/"+name+("/metrics" if edit else "-metrics"))
+        require(len(data)==count and sum(len(r["events"]) for r in data.values())==attempts,name)
+        if edit:
+            manifest=read("syntax/"+name+"/freeze")
+            for f,h in manifest["files"].items():
+                require(digest(folder/name/f)==h,f)
+        for k,r in data.items():
+            events=r["events"]
+            if name!="B":
+                assignment=manifest["slots"] if edit else freeze["assignment"]
+                cards=manifest["cards"] if edit else freeze["packets"]
+                require(all(r[f]==v for f,v in assignment[k].items()),k+" assignment")
+                require(sha("".join(r["packet"].values()))==cards[k],k+" card")
+            require((not events)==(k in ("01","124")) and len(events)<=2,k+" coverage")
+            if len(events)==2:
+                require(events[0]["reply"]!="ok\n",k+" retry")
+            for e in events:
+                score=e["score"]
+                routes=score["routes"]
+                require(set(routes)=={"x86","direct","arm"} and len(score["errors"])==7,k+" routes")
+                require(score["ok"]==[not err and all(t["passed"][i]=="1" for t in routes.values())
+                    for i,err in enumerate(score["errors"])],k+" native")
+                if not edit:
+                    require(sha(e["payload"])==score["source"],k+" draft")
+        for m in metrics.values():
+            authors=m["authors"]
+            require(authors.keys()==data.keys(),name+" authors")
+            for k,a in authors.items():
+                events=data[k]["events"]
+                require(a["total"]==sum(a["parts"].values()) and a["attempts"]==len(events),k+" cost")
+                for i,label in [(0,"first"),(-1,"final")]:
+                    correct=sum(events[i]["score"]["ok"]) if events else 0
+                    require(a[label]==correct and a[label+"_packet"]==(correct==7),k+" success")
+            for key,group in m["groups"].items():
+                rows=[authors[k] for k,r in data.items() if key==r["model"]+"-"+r["mode"]]
+                require(len(rows)==3 and all(group[f]==sum(a[f] for a in rows) for f in
+                    ("first","final","first_packet","final_packet","total","attempts")),key)
+                require(group["per_correct"]==group["total"]/group["final"],key+" ratio")
+            require(sum(a["first"] for a in authors.values())==first and
+                    sum(a["final"] for a in authors.values())==final,name+" outcomes")
+    a=read("syntax/A")
+    for k,b in read("syntax/B").items():
+        peer,=[v for v in a.values() if v["mode"]==b["mode"] and v["model"]!=b["model"]
+               and v["block"]==b["block"]]
+        require(bool(peer["events"])==(k!="53"),k+" fallback")
+        if peer["events"]:
+            require(b["packet"]["starter"]=="Starter\n"+peer["events"][-1]["payload"],k+" handoff")
+    study=read("syntax/modules/freeze")
+    require(digest(folder/"modules/study.py")==study["script"],"module script")
+    scores=read("syntax/modules/scores")
+    answers=read("syntax/modules/answers")
+    require(len(scores)==12 and scores.keys()==answers.keys()==study["assign"].keys(),"modules")
+    for k,(result,) in scores.items():
+        require(result["passed"] and sha(answers[k][0]["raw"])==result["source"] and
+                all(not x[case] for x in result["results"].values()
+                    for case in ("public","hidden","probe")),k+" dependency")
+    apps=read("syntax/apps/apps")
+    require(len(apps["assembly"])==11 and set(apps["cost"])==set(apps["assembly"])|{"heatmap/main","heatmap/view"},"syntax apps")
+    for enc,totals in apps["totals"].items():
+        require(len(totals)==10 and all(n==sum(apps["cost"][app][m][enc] for app in apps["assembly"])
+                for m,n in totals.items()),"app costs "+enc)
+    timings=read("syntax/timing/result")
+    require(len(timings["series"])==2 and sum(len(g["slots"]) for g in timings["groups"].values())==59,
+            "syntax timing coverage")
+    for series in timings["series"].values():
+        require(len(series)==8,"distinct native outputs")
+        for key,row in series.items():
+            for field in ("build_ms","batch_ns_per_lane","skew_ns_per_lane"):
+                values=row[field]["samples"]
+                mid=median(values)
+                require(len(values)==11 and min(values)>0 and mid==row[field]["median"] and
+                        median(abs(x-mid) for x in values)==row[field]["mad"],key+" "+field)
+
+
 def verify():
+    verify_syntax()
     verify_notation()
     verify_strategy()
     verify_release_11()

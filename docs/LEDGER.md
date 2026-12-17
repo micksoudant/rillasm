@@ -886,3 +886,20 @@ Pairs are **Astra / Sol**. Each model had three authors and 21 requested edits p
 All 13 syntax rejections across attempts concerned `level`. The [lane checker](../skills/rillasm/scripts/lanes.py) requires a single unsigned comparison for each select condition. The cards omitted that rule and the feedback hid the compiler hint. Both truthiness and combined bit masks failed. Slot 119 made a separate semantic mistake on the same edit. It returned 9 whenever y was zero and missed the x < k guard. Public checks passed, then all three routes failed the hidden oracle. With x = y = k = 0 the expected result is 2. This was an authored error.
 
 Ternary led this sample with 42/42 first-pass edits. Its o200k saving against grouped infix bodies on Astra had a central 95% whole-author resampling range of 0.42–29.72%. Postfix ranged from −0.85% to 28.82%. On Sol the grouped control had zero successes in 27 of 729 resampling pairs, so the frozen runner withheld both contrasts' intervals. Neither form cleared the two-model rule. Omitting signatures also lost final successes. Repeat on new work with the select constraint explicit before attributing the difference to expression order.
+
+### Guided edit replication
+
+[ADR-0047](adr/0047-edit-syntax.md) locked the [new family](../bench/syntax/guided/README.md) at [21d6a7c](https://github.com/micksoudant/rillasm/commit/21d6a7c). The [24 fresh authors](../bench/syntax/guided/freeze.json) saw the single-comparison rule and explicit permission to use the submission tool. [All 168 edits](../bench/syntax/guided/answers.json) passed on the first attempt on baseline x86-64, direct AVX2 and emulated AArch64. No retry exercised the updated diagnostic. Both the tasks and guidance changed, so the improvement in success cannot be attributed to either change alone.
+
+Pairs are **Astra / Sol**. Each model had three authors and 21 edits per form. Source sums submitted o200k tokens including the revision. The other columns divide [visible protocol costs](../bench/syntax/guided/metrics.json) by correct edits.
+
+| Edit form | Source | o200k per correct | cl100k per correct |
+|---|---:|---:|---:|
+| Full grouped definitions | 405 / 406 | 75.29 / 75.33 | 74.19 / 74.29 |
+| Grouped infix bodies | 322 / 321 | 70.76 / 70.71 | 69.62 / 69.57 |
+| Ternary bodies | 288 / 288 | 69.57 / 69.57 | 68.57 / 68.57 |
+| Postfix bodies | 315 / 319 | 72.86 / 73.05 | 73.14 / 73.33 |
+
+Returning only grouped infix bodies saved 6.01% / 6.13% against full definitions. Central 95% whole-author resampling ranges were 5.77–6.36% / 5.89–6.25%. Against grouped infix bodies, ternary saved 1.68% / 1.62% with ranges of 1.62–1.81% / 1.62–1.62%. Postfix cost 2.96% / 3.30% more. Its answers saved 7 / 2 tokens, but its guide and starter cost 51 extra tokens per model across three authors.
+
+Ternary led both edit studies, yet no guided comparison reached the 10% promotion threshold. Keep the 1.1 default. These samples cover small u32 kernels, with no new build, throughput, billing, Rust or Go measurements.

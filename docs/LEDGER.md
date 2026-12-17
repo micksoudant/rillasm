@@ -529,3 +529,19 @@ The [tone curve](../bench/contract/tone.rill) now compacts from 71 to 63 source 
 The [replay](../bench/contract/tone.json) matched the independent binary32 oracle on 65,546 inputs each on native x86-64 and emulated AArch64. One binary per target exercised the shared assembly through a C caller. This measures mechanical compression on one function. Build time, runtime, total agent cost and Rust or Go comparisons remain unmeasured here.
 
 The separate [CLI probe](../bench/contract/inference-check.json) measured the same streaming and weather sources as #31 against 71198c5. The stream build went from 80.62 ms (MAD 0.56) to 80.50 ms (MAD 0.41). Check medians moved by −0.40% to +0.24%. Same host, CPU, samples and method as #31. The [compatibility grid](../bench/contract/differential.json) retained matching output for 230 changed lowerings on both tested CPUs, with 592 new acceptances and 18 newly rejected mixed-width conditional tests.
+
+## 2026-12-17 — #33 successive repairs (ADR-0027)
+
+All [15 fresh authors](../bench/repair/answers.json) fixed the supplied type error and then implemented gain with carry on their first edit per stage. The [replay](../bench/repair/scores.json) passed 840 native x86-64 checks across all forms and 504 emulated AArch64 checks for RillASM. The [frozen controls](../bench/repair/freeze.json) agreed on assembly across RillASM spellings within each stage and target.
+
+| Form | Final function tokens¹ | Tokens per correct pair¹ | Clean build, ms | Unchanged rebuild, ms | 3 MiB process, ms |
+|---|---:|---:|---:|---:|---:|
+| Plain | 102 | 751.00 | 108.92 / 108.04 | 109.05 / 109.26 | 8.75 / 8.81 |
+| ASCII | 90 | 735.00 | 108.45 / 108.21 | 108.10 / 108.50 | 8.93 / 8.81 |
+| Han | 90 | 748.67 | 109.36 / 108.03 | 108.69 / 108.21 | 8.80 / 8.74 |
+| Rust | 102 | 705.00 | 121.79 / 122.21 | 122.26 / 122.56 | 9.34 / 9.26 |
+| Go | 86 | 653.33 | 116.56 / 115.11 | 103.73 / 102.54 | 10.29 / 10.21 |
+
+¹ [o200k_base](../bench/repair/metrics.json), median final source and mean visible cost including instructions, starter, edits and feedback. ASCII saved 2.1% over plain but cost 4.3% more than Rust and 12.5% more than Go. On cl100k_base the saving was 1.9%. Private work, orchestration, caching and billing remain unknown. One task, three contexts per form and one model family limit transfer.
+
+[First run](../bench/repair/timing.json) / [repeat](../bench/repair/repeat.json) with compiler 5909303, Ryzen 9 7940HS CPU 6, GCC 16.2.1, Rust 1.100.1 and Go 1.27.5. Medians across author medians from five shuffled builds and eleven fresh processes after warm-up, including caller and file I/O in runtime. Rust took 1.12× / 1.13× as long to build cleanly as plain and 1.07× / 1.05× as long to run. Go took 1.07× / 1.07× and 1.18× / 1.16× respectively. Plain took 5.1% / 6.6% longer on unchanged rebuilds where Go could reuse its main package. RillASM's optional cache was off.

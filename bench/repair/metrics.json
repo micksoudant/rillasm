@@ -1,0 +1,938 @@
+{
+  "outcome": {
+    "1a": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7677.061197,
+      "first_correct_ms": [
+        2934.031431,
+        7677.061197
+      ]
+    },
+    "1b": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7528.628558,
+      "first_correct_ms": [
+        3767.933034,
+        7528.628558
+      ]
+    },
+    "1c": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 6184.032293,
+      "first_correct_ms": [
+        2875.423031,
+        6184.032293
+      ]
+    },
+    "1d": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7299.973471,
+      "first_correct_ms": [
+        3026.053701,
+        7299.973471
+      ]
+    },
+    "1e": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 5723.244765,
+      "first_correct_ms": [
+        2730.706032,
+        5723.244765
+      ]
+    },
+    "2a": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7418.654592,
+      "first_correct_ms": [
+        2817.397732,
+        7418.654592
+      ]
+    },
+    "2b": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7157.741847,
+      "first_correct_ms": [
+        3263.134138,
+        7157.741847
+      ]
+    },
+    "2c": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7550.983288,
+      "first_correct_ms": [
+        3190.214064,
+        7550.983288
+      ]
+    },
+    "2d": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7007.398242,
+      "first_correct_ms": [
+        3006.799231,
+        7007.398242
+      ]
+    },
+    "2e": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 6188.312001,
+      "first_correct_ms": [
+        2868.189048,
+        6188.312001
+      ]
+    },
+    "3a": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7247.600393,
+      "first_correct_ms": [
+        2995.391281,
+        7247.600393
+      ]
+    },
+    "3b": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 7124.229993,
+      "first_correct_ms": [
+        2814.864301,
+        7124.229993
+      ]
+    },
+    "3c": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 6712.9632,
+      "first_correct_ms": [
+        3159.79766,
+        6712.9632
+      ]
+    },
+    "3d": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 8500.482514,
+      "first_correct_ms": [
+        3273.592308,
+        8500.482514
+      ]
+    },
+    "3e": {
+      "first": [
+        true,
+        true
+      ],
+      "final": [
+        true,
+        true
+      ],
+      "passed": true,
+      "attempts": [
+        1,
+        1
+      ],
+      "invalid": 0,
+      "failed": 0,
+      "elapsed_ms": 6532.689484,
+      "first_correct_ms": [
+        2944.746957,
+        6532.689484
+      ]
+    }
+  },
+  "proxy": {
+    "o200k_base": {
+      "authors": {
+        "1a": {
+          "total": 756,
+          "parts": {
+            "instructions": 115,
+            "packet": 264,
+            "seed": 30,
+            "commands": 6,
+            "edits": 116,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            62,
+            104
+          ]
+        },
+        "1b": {
+          "total": 734,
+          "parts": {
+            "instructions": 115,
+            "packet": 263,
+            "seed": 30,
+            "commands": 6,
+            "edits": 95,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            90
+          ]
+        },
+        "1c": {
+          "total": 742,
+          "parts": {
+            "instructions": 115,
+            "packet": 266,
+            "seed": 30,
+            "commands": 6,
+            "edits": 100,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            58,
+            91
+          ]
+        },
+        "1d": {
+          "total": 694,
+          "parts": {
+            "instructions": 115,
+            "packet": 220,
+            "seed": 26,
+            "commands": 6,
+            "edits": 102,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            67,
+            99
+          ]
+        },
+        "1e": {
+          "total": 651,
+          "parts": {
+            "instructions": 115,
+            "packet": 202,
+            "seed": 24,
+            "commands": 6,
+            "edits": 79,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            56,
+            86
+          ]
+        },
+        "2a": {
+          "total": 744,
+          "parts": {
+            "instructions": 115,
+            "packet": 264,
+            "seed": 30,
+            "commands": 6,
+            "edits": 104,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            62,
+            101
+          ]
+        },
+        "2b": {
+          "total": 734,
+          "parts": {
+            "instructions": 115,
+            "packet": 263,
+            "seed": 30,
+            "commands": 6,
+            "edits": 95,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            90
+          ]
+        },
+        "2c": {
+          "total": 757,
+          "parts": {
+            "instructions": 115,
+            "packet": 266,
+            "seed": 30,
+            "commands": 6,
+            "edits": 115,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            58,
+            90
+          ]
+        },
+        "2d": {
+          "total": 715,
+          "parts": {
+            "instructions": 115,
+            "packet": 220,
+            "seed": 26,
+            "commands": 6,
+            "edits": 123,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            67,
+            102
+          ]
+        },
+        "2e": {
+          "total": 653,
+          "parts": {
+            "instructions": 115,
+            "packet": 202,
+            "seed": 24,
+            "commands": 6,
+            "edits": 81,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            56,
+            86
+          ]
+        },
+        "3a": {
+          "total": 753,
+          "parts": {
+            "instructions": 115,
+            "packet": 264,
+            "seed": 30,
+            "commands": 6,
+            "edits": 113,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            62,
+            102
+          ]
+        },
+        "3b": {
+          "total": 737,
+          "parts": {
+            "instructions": 115,
+            "packet": 263,
+            "seed": 30,
+            "commands": 6,
+            "edits": 98,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            91
+          ]
+        },
+        "3c": {
+          "total": 747,
+          "parts": {
+            "instructions": 115,
+            "packet": 266,
+            "seed": 30,
+            "commands": 6,
+            "edits": 105,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            58,
+            90
+          ]
+        },
+        "3d": {
+          "total": 706,
+          "parts": {
+            "instructions": 115,
+            "packet": 220,
+            "seed": 26,
+            "commands": 6,
+            "edits": 114,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            67,
+            103
+          ]
+        },
+        "3e": {
+          "total": 656,
+          "parts": {
+            "instructions": 115,
+            "packet": 202,
+            "seed": 24,
+            "commands": 6,
+            "edits": 84,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            56,
+            86
+          ]
+        }
+      },
+      "by_mode": {
+        "plain": {
+          "total": 2253,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 751.0,
+          "excluding_responses": 597.0,
+          "edits_per_correct": 111.0,
+          "final_median": 102,
+          "elapsed_median_ms": 7418.654592
+        },
+        "ascii": {
+          "total": 2205,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 735.0,
+          "excluding_responses": 581.0,
+          "edits_per_correct": 96.0,
+          "final_median": 90,
+          "elapsed_median_ms": 7157.741847
+        },
+        "han": {
+          "total": 2246,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 748.6667,
+          "excluding_responses": 594.6667,
+          "edits_per_correct": 106.6667,
+          "final_median": 90,
+          "elapsed_median_ms": 6712.9632
+        },
+        "rust": {
+          "total": 2115,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 705.0,
+          "excluding_responses": 555.0,
+          "edits_per_correct": 113.0,
+          "final_median": 102,
+          "elapsed_median_ms": 7299.973471
+        },
+        "go": {
+          "total": 1960,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 653.3333,
+          "excluding_responses": 505.3333,
+          "edits_per_correct": 81.3333,
+          "final_median": 86,
+          "elapsed_median_ms": 6188.312001
+        }
+      }
+    },
+    "cl100k_base": {
+      "authors": {
+        "1a": {
+          "total": 756,
+          "parts": {
+            "instructions": 115,
+            "packet": 268,
+            "seed": 29,
+            "commands": 6,
+            "edits": 113,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            62,
+            104
+          ]
+        },
+        "1b": {
+          "total": 734,
+          "parts": {
+            "instructions": 115,
+            "packet": 268,
+            "seed": 29,
+            "commands": 6,
+            "edits": 91,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            89
+          ]
+        },
+        "1c": {
+          "total": 743,
+          "parts": {
+            "instructions": 115,
+            "packet": 271,
+            "seed": 29,
+            "commands": 6,
+            "edits": 97,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            90
+          ]
+        },
+        "1d": {
+          "total": 694,
+          "parts": {
+            "instructions": 115,
+            "packet": 223,
+            "seed": 26,
+            "commands": 6,
+            "edits": 99,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            65,
+            98
+          ]
+        },
+        "1e": {
+          "total": 649,
+          "parts": {
+            "instructions": 115,
+            "packet": 203,
+            "seed": 24,
+            "commands": 6,
+            "edits": 76,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            56,
+            86
+          ]
+        },
+        "2a": {
+          "total": 742,
+          "parts": {
+            "instructions": 115,
+            "packet": 268,
+            "seed": 29,
+            "commands": 6,
+            "edits": 99,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            62,
+            101
+          ]
+        },
+        "2b": {
+          "total": 735,
+          "parts": {
+            "instructions": 115,
+            "packet": 268,
+            "seed": 29,
+            "commands": 6,
+            "edits": 92,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            89
+          ]
+        },
+        "2c": {
+          "total": 757,
+          "parts": {
+            "instructions": 115,
+            "packet": 271,
+            "seed": 29,
+            "commands": 6,
+            "edits": 111,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            89
+          ]
+        },
+        "2d": {
+          "total": 715,
+          "parts": {
+            "instructions": 115,
+            "packet": 223,
+            "seed": 26,
+            "commands": 6,
+            "edits": 120,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            65,
+            101
+          ]
+        },
+        "2e": {
+          "total": 651,
+          "parts": {
+            "instructions": 115,
+            "packet": 203,
+            "seed": 24,
+            "commands": 6,
+            "edits": 78,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            56,
+            86
+          ]
+        },
+        "3a": {
+          "total": 753,
+          "parts": {
+            "instructions": 115,
+            "packet": 268,
+            "seed": 29,
+            "commands": 6,
+            "edits": 110,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            62,
+            102
+          ]
+        },
+        "3b": {
+          "total": 739,
+          "parts": {
+            "instructions": 115,
+            "packet": 268,
+            "seed": 29,
+            "commands": 6,
+            "edits": 96,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            90
+          ]
+        },
+        "3c": {
+          "total": 749,
+          "parts": {
+            "instructions": 115,
+            "packet": 271,
+            "seed": 29,
+            "commands": 6,
+            "edits": 103,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            57,
+            89
+          ]
+        },
+        "3d": {
+          "total": 705,
+          "parts": {
+            "instructions": 115,
+            "packet": 223,
+            "seed": 26,
+            "commands": 6,
+            "edits": 110,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            65,
+            102
+          ]
+        },
+        "3e": {
+          "total": 654,
+          "parts": {
+            "instructions": 115,
+            "packet": 203,
+            "seed": 24,
+            "commands": 6,
+            "edits": 81,
+            "change": 101,
+            "feedback": 124
+          },
+          "functions": [
+            56,
+            86
+          ]
+        }
+      },
+      "by_mode": {
+        "plain": {
+          "total": 2251,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 750.3333,
+          "excluding_responses": 597.3333,
+          "edits_per_correct": 107.3333,
+          "final_median": 102,
+          "elapsed_median_ms": 7418.654592
+        },
+        "ascii": {
+          "total": 2208,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 736.0,
+          "excluding_responses": 583.0,
+          "edits_per_correct": 93.0,
+          "final_median": 89,
+          "elapsed_median_ms": 7157.741847
+        },
+        "han": {
+          "total": 2249,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 749.6667,
+          "excluding_responses": 596.6667,
+          "edits_per_correct": 103.6667,
+          "final_median": 89,
+          "elapsed_median_ms": 6712.9632
+        },
+        "rust": {
+          "total": 2114,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 704.6667,
+          "excluding_responses": 554.6667,
+          "edits_per_correct": 109.6667,
+          "final_median": 101,
+          "elapsed_median_ms": 7299.973471
+        },
+        "go": {
+          "total": 1954,
+          "first": 3,
+          "correct": 3,
+          "edits": 6,
+          "per_correct": 651.3333,
+          "excluding_responses": 503.3333,
+          "edits_per_correct": 78.3333,
+          "final_median": 86,
+          "elapsed_median_ms": 6188.312001
+        }
+      }
+    }
+  }
+}

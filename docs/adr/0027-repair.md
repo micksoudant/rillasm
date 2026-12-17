@@ -23,3 +23,11 @@ Independent queue and language review found the positional shortcut and erased C
 ## Consequences
 
 The experiment measures repair of supplied defects on one task, with an incomplete cost proxy. It cannot estimate a model's natural error rate. A fixed caller also contributes to execution time. Preserve failures and cross-target checks. Record the results before deciding which grammar to carry toward a release candidate.
+
+### 2026-12-17 — #33 results
+
+Collected after afbfe71. All 15 fresh authors passed on their first edit at each stage. The [ledger](../LEDGER.md) reports both timing runs and the limits of the proxy. The independent reviewer reconstructed 56 replacements and checked the two flag fields, mutation, arithmetic width and carry behavior of all 30 functions. Stage one had one exact text per form. Stage two had 14 distinct texts and six different expanded RillASM syntax trees across nine RillASM authors. Each chain shares a starter and the same model family. The 1,344 replay checks include 504 emulated checks. Only the controls require assembly identity, since authors may choose different algorithms.
+
+The independent recorder checked the visible costs and timing summaries. Rebuilt the frozen controls and recomputed the counts byte for byte. Extend the [offline audit](../../tools/check_evidence.py) to check packet identity, edit reconstruction, score and timing provenance, sample dispersion and both cost summaries. Keep the two separate timing runs. On unchanged rebuilds plain took 5.1% and 6.6% longer than Go. The harness forces linking on all builds, leaves Go's main object reusable only for unchanged builds and disables RillASM's optional assembly cache. Changed builds favored plain both times. Keep cached work as a separate experiment.
+
+ASCII saved 16 visible o200k_base tokens per correct chain over plain. The ASCII edits alone averaged 96 tokens versus Rust's 113, but the complete proxy cost 735 versus Rust's 705 and Go's 653.33. Removing responses preserved the ordering. Han saved just 2.33 tokens over plain on the full proxy. The 25% cost ambition and 100× goals are unmet. Retain the current default for compatibility and recheck all current applications before choosing the 0.5 baseline.

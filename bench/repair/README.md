@@ -34,3 +34,7 @@ python3 -B bench/repair/metrics.py bench/repair/answers.json "$scratch/scores.js
 cmp "$scratch/metrics.json" bench/repair/metrics.json
 taskset -c 6 python3 -B bench/repair/timing.py bench/repair/answers.json "$scratch/scores.json"
 ```
+
+## Saved trial
+
+Use the protocol and compiler tree from afbfe71 with the [submissions](answers.json) and [scores](scores.json) beside this document. The [proxy](metrics.json), [timing](timing.json) and [repeat](repeat.json) are summarized in the [ledger](../../docs/LEDGER.md). All 30 edits passed. The [decision](../../docs/adr/0027-repair.md) distinguishes supplied errors from author errors and reference assembly checks from the submitted algorithms. Run the offline audit from the results revision with `python3 -B tools/check_evidence.py`.

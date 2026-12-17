@@ -252,7 +252,101 @@ def check_game_timing(sources,timing):
                     median(data)==v["median"] and median(abs(x-v["median"]) for x in data)==v["mad"],(k,key))
 
 
+def verify_repair():
+    freeze=read("repair/freeze")
+    answers=read("repair/answers")
+    scores=read("repair/scores")
+    metrics=read("repair/metrics")
+    modes=("plain","ascii","han","rust","go")
+    assigned={f"{i}{letter}":m for i in (1,2,3) for letter,m in zip("abcde",modes)}
+    require(freeze["assignments"]==assigned and freeze["budget"]==8 and
+            set(assigned)==set(answers)==set(scores)==set(metrics["outcome"]),"repair assignments")
+    for path,h in freeze["files"].items():
+        if path.startswith("bench/repair/"):
+            require(digest(ROOT/path)==h,path)
+    require(set(freeze["assembly"])=={f"{n}/{t}" for n in (1,2) for t in ("aarch64","x86-64")}
+            and all(len(bytes.fromhex(h))==32 for h in freeze["assembly"].values()),"assembly controls")
+    require(len(freeze["negative"])==7 and all(v.startswith("hidden ") for v in
+            freeze["negative"].values()),"repair negative controls")
+    groups={"public":3,"hidden":24,"speed":1}
+    for stage in ("1","2"):
+        require({g:len(v) for g,v in freeze["fixtures"][stage].items()}==groups,"repair fixtures")
+    def fingerprint(src):
+        return hashlib.sha256(src.encode()).hexdigest()
+    sources={}
+    for key,m in assigned.items():
+        row=answers[key]
+        seed=row["seed"]
+        control=freeze["controls"][m]
+        require(row["mode"]==m and fingerprint(seed["packet"])==control["packet"] and
+                seed["feedback"]==control["diagnostic"]+"\n" and seed["ms"]>0,key+" starter")
+        src=seed["packet"].split("\nCurrent function\n",1)[1]
+        edits=row["edits"]
+        require(fingerprint(src)==control["sources"][0] and len(edits)==len(scores[key])==2
+                and edits[0]["feedback"].startswith("Stage 1 ok.\nStage 2.")
+                and edits[1]["feedback"]=="done\n",key+" stages")
+        sources[key]=[]
+        times=[]
+        for stage,(e,r) in enumerate(zip(edits,scores[key]),1):
+            for old,new in json.loads(e["payload"]):
+                require(old and src.count(old)==1,key+" replacement")
+                src=src.replace(old,new)
+            require(e["stage"]==stage and e["source"]==src and e["valid"] and e["compiled"]
+                    and e["public"] and e["elapsed_ms"]>=e["ms"]>0,key+" edit")
+            times.append(e["elapsed_ms"])
+            sources[key].append(fingerprint(src))
+            expected=dict(stage=stage,source=sources[key][-1],passed=True,native=dict.fromkeys(groups,""))
+            if m in modes[:3]:
+                expected["arm"]=dict.fromkeys(groups,"")
+            require(r==expected,key+" scores")
+        require(times[0]<times[1] and metrics["outcome"][key]==dict(first=[True,True],
+                final=[True,True],passed=True,attempts=[1,1],invalid=0,failed=0,
+                elapsed_ms=times[-1],first_correct_ms=times),key+" outcome")
+    for enc in ("cl100k_base","o200k_base"):
+        v=metrics["proxy"][enc]
+        for m in modes:
+            keys=[k for k in assigned if assigned[k]==m]
+            authors=[v["authors"][k] for k in keys]
+            for a in authors:
+                require(a["total"]==sum(a["parts"].values()) and len(a["functions"])==2 and
+                        min(a["functions"])>0,(enc,m,"author"))
+            total=sum(a["total"] for a in authors)
+            feedback=sum(a["parts"][p] for a in authors for p in ("seed","feedback"))
+            require(v["by_mode"][m]==dict(total=total,first=3,correct=3,edits=6,
+                    per_correct=round(total/3,4),excluding_responses=round((total-feedback)/3,4),
+                    edits_per_correct=round(sum(a["parts"]["edits"] for a in authors)/3,4),
+                    final_median=median(a["functions"][1] for a in authors),
+                    elapsed_median_ms=median(metrics["outcome"][k]["elapsed_ms"] for k in keys)),
+                    (enc,m,"repair summary"))
+    def check_samples(values,n,mid,mad):
+        require(len(values)==n and min(values)>0 and median(values)==mid and
+                median(abs(x-mid) for x in values)==mad,"repair timing samples")
+    phases=("diagnose","repair","edit","repeat","clean")
+    for name in ("timing","repeat"):
+        report=read("repair/"+name)
+        run=report["runtime"]
+        require(report["sources"]==sources and run["status"]==0 and
+                [run["input"],run["output"]]==freeze["fixtures"]["2"]["speed"][0] and
+                run["bytes"]==run["output_bytes"]==3145728,name+" repair timing inputs")
+        values={}
+        for key in assigned:
+            values[key]={}
+            for p in phases:
+                b=report["build_ms"][key][p]
+                check_samples(b["samples"],5,b["median"],b["mad"])
+                values[key][p]=b["median"]
+            check_samples(run["samples_ms"][key],11,run["median_ms"][key],run["mad_ms"][key])
+            rss=report["rss_kib"][key]
+            require(len(rss)==3 and min(rss)>0 and report["linked_text"][key]>0,key+" resource use")
+            values[key].update(runtime=run["median_ms"][key],rss_kib=median(rss),text=report["linked_text"][key])
+        for m in modes:
+            rows=[values[k] for k in assigned if assigned[k]==m]
+            require(report["by_mode"][m]=={p:median(r[p] for r in rows) for p in rows[0]},
+                    (m,name,"repair timing"))
+
+
 def verify():
+    verify_repair()
     verify_rebuild("rebuild")
     verify_rebuild("guide")
     streams=read("streams/results")

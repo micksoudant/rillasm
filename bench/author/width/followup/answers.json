@@ -1,0 +1,20 @@
+{
+  "01": {
+    "o200k_base": 47,
+    "cl100k_base": 47
+  },
+  "02": {
+    "o200k_base": 27,
+    "cl100k_base": 27
+  },
+  "03": "area(y,x):u8->u32=x*y\nflip(!o,a):u16:=a^3\nabove(b,$k):u16->u64=b>k\nsub(!o,b,a):u32:=a-b\nu64=x<37",
+  "04": {
+    "o200k_base": 26,
+    "cl100k_base": 26
+  },
+  "05": "area(y,x):u8->u32=x*y\nflip(!o,a):u16:=a^3\nabove(b,$k):u16->u64=b>k\nsub(!o,b,a):u32:=a-b\nu64=x<37",
+  "06": {
+    "o200k_base": 17,
+    "cl100k_base": 17
+  }
+}

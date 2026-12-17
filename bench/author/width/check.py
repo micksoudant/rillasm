@@ -97,8 +97,8 @@ def stream(rill,src,brief,d):
 def grade(src,arm,brief,d):
     from core import parse,Error
     from emit import assemble
-    if not isinstance(src,str) or len(src.splitlines())!=5:
-        return ["packet"]*5
+    if not isinstance(src,str) or len(src.splitlines())!=len(REF[brief]):
+        return ["packet"]*len(REF[brief])
     results=[]
     for j,(line,ref) in enumerate(zip(src.splitlines(),REF[brief])):
         with tempfile.TemporaryDirectory(dir=d) as tmp:
@@ -128,7 +128,7 @@ def run(d,follow):
     prefix=(directory/"pre.txt").read_text() if follow else ""
     answers=json.loads((directory/"answers.json").read_text())
     rows,parts={},{}
-    for index in range(12):
+    for index in range(6 if follow else 12):
         slot=f"{index+1:02}"
         task=index//6+2*follow
         brief="abcd"[task]

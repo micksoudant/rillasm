@@ -23,3 +23,7 @@ Both new guides use 112 o200k_base and 110 cl100k_base tokens. Initial skill cos
 ## Consequences
 
 The maintainer must test any selected guide as part of the checkout and preserve independent controls. No general claim about model rankings or unrelated applications follows.
+
+### 2026-12-17 · Separate startup from authoring
+
+The first six sessions included four unrelated status replies. No candidate can satisfy the original rule. Stop that comparison before D and retain the [outcome](../../bench/author/width/followup/README.md). A task-free startup followed by a simple arithmetic readiness check worked in a separate session. Freeze a [new independent trial](../../bench/author/width/ready/README.md) using the unissued material, new tasks and separate setup. Count all setup costs and prohibit replacements. Analyze only this new trial for promotion.

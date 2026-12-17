@@ -1,0 +1,168 @@
+{
+  "rows": {
+    "01": {
+      "brief": "c",
+      "model": "sol",
+      "arm": "group",
+      "results": [
+        "packet",
+        "packet",
+        "packet",
+        "packet",
+        "packet"
+      ],
+      "o200k_base": {
+        "skill": 112,
+        "prompt": 252,
+        "reply": 47
+      },
+      "cl100k_base": {
+        "skill": 110,
+        "prompt": 249,
+        "reply": 47
+      }
+    },
+    "02": {
+      "brief": "c",
+      "model": "astra",
+      "arm": "short",
+      "results": [
+        "packet",
+        "packet",
+        "packet",
+        "packet",
+        "packet"
+      ],
+      "o200k_base": {
+        "skill": 112,
+        "prompt": 252,
+        "reply": 27
+      },
+      "cl100k_base": {
+        "skill": 110,
+        "prompt": 249,
+        "reply": 27
+      }
+    },
+    "03": {
+      "brief": "c",
+      "model": "sol",
+      "arm": "base",
+      "results": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "o200k_base": {
+        "skill": 140,
+        "prompt": 280,
+        "reply": 55
+      },
+      "cl100k_base": {
+        "skill": 139,
+        "prompt": 278,
+        "reply": 54
+      }
+    },
+    "04": {
+      "brief": "c",
+      "model": "astra",
+      "arm": "group",
+      "results": [
+        "packet",
+        "packet",
+        "packet",
+        "packet",
+        "packet"
+      ],
+      "o200k_base": {
+        "skill": 112,
+        "prompt": 252,
+        "reply": 26
+      },
+      "cl100k_base": {
+        "skill": 110,
+        "prompt": 249,
+        "reply": 26
+      }
+    },
+    "05": {
+      "brief": "c",
+      "model": "sol",
+      "arm": "short",
+      "results": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "o200k_base": {
+        "skill": 112,
+        "prompt": 252,
+        "reply": 55
+      },
+      "cl100k_base": {
+        "skill": 110,
+        "prompt": 249,
+        "reply": 54
+      }
+    },
+    "06": {
+      "brief": "c",
+      "model": "astra",
+      "arm": "base",
+      "results": [
+        "packet",
+        "packet",
+        "packet",
+        "packet",
+        "packet"
+      ],
+      "o200k_base": {
+        "skill": 140,
+        "prompt": 280,
+        "reply": 17
+      },
+      "cl100k_base": {
+        "skill": 139,
+        "prompt": 278,
+        "reply": 17
+      }
+    }
+  },
+  "totals": {
+    "sol-group": {
+      "correct": 0,
+      "o200k_base": 299,
+      "cl100k_base": 296
+    },
+    "astra-short": {
+      "correct": 0,
+      "o200k_base": 279,
+      "cl100k_base": 276
+    },
+    "sol-base": {
+      "correct": 5,
+      "o200k_base": 335,
+      "cl100k_base": 332
+    },
+    "astra-group": {
+      "correct": 0,
+      "o200k_base": 278,
+      "cl100k_base": 275
+    },
+    "sol-short": {
+      "correct": 5,
+      "o200k_base": 307,
+      "cl100k_base": 303
+    },
+    "astra-base": {
+      "correct": 0,
+      "o200k_base": 297,
+      "cl100k_base": 295
+    }
+  }
+}

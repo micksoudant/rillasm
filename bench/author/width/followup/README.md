@@ -10,3 +10,7 @@ Freeze the following before authoring. Use the same grading and decision rule as
 | D | Astra base | Sol short | Astra group | Sol base | Astra short | Sol group |
 
 Only a perfect candidate passing the token test on both models and encodings can be selected. To adopt a compiler change also require that group beats short on cost per correct answer for each model and tokenizer, and identical native assembly for equivalent declarations. Otherwise prefer the passing guide alone or retain the baseline. Retire briefs C and D on completion.
+
+## Stopped after C
+
+Four of six [recorded replies](answers.json) were unrelated to the exercise. Neither candidate could meet the two-model rule. Stop without issuing D or replacing slots. [Results](results.json) retain the failed slots and the two Sol answers, both correct. Replay with `python3 -B bench/author/width/check.py --follow`. The [next test](../ready/README.md) separates startup from authoring.

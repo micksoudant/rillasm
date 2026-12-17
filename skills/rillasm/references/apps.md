@@ -1,4 +1,4 @@
-# RillASM 0.9 applications
+# RillASM 1.0 applications
 
 See the [positional signature list](signatures.txt) for exact arguments and results. The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. See [the contract](contract.md) for project files, lifetime rules and the Linux C ABI.
 
@@ -68,7 +68,7 @@ A v64 has 64 byte lanes. Functions using v64 in signatures are internal. Use `--
 
 ## Display
 
-SDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window. `present(buf)` presents w × h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/left mouse, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. The window dimensions, zoom, keys result, ticks result and waitns argument use u64. Keep these calls on the main thread.
+SDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window per process. Width and height must each be 1 through 16384, zoom 1 through 16. `present(buf)` presents w × h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/any mouse press or held left button, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. The window dimensions, zoom, keys result, ticks result and waitns argument use u64. Keep these calls on the main thread.
 
 ## Agent source forms
 

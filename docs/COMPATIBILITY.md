@@ -1,8 +1,8 @@
-# RillASM 0.9 release candidate and 1.x compatibility proposal
+# RillASM 1.x compatibility and migration
 
-This candidate uses ordinary UTF-8 .rill source. The 1.x promise starts at 1.0 after independent replay. Pin an exact private revision for reproducible builds today. Inspect the distribution manifest and run `rill --version` before migrating. Use a fresh project copy and preserve the original source and reference outputs.
+RillASM 1.0.0 establishes the 1.x contract for ordinary UTF-8 .rill source. Source and project files from 0.9.0 require no changes. Pin an exact private revision for reproducible builds today. Inspect the distribution manifest and run `rill --version` before migrating. Use a fresh project copy and preserve the original source and reference outputs.
 
-## Proposed stable boundary
+## Stable boundary
 
 | Surface | A compatible 1.x release preserves |
 |---|---|

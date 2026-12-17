@@ -1,4 +1,5 @@
 INSTALL.md
+RELEASE.md
 apps/base64.rill
 apps/cut.rill
 apps/factor.rill

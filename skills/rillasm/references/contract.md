@@ -1,4 +1,4 @@
-# Source contract 0.9 • diagnostic schema 1
+# Source contract 1.0 • diagnostic schema 1
 
 Use the [grammar examples and C interface](language.md) and [intrinsic signatures](apps.md) with these rules. The 0.2.1 baseline is the skill and examples at Git revision c52d113. Dense ASCII and Han are research adapters. The supported grammar is the typed subset parsed from UTF-8 by Python 3.10+ in exec mode. No Python code runs.
 

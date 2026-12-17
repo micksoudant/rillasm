@@ -1,6 +1,6 @@
 # RillASM core reference
 
-This covers the kernel and scalar subset. See the [0.9 contract](contract.md) for modules, records, expressions and lifetimes, and the [application reference](apps.md) for strings, buffers, effects and intrinsic calls.
+This covers the kernel and scalar subset. See the [1.0 contract](contract.md) for modules, records, expressions and lifetimes, and the [application reference](apps.md) for strings, buffers, effects and intrinsic calls.
 
 A UTF-8 program needs a function or a record, possibly imported. Python 3 indentation, comments, expression precedence and integer literal syntax apply. The parser accepts a restricted AST. Use explicit sibling imports, @export, @kernel and @record classes with scalar fields. Attributes address record fields. Comprehensions, arbitrary decorators, dynamic execution, default arguments and keyword arguments are unavailable. Use ASCII identifiers and avoid built-in names. Functions cannot start with priv_. Live local bindings cannot be redeclared in a nested scope. Function lookup is separate from local variables. Where the compiler permits a function with a built-in name, a call resolves to the declared function first. Functions may refer to later functions or recurse.
 

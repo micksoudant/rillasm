@@ -1,4 +1,4 @@
-# RillASM 0.9.0
+# RillASM 1.0.0
 
 Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
 
@@ -20,9 +20,9 @@ This defines a dot product of two equal-length arrays of unsigned 32-bit integer
 
 Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md), [the delivery plan](docs/adr/0008-delivery.md) and [the 1.0 roadmap](docs/adr/0010-road-to-1-0.md). Record every change in a numbered ADR. Enable the reviewed local hook with `git config --local core.hooksPath .githooks`. See the [original portfolio plan](docs/FUTURE.md).
 
-## Current priority
+## Stable interface
 
-The [release candidate policy](docs/COMPATIBILITY.md) describes the proposed 1.x promise and migration checks. The [0.5 baseline](docs/adr/0028-baseline.md) retains ordinary source. Dense ASCII and Han remain experimental. See the [complete comparison](bench/surface/README.md). Try the [compact arithmetic study](bench/lanes/README.md) or run `./rill test examples/projects/rollup`. Unsigned kernels support shifts, comparisons and conditional selection. Grouped and inferred operand declarations remain research formats. No 1.x syntax freeze yet.
+The [compatibility policy](docs/COMPATIBILITY.md) defines the stable 1.x contract and migration checks. See the [1.0 release notes](RELEASE.md). The [0.5 baseline](docs/adr/0028-baseline.md) retains ordinary source. Dense ASCII and Han remain experimental. See the [complete comparison](bench/surface/README.md). Try the [compact arithmetic study](bench/lanes/README.md) or run `./rill test examples/projects/rollup`. Unsigned kernels support shifts, comparisons and conditional selection. Grouped and inferred operand declarations remain research formats.
 
 ## Current evidence
 

@@ -1,4 +1,4 @@
-"""RillASM 0.5. The Python parser supplies syntax only. Never execute source."""
+"""RillASM 0.9. The Python parser supplies syntax only. Never execute source."""
 import ast as A
 import re
 import warnings

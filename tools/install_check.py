@@ -66,7 +66,7 @@ def run(tmp, targets):
     require(error["code"] == "E_ARITY" and Path(error["file"]) == source, error)
     symbol = json.loads(invoke(sys.executable, "-E", "-S", "-B", skill, "symbols", app,
                                "--name", "add"))["symbols"]["lines.add"]
-    require(symbol["args"] == {"b":"buf"} and symbol["returns"] == "u64" and
+    require(symbol["args"] == {"b":"buf"} and symbol["order"] == ["b"] and symbol["returns"] == "u64" and
             Path(symbol["file"]) == app/"lines.rill", "imported signature")
     source.write_bytes(correct)
     require(json.loads(invoke("rill", "test", app, "--json"))["passed"] == 3, "project repair")

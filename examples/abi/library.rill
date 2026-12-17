@@ -1,0 +1,8 @@
+def choose(which:u8,left:text,right:text)->text:
+    return left if which else right
+
+def tag(dst:buf,value:u16,delta:i32)->u64:
+    dst[0]=u8(value)
+    return u64(delta)
+
+def dot(a,b):return sum(a*b)

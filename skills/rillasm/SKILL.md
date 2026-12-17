@@ -5,7 +5,7 @@ description: Build, test and tune RillASM (.rill) for Linux x86-64 or AArch64.
 
 Use rill or `python3 -E -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.
 
-For repairs start with the caller and `rill symbols . --name f`. Use the signature to order arguments. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.
+For repairs start with the caller and `rill symbols . --name f`. Follow `order` for positional calls. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.
 
 - `rill check . --json` checks a rill.json project or replace . with a file.
 - `rill build . -o app`, `run`, `asm`, `header`, `fmt`, `compact`.

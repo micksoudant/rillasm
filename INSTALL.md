@@ -32,6 +32,7 @@ With the documented cross tools add aarch64 and macos-arm64 as further arguments
 
 ## Reference
 
+- [Release policy and migration](docs/COMPATIBILITY.md)
 - [Command line and schemas](docs/schema/1/README.md)
 - [Source contract and project manifests](skills/rillasm/references/contract.md)
 - [Application library](skills/rillasm/references/apps.md)

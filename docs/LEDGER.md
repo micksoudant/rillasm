@@ -568,3 +568,17 @@ All 116 tests passed. The [matrix](../bench/surface/conformance.json) passed 18 
 Two builds of 9fe4665 produced [the same 317,440-byte tar](../bench/releases/0.5.0.json). All 62 payload files matched the pinned Git blobs. Both archives contained only those files and the manifest, with identical modes, owners and timestamps. The relocated installation exposed the imported signature after E_ARITY, passed all three repaired project cases and logged cache miss, hit and miss after a dependency edit. The [0.5 matrix](../bench/surface/conformance.json) reproduced exactly. Each Linux route passed 18 fixtures and its C caller, including emulated AArch64. macOS arm64 linked only.
 
 Adding Python's `-E` flag to the skill increased its complete entry text from 289 to 291 tokens on both o200k_base and cl100k_base. [Launcher timing](../bench/releases/launcher.json) compared 968b434 with 9fe4665 on Ryzen 9 7940HS CPU 2 and GCC 16.2.1 using 15 shuffled samples per cell after warm-up with caching disabled. Stream build time moved from 81.17 ms (MAD 0.31) to 80.87 (0.57). The weather check rose 1.2% from 36.10 (0.29) to 36.54 (0.18). No new application runtime, total agent cost or peer measurements. Reproducibility covers the source distribution. Native binaries depend on the target and toolchain.
+
+## 2026-12-17 — #36 RillASM 0.9.0 compatibility candidate (ADR-0030)
+
+The [migration check](../bench/candidate/migration.json) preserved exact C headers, function names and kernel classifications across 16 entries from c52d113 and 22 from 232c2d0. That covers 67 and 82 function declarations respectively, including repeated dependencies. Execution of those historical sources remains a separate check. The new [C caller](../examples/abi/caller.c) passed on native x86-64 and emulated AArch64. It checked borrowed text identity, signed conversion, guarded byte mutation, overlapping read-only inputs and wrapping arithmetic. The [candidate matrix](../bench/candidate/conformance.json) matched 0.5.0 apart from the version.
+
+| Complete text | o200k_base | cl100k_base |
+|---|---:|---:|
+| Skill entry, 5777861 → candidate | 291 → 292 | 291 → 292 |
+| Three-symbol JSON, 5777861 → candidate | 130 → 155 | 127 → 149 |
+| New optional signature reference | 743 | 741 |
+
+Count each complete UTF-8 file or response including its final newline. With `rill symbols - < examples/abi/library.rill`, the only added data was the explicit argument order for each of three functions. This costs 25 and 22 tokens respectively and preserves call order through JSON key sorting. The [signature reference](../skills/rillasm/references/signatures.txt) contains 73 intrinsic call forms plus language forms. No total agent cost or success-rate comparison was made.
+
+[CLI timings](../bench/candidate/check.json) used 15 shuffled samples per cell after warm-up on Ryzen 9 7940HS CPU 2 and GCC 16.2.1 with caching off. Stream build time rose 0.5% from 80.94 ms (MAD 0.63) to 81.34 (0.48). All three check medians moved within 1%. No new application runtime or peer measurements.

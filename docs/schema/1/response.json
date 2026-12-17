@@ -78,6 +78,7 @@
                 "required": ["args", "returns", "kernel"],
                 "properties": {
                   "args": {"$ref": "#/$defs/names"},
+                  "order": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
                   "returns": {"type": "string"},
                   "kernel": {"type": "boolean"},
                   "layouts": {"$ref": "#/$defs/names"}

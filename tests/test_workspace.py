@@ -19,6 +19,17 @@ class Workspace(unittest.TestCase):
     def cli(self,*args,src=""):
         return sp.run([RILL,*args],input=src,text=True,cwd=self.d,capture_output=True)
 
+    def test_argument_order(self):
+        (self.d/"lines.rill").write_text("@export\ndef add(z:u8,a:u64,b:i32)->u64:return a")
+        # Header discovery must still work when the old caller no longer type checks.
+        self.assertIn("E_ARITY",self.cli("check",".","--json").stderr)
+        raw=json.loads(self.cli("symbols",".").stdout)
+        symbols=json.loads(json.dumps(raw,sort_keys=True))["symbols"]
+        self.assertEqual(symbols["main"]["order"],[])
+        add=symbols["lines.add"]
+        self.assertEqual(add["order"],["z","a","b"])
+        self.assertEqual([add["args"][n] for n in add["order"]],["u8","u64","i32"])
+
     def test_project(self):
         self.assertEqual(json.loads(self.cli("test","--json").stdout)["passed"],3)
         p=self.d/"main.rill"

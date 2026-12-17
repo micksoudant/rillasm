@@ -117,7 +117,7 @@ def verify_storage():
     require(set(stress["calls"])==set("01248") and len(stress["lengths"])==19 and
             stress["expressions"]==500 and all(sum(v.values())==19000 for v in stress["calls"].values()),
             "storage stress counts")
-    for name in ("storage/check","contract/check","contract/inference-check","surface/check","releases/launcher"):
+    for name in ("storage/check","contract/check","contract/inference-check","surface/check","releases/launcher","candidate/check"):
         for a,b in zip(read("startup/check")["results"],read(name)["results"],strict=True):
             require((a["name"],a["output"])==(b["name"],b["output"]) and
                     a["samples_ms"].keys()==b["samples_ms"].keys() and
@@ -399,7 +399,28 @@ def verify_distribution(version,commit,archive_digest,files,size,baseline):
     require(report["rejected"]==["extra","changed","mode","missing"],version+" altered package")
 
 
+def verify_candidate():
+    report=read("candidate/migration")
+    require(report["version"]=="RillASM 0.9.0" and
+            read("candidate/conformance")==dict(read("surface/conformance"),version=report["version"]),
+            "candidate matrix")
+    reference_files=read("surface/results")["programs"]
+    controls=[("c52d113a4b5d436bda4b66a742a86fd1769a67a9","0.2.1",16,67),
+              ("232c2d033b4c306397c104fb70a486a2688eff36","0.5.0",22,82)]
+    for row,(rev,version,n,total) in zip(report["baselines"],controls,strict=True):
+        files=row["files"]
+        require(row["commit"]==rev and row["compiler"]=="RillASM "+version and
+                len(files)==n and sum(r["functions"] for r in files.values())==total,version+" migration")
+        for path,entry in files.items():
+            require(len(bytes.fromhex(entry["source"]))==len(bytes.fromhex(entry["header"]))==32,path)
+            if version=="0.5.0" and path in reference_files:
+                reference=reference_files[path]
+                require(entry["source"]==reference["counts"]["authored"]["sha256"] and
+                        entry["header"]==reference["header"],path+" migration")
+
+
 def verify():
+    verify_candidate()
     verify_distribution("0.5.0","9fe46659fb93c75a6c09396373ac66927c5d8cea",
             "f1322b0e7aaa17297b6d0efff377d1ebe0eede5948700b666f584d5e149b1384",
             62,317440,read("surface/conformance"))
@@ -481,7 +502,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","releases/launcher","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","releases/launcher","candidate/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

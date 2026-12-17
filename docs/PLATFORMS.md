@@ -1,6 +1,6 @@
-# RillASM 0.5 target matrix
+# RillASM 0.9 target matrix
 
-[0.5.0 run](https://github.com/micksoudant/rillasm/blob/232c2d033b4c306397c104fb70a486a2688eff36/bench/surface/conformance.json) on a Linux x86-64 host with Python 3.14.10. A target row covers 18 cases from 17 programs, plus a separate [C caller](../tools/conformance.py). Input and output digests and compiler flags are in the log. The 18 cases exercise every non-graphical application, including both image and weather migrations. The caller checks arithmetic with wrap, a sentinel after the output, non-vector-aligned starts, every length from 0 to 257 and a little-endian wire read at byte offset 1.
+The [0.5.0 baseline](https://github.com/micksoudant/rillasm/blob/232c2d033b4c306397c104fb70a486a2688eff36/bench/surface/conformance.json) ran on a Linux x86-64 host with Python 3.14.10. The 0.9.0 candidate reproduced its fixture hashes, compiler flags and outcomes. A target row covers 18 cases from 17 programs, plus a separate [C caller](../tools/conformance.py). Input and output digests and compiler flags are in the log. The 18 cases exercise every non-graphical application, including both image and weather migrations. The caller checks arithmetic with wrap, a sentinel after the output, non-vector-aligned starts, every length from 0 to 257 and a little-endian wire read at byte offset 1.
 
 | OS and CPU | Route | Evidence |
 |---|---|---|

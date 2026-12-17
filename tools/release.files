@@ -10,11 +10,14 @@ apps/transpose.rill
 apps/unlz4.rill
 apps/wc.rill
 apps/weather.rill
+docs/COMPATIBILITY.md
 docs/PLATFORMS.md
 docs/schema/1/README.md
 docs/schema/1/project.json
 docs/schema/1/response.json
 docs/schema/1/tune.json
+examples/abi/caller.c
+examples/abi/library.rill
 examples/demo.rill
 examples/filters.rill
 examples/kernels.h
@@ -37,6 +40,7 @@ skills/rillasm/agents/openai.yaml
 skills/rillasm/references/apps.md
 skills/rillasm/references/contract.md
 skills/rillasm/references/language.md
+skills/rillasm/references/signatures.txt
 skills/rillasm/scripts/arithmetic.h
 skills/rillasm/scripts/avx.py
 skills/rillasm/scripts/build.py

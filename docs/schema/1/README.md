@@ -26,4 +26,6 @@ Use `-o PATH` or `--output PATH` for the binary or to redirect a command's norma
 - [tune.json](tune.json) describes the original separate timing report. The optional samples_ns map is omitted under --brief.
 - [project.json](project.json) describes project data after JSON decoding. The loader additionally requires unique object keys, valid Unicode, integer tokens for version and exit, and a regular sibling entry without symlinks. Supply at least one test to run test.
 
+Since 0.9, each function in symbols includes an order array of parameter names in source order. Read types by name in args. JSON object order is immaterial. Records use field offsets. Schema 1 permits the older responses without order. For an older compiler read the declaration if the consumer has reordered the object keys. Check that order lists each argument exactly once. Native array counts appear only in the C interface.
+
 Use Node and Ajv 8 (tested with 8.20.0) for independent validation. Run `node tools/check_schemas.cjs --tune` from the repository root on Linux x86-64 with AVX2 and GCC, or omit --tune to skip timing runs. This checks live examples, command status, cache reuse, damaged outputs and invalid manifests. Schema validation cannot establish ABI or execution correctness. The compiler requires neither Node nor Ajv.

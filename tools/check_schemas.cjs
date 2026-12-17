@@ -46,6 +46,12 @@ try {
   const src="@record\nclass Cell:\n n:u64\ndef add(a:Span[Cell]):a[0].n+=1\ndef main():return 0"
   const symbols=run(["symbols","-"],src)
   assert.equal(symbols.symbols.add.layouts.a,"Cell")
+  assert.deepEqual(symbols.symbols.add.order,["a"])
+  assert.deepEqual(symbols.symbols.main.order,[])
+  const sorted=run(["symbols","-"],"def f(z,a,b):return")
+  assert.deepEqual(sorted.symbols.f.order,["z","a","b"])
+  sorted.symbols.f.order.push("a")
+  check(response,sorted,false)
   delete symbols.symbols.Cell.stride
   check(response,symbols,false)
   const valid=run(["check",app,"--json"])

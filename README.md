@@ -1,4 +1,4 @@
-# RillASM 0.5.0
+# RillASM 0.9.0
 
 Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
 
@@ -22,7 +22,7 @@ Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md), [the delivery 
 
 ## Current priority
 
-The [0.5 baseline](docs/adr/0028-baseline.md) retains ordinary source. Dense ASCII and Han remain experimental. See the [complete comparison](bench/surface/README.md). Try the [compact arithmetic study](bench/lanes/README.md) or run `./rill test examples/projects/rollup`. Unsigned kernels support shifts, comparisons and conditional selection. Grouped and inferred operand declarations remain research formats. No 1.x syntax freeze yet.
+The [release candidate policy](docs/COMPATIBILITY.md) describes the proposed 1.x promise and migration checks. The [0.5 baseline](docs/adr/0028-baseline.md) retains ordinary source. Dense ASCII and Han remain experimental. See the [complete comparison](bench/surface/README.md). Try the [compact arithmetic study](bench/lanes/README.md) or run `./rill test examples/projects/rollup`. Unsigned kernels support shifts, comparisons and conditional selection. Grouped and inferred operand declarations remain research formats. No 1.x syntax freeze yet.
 
 ## Current evidence
 

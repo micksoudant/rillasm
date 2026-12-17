@@ -1,4 +1,4 @@
-# Source contract 0.5 • diagnostic schema 1
+# Source contract 0.9 • diagnostic schema 1
 
 Use the [grammar examples and C interface](language.md) and [intrinsic signatures](apps.md) with these rules. The 0.2.1 baseline is the skill and examples at Git revision c52d113. Dense ASCII and Han are research adapters. The supported grammar is the typed subset parsed from UTF-8 by Python 3.10+ in exec mode. No Python code runs.
 
@@ -61,6 +61,6 @@ Use a directory containing rill.json, or pass rill.json directly. The default ar
 
 Use a regular sibling entry, unique JSON keys, integer tokens for version and exit, and valid Unicode strings. Supply stdout exactly, including newlines. Optional stdin defaults to empty, args to an empty list of strings and exit to zero. Test runs one process per case in the project directory with a ten-second timeout. Failure reports the zero-based case number. Use trusted code and inputs only.
 
-Use symbols [path] [--name f] for JSON signatures and layout facts even before bodies type check. The export flag means @export within the project. Check JSON is authoritative for native visibility. fmt emits the entry with conservative four-space block indentation, preserving comments. It verifies the syntax tree and falls back to original whitespace if needed. Redirect to a different file for review. Avoid shell redirection onto the input.
+Use symbols [path] [--name f] for JSON signatures and layout facts even before bodies type check. For functions read parameter names from order and look up their types in args. For records use byte offsets. The export flag means @export within the project. Check JSON is authoritative for native visibility. fmt emits the entry with conservative four-space block indentation, preserving comments. It verifies the syntax tree and falls back to original whitespace if needed. Redirect to a different file for review. Avoid shell redirection onto the input.
 
 An optional `--cache DIR` on asm, build, run and test saves generated assembly. Use a private, trusted directory outside source files. A cache entry is compiler input and must never come from an untrusted source. Checks, preprocessing and linking still run. The whole source graph, code generator, flags, target, toolchain identity, runtime and preprocessed header contents contribute to the key. Cache reuse helps repeated identical builds and can slow down edits. Leave it off when evaluating edited code.

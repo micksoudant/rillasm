@@ -18,6 +18,15 @@ The owner requested this demo after the next language version. [RillASM 2.0.0-al
 
 The title, map, numbers, spells, balance and implementation choices below are proposed defaults. Keep them adjustable after playtests. Preserve both the product goals and the measurement obligations.
 
+## Build order and art direction
+
+[ADR-0069](../adr/0069-native-first.md) records the owner's latest priorities. Improve and release the language version for the demo first. Use the headless voyage prototype to exercise the compiler. Resume the graphics work after this language milestone.
+
+1. **Native Linux first.** Link the actual RillASM assembly into a local executable. No browser, Python interpreter, network or model should be required at play time. Use this edition to judge native code quality.
+2. **Shareable browser edition.** Ship the same rules, seed, action log and original artwork as a self-contained offline page. Compile RillASM's checked implementation to WebAssembly. Compare the same replays across both builds, including losing battles. Measure browser overhead separately.
+3. **Serious, painterly anime fantasy.** Aim for an emotionally mature, nonsexual adventure with elegant silhouettes and expressive adult faces. The owner cited the colorful horizons of *Blade & Soul 2* as a mood reference. Create original characters, ships, architecture and scenes. Favor luminous atmospheric depth, tranquil gradients from warm peach into violet and deep indigo, light through cloud layers and turquoise reflections. Let the horizon dominate the first encounter and turn to a stormlit moon for the return. Use painterly details and deliberate negative space. Avoid a toy-like or comic caricature style.
+4. **Art in code.** Use original layered illustrations, animated rigging, billowing sails, sea spray, wakes and subtle drifting light. Keep ship damage, attack warnings and magical effects readable against both skies. Support reduced motion. Review real screenshots of both editions, including the smallest supported window.
+
 ## The player's decision
 
 You captain a small pirate sloop. A sailor on a broken spar is waving a red scarf. You can pick her up, but the tide turns in four watches. Your last berth is also the one you promised yourself you would save for a navigator at the next port.
@@ -75,7 +84,7 @@ This declaration passes the current compiler's interface check. The host supplie
 
 ### Game-driven compiler work
 
-Use the real RillASM source and compiled output for both travel and a meaningful combat computation. Deliver an offline browser build with embedded WebAssembly and compare it with native assembly through an independent caller. Keep the host responsible for graphics, input, narrative and state transitions. Document the boundary. Do not silently substitute a handwritten JavaScript calculation when compilation fails.
+Use the real RillASM source and compiled output for both travel and a meaningful combat computation. Link the Linux game against native assembly first. Deliver an offline browser build with embedded WebAssembly second. Verify both through an independent caller. Keep the host responsible for graphics, input, narrative and state transitions. Document the boundary. Do not silently substitute a handwritten JavaScript calculation when compilation fails.
 
 1. Capture the route and combat arrays, scalar inputs, actual call lengths and expected outputs during scripted play. Include wins, defeats, both spells, full crew and edge values. Keep fixtures free of personal data.
 2. Profile the game before changing the language. Identify an actual bottleneck or stability risk. Compare the alpha with the candidate using matched workloads, compiler flags, machine, repeated samples and a correctness oracle. Separate game latency, kernel runtime, binary size, build time, agent effort and replay reliability.

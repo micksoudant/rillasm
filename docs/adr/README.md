@@ -23,3 +23,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0066](0066-pirate-crew.md) | Schedule the pirate crew game after the next release | Accepted |
 | [ADR-0067](0067-alpha-mixed.md) | Release 2.0.0-alpha.1 with independent backend selection | Accepted |
 | [ADR-0068](0068-playable-voyage.md) | Add tactical ship combat, learned sea magic and a game-driven compiler experiment | Accepted |
+| [ADR-0069](0069-native-first.md) | Prioritize the game compiler, native Linux and a shareable second edition | Accepted |

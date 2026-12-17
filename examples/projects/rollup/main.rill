@@ -1,0 +1,7 @@
+from lines import add
+
+def main():
+    n=0
+    for b in chunks(65536): n+=add(b)
+    print(n)
+    return 0

@@ -134,6 +134,7 @@ class Function:
     ret: str
     kernel: bool
     module: str = ""
+    export: bool = False
     tree: object = None
     output: str = ""
     body: str = ""
@@ -686,6 +687,6 @@ def signatures(nodes,layouts):
     return funcs
 
 
-def parse(source, path=None):
+def parse(source, path=None, *, interface=False):
     from projects import resolve
-    return resolve(source, path)
+    return resolve(source, path, interface)

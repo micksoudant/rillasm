@@ -44,8 +44,9 @@ def protect(inputs, outputs):
 
 def main():
     parser = Parser(allow_abbrev=False, description="RillASM 0.3.0 | Linux x86-64 and AArch64")
-    parser.add_argument("command", choices=["compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
-    parser.add_argument("file", help="source file, or - for stdin")
+    parser.add_argument("command", choices=["symbols", "fmt", "test", "compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
+    parser.add_argument("--name", help="filter symbols by local or qualified name")
+    parser.add_argument("file", nargs="?", default=".", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
     parser.add_argument("--target", choices=build.TARGET, default=build.DEFAULT)
     parser.add_argument("--backend", choices=["auto", "gcc", "direct"], default="auto")
@@ -58,15 +59,32 @@ def main():
     parser.add_argument("--args", nargs=argparse.REMAINDER, default=[], help="pass remaining arguments to run")
     a = parser.parse_args()
     try:
+        cmd = a.command
+        config = None
+        if a.name and cmd!="symbols":
+            raise Error(None,"E_USAGE","--name requires symbols.")
+        if cmd=="test" and (a.output or a.args):
+            raise Error(None,"E_USAGE","Use rill.json for test arguments and outputs.")
+        if a.file!="-" and (Path(a.file).is_dir() or Path(a.file).name=="rill.json"):
+            from workspace import project
+            a.file,cases,config=project(a.file)
+        if cmd=="test" and (not config or not cases):
+            raise Error(None,"E_PROJECT","test requires a project with at least one test.")
         if a.emit_best and (a.command != "tune" or "," in a.sizes):
             raise Error(None, "E_PROFILE", "--emit-best requires tune with exactly one --sizes length.")
         outputs = [a.output or ("a.out" if a.command=="build" else None), a.emit_best]
         protect([] if a.file=="-" else [a.file], outputs)
         source = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
-        funcs = parse(source,a.file)
-        protect(funcs.files, outputs)
-        cmd = a.command
-        if cmd == "check":
+        funcs = parse(source,a.file,interface=cmd=="symbols")
+        protect(funcs.files+([config] if config else []), outputs)
+        if cmd=="symbols":
+            from workspace import symbols
+            table=symbols(funcs,a.name)
+            result=json.dumps(dict(schema=1,ok=True,symbols=table),separators=(",",":"))+"\n"
+        elif cmd=="fmt":
+            from workspace import format_source
+            result=format_source(source,a.file)
+        elif cmd == "check":
             signatures = {k: {"abi": None if f.internal else f.proto(), "kernel": f.kernel,
                               "visibility": "internal" if f.internal else "public"} for k, f in funcs.items()}
             result = (json.dumps(dict(schema=1, ok=True, target=a.target, files=funcs.files, functions=signatures)) + "\n" if a.json else
@@ -101,7 +119,7 @@ def main():
             else:
                 if "main" not in funcs:
                     raise Error(None, "E_MAIN", "An executable requires def main() -> u32:", "Use asm for libraries.")
-                runner = build.runner(a.target) if cmd=="run" else []
+                runner = build.runner(a.target) if cmd in ("run","test") else []
                 if cmd == "run" and a.output:
                     raise Error(None, "E_PATH", "Use build -o to keep a binary.")
                 with tempfile.TemporaryDirectory() as d:
@@ -114,6 +132,11 @@ def main():
                             raise Error(None,"E_TARGET","Cross builds do not bundle SDL3.")
                         libs = ["-static"]
                     build.gcc(["-x", "assembler", "-", "-o", exe, "-Wl,--gc-sections", *libs], asm, a.target)
+                    if cmd == "test":
+                        from workspace import tests
+                        passed=tests(runner,exe,cases,config.parent)
+                        print(json.dumps(dict(schema=1,ok=True,passed=passed)) if a.json else f"OK: {passed} tests")
+                        return 0
                     if cmd == "run":
                         rc = subprocess.run([*runner,exe,*a.args]).returncode
                         return rc if rc >= 0 else 128 - rc

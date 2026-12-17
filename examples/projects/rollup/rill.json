@@ -1,0 +1,5 @@
+{"version":1,"entry":"main.rill","tests":[
+  {"stdin":"","stdout":"0\n"},
+  {"stdin":"a\nbb\n","stdout":"2\n"},
+  {"stdin":"tail","stdout":"0\n"}
+]}

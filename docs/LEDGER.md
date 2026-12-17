@@ -281,3 +281,9 @@ Arrows run from control to project. Source tokens include dependencies per build
 ## 2026-12-17 — 0.3.0 conformance
 
 The [Linux and macOS matrix](PLATFORMS.md) records 18 functional cases per route and an independent C caller. Linux x86-64, GCC portable on x86-64 and static AArch64 under QEMU all passed. macOS arm64 linked only. No timing claims follow from these checks. The weather source measured above is pinned at 5814824. The newer project version additionally rejects station names spanning line breaks. Its validation check runs only on insertion, after a failed key lookup. The archived control in apps/ continues to assume valid input.
+
+## 2026-12-17 — #15 agent repair pilot
+
+Four fresh authors corrected the same streaming digit counter. Both single-file 0.2.1 controls and both new multi-file solutions passed 13/13 held-out cases each on the first edited draft. The new projects passed their manifest tests. [Recorded commands](../bench/edit/attempts.json) show 2 and 4 calls for projects versus 4 and 6 for controls. Mean cumulative compiler process time was 285 versus 496 ms. Different test choices and help requests confound time comparisons.
+
+The [cost proxy](../bench/edit/results.json) per success increased from 3,116 to 3,183.5 o200k_base and from 3,113 to 3,178.5 cl100k_base. The new project drafts each cost 55 o200k_base tokens versus 96 for each single-file draft. One project author read two references and reached 4,048 tokens. The other reached 2,319. This is a small loss on average despite fewer calls. [Method and exclusions](../bench/edit/README.md) include incomplete telemetry, whole-file charges and one task. No competitive or runtime conclusions.

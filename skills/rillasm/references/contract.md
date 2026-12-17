@@ -38,3 +38,15 @@ def main():
 Fields are scalars with natural alignment equal to width in bytes. Layout follows declaration order with tail padding to the largest alignment. The generated C checks all offsets and size. Wire formats still use explicit byte operations. A zeroed local value `x=Stats()` supports `x.n` and assignment from another declared value of the same type. A zeroed array `a=Stats(n)` owns one heap block until block exit, including break, continue and return. A view `span(a,start,count)` borrows in element units. Use len on an array or view. Range checks precede byte scaling. Accesses are checked. Compound field updates evaluate the index once.
 
 A span may overlap another span. Mutations are visible through aliases. Pass a named array or slice to a Span parameter. Bindings cannot be rebound, returned or stored in fields. There is no conversion between spans and raw buffers. Export a type with @export above @record. The declaring module determines type identity. A function taking Span is internal to the resulting native object.
+
+## Project commands
+
+Use a directory containing rill.json, or pass rill.json directly. The default argument is the working directory. Paths are relative to the manifest. Example manifest with UTF-8 test cases.
+
+```json
+{"version":1,"entry":"main.rill","tests":[{"stdin":"a\nb\n","stdout":"2\n"}]}
+```
+
+Use a sibling entry. Supply stdout exactly, including newlines. Optional stdin defaults to empty, args to an empty list of strings and exit to zero. Test runs one process per case in the project directory with a ten-second timeout. Failure reports the zero-based case number. Use trusted code and inputs only.
+
+Use symbols [path] [--name f] for JSON signatures and layout facts even before bodies type check. The export flag means @export within the project. Check JSON is authoritative for native visibility. fmt emits the entry with conservative four-space block indentation, preserving comments. It verifies the syntax tree and falls back to original whitespace if needed. Redirect to a different file for review. Avoid shell redirection onto the input.

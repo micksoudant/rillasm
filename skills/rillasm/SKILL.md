@@ -1,26 +1,22 @@
 ---
 name: rillasm
-description: Write, check, tune and compile RillASM (.rill) programs and kernels to Linux x86-64 or AArch64 assembly. Use for explicit RillASM or .rill work.
+description: Write, check, build, test and tune RillASM (.rill) programs and kernels for Linux x86-64 or AArch64.
 ---
 
-Use `python3 <skill-directory>/scripts/rill.py` as `rill` below, or `./rill` in the project. Python 3.10+ and GCC. Never execute .rill as Python.
+Run `python3 <skill>/scripts/rill.py` as `rill` (Python 3.10+, GCC). Never execute .rill as Python.
 
-For a CLI app, read [the app reference](references/apps.md) first. Start with `def main():` and `return 0`. Use `for b in chunks(65536):` for raw blocks and `records(65536)` for whole-line batches. Variables are block-scoped. Cast widths explicitly. The short form for an ordinary unsigned scalar parameter is just its name.
+- `rill symbols . --name f` finds a signature even if a body is broken. Omit --name to list all. Use a project directory with rill.json or a .rill file.
+- `rill check . --json` returns the ABI or first diagnostic on stderr. `rill fmt f.rill` preserves comments. `compact` removes them for single-file functions.
+- Trusted code only. `rill test . --json` builds once and checks manifest cases. `rill build . -o app` or `rill run f.rill`.
+- [Project, types and diagnostics](references/contract.md) · [I/O, buffers, graphics](references/apps.md) · [Kernels and C ABI](references/language.md).
 
-For sibling imports, @export, @record, Span, lifetime rules or diagnostic coordinates see [the contract](references/contract.md). Use --target aarch64 on x86 with aarch64-linux-gnu-gcc and QEMU user for run.
-
-For arithmetic kernels use the following shorthand.
-
-```python
-def dot(a, b): return sum(a * b)
-def mix(out, a, b, gain: u32): store(out, a * gain + b)
+```rill
+def dot(a,b): return sum(a*b)
+def main():
+    n=0
+    for b in chunks(65536): n+=count(b,10)
+    print(n)
+    return 0
 ```
 
-Untyped kernel parameters are equal-length read-only u32 arrays except the disjoint store destination. Annotate scalars. Use elementwise + - * & | ^ without indices. Arithmetic wraps. See [reference](references/language.md) for programs, types and C ABI.
-
-- `rill check f.rill --json` shows signatures or the first diagnostic on stderr.
-- `rill asm f.rill -o f.s` defaults to baseline GCC. Add `--target avx2 --backend direct` to require direct lowering of every kernel. `rill header f.rill -o f.h` emits C declarations.
-- For trusted u32 kernel-only files on AVX2, `rill tune f.rill --sizes 4096 --emit-best fast.s --brief` measures GCC and four direct variants. Substitute the workload length. Recheck near ties. Test the algorithm independently, since tune checks agreement with the expression.
-- `rill run f.rill` executes a trusted main. Use `rill build f.rill -o app` to keep the executable.
-- For programs, see [application primitives](references/apps.md). Use `--target dispatch` on x86-64 to choose wide byte operations at runtime and `--target portable` for the scalar GCC path. SDL3 is optional for graphics.
-- `rill compact f.rill` produces short source for context. `rill expand f.rill` makes inferred declarations explicit. Both require single-file functions, remove comments and verify the lowered program. Keep the original file for maintenance.
+Untyped scalar parameters default to u64. Untyped kernel arrays use wrapping u32. Cast widths explicitly. Use `asm` or `header` with -o. On x86 try --target dispatch for bytes, --target avx2 for direct kernels. For ARM cross builds use --target aarch64 with aarch64-linux-gnu-gcc and QEMU user for run.

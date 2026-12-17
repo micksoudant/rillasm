@@ -17,3 +17,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0011](0011-agent-first.md) | Agent effectiveness governs language design | Accepted |
 | [ADR-0012](0012-compiler-contract.md) | Source contract and machine diagnostics | Accepted |
 | [ADR-0013](0013-target-matrix.md) | Linux AArch64 execution and target matrix | Accepted |
+| [ADR-0014](0014-agent-loop.md) | Agent project interface and measured build reuse | Accepted |

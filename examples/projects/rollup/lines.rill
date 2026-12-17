@@ -1,0 +1,2 @@
+@export
+def add(b:buf)->u64: return count(b,10)

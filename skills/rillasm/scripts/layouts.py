@@ -9,6 +9,11 @@ class Layout:
     fields: dict
     offsets: dict
     stride: int
+    name: str
+    key: str
+    file: str
+    line: int
+    export: bool
 
     def definition(self):
         from language import CTYPE
@@ -18,7 +23,7 @@ class Layout:
         return f"typedef struct {{{members}}} {self.tag};\n_Static_assert({' && '.join(checks)},\"record layout\");\n"
 
 
-def layout(node, module):
+def layout(node, module, export):
     from language import Error, INT, TYPES, ident, name
     from primitives import RESULT
     key = ident(node,node.name)
@@ -43,7 +48,8 @@ def layout(node, module):
         fields[k] = t
         size = offsets[k]+width
     return Layout(f"rl_rec_{len(module)}_{module}_{key}",fields,offsets,
-                  (size+alignment-1)//alignment*alignment)
+                  (size+alignment-1)//alignment*alignment,key,
+                  f"{module}.{key}" if module else key,node.source_file,node.lineno,export)
 
 
 class Records:

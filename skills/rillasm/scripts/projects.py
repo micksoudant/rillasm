@@ -14,7 +14,7 @@ class Program(dict):
         self.project = False
 
 
-def resolve(source, path):
+def resolve(source, path, interface=False):
     program = Program()
     complete, visiting = {}, set()
     root = Path(path).resolve() if path and str(path)!="-" else None
@@ -65,7 +65,7 @@ def resolve(source, path):
                     key = node.name
                     if key in scope or key in layouts:
                         raise Error(node,"E_DUP",f"Conflicting record name {key}.")
-                    layouts[key] = layout(node,module)
+                    layouts[key] = layout(node,module,key in exports)
                     program.layouts[layouts[key].tag] = layouts[key]
                     continue
                 if isinstance(node,A.Assign) and any(name(t) in scope or name(t) in layouts for t in node.targets):
@@ -76,9 +76,10 @@ def resolve(source, path):
             if key in scope or key in layouts:
                 raise Error(fn.node,"E_DUP",f"Import conflicts with {key}.")
             fn.module = module
+            fn.export = key in exports
             scope[key] = fn
             program[f"{module}.{key}" if module else key] = fn
-        for fn in local.values():
+        for fn in (() if interface else local.values()):
             fn.body = kernel_body(fn) if fn.kernel else Lower(fn, scope, layouts).run()
         if file:
             visiting.remove(file)

@@ -2,7 +2,7 @@
 
 Date 2026-12-17
 
-Status Accepted
+Status Superseded
 
 ## Context
 
@@ -25,3 +25,7 @@ The [forms study](0039-inline.md) found dense ASCII shortest on all three sets. 
 ## Consequences
 
 The [1.1 target](0035-agent-efficiency.md) and 1.x compatibility contract stand. Separate experimental grammars from ordinary files. Make unsupported cases and losses visible before proposing a default.
+
+### 2026-12-17 — Agent priority clarified
+
+The [current design rule](0042-agent-priority.md) supersedes ADR-0040. Prioritize agent correctness and total token efficiency, with human readability only as a tie-breaker. Retain the original experiments and evidence.

@@ -53,3 +53,7 @@ A post-trial reviewer reproduced source overwrite with implicit a.out, call alia
 ### 2026-12-17 — Readability policy updated
 
 The [successor decision](0040-readable-source.md) supersedes the zero weight for human readability. Historical results and the agent effectiveness tests still stand.
+
+### 2026-12-17 — Agent priority clarified
+
+The [current design rule](0042-agent-priority.md) supersedes ADR-0040. Prioritize agent correctness and total token efficiency, with human readability only as a tie-breaker. Retain the original experiments and evidence.

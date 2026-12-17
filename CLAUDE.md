@@ -10,4 +10,4 @@ Preserve the [public release and attribution policy](docs/adr/0033-public.md). E
 
 [ADR-0015](docs/adr/0015-syntax-gate.md) puts base syntax, assembly coverage and demo correctness ahead of additional tooling. Keep alternative spellings experimental until the agent and ABI checks pass.
 
-Follow [ADR-0040](docs/adr/0040-readable-source.md) for readable canonical source, agent cost and performance. Keep compact views optional.
+Apply [ADR-0042](docs/adr/0042-agent-priority.md). Favor reliable agent comprehension and minimal total token cost. Keep human-oriented formatting optional.

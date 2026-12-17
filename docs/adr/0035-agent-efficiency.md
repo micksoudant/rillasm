@@ -33,3 +33,7 @@ Verified the 1.0.1 archive from tag edb56d8 against its release receipt. Replaye
 ## Consequences
 
 Record every optimization and rejection with reproducible commands, matched evidence and independent review. Ship a shorter interface only with evidence for usability. Maintain compatibility with installed 1.0 clients and keep the original descriptions and benchmark history available.
+
+### 2026-12-17 — Agent priority clarified
+
+The [current design rule](0042-agent-priority.md) supersedes ADR-0040. Prioritize agent correctness and total token efficiency, with human readability only as a tie-breaker. Retain the original experiments and evidence.

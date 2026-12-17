@@ -25,3 +25,7 @@ Independent review identified possible capture of shadowable built-ins and field
 ## Consequences
 
 The experiment supports a collection receiver. The type checker rejects ordinary scalar record values in that position. General compiler diagnostics after expansion can still refer to expanded lines. Real gains require measured use, including guidance and repairs. No production grammar change or human readability claim follows from a small controlled study.
+
+### 2026-12-17 — Agent priority clarified
+
+The [current design rule](0042-agent-priority.md) supersedes ADR-0040. Prioritize agent correctness and total token efficiency, with human readability only as a tie-breaker. Retain the original experiments and evidence.

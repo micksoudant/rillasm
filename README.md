@@ -221,6 +221,6 @@ Copyright © 2026 Mick Soudant. RillASM is available under the [Apache License 2
 
 [Semantics, modules, records and diagnostics](skills/rillasm/references/contract.md) · [Project examples](examples/projects/) · [Target support and C caller](docs/PLATFORMS.md)
 
-[Experimental agent syntax](agent/README.md) · [Design for agents and maintainers](docs/adr/0040-readable-source.md). Compare correctness, assembly quality, human comprehension and the total agent cost of writing and repairing programs.
+[Experimental agent syntax](agent/README.md) · [Agent-first design](docs/adr/0042-agent-priority.md). We measure how reliably agents write and repair fast programs, counting every visible attempt. Human-friendly formatting is optional.
 
 Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md), [the delivery plan](docs/adr/0008-delivery.md) and [the 1.0 roadmap](docs/adr/0010-road-to-1-0.md). Record every change in a numbered ADR. Enable the reviewed local hook with `git config --local core.hooksPath .githooks`. See the [original portfolio plan](docs/FUTURE.md).

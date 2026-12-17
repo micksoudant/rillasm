@@ -508,3 +508,16 @@ Both fresh authors [passed the frozen checks](../bench/guide/results.json) on th
 The [extra scripted test](../bench/guide/testmode.json) exposed a source error on both x86-64 and emulated AArch64. During `--test`, author one discarded live keys outside the forced thrust frames. The original, both prior authors and author two passed. A separate one-line manual repair passed both suites. Excluding that repair, strict success was **1/2** and the proxy rose to 22,026 and 22,032 tokens per correct game respectively. Actual model usage remains unknown.
 
 The [first run](../bench/guide/timing.json) and [repeat](../bench/guide/repeat.json) each compared both author pairs on Ryzen 9 7940HS CPU 6 with GCC 16.2.1. Each program had seven shuffled builds and 15 timed processes after warm-up. Medians across the two author medians include the unrepaired draft. Compared with the prior pair, the guide pair took 5.8% and 6.0% longer to build, 17.1% and 17.6% longer per 1,200-frame process, and 20.7% and 21.0% longer per mean frame. Mean frame times in the repeat were 55.87 µs with the guide, 46.16 µs for the prior pair and 35.29 µs for the shipped game. Different implementations on one known task cannot isolate a documentation effect. Keep the existing skill route. No Rust or Go comparison was run.
+
+## 2026-12-17 — #31 CLI diagnostics and schemas (ADR-0025)
+
+The [CLI checks](../tests/test_cli.py) cover 22 invalid option combinations. They now return exit 2 with `E_USAGE` and file `<cli>` before reading source. Replayed the [schema checks](../tools/check_schemas.cjs) including both tuning reports. All 66 [assembly comparisons](../bench/startup/compat.py) matched 1675ee8 byte for byte across 22 x86-64, 22 dispatch, 21 AArch64 and one AVX2 build.
+
+| [Invocation](../bench/contract/check.json) | 0.2.1 c52d113 | 1675ee8 | Revised |
+|---|---:|---:|---:|
+| Stream check | 48.96 (0.37) | 32.10 (0.33) | 32.35 (0.24) |
+| Invalid stream source, JSON | — | 33.78 (0.19) | 34.03 (0.15) |
+| Weather check, JSON | — | 36.17 (0.07) | 36.51 (0.29) |
+| Stream build | 95.37 (0.32) | 81.53 (0.32) | 81.31 (0.50) |
+
+Median milliseconds (MAD), 15 shuffled fresh processes per cell after warm-up, no assembly cache, Ryzen 9 7940HS CPU 2 and GCC 16.2.1. All three checks took 0.7–1.0% longer than 1675ee8. The 0.3% build improvement reversed on independent replay, so there is no clear build speed change. The stream executable matched both controls exactly. These runs measured compiler latency only. Application runtime, token costs and Rust or Go comparisons remain unmeasured here.

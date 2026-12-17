@@ -17,7 +17,7 @@ def failure(error, path, structured):
         print(f"{info['file']}:{info['line']}:{info['column']} {info['code']} {info['message']}", file=sys.stderr)
         if info['hint']:
             print("  " + info['hint'], file=sys.stderr)
-    return 1
+    return 2 if info["code"] == "E_USAGE" else 1
 
 
 def protect(inputs, outputs):
@@ -41,8 +41,8 @@ def arguments(argv):
     if not argv or argv[0] not in COMMANDS:
         return full_args(argv)
     from types import SimpleNamespace
-    a=SimpleNamespace(command=argv[0],file=".",cache=None,name=None,output=None,target=build.DEFAULT,
-                      backend="auto",unroll=4,json=False,sizes="31,4096,262144",emit_best=None,brief=False,args=[])
+    a=SimpleNamespace(command=argv[0],file=".",cache=None,name=None,output=None,target=None,
+                      backend=None,unroll=None,json=False,sizes=None,emit_best=None,brief=False,args=None)
     i=1
     if i<len(argv) and (argv[i]=="-" or not argv[i].startswith("-")):
         a.file=argv[i]
@@ -81,42 +81,78 @@ def full_args(argv):
     parser.add_argument("--name", help="filter symbols by local or qualified name")
     parser.add_argument("file", nargs="?", default=".", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
-    parser.add_argument("--target", choices=build.TARGET, default=build.DEFAULT)
-    parser.add_argument("--backend", choices=BACKENDS, default="auto")
-    parser.add_argument("--unroll", type=int, choices=UNROLL, default=4)
+    parser.add_argument("--target", choices=build.TARGET)
+    parser.add_argument("--backend", choices=BACKENDS)
+    parser.add_argument("--unroll", type=int, choices=UNROLL)
     parser.add_argument("--json", action="store_true", help="structured checks and diagnostics")
-    parser.add_argument("--sizes", default="31,4096,262144", help="tune lengths")
+    parser.add_argument("--sizes", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
     parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
     parser.add_argument("--version", action="version", version="RillASM 0.4.0")
-    parser.add_argument("--args", nargs=argparse.REMAINDER, default=[], help="pass remaining arguments to run")
+    parser.add_argument("--args", nargs=argparse.REMAINDER, help="pass remaining arguments to run")
     return parser.parse_args(argv)
+
+
+def validate(a):
+    """Check explicit options before filling defaults or touching project files."""
+    def usage(message):
+        raise Error(None,"E_USAGE",message,"See rill --help.")
+
+    cmd=a.command
+    if not a.file or "" in (a.output,a.emit_best,a.cache,a.name):
+        usage("Expected a nonempty file, directory or name.")
+    if cmd not in ("asm","build","run","test"):
+        if a.cache is not None or a.backend is not None or a.unroll is not None:
+            usage("--cache, --backend and --unroll require asm, build, run or test.")
+        if cmd not in ("check","c") and a.target is not None:
+            usage("--target requires check, c, asm, build, run or test.")
+    if cmd!="symbols" and a.name is not None:
+        usage("--name requires symbols.")
+    if cmd!="run" and a.args is not None:
+        usage("--args requires run.")
+    if cmd in ("run","test") and a.output is not None:
+        usage("Use build -o to keep a binary.")
+    if cmd!="tune" and (a.emit_best is not None or a.sizes is not None or a.brief):
+        usage("--emit-best, --sizes and --brief require tune.")
+    a.target=a.target or build.DEFAULT
+    a.backend=a.backend or "auto"
+    a.unroll=a.unroll or 4
+    a.args=a.args or []
+    if cmd=="tune":
+        if a.sizes is None:
+            a.sizes="31,4096,262144"
+        lengths=a.sizes.split(",")
+        if not 1<=len(lengths)<=16 or any(
+                not n.isascii() or not n.isdecimal() or len(n)>7 or not 1<=int(n)<=4194304
+                for n in lengths):
+            usage("Supply 1..16 decimal sizes in the range 1..4194304.")
+        if a.emit_best and len(lengths)!=1:
+            usage("--emit-best requires exactly one --sizes length.")
 
 
 def main():
     a = arguments(sys.argv[1:])
     try:
+        validate(a)
+    except Error as e:
+        return failure(e, "<cli>", a.json)
+    try:
         cmd = a.command
         if a.json or cmd in ("symbols","tune"):
             import json
         cache={"dir":a.cache,"status":"bypass"} if a.cache else None
-        if cache and cmd not in ("asm","build","run","test"):
-            raise Error(None,"E_USAGE","--cache requires asm, build, run or test.")
         config = None
-        if a.name and cmd!="symbols":
-            raise Error(None,"E_USAGE","--name requires symbols.")
-        if cmd=="test" and (a.output or a.args):
-            raise Error(None,"E_USAGE","Use rill.json for test arguments and outputs.")
         if a.file!="-" and (Path(a.file).is_dir() or Path(a.file).name=="rill.json"):
             from workspace import project
             a.file,cases,config=project(a.file)
         if cmd=="test" and (not config or not cases):
             raise Error(None,"E_PROJECT","test requires a project with at least one test.")
-        if a.emit_best and (a.command != "tune" or "," in a.sizes):
-            raise Error(None, "E_PROFILE", "--emit-best requires tune with exactly one --sizes length.")
         outputs = [a.output or ("a.out" if a.command=="build" else None), a.emit_best]
         protect([] if a.file=="-" else [a.file], outputs)
-        source = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
+        if a.file == "-":
+            source = sys.stdin.buffer.read().decode("utf-8").replace("\r\n","\n").replace("\r","\n")
+        else:
+            source = Path(a.file).read_text(encoding="utf-8")
         funcs = parse(source,a.file,interface=cmd=="symbols")
         inputs=funcs.files.copy()
         if config:
@@ -175,8 +211,6 @@ def main():
                 if "main" not in funcs:
                     raise Error(None, "E_MAIN", "An executable requires def main() -> u32:", "Use asm for libraries.")
                 runner = build.runner(a.target) if cmd in ("run","test") else []
-                if cmd == "run" and a.output:
-                    raise Error(None, "E_PATH", "Use build -o to keep a binary.")
                 if cmd=="build":
                     from contextlib import nullcontext
                     folder=nullcontext()

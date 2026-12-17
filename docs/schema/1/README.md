@@ -1,0 +1,29 @@
+# RillASM command interface and JSON schema 1
+
+Use the launcher as `rill COMMAND [FILE] [OPTIONS]`. The default path is the working directory. Supply a file, a directory with [rill.json](project.json), a manifest path or `-` for UTF-8 source on stdin. Import resolution needs a named entry. The compiler reads stdin to EOF for `-`. A program launched from that input cannot reuse those bytes as data. Use a named source file for streaming programs.
+
+| Command | Successful output | Options in addition to --json |
+|---|---|---|
+| check | Summary or JSON with files, visibility and C signatures | --target, -o |
+| symbols | JSON declarations and layout identities before body checks | --name, -o |
+| fmt | Conservative indentation, entry file only | -o |
+| compact, expand | Rechecked single-file source | -o |
+| header | Public C declarations | -o |
+| c | C lowering | --target, -o |
+| asm | Assembly | compilation options, -o |
+| build | Binary at -o or a.out, JSON report on stdout if requested | compilation options, -o |
+| test | Project test count or JSON report | compilation options |
+| run | Child process streams and status | compilation options, --args last |
+| tune | JSON timings for standalone u32 kernels on x86 AVX2 | --brief, --sizes, --emit-best, -o |
+
+Compilation options are `--target`, `--backend auto|gcc|direct`, `--unroll 1|2|4|8` and `--cache DIR`. Defaults are the host baseline, auto, four and no cache. See the [target matrix](../../PLATFORMS.md) and [language reference](../../../skills/rillasm/references/language.md). A successful check performs front-end validation only. Tune uses fixed variants and its own AVX2 target. Supply one to sixteen comma-separated decimal lengths of at most seven digits, each 1 through 4194304. The default is 31,4096,262144. Saving assembly with --emit-best requires one length.
+
+Use `-o PATH` or `--output PATH` for the binary or to redirect a command's normal text output. Place `--json` before `--args`. Everything following the latter belongs to the application. Text-producing commands preserve normal success output. Compiler usage errors exit 2 with E_USAGE and file `<cli>`. Source, project, toolchain and test failures exit 1. Run returns the launched application's status, or 128 plus the signal number. Program output and exit codes can overlap compiler diagnostics. Build and launch separately to distinguish them. Run, test and tune execute trusted code.
+
+## Machine-readable contracts
+
+- [response.json](response.json) describes check, symbols, build, test and the single diagnostic object on stderr when compilation fails with --json. Use schema, ok and the requested command to select fields. Source positions are one-based Unicode code points with exclusive ends. Scope and examples appear in the [contract](../../../skills/rillasm/references/contract.md).
+- [tune.json](tune.json) describes the original separate timing report. The optional samples_ns map is omitted under --brief.
+- [project.json](project.json) describes project data after JSON decoding. The loader additionally requires unique object keys, valid Unicode, integer tokens for version and exit, and a regular sibling entry without symlinks. Supply at least one test to run test.
+
+Use Node and Ajv 8 (tested with 8.20.0) for independent validation. Run `node tools/check_schemas.cjs --tune` from the repository root on Linux x86-64 with AVX2 and GCC, or omit --tune to skip timing runs. This checks live examples, command status, cache reuse, damaged outputs and invalid manifests. Schema validation cannot establish ABI or execution correctness. The compiler requires neither Node nor Ajv.

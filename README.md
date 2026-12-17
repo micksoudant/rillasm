@@ -86,7 +86,7 @@ Try this request in a session with the skill loaded.
 
 > Use $rillasm to write a u32 squared-distance kernel. Test empty inputs and overflow against an independent implementation. Tune for 4,096 elements on this machine. Save the selected assembly and its C header.
 
-`check --json` returns the inferred ABI on stdout or one structured diagnostic on stderr with code, location, message and hint. `--brief` trims timing samples. Keep assembly in files unless an instruction-level inspection is needed. The compiler and examples are local. Nothing is submitted to model providers.
+See the [CLI and schema 1 reference](docs/schema/1/README.md) for accepted flags, exit statuses and machine-readable contracts. `check --json` returns the inferred ABI on stdout or one structured diagnostic on stderr with code, location, message and hint. `--brief` trims timing samples. Keep assembly in files unless an instruction-level inspection is needed. The compiler and examples are local. Nothing is submitted to model providers.
 
 ## Reproduce the checks
 

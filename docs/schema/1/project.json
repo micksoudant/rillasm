@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RillASM project manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "entry"],
+  "properties": {
+    "version": {"const": 1},
+    "entry": {"type": "string", "pattern": "^[^/\\u0000]*\\.rill$"},
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stdout"],
+        "properties": {
+          "args": {"type": "array", "items": {"type": "string", "pattern": "^[^\\u0000]*$"}},
+          "stdin": {"type": "string"},
+          "stdout": {"type": "string"},
+          "exit": {"type": "integer", "minimum": 0, "maximum": 255}
+        }
+      }
+    }
+  }
+}

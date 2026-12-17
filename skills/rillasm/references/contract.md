@@ -53,7 +53,7 @@ Use a directory containing rill.json, or pass rill.json directly. The default ar
 {"version":1,"entry":"main.rill","tests":[{"stdin":"a\nb\n","stdout":"2\n"}]}
 ```
 
-Use a sibling entry. Supply stdout exactly, including newlines. Optional stdin defaults to empty, args to an empty list of strings and exit to zero. Test runs one process per case in the project directory with a ten-second timeout. Failure reports the zero-based case number. Use trusted code and inputs only.
+Use a regular sibling entry, unique JSON keys, integer tokens for version and exit, and valid Unicode strings. Supply stdout exactly, including newlines. Optional stdin defaults to empty, args to an empty list of strings and exit to zero. Test runs one process per case in the project directory with a ten-second timeout. Failure reports the zero-based case number. Use trusted code and inputs only.
 
 Use symbols [path] [--name f] for JSON signatures and layout facts even before bodies type check. The export flag means @export within the project. Check JSON is authoritative for native visibility. fmt emits the entry with conservative four-space block indentation, preserving comments. It verifies the syntax tree and falls back to original whitespace if needed. Redirect to a different file for review. Avoid shell redirection onto the input.
 

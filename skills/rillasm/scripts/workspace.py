@@ -8,20 +8,39 @@ from language import Error, syntax
 MANIFEST="rill.json"
 
 
+def unique_fields(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate project field {key!r}.")
+        result[key]=value
+    return result
+
+
+def text(value):
+    if not isinstance(value,str):
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeError:
+        return False
+    return True
+
+
 def project(path):
     base=Path(path)
     config=base/MANIFEST if base.is_dir() else base
     if config.name!=MANIFEST or config.is_symlink() or not config.is_file():
         raise Error(None,"E_PROJECT","Specify a .rill file, project directory or rill.json.")
     try:
-        data=json.loads(config.read_text(encoding="utf-8"))
-    except (OSError,ValueError) as e:
+        data=json.loads(config.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    except (OSError,ValueError,RecursionError) as e:
         raise Error(None,"E_PROJECT",str(e),"Use a rill.json with version 1 and an entry file.") from None
     if (not isinstance(data,dict) or set(data)-{"version","entry","tests"} or
             type(data.get("version")) is not int or data["version"]!=1):
         raise Error(None,"E_PROJECT","Expected {version:1, entry, tests?}.")
     entry=data.get("entry")
-    if (not isinstance(entry,str) or not entry.endswith(".rill") or Path(entry).name!=entry
+    if (not text(entry) or "\0" in entry or not entry.endswith(".rill") or Path(entry).name!=entry
             or (config.parent/entry).is_symlink() or not (config.parent/entry).is_file()):
         raise Error(None,"E_PROJECT","entry must be a regular sibling .rill file.")
     cases=data.get("tests",[])
@@ -29,10 +48,10 @@ def project(path):
         raise Error(None,"E_PROJECT","tests must be a list.")
     for i,c in enumerate(cases):
         if (not isinstance(c,dict) or set(c)-{"stdin","stdout","exit","args"} or
-                not isinstance(c.get("stdin",""),str) or not isinstance(c.get("stdout"),str)
+                not text(c.get("stdin","")) or not text(c.get("stdout"))
                 or type(c.get("exit",0)) is not int or not 0<=c.get("exit",0)<=255
                 or not isinstance(c.get("args",[]),list)
-                or not all(isinstance(a,str) and "\0" not in a for a in c.get("args",[]))):
+                or not all(text(a) and "\0" not in a for a in c.get("args",[]))):
             raise Error(None,"E_PROJECT",f"Invalid case {i}. Use stdout and optional stdin, args and exit.")
     return str(config.parent/entry),cases,config
 

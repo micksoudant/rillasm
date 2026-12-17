@@ -1,0 +1,6 @@
+negative(gray,!dst):u8:=255-gray
+lower(c,!out):u8:=c-65<26?c+32:c
+redact(char,!dest):u8:=char-48<10?35:char
+pairs(b,!out):u8:=(b&85)<<1|b>>1&85
+quads(b,!out):u8:=(b&51)<<2|b>>2&51
+nibbles(b,!out):u8:=b<<4|b>>4

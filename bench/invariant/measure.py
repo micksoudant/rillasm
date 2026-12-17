@@ -24,15 +24,15 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def measure():
-    src = (HERE/"cases.rk").read_bytes()
-    report = dict(before=BEFORE, affinity=sorted(os.sched_getaffinity(0)), source=digest(src),
+def measure(before=BEFORE, cases="cases.rk"):
+    src = (HERE/cases).read_bytes()
+    report = dict(before=before, affinity=sorted(os.sched_getaffinity(0)), source=digest(src),
                   compiler=sp.check_output(["gcc","-dumpfullversion"],text=True).strip(),
                   assembly={}, samples={})
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         for mod in ("core.py","emit.py","avx.py"):
-            (d/mod).write_bytes(sp.check_output(["git","show",BEFORE+":compiler/"+mod],cwd=ROOT))
+            (d/mod).write_bytes(sp.check_output(["git","show",before+":compiler/"+mod],cwd=ROOT))
         for name in VARIANTS:
             compiler = d if name=="before" else ROOT/"compiler"
             backend = "gcc" if name=="gcc" else "direct"
@@ -57,4 +57,8 @@ def measure():
 
 
 if __name__=="__main__":
-    print(json.dumps(measure(),indent=2))
+    if sys.argv[1:]==["--cancel"]:
+        result = measure("b9347e0e0ac896768fa10873ee5b226d38e007c6","cancel.rk")
+    else:
+        result = measure()
+    print(json.dumps(result,indent=2))

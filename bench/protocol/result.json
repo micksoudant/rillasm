@@ -1,0 +1,108 @@
+{
+  "o200k_base": {
+    "ordinary": {
+      "parts": {
+        "prompt": 243,
+        "draft": 37,
+        "command": 234,
+        "check": 53,
+        "setup": 23,
+        "edit": 129,
+        "answer": 100,
+        "failed": 8,
+        "oracle": 10,
+        "retry": 8
+      },
+      "total": 845,
+      "per_correct": 52.8125,
+      "auto_check": 611
+    },
+    "terse": {
+      "parts": {
+        "prompt": 188,
+        "draft": 37,
+        "command": 234,
+        "check": 53,
+        "setup": 23,
+        "edit": 72,
+        "answer": 100,
+        "failed": 8,
+        "oracle": 10,
+        "retry": 8
+      },
+      "total": 733,
+      "per_correct": 45.8125,
+      "auto_check": 499
+    },
+    "body": {
+      "parts": {
+        "prompt": 188,
+        "draft": 37,
+        "command": 234,
+        "check": 53,
+        "setup": 26,
+        "edit": 72,
+        "answer": 59,
+        "failed": 6,
+        "oracle": 10,
+        "retry": 6
+      },
+      "total": 691,
+      "per_correct": 43.1875,
+      "auto_check": 457
+    }
+  },
+  "cl100k_base": {
+    "ordinary": {
+      "parts": {
+        "prompt": 241,
+        "draft": 37,
+        "command": 234,
+        "check": 52,
+        "setup": 23,
+        "edit": 129,
+        "answer": 99,
+        "failed": 8,
+        "oracle": 10,
+        "retry": 8
+      },
+      "total": 841,
+      "per_correct": 52.5625,
+      "auto_check": 607
+    },
+    "terse": {
+      "parts": {
+        "prompt": 186,
+        "draft": 37,
+        "command": 234,
+        "check": 52,
+        "setup": 23,
+        "edit": 71,
+        "answer": 99,
+        "failed": 8,
+        "oracle": 10,
+        "retry": 8
+      },
+      "total": 728,
+      "per_correct": 45.5,
+      "auto_check": 494
+    },
+    "body": {
+      "parts": {
+        "prompt": 186,
+        "draft": 37,
+        "command": 234,
+        "check": 52,
+        "setup": 26,
+        "edit": 71,
+        "answer": 58,
+        "failed": 6,
+        "oracle": 10,
+        "retry": 6
+      },
+      "total": 686,
+      "per_correct": 42.875,
+      "auto_check": 452
+    }
+  }
+}

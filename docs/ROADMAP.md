@@ -26,3 +26,12 @@ Verify behavior, including error cases, before timing. A wrong-code finding bloc
 ## Basic optimization results
 
 [ADR-0053](adr/0053-basic-efficiency.md) records the first optimizations. Keep explicit widening as the next semantic question. For the performance track, separate cold start from batched feedback and memory throughput from file I/O. Test a lower-startup implementation before predicting tenfold single-build improvements. Use fresh briefs for broader agent testing. The [first two packets](../bench/author/README.md) are retired.
+
+## After the independent review
+
+[ADR-0054](adr/0054-compiler-experiments-and-peer-baseline.md) records the first [peer comparison](../bench/peers/README.md) and [fourth session review](FOUNDATIONS.md). The language still has substantial gaps. Keep widening first and pursue the following work in parallel.
+
+1. For #49, distinguish widening the product from widening the sum with 255 × 255 and test long streams. Compare separate, fused and tiled operations. Allow the compiler to decline fusion on register pressure or measured regressions.
+2. For #47, preserve direct vector output while reducing compiler startup. The sub-millisecond prototype supports a single stream. Compare generated code size and short and long inputs before selecting unrolling or overlapping tails. Include the baseline x86-64 clamp where Rust led.
+3. For #46 and #48, freeze unseen briefs before running fresh agents. Test mixed stream and library files, the `k` scalar convention, interface preservation and expression-only handoffs. Charge the guide, commands, replies, failed edits and any state recovery. The scripted replay saved only 42 o200k_base tokens beyond terser prompts.
+4. For #51, replicate the peer results independently on another machine and add a stateful workload. Keep startup, I/O, arithmetic and agent accuracy separate.

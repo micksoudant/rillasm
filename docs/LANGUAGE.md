@@ -50,7 +50,7 @@ atom        = name | number | "(" expr ")"
 - Binary operators associate left. Bitwise operators bind **more tightly** than comparisons. Comparison chains are invalid. Ternaries associate right and require one unsigned comparison at the root of their condition. Write `x!=0?1:0`. For a combined flag use `((x<k)&(y==0))!=0?9:0`. Both branches are checked.
 - Unsigned operations and sums wrap at the declared width. Shifts mask distances by width minus one. Comparisons produce 0 or 1. Counting 256 matches with a u8 sum yields zero. There is no implicit widening.
 - Unsigned `/` gives the integer quotient, rounded down, and `%` gives the remainder. Both take a positive integer literal in range, optionally parenthesized. Dynamic divisors and zero are rejected. Multiplication, division and remainder have equal precedence. `x/16` lowers to `x>>4`.
-- Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use `0-x` for subtraction from zero. Literal conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
+- Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use `0-x` for subtraction from zero. Check the exact literal against the maximum finite value before rounding. Conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
 - At least one declaration is required. The parser limits recursive expression descent to 96 and operation depth to 256. Direct emission also has a finite register budget.
 
 ## Executables
@@ -74,7 +74,11 @@ printf 'mix(!o,y,$k,x):u32:=y*k\n' | ./rill check - --against original.rk --json
 
 `--against` checks the set of declarations, parameter names, order, roles and element types. The edit retains the unused x. Test output values separately. The C ABI exports `rill_NAME` with arguments in declaration order followed by `uint64_t count`. Supply naturally aligned equal-length arrays and a separate writable destination. No implicit bounds or alias checks occur across the C interface.
 
+When using `-o`, provide a separate output path. The CLI rejects existing output files that share an inode with the source, including a regular file redirected to `-`, or the `--against` file. Use trusted paths throughout compilation.
+
 ## Assembly targets
+
+Unsigned constant expressions fold after validation. Each operation wraps at the declared width. For example, `:=x<<(1+1)` can now take the same SSE2 route as `:=x<<2`. Every branch must be valid even when a constant condition decides which one runs. A divisor must still be a literal.
 
 - `--target portable` selects host GCC. It is the default except for standalone byte streams on Linux x86-64, which default to `x86-64`. `x86-64` and `aarch64` select baseline Linux targets. `avx2` requires an AVX2 CPU to execute. The cross tool names are `aarch64-linux-gnu-gcc` and `x86_64-linux-gnu-gcc`.
 - For a file containing just `main`, `--backend auto` uses direct SSE2 on x86-64 and avx2. Dynamic shifts, non-power-of-two division or remainder and excessive register demand fall back to GCC. `--backend direct` reports unsupported operations. Direct native Linux x86-64 stream executables use GNU as and ld and require neither libc nor a dynamic loader.

@@ -33,3 +33,16 @@ taskset -c 4 python3 -B bench/invariant/measure.py
 ```
 
 [The driver](measure.py) reads three trusted compiler modules from the pinned baseline through Git and runs them in a temporary directory. It links distinct symbols for all three variants into one C program. [The caller](caller.c) checks nine scalar inputs per length against independently computed unsigned sums. It calibrates repetitions per variant with warmup batches up to a 2 ms threshold, then rotates the execution order for 12 batches. Each timed call receives a changing scalar. Batch timing includes the caller loop, scalar generation, indirect call and checksum. It excludes compilation, linking, I/O and process startup. [Raw timings and digests](result.json) preserve this run.
+
+## Cancelling an input that appears twice
+
+The [new input](cancel.rk) computes `repeat xk=(x+(k+1))-x`. For each unsigned x and k, reduction modulo 2³² makes the result equal to k+1 even if either addition overflowed. Cancelling x exposes the existing invariant reduction. The original calling convention and the [caller](caller.c) are unchanged. Replay against b9347e0 with `taskset -c 4 python3 -B bench/invariant/measure.py --cancel`. The [12 batches](cancel.json) use the same calibration and validation above.
+
+| Kernel | Elements | Direct before | Direct revised | GCC revised |
+|---|---:|---:|---:|---:|
+| repeat | 4,096 | 116.83 ± 1.06 | 1.70 ± 0.003 | 1.69 ± 0.006 |
+| repeat | 65,536 | 1,990.11 ± 4.17 | 1.70 ± 0.005 | 1.69 ± 0.002 |
+| control | 4,096 | 61.81 ± 0.41 | 62.70 ± 0.80 | 116.64 ± 0.74 |
+| control | 65,536 | 1,757.45 ± 3.46 | 1,763.98 ± 8.67 | 1,776.06 ± 15.21 |
+
+Values are ns per call, median ± MAD. The synthetic repeat case changes from a full scan to a constant-time answer. The control still reads every element. Its medians increased slightly. Neither result predicts gains for the two byte filters.

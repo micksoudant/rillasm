@@ -19,6 +19,9 @@ def kernel(expr):
 
 def cases():
     yield "x", lambda x:x
+    yield "x<<(1+1)", lambda x:x<<2
+    yield "x+(255+1)-x", lambda x:0
+    yield "(255+1)==0?x:42", lambda x:x
     yield "251", lambda x:251
     yield "(51+23-44)^x", lambda x:30^x
     yield "0-x", lambda x:-x

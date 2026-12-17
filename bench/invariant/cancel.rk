@@ -1,0 +1,2 @@
+repeat xk=(x+(k+1))-x
+control xk=x+k

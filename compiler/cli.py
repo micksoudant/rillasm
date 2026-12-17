@@ -77,10 +77,14 @@ def protect(a):
         if src and src!="-" and os.path.realpath(src)==os.path.realpath(a.output):
             raise Error("E_PATH","Refusing to overwrite an input.")
     if os.path.lexists(a.output):
-        if not stat.S_ISREG(os.lstat(a.output).st_mode):
+        dest = os.lstat(a.output)
+        if not stat.S_ISREG(dest.st_mode):
             raise Error("E_PATH","Output must be a regular file.")
         for src in (a.file,a.against):
-            if src and src!="-" and os.path.samefile(src,a.output):
+            if not src:
+                continue
+            info = os.fstat(0) if src=="-" else os.stat(src)
+            if os.path.samestat(info,dest):
                 raise Error("E_PATH","Refusing to overwrite an input.")
 
 

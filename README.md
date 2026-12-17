@@ -58,7 +58,25 @@ The compiler parses `.rk` directly into typed operations. On Linux x86-64, stand
 | Source tokens for both demos | 49 | 33 | **33% fewer** |
 | Visible tokens per correct result, follow-up | 80 | 70 | **12.5% fewer** |
 
-[Local medians](bench/speed/README.md) on Linux x86-64, Ryzen 9 7940HS. The original CLI launched once per job. [Batch mode](docs/LANGUAGE.md#batch-compilation) shares startup and compiles each input anew. Repeated individual checks took slightly longer. The [small agent comparison](bench/author/transfer/README.md) used the same compiler for both guides, one four-task brief and o200k_base. Both arms passed 16/16 after an [earlier pilot failed](bench/author/README.md). These are project comparisons, with no Rust or Go claims.
+[Local medians](bench/speed/README.md) on Linux x86-64, Ryzen 9 7940HS. The original CLI launched once per job. [Batch mode](docs/LANGUAGE.md#batch-compilation) shares startup and compiles each input anew. Repeated individual checks took slightly longer. The [small agent comparison](bench/author/transfer/README.md) used the same compiler for both guides, one four-task brief and o200k_base. Both arms passed 16/16 after an [earlier pilot failed](bench/author/README.md). These rows compare RillASM revisions or guides.
+
+## How it compares with Rust and Go
+
+On the same Ryzen 9 7940HS, both filters built faster in RillASM. Tuned Rust tied on large ROT13 streams. Rust also led on most array operations. Go took longer on every array case tested.
+
+| Metric, lower is better | RillASM | Rust | Go |
+|---|---:|---:|---:|
+| Source tokens, both tuned filters | **33** | 359 | 483 |
+| Build ROT13, ms | **37.35** | 107.23 | 92.87 |
+| Build posterize, ms | **39.98** | 118.49 | 114.00 |
+| ROT13, 64 MiB + 37 bytes, ms | 16.23 | 16.25 | 29.02 |
+| Posterize, 64 MiB + 37 bytes, ms | **13.59** | 15.41 | 18.48 |
+| Clamp 4,096 u32 values, baseline x86-64, ns | 440 | **369** | 1,757 |
+| Dot product of 4,096 pairs, AVX2 / v3, ns | 116.9 | 115.9 | 953.1 |
+
+[Methods, all array results, original programs and both tuned trials](bench/peers/README.md) · [Raw filter samples for this table](bench/peers/repeat.json)
+
+Medians on one Linux machine, RillASM b9347e0, rustc 1.100.1 and Go 1.27.5. Complete filters include process startup and file I/O. Arrays time repeated function calls. Rust had lower medians in 11 of 12 array comparisons, several within sample variation. Token counts use o200k_base and include explicit Rust and Go I/O. RillASM supplies that code. The original, shorter peer programs used 287 Rust and 337 Go tokens. Total agent effort across languages remains unmeasured.
 
 ## What we have verified
 

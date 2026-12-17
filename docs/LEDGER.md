@@ -130,3 +130,66 @@ taskset -c 6 python3 -B bench/speed/checks.py
 taskset -c 6 python3 -B bench/speed/startup.py
 taskset -c 4 python3 -B bench/invariant/measure.py
 ```
+
+## 2026-12-17 · ADR-0054 experiments
+
+These three [ADR-0054](adr/0054-compiler-experiments-and-peer-baseline.md) prototypes leave the development CLI unchanged. Replays matched the saved token totals, native output digests and fusion assembly digests. The timing summaries below use the original samples, with medians and median absolute deviations recomputed from those samples. Timing studies used Linux x86-64 on a Ryzen 9 7940HS with GCC 16.2.1.
+
+### Repeated edits
+
+The [protocol replay](../bench/protocol/README.md) starts with [archived answer 01](../bench/author/transfer/answers.json) and scripts 12 edits to four declarations. Each arm passed all 16 results after two repairs. The compiler rejected division by zero. An independent comparison caught a wrong result at byte 128. [Visible token totals](../bench/protocol/result.json) include the guide, requests, source replies, 18 check commands, diagnostics and retries. In o200k_base / cl100k_base the ordinary exchange cost 845 / 841, shorter prompts cost 733 / 728 and expression-only edits with those prompts cost 691 / 686. Keeping signatures at the host saved 42 tokens beyond shorter prompts. Two additional divisor errors would erase that saving. This fixed transcript measures neither fresh-agent accuracy nor the cost of restoring lost context.
+
+### Fresh process builds
+
+The [native startup replay](../bench/native-start/README.md) used CPU 3 and identical a0cc8f6 sources for ROT13 and posterize, respectively 34 and 15 tokens on either encoding. The experimental C compiler fills a prelinked executable with a 256-byte lookup table. Each scalar and AVX-512 VBMI target passed 648 executions of 72 programs and rejected 28 invalid inputs. [Samples](../bench/native-start/result.json) include both Git controls, 15 shuffled rounds per check and build, and 21 per run with warm file caches.
+
+| Filter | Build b9347e0 → scalar, ms | Run b9347e0 → scalar → VBMI, ms |
+|---|---:|---:|
+| ROT13 | 36.513 ± 1.261 → 0.389 ± 0.016 | 3.883 ± 0.088 → 5.461 ± 0.122 → 3.743 ± 0.227 |
+| Posterize | 36.314 ± 1.181 → 0.446 ± 0.042 | 3.809 ± 0.146 → 5.849 ± 0.246 → 3.835 ± 0.177 |
+
+Each native check and build had a median below 1 ms. Preparing the compilers took 117.7 and 120.5 ms once each, excluded above. Scalar execution regressed on both 8 MiB + 37 byte streams including file I/O. VBMI needs newer hardware. The separate parser accepts one u8 filter and lacks library support, full diagnostics and atomic replacement.
+
+### Fusion of successive maps
+
+The [fusion replay](../bench/fusion/README.md) combined [six stages](../bench/fusion/cases.rk) with current ROT13 and posterize sources, respectively 110, 25 and 8 full-file tokens on either encoding. Four pipelines passed independent byte tables and output bounds checks on direct SSE2 and GCC, including zero and partial vectors. [Twelve alternating pairs per size](../bench/fusion/result.json) on CPU 8 measured array calls only. At 16 MiB + 37 bytes, SSE2 bit reversal fell from 3.374 ± 0.339 to 1.563 ± 0.150 ms. At 4,096 bytes, GCC ROT13 then lowercase rose from 400.44 ± 11.37 to 494.73 ± 5.11 ns. The same GCC pipeline lost at 257 and 65,536 bytes. A fused chain of 17 masks exhausted SSE2 registers. Only unary u8 maps with unobserved intermediates qualify. Physical traffic, tiled alternatives and build costs remain unmeasured.
+
+### Rust and Go comparisons
+
+CPU 6, RillASM b9347e0, rustc 1.100.1 and Go 1.27.5. Full-file source counts use o200k_base / cl100k_base. The compiler supplies RillASM stream I/O. Rust and Go programs include it explicitly. Library counts exclude benchmark callers but include Rust C ABI wrappers and Go noinline directives. These counts omit authoring and repair costs.
+
+| Source | RillASM | Rust | Go |
+|---|---:|---:|---:|
+| [Initial ROT13](../bench/peers/rot13.rs) | 25 / 25 | 165 / 162 | 201 / 197 |
+| [Initial posterize](../bench/peers/posterize.go) | 8 / 8 | 122 / 122 | 136 / 133 |
+| [Tuned ROT13](../bench/peers/tuned/rot13.rs) | 25 / 25 | 201 / 198 | 272 / 268 |
+| [Tuned posterize](../bench/peers/tuned/posterize.go) | 8 / 8 | 158 / 158 | 211 / 208 |
+| [Dot, clip and gain together](../bench/peers/arrays/) | 31 / 31 | 249 / 245 | 148 / 153 |
+
+The [CLI driver](../bench/peers/compare.py) checked each binary on 257 repetitions of all byte values. Every timed output matched a separate translation table. Each cell below gives median ± MAD in ms for [tuned peers](../bench/peers/tuned.json), with nine shuffled builds or 15 runs after warmup. Runs include startup and regular-file I/O for 64 MiB + 37 bytes. Builds use fresh paths and allow warm toolchain caches.
+
+| Work | RillASM | Rust | Go |
+|---|---:|---:|---:|
+| Build ROT13 | 43.02 ± 1.85 | 114.09 ± 4.39 | 101.37 ± 2.17 |
+| Build posterize | 39.93 ± 3.29 | 115.69 ± 2.45 | 102.74 ± 3.44 |
+| Run ROT13 | 16.56 ± 0.73 | 16.65 ± 0.62 | 30.11 ± 0.84 |
+| Run posterize | 14.83 ± 0.42 | 15.70 ± 0.44 | 19.32 ± 0.84 |
+
+After tuning Rust I/O, the [initial ROT13 gap](../bench/peers/first.json) of 16.55 versus 30.17 ms shrank to less than either MAD, including on [repeat](../bench/peers/repeat.json) at 16.23 versus 16.25 ms. File timings cannot isolate kernel speed.
+
+The [array driver](../bench/peers/arrays/measure.py) checks 12 lengths including zero and vector tails. [Twenty-one batches per cell](../bench/peers/arrays/result.json) span three processes and exclude startup and compilation. Rust had lower medians than RillASM in 11 of 12 comparisons across three kernels, two sizes and two target levels. Several gaps were within sample spread. For 4,096-element baseline clip, RillASM, Rust and Go took 440 ± 1, 369 ± 2 and 1,757 ± 14 ns per call. At 1,048,579 elements the higher-target gain medians were 41.87 ± 1.58, 43.20 ± 2.52 and 358.00 ± 0.96 µs. At the higher level RillASM used AVX2 while Rust and Go targeted x86-64-v3. RillASM and Rust share a C caller. Go uses slices, its own caller and disabled GC. Results apply to these implementations and inputs.
+
+Replay from the checkout root with Git history, the toolchains above, GNU binutils, tar, js-tiktoken, executable temporary storage and an x86-64-v3 host.
+
+```sh
+taskset -c 6 python3 -B bench/peers/compare.py 708
+taskset -c 6 python3 -B bench/peers/compare.py 771 --tuned
+taskset -c 6 python3 -B bench/peers/compare.py 424 --tuned
+taskset -c 6 python3 -B bench/peers/arrays/measure.py
+```
+
+### After the independent review
+
+[Two reproductions](FOUNDATIONS.md) led to input protection and floating literal fixes. All 27 tests passed with the AArch64 cross setup. The integer and typed oracle replays matched the archived results for 993,168 and 8,736 calls respectively. [The peer verifier](../bench/peers/verify.py) confirmed unchanged RillASM filter executables and array assembly against b9347e0 on this host.
+
+[Unsigned cancellation](../bench/invariant/README.md#cancelling-an-input-that-appears-twice) reduced a synthetic 4,096-element invariant sum from 116.83 ± 1.06 to 1.70 ± 0.003 ns per call on CPU 4. The input-dependent control rose from 61.81 ± 0.41 to 62.70 ± 0.80 ns. [Function-level unrolling](../bench/peers/function.json) on CPU 6 lowered 4,096-element clip from 446.08 ± 3.82 to 348.65 ± 2.65 ns but grew total text from 784 to 1,520 bytes. The unrolling probes remain separate from the compiler.

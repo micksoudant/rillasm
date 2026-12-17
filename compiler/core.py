@@ -80,6 +80,11 @@ class Expression:
             value = int(digits,base)
         if floating:
             limit = 3.4028234663852886e38 if t=="f32" else sys.float_info.max
+            # Decimal input may round down to the maximum during binary64 conversion.
+            if isinstance(value,float) and value==limit:
+                from decimal import Decimal
+                if Decimal(token)>int(limit):
+                    self.error(f"Literal does not fit {t}.")
             if value > limit:
                 self.error(f"Literal does not fit {t}.")
             value = float(value)
@@ -149,6 +154,21 @@ class Expression:
         return result
 
 
+def folded(op, t, x, y):
+    """Evaluate unsigned constant children with lane-width wrap and masked shifts."""
+    import operator
+    width = int(t[1:])
+    if op in ("<<",">>"):
+        y &= width-1
+    operation = {
+        "+":operator.add, "-":operator.sub, "*":operator.mul, "/":operator.floordiv,
+        "%":operator.mod, "&":operator.and_, "|":operator.or_, "^":operator.xor,
+        "<<":operator.lshift, ">>":operator.rshift, "==":operator.eq, "!=":operator.ne,
+        "<":operator.lt, ">":operator.gt, "<=":operator.le, ">=":operator.ge,
+    }[op]
+    return Lane("const",t,value=operation(x,y) & ((1<<width)-1))
+
+
 def simplify(node, line, depth=0):
     """Only apply identities after both branches and all operands have passed checks."""
     if depth>256:
@@ -159,6 +179,19 @@ def simplify(node, line, depth=0):
     op,t = node.kind,node.width
     if t.startswith("u"):
         a,b = args[:2]
+        if op=="select":
+            if a.kind=="const":
+                return b if a.value else args[2]
+            if b==args[2]:
+                return b
+        elif a.kind==b.kind=="const":
+            return folded(op,t,a.value,b.value)
+        # Unsigned arithmetic is modular, so subtraction can cancel either addend.
+        if op=="-" and a.kind=="+":
+            if a.args[0]==b:
+                return a.args[1]
+            if a.args[1]==b:
+                return a.args[0]
         if op == "select" and a.kind in ("<","<=",">",">="):
             small,large = a.args if a.kind[0]=="<" else a.args[::-1]
             if args[1:]==(small,large):

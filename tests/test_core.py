@@ -32,6 +32,29 @@ class Grammar(unittest.TestCase):
         self.assertEqual(lane("0008").value,8)
         self.assertEqual(parse("half(a):f32=a*.5e+0")[0].lane.args[1].value,.5)
 
+    def test_literal_limits(self):
+        for t,limit in (("f32",(2**24-1)*2**104),("f64",(2**53-1)*2**971)):
+            for suffix in ("",".0","e0"):
+                self.assertEqual(parse(f"f(x):{t}=x*{limit}{suffix}")[0].lane.args[1].value,limit)
+                with self.assertRaises(Error):
+                    parse(f"f(x):{t}=x*{limit+1}{suffix}")
+
+    def test_unsigned_folding(self):
+        for w in (8,16,32,64):
+            mask = (1<<w)-1
+            def lane(expr):
+                return parse(f"f(x):u{w}="+expr)[0].lane
+            for expr,value in (("0-1",mask),(f"{mask}*{mask}",1),(f"1<<{w+3}",8),
+                               ("(0-1)>>1",mask>>1),("19/3+19%3",7),("7&3|4^1",7),
+                               ("1==1?2:3",2),("1!=1?2:3",3),("1<2",1),("1>2",0),
+                               ("1<=2",1),("2>=2",1),("(x+7)-x",7),("(7+x)-x",7)):
+                self.assertEqual(lane(expr),lane(str(value)),expr)
+            self.assertEqual(lane("x<5?x:x"),lane("x"))
+            for bad in ("1<2?x:x/0","x/(1+2)","1<2?x:z","1<2?x:"+str(mask+1)):
+                with self.assertRaises(Error):
+                    lane(bad)
+        self.assertEqual(parse("f(x):f32=x+1-x")[0].lane.kind,"-")
+
     def test_reject(self):
         for src in ("", "def main():return 0", "a x=x\na y=y", "f kk=k", "g o=o", "a xy=x!=y==1",
                     "f k=k","a xx=x","a xy=x*0+0*z", "a xy=x?1:0","a x=x>3?x:y",
@@ -86,6 +109,21 @@ class Cli(unittest.TestCase):
             self.assertIn("E_PATH",self.call("asm",old,"-o",old,code=1))
             self.assertIn("E_MAIN",self.call("build",old,"-o",Path(d)/"app",code=1))
             self.assertEqual(old.read_text(),"f ykx:=x*y+k")
+
+    def test_redirected_input_protection(self):
+        with tempfile.TemporaryDirectory() as d:
+            src,link,out = (Path(d)/n for n in ("src","link","out"))
+            src.write_text(":=x\n")
+            link.hardlink_to(src)
+            for dest in (src,link):
+                with src.open("rb") as file:
+                    p = sp.run([ROOT/"rill","check","-","-o",dest],stdin=file,capture_output=True)
+                self.assertEqual(p.returncode,1)
+                self.assertIn(b"E_PATH",p.stderr)
+                self.assertEqual(src.read_text(),":=x\n")
+            out.write_text("previous")
+            self.call("check","-","-o",out,src=src.read_text())
+            self.assertEqual(out.read_text(),"ok\n")
 
     def test_standalone(self):
         with tempfile.TemporaryDirectory(prefix="clean slate ") as tmp:

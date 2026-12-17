@@ -791,3 +791,21 @@ Visible totals include instructions, commands, packets, briefs, feedback, refere
 Timings use CPU 6 on a Ryzen 9 7940HS and GCC 16.2.1. Each stage reports the median of three author medians from five shuffled builds and eleven fresh processes over 2,097,151 bytes. Method builds include expansion. Chain time spans opening to last submission. These timings do not establish a compiler speedup.
 
 Only the original [Astra](../bench/blueprints/astra) and [Sol](../bench/blueprints/sol) cohorts measured 1.0.1, Rust and Go. Their pooled o200k costs were 4,829, 2,689 and 2,775 for the same 12 correct stages each. Revised ordinary repair still costs more than both historical peers. No concurrent peer comparison or 30% lead follows. Three authors per cell on one known task, instruction-only isolation and bundled guidance changes limit attribution and transfer. Visible counts exclude private work, orchestration, paths and shell wrappers and cannot establish billing or caching costs.
+
+### Installed 1.1.0
+
+The [reproduction guide](../bench/releases/README.md#110) covers the 78-file [archive](../bench/releases/1.1.0.json), 147 passing [tests](../bench/releases/1.1/suite.txt), and [installed replay](../bench/releases/1.1/replay.json). Assembly matched 1.0.1 in all 66 comparisons. The 100 source and route combinations, bitmap probe, historical apps, game inputs, C ABI, lifetime rejections, archived CLI and repair results reproduced. Replayed drafts are additional checks of the distribution. No new authors enter the earlier studies.
+
+Medians in milliseconds on a Ryzen 9 7940HS, CPU 6, Linux x86-64, Python 3.14.10 and GCC 16.2.1. Each pair is 1.0.1 → 1.1.0. The CLI comparison uses the ordinary 1.0.1 command and short 1.1 reply on four fixed programs with eight shuffled observations per program after warm-up. Warm uses a private 1.1 copy with checked Python bytecode. Setup cost 75.65 and 87.80 ms. Each fixed repair has 15 builds and 31 fresh processes per version after warm-up. Every program matched its expected output and had identical executables between versions.
+
+| Measurement | First | Repeat |
+|---|---:|---:|
+| [CLI check](../bench/releases/1.1/startup-1.json) | 33.35 → 33.28 | 45.83 → 46.09 |
+| [CLI build](../bench/releases/1.1/startup-2.json) | 90.12 → 90.11 | 124.79 → 123.95 |
+| Warm check / build, 1.1 only | 22.69 / 79.03 | 30.81 / 108.94 |
+| [Fixed repair build](../bench/releases/1.1/controls-1.json) | 130.38 → 130.05 | 130.68 → 131.56 |
+| Fixed repair run | 4.447 → 4.428 | 4.381 → 4.363 |
+| [Fixed change build](../bench/releases/1.1/controls-2.json) | 135.13 → 136.00 | 135.68 → 136.49 |
+| Fixed change run | 5.506 → 5.510 | 5.480 → 5.484 |
+
+Both versions slowed between CLI series. Within each series ordinary and short reply medians differed by less than 1%. Warm checks used 32.1% and 33.3% less time than short checks by median paired change. Warm builds used 11.4% and 11.8% less time. The second repair stage built roughly 0.6% slower twice. No repeatable regression above 5% on these controls. Performance of different authored programs varies much more. Keep the 30% peer cost goal open. Even at perfect success, the four-task study requires another 956 visible tokens saved on Astra and 838 on Sol across each group of 12 solutions to reach that target.

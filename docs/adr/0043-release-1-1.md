@@ -27,3 +27,9 @@ Parameterize the archived [receipt comparison](../../bench/stable/receipt.py) wi
 ## Consequences
 
 The tag must point to the exact source used in the tar. Verify anonymous downloads and the installed copy before closing the issue and milestone. Record the evidence on main after the source commit to avoid self-referential archive hashes. Keep the research queue and cost target visible after release.
+
+### 2026-12-17 — Approve the pinned distribution
+
+Both builds of 302f3dc9f9ee5cb8161bd68920822dc109b7922a reproduced SHA-256 `fcf269b52158ba74a321c035cfd92dc603c023d01729a2ee9974d85073328f7f`. Verified the relocated installation, restored project, stale revision refusal, manifest, cache invalidation and four corrupted package rejections. Eighteen fixtures passed on each of x86-64, portable and emulated AArch64. Darwin ARM linked only. The [replay procedure](../../bench/releases/1.1/replay.sh) records the verified package overlay and exact historical comparisons. Auxiliary tests used a disposable threaded harness. All 147 tests passed again with the installed files. Both models reproduced their archived scores for all 98 CLI drafts and 24 repair follow-up drafts. No additional recruitment. Historical gameplay retains the deliberately preserved failed draft.
+
+The [ledger](../LEDGER.md#installed-110) reports installed timings and limits. Both fixed series produced identical binaries against 1.0.1. The small second-stage build loss repeated below 1%. Cross-check the receipt, suite, fixture hashes and timing samples offline. Publish the annotated tag at the source commit with only the tar and SHA256SUMS attached. Use the same files for the local deliverable.

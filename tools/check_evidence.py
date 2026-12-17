@@ -724,7 +724,40 @@ def verify_blueprints(followup=False):
                         g["runtime_ms"]==median(rt["median_ms"][k] for k in keys),folder+m)
 
 
+def verify_release_11():
+    import runpy
+    revision="302f3dc9f9ee5cb8161bd68920822dc109b7922a"
+    verify_distribution("1.1.0",revision,
+            "fcf269b52158ba74a321c035cfd92dc603c023d01729a2ee9974d85073328f7f",
+            78,389120,dict(read("stable/conformance"),version="RillASM 1.1.0"))
+    require(digest(BENCH/"releases/1.1.0.json")==
+            "7a8c8b1e51452a621a70fcfb7e8dd5aa9d01b4ceb444243e4781b6a240a3a4a1",
+            "1.1 release receipt and file hashes")
+    receipt=runpy.run_path(str(BENCH/"stable/receipt.py"))["receipt"]
+    require(receipt(None,revision,"1.1.0")==read("releases/1.1/replay"),"1.1 installed replay")
+    suite=(BENCH/"releases/1.1/suite.txt").read_text().splitlines()
+    require(len(suite)==152 and all(x.endswith(" ... ok") for x in suite[:147])
+            and suite[-1]=="OK" and suite[-3].startswith("Ran 147 tests in "),"1.1 regression")
+    for run in ("1","2"):
+        startup=read("releases/1.1/startup-"+run)
+        for action in ("build","check"):
+            for mode in ("base","short","warm"):
+                values=[t for row in startup["results"] for t in row[action][mode]]
+                require(len(values)==32 and median(values)==startup[action]["median_ms"][mode],"1.1 "+mode)
+        for row,old in zip(startup["results"],read("transfer/startup")["results"],strict=True):
+            require(all(row[k]==old[k] for k in ("task","source","output","binary")),"1.1 CLI identity")
+        control=read("releases/1.1/controls-"+run)
+        for row,old in zip(control["results"],read("blueprints/controls")["results"],strict=True):
+            rt=row["runtime"]
+            require(all(row[k]==old[k] for k in ("task","source","binary")) and
+                    all(rt[k]==old["runtime"][k] for k in ("input","output","bytes","status")),"1.1 repair identity")
+            for mode in ("base","short"):
+                require(len(row["build_ms"][mode])==15 and len(rt["samples_ms"][mode])==31 and
+                        median(rt["samples_ms"][mode])==rt["median_ms"][mode],"1.1 repair timings")
+
+
 def verify():
+    verify_release_11()
     verify_blueprints()
     verify_blueprints(True)
     verify_transfer()

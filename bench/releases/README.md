@@ -45,3 +45,19 @@ python3 -B tools/conformance.py x86-64 portable aarch64 macos-arm64 > "$scratch/
 python3 -B bench/releases/report.py "$revision" "$scratch" "$scratch/matrix.json" > "$scratch/receipt.json"
 cmp "$scratch/receipt.json" bench/releases/1.0.1.json
 ```
+
+## 1.1.0
+
+Use `302f3dc9f9ee5cb8161bd68920822dc109b7922a` for the two-build check and repeat the matrix and report commands above. Compare the receipt against [1.1.0.json](1.1.0.json). Confirm the SHA-256 against the [published release](https://github.com/micksoudant/rillasm/releases/tag/v1.1.0).
+
+To reproduce the [installed results](1.1/replay.json), use the [standalone](../replay/README.md), [surface](../surface/README.md) and [transfer](../transfer/README.md) prerequisites. Include Git history, the documented Rust, Go and cross tools, SDL3 and js-tiktoken. From the repository at the evidence revision, export scratch from the two-build check and OLD_PKG pointing to the verified extracted 1.0.1 package. Run `sh bench/releases/1.1/replay.sh` using a fresh scratch/replay location. This compiles and executes trusted submissions. It substitutes threads for the disposable surface harness. The 78-file overlay compares each file before running the [suite](1.1/suite.txt). Compare outcomes rather than elapsed time. The historical comparison changes only expected version and installed revision. The transfer replay activates SHORT.md in a private copy. Repair uses the ordinary package and explicit reminder. Static methods require the separate research adapter.
+
+Time fixed sources after the machine is idle. Both compilers must produce identical executables and correct output. Use an available CPU and keep the same one across both series. These times vary with machine load. The CLI script also measures a private copy with precompiled Python modules. Check the [ledger](../../docs/LEDGER.md#installed-110) for the medians.
+
+```sh
+export D="$scratch/replay" PKG="$OLD_PKG" SHORT="$scratch/relocated package/rillasm-1.1.0"
+for round in 1 2; do
+    taskset -c 6 python3 -B bench/transfer/startup.py > "$D/startup-$round.json"
+    taskset -c 6 python3 -B bench/blueprints/controls.py > "$D/controls-$round.json"
+done
+```

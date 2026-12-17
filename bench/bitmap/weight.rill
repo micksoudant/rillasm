@@ -1,0 +1,1 @@
+def weight(w)->u64:return pop(w)

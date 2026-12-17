@@ -1,0 +1,7 @@
+def scan(a:In[u64],n)->u64:
+ for i in range(len(a)):
+  w=a[i]
+  if w:
+   k=i*64+ctz(w)
+   return k if k<n else n
+ return n

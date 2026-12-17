@@ -359,3 +359,9 @@ ASCII saved 15 source tokens over plain on each encoding in the first sample. Th
 | Go | 139.46 ± 8.54 | 7.442 ± 0.575 | 8.160 ± 1.624 | 2.447 ± 0.259 |
 
 Build medians tied within 5%. RillASM took 7.3% longer than Rust and 9.5% longer than Go on 8 MiB random input. Repeated X took 57.5% less time than Rust and 20.8% more than Go, with high dispersion. The small input took 14.1% less time than Rust and 31.4% less than Go. Three distinct RillASM assembly hashes per target in the first sample reflect different renderer implementations. These timings mix implementation differences with process startup and I/O. No earlier RillASM or original application was timed.
+
+## 2026-12-17 — #19 first set bit in a bitmap
+
+The [userspace probe](../bench/bitmap/probe.py) passed the same 81,930 guarded cases per implementation on native Linux x86-64 and emulated AArch64. The [oracle](../bench/bitmap/check.c) scanned bit by bit for ten patterns at every length from 0 through 8,192 bits. With matched GCC options restricting register use, the two-argument scan matched the [C control](../bench/bitmap/control.c) byte for byte, 87 bytes on x86-64 and 80 on AArch64. This comparison covers only the scan function. The RillASM object also exports a three-argument function.
+
+Both o200k_base and cl100k_base counted 51 tokens for [RillASM](../bench/bitmap/first.rill) plus 47 for its [C adapter](../bench/bitmap/entry.c), 98 versus 113 for C as written. The 13.3% saving covers authored source only. The default ARM build used vector registers, the generated C still includes hosted headers and a separate [population count](../bench/bitmap/weight.rill) needed an external helper on both targets. No kernel build, Linux implementation comparison, build or runtime timing, total agent cost, Rust or Go measurement was performed.

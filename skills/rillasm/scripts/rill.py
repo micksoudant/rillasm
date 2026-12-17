@@ -45,6 +45,7 @@ def protect(inputs, outputs):
 def main():
     parser = Parser(allow_abbrev=False, description="RillASM 0.3.0 | Linux x86-64 and AArch64")
     parser.add_argument("command", choices=["symbols", "fmt", "test", "compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
+    parser.add_argument("--cache", help="trusted private cache directory for generated assembly")
     parser.add_argument("--name", help="filter symbols by local or qualified name")
     parser.add_argument("file", nargs="?", default=".", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
@@ -60,6 +61,9 @@ def main():
     a = parser.parse_args()
     try:
         cmd = a.command
+        cache={"dir":a.cache,"status":"bypass"} if a.cache else None
+        if cache and cmd not in ("asm","build","run","test"):
+            raise Error(None,"E_USAGE","--cache requires asm, build, run or test.")
         config = None
         if a.name and cmd!="symbols":
             raise Error(None,"E_USAGE","--name requires symbols.")
@@ -76,7 +80,14 @@ def main():
         protect([] if a.file=="-" else [a.file], outputs)
         source = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
         funcs = parse(source,a.file,interface=cmd=="symbols")
-        protect(funcs.files+([config] if config else []), outputs)
+        inputs=funcs.files.copy()
+        if config:
+            inputs.append(config)
+        if a.file!="-":
+            manifest=Path(a.file).with_name("rill.json")
+            if manifest.exists():
+                inputs.append(manifest)
+        protect(inputs, outputs)
         if cmd=="symbols":
             from workspace import symbols
             table=symbols(funcs,a.name)
@@ -113,7 +124,7 @@ def main():
                     del row["samples_ns"]
             result = json.dumps(report, indent=None if a.brief else 2) + "\n"
         else:
-            asm, routes = build.assemble(funcs, a.backend, a.target, a.unroll)
+            asm, routes = build.assemble(funcs, a.backend, a.target, a.unroll, cache=cache)
             if cmd == "asm":
                 result = asm
             else:
@@ -141,7 +152,7 @@ def main():
                         rc = subprocess.run([*runner,exe,*a.args]).returncode
                         return rc if rc >= 0 else 128 - rc
                     if a.json:
-                        print(json.dumps(dict(schema=1, ok=True, target=a.target, binary=exe, routes=routes)))
+                        print(json.dumps(dict(schema=1, ok=True, target=a.target, binary=exe, routes=routes, cache=cache["status"] if cache else "off")))
                     return 0
         if a.output:
             Path(a.output).write_text(result)

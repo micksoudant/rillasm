@@ -34,6 +34,15 @@ class Workspace(unittest.TestCase):
         self.assertIn("E_PATH",self.cli("asm",".","-o","rill.json").stderr)
         self.assertIn("E_PATH",self.cli("fmt",".","-o","lines.rill").stderr)
 
+    def test_aliases_and_file_type(self):
+        import os
+        (self.d/"copy").hardlink_to(self.d/"rill.json")
+        for path in ("copy","rill.json"):
+            self.assertIn("E_PATH",self.cli("fmt","main.rill","-o",path).stderr)
+        os.mkfifo(self.d/"stream.rill")
+        (self.d/"rill.json").write_text('{"version":1,"entry":"stream.rill"}')
+        self.assertIn("E_PROJECT",self.cli("check",".").stderr)
+
     def test_manifest(self):
         for config in [[],{},{"version":1,"entry":"../main.rill"},
                        {"version":1,"entry":"main.rill","tests":[{"stdout":1}]},
@@ -49,3 +58,43 @@ class Workspace(unittest.TestCase):
         self.assertEqual(self.cli("run","-",src=formatted).stdout,"4\n")
         text='def main():\n say("""text\n inside\n""")\n return 0'
         self.assertIn('text\n inside\n',self.cli("fmt","-",src=text).stdout)
+
+    def test_cache(self):
+        def build(status,target="x86-64"):
+            p=self.cli("build",".","--cache","cache","--json","--target",target,"-o","cached")
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertEqual(json.loads(p.stdout)["cache"],status)
+            p=self.cli("build",".","--target",target,"-o","fresh")
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertEqual((self.d/"fresh").read_bytes(),(self.d/"cached").read_bytes())
+        build("miss")
+        build("hit")
+        next((self.d/"cache").glob("*.asm")).write_text("corrupt")
+        build("miss")
+        build("miss","portable")
+        entry=self.d/"main.rill"
+        entry.write_text(entry.read_text().replace("n=0","n=4"))
+        build("miss")
+        dep=self.d/"lines.rill"
+        dep.write_text(dep.read_text().replace("b,10","b,65"))
+        build("miss")
+        build("hit")
+        self.assertEqual(sp.check_output([self.d/"cached"],input=b"AA\n"),b"6\n")
+        dep.write_text(dep.read_text().replace("b:buf","b:u64"))
+        self.assertIn("E_MISMATCH",self.cli("build",".","--cache","cache").stderr)
+
+    def test_toolchain_key(self):
+        import sys
+        scripts=ROOT/"skills/rillasm/scripts"
+        sys.path.insert(0,str(scripts))
+        from reuse import fingerprint
+        flags=["-S","-x","c","-","-o","-"]
+        def key(*extra):
+            return fingerprint("gcc",flags+list(extra),"x86-64",'#include "data.h"\nint x=V;',["body"])
+        (self.d/"data.h").write_text("#define V 4")
+        includes="-I"+str(self.d)
+        one=key(includes)
+        self.assertTrue(one)
+        self.assertNotEqual(one,key(includes,"-O3"))
+        (self.d/"data.h").write_text("#define V 5")
+        self.assertNotEqual(one,key(includes))

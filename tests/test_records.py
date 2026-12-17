@@ -70,6 +70,7 @@ def main():
             dep.write_text("@export\n"+HEAD+"@export\ndef incr(a:Span[Pair]): a[0].val+=1")
             main.write_text("from lib import Pair,incr\ndef main(): a=Pair(1); incr(a); print(a[0].val); return 0")
             self.assertEqual(sp.check_output([RILL,"run",main]),b"1\n")
+            self.assertIn(b'"layouts":{"a":"lib.Pair"}',sp.check_output([RILL,"symbols",main,"--name","incr"]))
             main.write_text("from lib import incr\n"+HEAD+"def main(): a=Pair(1); incr(a); return 0")
             self.assertIn(b"E_SPAN",sp.run([RILL,"check",main],capture_output=True).stderr)
             (Path(d)/"ops.rill").write_text("from lib import Pair\n@export\ndef bump(x:Span[Pair]): x[0].val+=2")

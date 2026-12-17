@@ -1,2 +1,2 @@
 #!/bin/sh
-exec python3 -B "$(dirname "$0")/skills/rillasm/scripts/rill.py" "$@"
+exec python3 -S -B "$(dirname "$0")/skills/rillasm/scripts/rill.py" "$@"

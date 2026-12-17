@@ -287,3 +287,31 @@ The [Linux and macOS matrix](PLATFORMS.md) records 18 functional cases per route
 Four fresh authors corrected the same streaming digit counter. Both single-file 0.2.1 controls and both new multi-file solutions passed 13/13 held-out cases each on the first edited draft. The new projects passed their manifest tests. [Recorded commands](../bench/edit/attempts.json) show 2 and 4 calls for projects versus 4 and 6 for controls. Mean cumulative compiler process time was 285 versus 496 ms. Different test choices and help requests confound time comparisons.
 
 The [cost proxy](../bench/edit/results.json) per success increased from 3,116 to 3,183.5 o200k_base and from 3,113 to 3,178.5 cl100k_base. The new project drafts each cost 55 o200k_base tokens versus 96 for each single-file draft. One project author read two references and reached 4,048 tokens. The other reached 2,319. This is a small loss on average despite fewer calls. [Method and exclusions](../bench/edit/README.md) include incomplete telemetry, whole-file charges and one task. No competitive or runtime conclusions.
+
+## 2026-12-17 — #15 shorter repair instructions
+
+Two more authors repeated the digit counter repair. [Packet hashes](../bench/edit/lean-freeze.jsonl) differ from the [prior project packets](../bench/edit/freeze.jsonl) at `aca06e3` only for the [skill card](../bench/edit/lean.md). Both [attempt logs](../bench/edit/lean-attempts.json) show the same three commands (`symbols`, `test`, `run`) and identical first edits. Each passed both manifest tests and 13/13 held-out cases. Each zero score belongs to the broken input seen during symbol lookup.
+
+The [proxy per success](../bench/edit/lean-results.json) fell **80.8% on both encodings** against the earlier project means, from 3,183.5 / 3,178.5 to 610 / 611 tokens (o200k_base / cl100k_base). Each charged 455 / 455 for brief, card (289 / 289) and caller, 100 / 99 for commands and feedback, and 55 / 57 for the edited file. Most savings came from context. Mean calls held at three. Compiler subprocesses including executed programs totaled 277 and 273 ms. This [proxy](../bench/edit/README.md) assumes no extra reference reads in the new pair and omits reasoning and other tool traffic. Two identical solutions to one task give no estimate of retry costs.
+
+## 2026-12-17 — #16 assembly cache and clean builds
+
+The [harness](../bench/rebuild.py) timed 20 fresh processes per condition on Ryzen 9 7940HS logical CPU 0 with warm files. Time pairs give median / nearest-rank p95 in ms. Source writes and output verification were outside timing. The [first run](../bench/rebuild-first.json) and [rerun](../bench/rebuild.json) used different cache miss paths. The rerun compiled the preprocessed input already used for the cache key.
+
+| Rollup build | First off | First on | Rerun off | Rerun on | Rerun off / on median |
+|---|---:|---:|---:|---:|---:|
+| Unchanged, hit | 132.805 / 136.821 | 87.929 / 92.838 | 130.201 / 144.640 | 86.570 / 97.341 | 1.504× |
+| Caller edit, miss | 133.711 / 141.234 | 151.244 / 161.944 | 129.469 / 131.904 | 141.139 / 145.285 | 0.917× |
+| Import edit, miss | 134.049 / 138.692 | 150.945 / 156.583 | 130.663 / 170.706 | 141.626 / 163.278 | 0.923× |
+
+[Rollup](../examples/projects/rollup/) uses 54 / 54 source tokens across two files, excluding the manifest. After priming the cache, the harness alternated build order between pairs. All 60 pairs per session matched byte for byte and passed a count check. The lists of ELF hashes matched across sessions. The cache still checks, preprocesses and relinks. In the rerun it saved 33.5% on unchanged builds and cost 9.0% on caller edits and 8.4% on import edits. Import p95 fell despite the median loss. With 20 samples p95 is the second slowest observation. Session differences cannot isolate the cache change.
+
+| Separate command | First | Rerun |
+|---|---:|---:|
+| Rollup `check`, invalid argument | 56.216 / 66.926 | 57.405 / 63.777 |
+| Rollup `test --cache`, original source restored | 95.208 / 101.088 | 95.618 / 99.481 |
+| Clean lines, RillASM | 131.663 / 139.217 | 131.843 / 141.059 |
+| Clean lines, Rust | 128.645 / 136.466 | 128.968 / 138.892 |
+| Clean lines, Go | 133.522 / 139.133 | 132.886 / 145.258 |
+
+Single-file lines sources cost 33 / 33 (RillASM), 146 / 146 (Rust) and 116 / 115 (Go) before benchmark comments. Builds rotated order after one warm-up per compiler, with fresh paths, changed comments, direct optimized rustc and a warm private Go dependency cache. Every executable reported 73. Both sessions tied within 5%. Rerun Rust / RillASM and Go / RillASM medians were 0.978× and 1.008×. Peer edits, cold starts, larger projects and application runtime remain unmeasured here.

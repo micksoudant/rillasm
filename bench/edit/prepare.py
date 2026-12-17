@@ -2,7 +2,6 @@
 from pathlib import Path
 import hashlib
 import json
-import shutil
 import subprocess as sp
 import sys
 
@@ -47,16 +46,18 @@ sys.exit(p.returncode)
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
-for i in range(4):
+lean = "--lean" in sys.argv
+for i in range(2 if lean else 4):
     d=root/str(i)
     d.mkdir(parents=True)
-    old=i in (1,2)
-    if old:
-        tar=sp.check_output(["git","archive","c52d113:skills/rillasm"],cwd=repo)
-        (d/"skill").mkdir()
-        sp.run(["tar","-xf","-","-C",d/"skill"],input=tar,check=True)
-    else:
-        shutil.copytree(repo/"skills/rillasm",d/"skill",ignore=shutil.ignore_patterns("__pycache__","*.pyc"))
+    old=not lean and i in (1,2)
+    rev="c52d113" if old else "aca06e3"
+    tar=sp.check_output(["git","archive",rev+":skills/rillasm"],cwd=repo)
+    (d/"skill").mkdir()
+    sp.run(["tar","-xf","-","-C",d/"skill"],input=tar,check=True)
+    if lean:
+        (d/"skill/SKILL.md").write_bytes(Path(__file__).with_name("lean.md").read_bytes())
+    if not old:
         (d/"digits.rill").write_text("@export\n"+helper)
         (d/"rill.json").write_text(json.dumps(dict(version=1,entry="main.rill",tests=[
             dict(stdin="A1b22",stdout="3\n"),dict(stdin="",stdout="0\n")])))

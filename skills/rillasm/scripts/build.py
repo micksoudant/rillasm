@@ -144,7 +144,7 @@ def cpu_vbmi():
     return all(f in flags for f in ("avx512f","avx512bw","avx512vbmi"))
 
 
-def assemble(funcs, backend, target, unroll, choices=None):
+def assemble(funcs, backend, target, unroll, choices=None, cache=None):
     intel = target not in ("portable","aarch64") and HOST=="x86_64"
     fast = target == "avx2" or (target == "native" and cpu_avx2())
     direct, routes = {}, {}
@@ -165,8 +165,18 @@ def assemble(funcs, backend, target, unroll, choices=None):
         raise Error(None, "E_DIRECT", "This module has no kernels.")
     asm = ""
     if len(direct) != len(funcs):
-        asm = gcc([*FLAGS, *TARGET[target], *(["-ffunction-sections","-fdata-sections"] if "main" in funcs else []), "-S", *(["-masm=intel"] if intel else []), "-x", "c", "-", "-o", "-"],
-                  c_source(funcs, direct, target), target)
+        flags = [*FLAGS, *TARGET[target]]
+        if "main" in funcs:
+            flags.extend(["-ffunction-sections","-fdata-sections"])
+        flags += ["-S", *(["-masm=intel"] if intel else []), "-x", "c", "-", "-o", "-"]
+        source = c_source(funcs, direct, target)
+        def compile_fn():
+            return gcc(flags, source, target)
+        if cache:
+            from reuse import assembly
+            asm=assembly(cache,compiler(target),flags,target,source,funcs.sources,compile_fn)
+        else:
+            asm=compile_fn()
     asm += "".join(direct.values())
     if intel and ".note.GNU-stack" not in asm:
         asm += '.section .note.GNU-stack,"",@progbits\n'

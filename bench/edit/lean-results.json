@@ -1,0 +1,50 @@
+[
+  {
+    "codec": "o200k_base",
+    "i": 0,
+    "context": 455,
+    "tools": 100,
+    "edits": 55,
+    "total": 610,
+    "ms": 277.351582,
+    "calls": 3,
+    "passed": 13,
+    "cases": 13
+  },
+  {
+    "codec": "o200k_base",
+    "i": 1,
+    "context": 455,
+    "tools": 100,
+    "edits": 55,
+    "total": 610,
+    "ms": 272.633943,
+    "calls": 3,
+    "passed": 13,
+    "cases": 13
+  },
+  {
+    "codec": "cl100k_base",
+    "i": 0,
+    "context": 455,
+    "tools": 99,
+    "edits": 57,
+    "total": 611,
+    "ms": 277.351582,
+    "calls": 3,
+    "passed": 13,
+    "cases": 13
+  },
+  {
+    "codec": "cl100k_base",
+    "i": 1,
+    "context": 455,
+    "tools": 99,
+    "edits": 57,
+    "total": 611,
+    "ms": 272.633943,
+    "calls": 3,
+    "passed": 13,
+    "cases": 13
+  }
+]

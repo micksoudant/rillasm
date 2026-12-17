@@ -11,7 +11,7 @@ MANIFEST="rill.json"
 def project(path):
     base=Path(path)
     config=base/MANIFEST if base.is_dir() else base
-    if config.name!=MANIFEST:
+    if config.name!=MANIFEST or config.is_symlink() or not config.is_file():
         raise Error(None,"E_PROJECT","Specify a .rill file, project directory or rill.json.")
     try:
         data=json.loads(config.read_text(encoding="utf-8"))
@@ -22,7 +22,7 @@ def project(path):
         raise Error(None,"E_PROJECT","Expected {version:1, entry, tests?}.")
     entry=data.get("entry")
     if (not isinstance(entry,str) or not entry.endswith(".rill") or Path(entry).name!=entry
-            or (config.parent/entry).is_symlink()):
+            or (config.parent/entry).is_symlink() or not (config.parent/entry).is_file()):
         raise Error(None,"E_PROJECT","entry must be a regular sibling .rill file.")
     cases=data.get("tests",[])
     if not isinstance(cases,list):
@@ -61,6 +61,9 @@ def symbols(funcs,query):
             return t.replace(":","[")+("]" if ":" in t else "")
         result[key]=dict(file=f.node.source_file,line=f.node.lineno,args={k:display(t) for k,t in f.args.items()},
                          returns=f.ret,kernel=f.kernel,export=f.export)
+        identities={k:funcs.layouts[t[5:]].key for k,t in f.args.items() if t.startswith("Span$")}
+        if identities:
+            result[key]["layouts"]=identities
     for layout in funcs.layouts.values():
         if not query or query in (layout.name,layout.key):
             result[layout.key]=dict(file=layout.file,line=layout.line,fields=layout.fields,

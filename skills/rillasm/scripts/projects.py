@@ -10,6 +10,7 @@ class Program(dict):
     def __init__(self):
         super().__init__()
         self.files = []
+        self.sources = []
         self.layouts = {}
         self.project = False
 
@@ -23,6 +24,7 @@ def resolve(source, path, interface=False):
         if file:
             visiting.add(file)
             program.files.append(str(file))
+        program.sources.extend((module,text))
         mod = syntax(text, file if module else path)
         scope, nodes, exports, layouts = {}, [], set(), {}
         declarations=False

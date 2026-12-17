@@ -51,3 +51,5 @@ The pinned [evaluator](blind/evaluate.py) tests first and final source independe
 Run `python3 -B bench/migrations.py` from the 0.3 migration revision with js-tiktoken 1.0.21 available to Node. It compares controls and projects built by the same compiler, counts source files returned by check, validates status and output at every repetition, and separately links allocator wrappers. The image helpers now have internal linkage, so compare CLI output and costs. The source change can change inlining and exported helper symbols.
 
 Pin 5814824 for the original migration measurement. The newer weather example rejects missing separators. Reproduce the 0.3 system matrix with the [target guide](../docs/PLATFORMS.md). Cross execution establishes functional checks only.
+
+Run `python3 -B bench/rebuild.py` with GCC, rustc and Go in PATH on Linux. See [the ledger](../docs/LEDGER.md) for both assembly cache designs. The second version is retained as an explicit opt-in. The first ran the normal compilation on every miss, repeating preprocessing. Use [the edit protocol](edit/README.md) to reproduce the repair packet counts.

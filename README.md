@@ -2,7 +2,7 @@
 
 **A native programming language for coding agents.** Created by [Mick Soudant](https://github.com/micksoudant).
 
-[Download](https://github.com/micksoudant/rillasm/releases) · [Quick start](#quick-start) · [Agent skill](skills/rillasm/SKILL.md) · [Language reference](skills/rillasm/references/language.md) · [Apache 2.0](LICENSE)
+[Download 1.1.0](https://github.com/micksoudant/rillasm/releases/tag/v1.1.0) · [Quick start](#quick-start) · [Agent skill](skills/rillasm/SKILL.md) · [Language reference](skills/rillasm/references/language.md) · [Apache 2.0](LICENSE)
 
 This is a complete dot product in **12 source tokens**.
 
@@ -16,7 +16,7 @@ On x86-64, the direct AVX2 backend turns that line into a [vector loop](examples
 
 Start with [148 tokens](skills/rillasm/SHORT.md). Ask for just the operations you need with `./rill ref loops,bytes`. A call with the wrong number of arguments now has a short diagnostic showing the exact positional signature. Use `./rill check FILE -q` to see it.
 
-**Both models passed 12 of 12 first drafts with the short profile.** Each group of three fresh agents tackled the same four CLI tasks. The table counts visible tokens per correct solution, including instructions, references, failed attempts and feedback. Lower is better.
+**With the short profile, all 12 first drafts from each model passed.** Each group of three fresh agents tackled the same four CLI tasks. The table counts visible tokens per correct solution, including instructions, references, failed attempts and feedback. Lower is better.
 
 | Model | RillASM 1.0.1 | 1.1 short profile | Reduction vs 1.0.1 | Rust | Go |
 |:--|--:|--:|--:|--:|--:|

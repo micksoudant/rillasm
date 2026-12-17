@@ -564,3 +564,22 @@ On Linux x86-64, Ryzen 9 7940HS and GCC 16.2.1, the [repeat](../bench/applicatio
 Scalar throughput rose 1.21×. Median build, replay and warm render times rose 12.1%, 12.2% and 3.2%. All six pairs favored the control on build and warm render. Five favored it on replay. The first pair reproduced all 16 PNGs and native logs. The replay slowdown warrants investigation. Treat none of these numbers as a whole-language speedup.
 
 88 tests passed. GCC address, undefined behavior and float conversion sanitizers passed the native self-test and a seed 17 ending with leak detection disabled. Offline Chromium matched 35 native states. The independent combat comparison matched 55,468 checkpoints over 1,536 duels with Clang 22.1.8 on the WebAssembly side. No Archipolia performance claims yet.
+
+### Alpha 4 application checks and Linux game
+
+With [ADR-0078](adr/0078-faster-checks.md), median check time fell 53.1% across [12 alternating pairs](../bench/application/check.json) of fresh processes. Alpha 3 took 292.64 [285.57–298.01] ms and alpha 4 took 137.17 [132.68–139.59] ms. Both emitted identical C.
+
+The [six game pairs](../bench/application/result-4.json) include the Linux host's use of standard library optimizations. Times are median [minimum–maximum] in ms on Linux x86-64, Ryzen 9 7940HS and GCC 16.2.1. Some test work overlapped on this noisy shared machine. Compare within each paired experiment only. Separate game runs cannot establish a trend across releases.
+
+| Workload | Inline C | Application |
+|---|---:|---:|
+| Build | 2848.13 [2574.77–3083.05] | 3115.22 [3057.72–3310.25] |
+| Scalar rules | 2.970 [2.905–3.232] | 2.487 [2.432–2.544] |
+| Replays | 62.67 [60.40–66.22] | 65.03 [62.37–74.40] |
+| First render | 73.39 [68.00–76.32] | 74.29 [72.88–110.68] |
+| Warm render | 12.16 [11.12–13.50] | 12.77 [12.49–13.40] |
+| Text bytes, constant | 198,484 | 203,244 |
+
+The application took 16.3% less time for scalar rules. Median build, replay, first render and warm render times were 9.4%, 3.8%, 1.2% and 5.0% higher respectively. Text size grew 2.4%.
+
+89 tests passed. The first pair matched native logs and all 16 PNGs byte for byte. Offline Chromium matched 35 native states. The independent combat comparison matched 55,468 checkpoints.

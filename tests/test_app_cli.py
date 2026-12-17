@@ -129,6 +129,30 @@ exit 1
             self.assertEqual(dest.read_text(),"saved")
             self.assertEqual(set(self.d.iterdir()),before)
 
+    def test_check_without_lto(self):
+        compiler = shutil.which("gcc")
+        stub = self.d/"gcc"
+        stub.write_text("""#!/bin/sh
+for arg in "$@"; do
+    if [ "$arg" = "-flto" ]; then
+        echo "$LTO_ERROR" >&2
+        exit 1
+    fi
+done
+exec "$REAL_GCC" "$@"
+""")
+        stub.chmod(0o700)
+        env = dict(os.environ,PATH=str(self.d)+os.pathsep+os.environ["PATH"],REAL_GCC=compiler)
+        for message in ("unrecognized command-line option -flto",
+                        "'-fno-fat-lto-objects' are supported only with linker plugin"):
+            env["LTO_ERROR"]=message
+            self.assertEqual(self.cli("main.ra",env=env).stdout,"ok\n")
+        (self.d/"bad.ra").write_text("f(i32 x):i32{if(x)return x;}")
+        for extra in (env,None):
+            for mode in ("check","c"):
+                p=self.cli("bad.ra","--emit",mode,"--json",status=1,env=extra)
+                self.assertEqual(json.loads(p.stderr)["error"]["code"],"E_CC")
+
     def test_batch(self):
         jobs = [["app","main.ra"],["app","--emit","c","add.ra"],
                 ["app","--emit","c","add.ra","-o","add.c"]]

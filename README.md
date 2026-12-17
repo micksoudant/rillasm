@@ -27,7 +27,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.3`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.4`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -183,7 +183,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.3 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
+**2.0.0-alpha.4 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

@@ -32,3 +32,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0075](0075-row-workers.md) | Parallelize native sky and paper rendering | Accepted |
 | [ADR-0076](0076-applications.md) | Compile stateful applications alongside kernels | Accepted |
 | [ADR-0077](0077-archipolia.md) | Make landfall at the heart of Archipolia | Accepted |
+| [ADR-0078](0078-faster-checks.md) | Avoid discarded machine code during application checks | Accepted |

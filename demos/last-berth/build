@@ -20,7 +20,10 @@ mkdir -p "$d"
 link=()
 flags=(-I"$d" -std=c11 -O3 -ffp-contract=off -Wall -Wextra)
 if [[ $mode == app ]]; then
-  flags+=(-DBERTH_APP -fwrapv -fno-builtin)
+  flags+=(-DBERTH_APP -fwrapv)
+  # This Linux host uses the real C library, including standard libm semantics.
+  # WebAssembly supplies its own imports and memory helpers.
+  if [[ $target == web ]]; then flags+=(-fno-builtin); fi
   target_flags=()
   if [[ $target == web ]]; then target_flags+=(--target wasm32); fi
   "$rill" app app/{voyage,art,ui,api}.ra rules.rk pigment.rk "${target_flags[@]}" --emit c -o "$d/game.h"

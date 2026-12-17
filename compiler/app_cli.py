@@ -108,7 +108,19 @@ def compile_c(code,target,mode,output):
 
     if mode in ("check","c"):
         # GCC's syntax-only pass can miss paths that fall off a non-void function.
-        invoke("-S","-o",os.devnull)
+        # Request slim compiler IR, then discard it. No linker or machine-code pass.
+        if target=="wasm32":
+            invoke("-S","-o",os.devnull)
+        else:
+            try:
+                invoke("-flto","-fno-fat-lto-objects","-S","-o",os.devnull)
+            except Error as exc:
+                if exc.code!="E_CC" or not any(x in str(exc) for x in
+                    ("unrecognized command-line option", "LTO support has not been enabled",
+                     "does not support LTO", "LTO is not supported",
+                     "supported only with linker plugin")):
+                    raise
+                invoke("-S","-o",os.devnull)
         return code if mode=="c" else "ok\n"
     if mode=="asm":
         return invoke("-S","-o","-")

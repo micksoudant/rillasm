@@ -56,3 +56,7 @@ Use C integer promotions and conversions in applications. Signed addition, subtr
 With `dot(x,y):u32=x*y` in a kernel file, call `one_dot(x,y)` for a single reduction lane or `rill_dot(&x,&y,1)` for the array ABI. Map kernels use the array ABI directly. Respect kernel length and aliasing rules. The application path inlines C11 kernel definitions. Standalone kernel commands retain their existing specialized assembly paths.
 
 Select `portable` (default host), `x86-64`, `avx2` or `aarch64` with the appropriate GCC toolchain. `--target wasm32 --emit obj -o game.o` uses freestanding Clang. Use wasm-ld and supply imports, memory helpers and exports as needed. Native executable linking includes libm. Use object output for other host libraries. See [the working game port](../demos/last-berth/app/) and its [build script](../demos/last-berth/build).
+
+### Check speed in alpha 4
+
+GCC checks can stop after writing intermediate code to the null device. This avoids generating unused machine instructions. The compiler falls back to the full check when it recognizes unavailable LTO options. The WebAssembly check and optimized build paths are unchanged. Keep `-fno-builtin` for arbitrary host bindings. The Linux game specifically opts into standard C library behavior in its final host compilation because its math functions have that contract.

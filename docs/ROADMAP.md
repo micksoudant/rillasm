@@ -54,4 +54,4 @@ Verify behavior, including error cases, before timing. A wrong-code finding bloc
 
 ## Application milestone and Archipolia
 
-[Alpha 3](adr/0076-applications.md) ports the current game. Investigate the measured build and replay losses without weakening checks. Then give an independent builder the frozen compiler and skill, [Archipolia brief](demos/ARCHIPOLIA.md) and approved art studies. Preserve the existing game. Require independent gameplay, graphics and language review before integrating the new one. Record remaining C, tool failures, verification and timings in the ledger.
+[Alpha 3](adr/0076-applications.md) ports the current game. [Alpha 4](adr/0078-faster-checks.md) speeds up native checking. Keep tracking end-to-end build and replay costs. Give an independent builder the frozen compiler and skill, [Archipolia brief](demos/ARCHIPOLIA.md) and approved art studies. Preserve the existing game. Require independent gameplay, graphics and language review before integrating the new one. Record remaining C, tool failures, verification and timings in the ledger.

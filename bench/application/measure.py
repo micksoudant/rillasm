@@ -7,6 +7,9 @@ import subprocess as sp
 import tempfile
 import time
 
+if not __debug__:
+    raise SystemExit("Run without -O to keep all parity checks active.")
+
 root = Path(__file__).resolve().parents[2]
 game = root / "demos/last-berth"
 modes = ["inline","app"]

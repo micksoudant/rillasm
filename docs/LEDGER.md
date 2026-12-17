@@ -388,3 +388,20 @@ For a separate rescale and energy example, the flat expression plus build comman
 ## 2026-12-17 · ADR-0066 post-release game
 
 The [pirate crew demo](demos/PIRATE_CREW.md) is a design for after the next release. First test recruitment and sailing without AI. Character generation with a local model and ship purchases and customization come later. No implementation or measurements yet.
+
+## 2026-12-17 · ADR-0067 mixed-export prerelease check
+
+The [follow-up](../bench/review/after.py) compares the [original mixed file](../bench/review/README.md) on ac549d5 and the prerelease, alongside the prerelease's single-function program. The mixed source remains 10 tokens and the single function 5 on both encodings. Each target shares one [C caller](../bench/energy/caller.c) across the three builds. Both mixed objects export the dot product and energy. Only energy is timed. The archived and standalone assembly hashes matched the original probe. The new mixed and standalone energy symbols had identical machine bytes, 398 bytes on x86-64 and 450 on AVX2, excluding surrounding sections and alignment.
+
+[Raw samples and hashes](../bench/review/after.json) on Linux, Ryzen 9 7940HS CPU 4, GCC 16.2.1. Median ± MAD in ns per 64 KiB call. Each run checks two patterns at 551 lengths, warms once per size and rotates through nine batches per arm. The repeat reverses link and rotation order.
+
+| Target | Old mixed | New mixed | Alone | Old mixed / new mixed |
+|---|---:|---:|---:|---:|
+| x86-64 | 7,990 ± 143 | 1,770 ± 162 | 1,887 ± 126 | 4.51× |
+| Repeat | 8,187 ± 166 | 1,695 ± 63 | 1,865 ± 304 | 4.83× |
+| AVX2 | 6,255 ± 150 | 925 ± 60 | 932 ± 37 | 6.77× |
+| Repeat | 5,934 ± 64 | 908 ± 59 | 944 ± 28 | 6.53× |
+
+Timing varied even for identical code. Some short calls regressed, including zero bytes on AVX2 in both runs. Nine fresh builds per arm after warmup took 146.43 ± 3.11 → 133.43 ± 3.91 ms for the mixed x86-64 file and 144.24 ± 6.50 → 57.04 ± 2.00 ms for mixed AVX2. The corresponding standalone builds took 56.07 ± 2.19 and 54.66 ± 2.42 ms. Every build passed a 65,792-byte stream check outside the timer. AVX2 can emit both functions directly while the x86-64 dot product still needs GCC. No end-to-end execution timing, peer or agent comparison was made.
+
+Replay with Git history, GNU binutils, GCC and an AVX2 Linux host using `taskset -c 4 python3 -B bench/review/after.py` from the measured checkout. Use an available CPU and an executable temporary directory. The script prints fresh JSON to stdout.

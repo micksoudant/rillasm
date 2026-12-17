@@ -21,3 +21,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0064](0064-byte-energy.md) | Reduce byte squares directly on SSE2 and opt-in AVX2 | Accepted |
 | [ADR-0065](0065-adversarial-review.md) | Preserve the base grammar and prioritize independent lowering and realistic edits | Accepted |
 | [ADR-0066](0066-pirate-crew.md) | Schedule the pirate crew game after the next release | Accepted |
+| [ADR-0067](0067-alpha-mixed.md) | Release 2.0.0-alpha.1 with independent backend selection | Accepted |

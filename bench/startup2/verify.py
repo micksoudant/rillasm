@@ -1,5 +1,6 @@
 """Verify both measurement sets and the final compiler source digests."""
 import json
+import subprocess as sp
 from statistics import median
 from measure import BASE, NAMES, ROOT, SEED, digest
 
@@ -24,6 +25,8 @@ def verify(path):
 if __name__=="__main__":
     first,repeat=(verify(ROOT/"bench/startup2"/name) for name in ("result.json","repeat.json"))
     assert first["programs"]==repeat["programs"]
-    sources=[ROOT/"rill",*(ROOT/"compiler").glob("*")]
-    assert repeat["sources"]=={str(f.relative_to(ROOT)):digest(f.read_bytes()) for f in sources if f.is_file()}
-    print("Both startup trials, common executable hashes and final compiler sources verified.")
+    rev="ac549d50b5a2da4fcafabee2c82579673527188f"
+    names=sp.check_output(["git","ls-tree","-r","--name-only",rev,"rill","compiler"],
+                          cwd=ROOT,text=True).splitlines()
+    assert repeat["sources"]=={f:digest(sp.check_output(["git","show",rev+":"+f],cwd=ROOT)) for f in names}
+    print("Both startup trials, common executable hashes and archived compiler sources verified.")

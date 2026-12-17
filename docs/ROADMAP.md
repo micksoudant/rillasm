@@ -14,7 +14,7 @@ The first baseline compiles compact expressions directly to typed operations. It
 
 [ADR-0065](adr/0065-adversarial-review.md) keeps the current syntax as the control for new experiments.
 
-1. **Keep fast functions fast when the file grows.** The [mixed export probe](../bench/review/README.md) shows a 4.00–6.93× slowdown on a 64 KiB reduction after adding an unrelated declaration. Test per-function backend selection and every export with the same caller.
+1. **Keep fast functions fast when the file grows.** The [mixed export probe](../bench/review/README.md) shows a 4.00–6.93× slowdown on a 64 KiB reduction after adding an unrelated declaration. The [first alpha](adr/0067-alpha-mixed.md) selects each backend independently and checks every export with the same caller. Replicate these timings on another CPU.
 2. **Measure real edits in parallel.** Compare search, current source and scoped signatures. Include ambiguous targets, stale files, actual tool messages and retries. Defer persistent services until this identifies a concrete cost.
 3. **Test composition before adding syntax.** Compare two existing declarations with a typed intermediate, including cases with several consumers. Require each stage to preserve wrapping and shift semantics.
 

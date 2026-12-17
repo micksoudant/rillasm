@@ -98,34 +98,25 @@ def compile_assembly(funcs, target, backend, unroll):
         raise Error("E_BACKEND", f"Unknown backend {backend}.")
     if type(unroll) is not int or unroll not in (1,2,4,8):
         raise Error("E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
-    if (target in ("x86-64","avx2") and backend!="gcc" and
-            len(funcs)==1 and funcs[0].name=="main"):
-        stack='.section .note.GNU-stack,"",@progbits\n'
-        if target=="avx2" and funcs[0].lane.kind=="*":
-            import energy_avx
-            if energy_avx.matches(funcs[0]):
-                return energy_avx.emit(unroll)+stack, True
-        if funcs[0].output:
-            from bytes_x86 import emit as stream
-        else:
-            from sum_x86 import emit as stream
-        try:
-            return stream(funcs[0])+stack, True
-        except Error as exc:
-            if backend=="direct" or exc.code!="E_DIRECT":
-                raise
-    if backend=="direct" and target!="avx2":
-        raise Error("E_DIRECT","Direct emission requires --target avx2.")
+    # Select a backend for each export. A sibling that needs GCC must
+    # not disable a stream kernel's byte operations or its vector tail.
     direct, general = [], []
     for fn in funcs:
-        if target == "avx2" and backend != "gcc":
-            from avx import emit
+        if target in ("x86-64","avx2") and backend!="gcc":
             try:
-                direct.append(emit(fn,unroll))
+                if fn.name=="main":
+                    direct.append(stream_assembly(fn,target,unroll))
+                elif target=="avx2":
+                    from avx import emit
+                    direct.append(emit(fn,unroll))
+                else:
+                    raise Error("E_DIRECT","Direct library emission requires --target avx2.",fn.line)
                 continue
             except Error as exc:
-                if backend == "direct" or exc.code != "E_DIRECT":
+                if backend=="direct" or exc.code!="E_DIRECT":
                     raise
+        elif backend=="direct":
+            raise Error("E_DIRECT","Direct emission requires an x86 target.",fn.line)
         general.append(fn)
     if general:
         import subprocess
@@ -142,4 +133,16 @@ def compile_assembly(funcs, target, backend, unroll):
         direct.insert(0,p.stdout)
     else:
         direct.append('.section .note.GNU-stack,"",@progbits\n')
-    return "".join(direct), False
+    return "".join(direct), not general and any(fn.name=="main" for fn in funcs)
+
+
+def stream_assembly(fn,target,unroll):
+    if fn.output:
+        from bytes_x86 import emit
+    else:
+        if target=="avx2" and fn.lane.kind=="*":
+            import energy_avx
+            if energy_avx.matches(fn):
+                return energy_avx.emit(unroll)
+        from sum_x86 import emit
+    return emit(fn)

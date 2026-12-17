@@ -4,7 +4,7 @@ import sys
 from core import Error, parse
 import emit
 
-VERSION = "RillASM 2.0.0-dev"
+VERSION = "RillASM 2.0.0-alpha.1"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
   rill sig FILE.rk [--only NAME]      declaration prefixes
@@ -230,8 +230,7 @@ def main(argv,job=False):
                 raise Error("E_MAIN","A program needs a stream entry such as :=x or u64=x.")
             if not a.target:
                 native = sys.platform=="linux" and os.uname().machine=="x86_64"
-                stream = len(funcs)==1 and funcs[0].name=="main"
-                a.target = "x86-64" if native and stream else "portable"
+                a.target = "x86-64" if native and entry else "portable"
             out,standalone = emit.compile_assembly(funcs,a.target,a.backend or "auto",int(a.unroll or 4))
             if a.command!="asm":
                 status = executable(a,out,standalone,entry)

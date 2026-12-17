@@ -35,3 +35,9 @@ How should an agent compose a wrapping byte rescale with a widened sum of square
 | Two existing programs `:=x*3+1` and `u64=x*x` | 12 / 12 | Proposed `./rill build a.rk b.rk -o p` | 25 / 25 |
 
 The last two approaches are speculative. Existing separate programs can run as a shell pipeline, which also involves two processes. The table excludes creating or discovering files, prompts, retries, testing and execution. A one-token difference on one tokenizer cannot choose a grammar. Try multiple consumers of an intermediate, including uses that still need the original input. See [ADR-0065](../../docs/adr/0065-adversarial-review.md).
+
+## Alpha 1 follow-up
+
+The compiler now chooses the backend per export. [Follow-up samples](after.json) compare the pinned old mixed file, the revised mixed file and the revised standalone function under one C caller per target. The measured `rill_main` object bytes match between the new pair and the new standalone version. Both mixed files retain `rill_dot`. The [ledger](../../docs/LEDGER.md) reports timing spread, build cost and short-input regressions.
+
+Run `taskset -c 4 python3 -B bench/review/after.py` with the same prerequisites and GNU nm and objcopy. It rotates three arms for nine measured batches following warmup, reversing order in the repeat. It also checks nine timed builds per arm separately. The [independent tests](../../tests/test_mixed.py) call every export, cover maps and sums and check both successful and rejected backend combinations.

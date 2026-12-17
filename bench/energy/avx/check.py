@@ -1,5 +1,6 @@
 """Reassemble variants and validate archived statistics and inputs."""
 import json
+import subprocess as sp
 from pathlib import Path
 import tempfile
 
@@ -19,8 +20,13 @@ def verify_rows(rows,keys,count):
 
 
 def validate(d):
-    code=objects(d,driver(d))
-    files={p.name:digest(p.read_bytes()) for p in FILES}
+    app=driver(d)
+    # Restore the measured dispatcher. kernels() still compares live assembly.
+    rev="ac549d50b5a2da4fcafabee2c82579673527188f"
+    dispatcher=app.parent/"compiler/emit.py"
+    dispatcher.write_bytes(sp.check_output(["git","show",rev+":compiler/emit.py"],cwd=HERE))
+    code=objects(d,app)
+    files={p.name:digest((dispatcher if p.name=="emit.py" else p).read_bytes()) for p in FILES}
     source={**dict.fromkeys(PROGRAMS,DEMO.read_text()),"rust_avx":(HERE/"avx.rs").read_text()}
     counts=tokens(source)
     previous=json.loads((HERE.parent/"streams.json").read_text())["run_ms"]

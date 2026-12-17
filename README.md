@@ -12,6 +12,8 @@ This entire program converts raw grayscale pixels into four shades.
 
 That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
 
+The [first 2.0 alpha](docs/adr/0067-alpha-mixed.md) preserves optimized stream code when a file grows. On the [mixed energy benchmark](bench/review/README.md), adding another function used to disable the vector loop. The two versions now emit identical machine code for that loop.
+
 ## Run it
 
 On Linux, use Python 3.10+, a POSIX shell, GNU binutils and GCC with libc development files. The compiler needs no pip packages. The native executable runs without Python. Only run trusted programs.
@@ -25,7 +27,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-dev`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.1`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -143,7 +145,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0 is a development preview.** Today it supports native map and sum kernels, byte filters and widening stream sums. Calls between kernels, general control flow, user-defined mutable state and modules are open design questions. The syntax can change.
+**2.0.0-alpha.1 is a prerelease.** Today it supports native map and sum kernels, byte filters and widening stream sums. Calls between kernels, general control flow, user-defined mutable state and modules are open design questions. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

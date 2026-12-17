@@ -933,7 +933,7 @@ def verify_compact_kernels():
     routes=current["checks"]["routes"]
     require(set(routes)=={"x86","direct","arm"} and all(
         r["verdict"]=="4320 changed pixels, 793 oracle cases passed" for r in routes.values()),"motion oracle")
-    for report in (read("compact/before"),current):
+    for report in (read("compact/before"), current, read("basics/startup-before"), read("basics/startup")):
         require(report["checks"]==current["checks"] and report["sources"]==current["sources"],
                 "motion paired code")
         require(set(report["series"])=={"711","2204"},"motion series")
@@ -948,7 +948,77 @@ def verify_compact_kernels():
                             median(abs(x-mid) for x in xs)==v["mad"],k+" motion samples")
 
 
+def verify_teaching():
+    locked=read("teaching/freeze")
+    answers=read("teaching/answers")
+    costs=read("teaching/metrics")
+    require(len(answers)==24 and locked["assign"].keys()==answers.keys(),"teaching assignments")
+    for mode in ("ordinary","compact"):
+        key="bench/teaching/ordinary.md" if mode=="ordinary" else "skills/rill-k/SKILL.md"
+        require(digest(BENCH/"teaching"/(mode+".md"))==locked["files"][key],mode+" frozen guide")
+    for k,row in answers.items():
+        spec=locked["assign"][k]
+        require(all(row[key]==value for key,value in spec.items()),k+" teaching assignment")
+        packet=row["packet"]
+        card="".join(packet[field] for field in ("skill","brief","protocol"))
+        require(hashlib.sha256(card.encode()).hexdigest()==locked["cards"][k],k+" teaching card")
+        if row["mode"]=="compact-lite":
+            require(packet["skill"]==(ROOT/"skills/rill-k/SHORT.md").read_text(),"short guide")
+        attempts=row["events"]
+        require(len(attempts)==(2 if k=="03" else 1),k+" teaching attempts")
+        for i,event in enumerate(attempts):
+            score=event["score"]
+            require(score["ok"]==[not (k=="03" and i==0 and j==3) for j in range(7)],
+                    k+" teaching correctness")
+            require(set(score["routes"])=={"x86","direct","arm"} and
+                    all(t["passed"]=="1111111" for t in score["routes"].values()),k+" caller")
+        for enc,report in costs.items():
+            author=report["authors"][k]
+            require(author["first"]==sum(attempts[0]["score"]["ok"]) and author["final"]==7
+                    and author["attempts"]==len(attempts) and author["total"]==sum(author["parts"].values())
+                    and author["parts"]["skill"]==locked["tokens"][enc][row["mode"]]["whole"],
+                    k+" teaching tokens "+enc)
+    for enc,report in costs.items():
+        for key,g in report["groups"].items():
+            rows=[r for r in report["authors"].values() if r["model"]+"-"+r["mode"]==key]
+            require(len(rows)==3 and all(g[f]==sum(r[f] for r in rows) for f in
+                    ("first","final","attempts","total","first_packet","final_packet"))
+                    and g["per_correct"]==g["total"]/g["final"],key+" group "+enc)
+
+
+def verify_basics():
+    matrix=read("basics/result")
+    typed=read("basics/typed/result")
+    require((matrix["binary_pairs"],matrix["selects"],matrix["rejected_chains"])==(392,92,36)
+            and matrix["kernels"]==2*(392+92),"u32 operator matrix")
+    require(typed["types"]==["u8","u16","u32","u64","f32","f64"] and typed["kernels"]==13,
+            "typed coverage")
+    for field,name in (("compact","lanes.rk"),("ordinary","lanes.rill")):
+        require(digest(BENCH/"basics/typed"/name)==typed[field],name+" typed source")
+    for report,routes,expected in ((matrix,{"baseline","direct","arm"},331056),
+            (typed,{"x86-64","portable","avx2","aarch64"},2184)):
+        cases=report["blocks"] if "blocks" in report else len(report["thresholds"])
+        require(report["kernels"]*len(report["lengths"])*cases==expected and
+                set(report["routes"])==routes and all(r["calls"]==expected
+                for r in report["routes"].values()),"kernel caller counts")
+    frozen=read("basics/skill/freeze")
+    mixed=read("basics/skill/results")
+    for path,h in frozen["files"].items():
+        if path.startswith("bench/") or path.startswith("skills/"):
+            require(digest(ROOT/path)==h,path)
+    require(len(mixed)==6 and {k:r["model"] for k,r in mixed.items()}==frozen["models"],
+            "mixed skill assignments")
+    for k,row in mixed.items():
+        require(len(row["source"].splitlines())==4 and row["source"].startswith("tax yx=y-5*x\n")
+                and row["result"]==frozen["reference"] and set(row["result"])=={"x86-64","avx2","aarch64"}
+                and all(r["passed"] for r in row["result"].values()),k+" mixed skill")
+        for enc,n in (("o200k_base",128),("cl100k_base",127)):
+            require(row["tokens"][enc]==dict(skill=n,source=65,visible=363),k+" mixed tokens "+enc)
+
+
 def verify():
+    verify_teaching()
+    verify_basics()
     verify_compact_kernels()
     verify_syntax()
     verify_notation()

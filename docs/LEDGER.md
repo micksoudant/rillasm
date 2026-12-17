@@ -958,3 +958,9 @@ The [motion driver](../bench/compact/demo.py) retested the original three u32 ke
 | After · direct AVX2 | 34.807 ± 0.158 / 35.073 ± 0.137 | 35.709 ± 0.105 / 35.875 ± 0.344 | 2.59% / 2.29% |
 
 All source, header, assembly and overlay hashes matched the [original motion run](../bench/compact/result.json), with 793 oracle cases passing per route. After the change the shared binary took 121.118 ± 1.125 / 120.802 ± 1.093 µs per frame pair on baseline x86-64 and 61.547 ± 0.527 / 61.511 ± 0.262 µs on direct AVX2. These timings describe the motion workload with warm caches. The typed fixtures establish correctness only. No native ARM, Rust or Go timings were taken.
+
+### Combined kernel skill smoke test
+
+Under [ADR-0051](adr/0051-kernel-grammar.md), three fresh GPT-6.3 Astra and three GPT-6.2 Sol authors received the same [frozen brief and combined skill](../bench/basics/skill/freeze.json). [All six first submissions](../bench/basics/skill/results.json) preserved the four required signatures, including a grouped u32 sum and named u8, f64 and u64 kernels. Each matched the reference assembly per route and passed all 520 [caller checks](../bench/basics/skill/caller.c) on each of x86-64, AVX2 auto and QEMU AArch64. No retries were allowed.
+
+The skill used 128 o200k / 127 cl100k tokens. Every submission used 65 source tokens and 363 visible protocol tokens including the skill, brief, prompt, normalized commands, reply and closing on either tokenizer. This [one-brief test](../bench/basics/skill/README.md) had no comparison arm. It measures neither discovery nor billing, and cannot establish general reliability or savings against another guide.

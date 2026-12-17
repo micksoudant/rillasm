@@ -27,3 +27,11 @@ After adding types, two motion runs had over 8% direct build overhead. Deferring
 ## Consequences
 
 The [ledger](../LEDGER.md#unsigned-32-bit-operator-coverage) preserves bounded evidence. The kernel layer intentionally has no calls, general control flow, mixed-width operations, widening accumulators, signed or arbitrary vector instructions. A u8 count wraps after 255. Backend register limits still apply and compile-time nesting is finite. Use ordinary RillASM for programs outside this domain. The [wider protocol](https://github.com/micksoudant/rillasm/issues/46) remains open before any default promotion.
+
+## 2026-12-17 · Combined skill acceptance
+
+Keep the [combined guide](../../skills/rill-k/SKILL.md) as the checkout entry point for standalone kernels. After [freezing the protocol](https://github.com/micksoudant/rillasm/commit/5090410), three fresh Astra and three fresh Sol authors each wrote the same four kernels with no retries. [All six libraries](../../bench/basics/skill/README.md#results) preserved the grouped declaration, scalar roles, output position and unused input. Each matched the ordinary header and assembly per route, passing 520 checks on each of three routes. Replay reproduced all submissions' results and costs. Independent review confirmed the grouped spelling and the scope of the comparison.
+
+The guide used 128 o200k tokens. Each submission used 65 source tokens and 363 visible protocol tokens. One shared task with no comparison arm gives no estimate of savings over 1.1. Retire this brief and keep the [paired u32 results](0050-kernel-teaching.md) separate. Keep existing defaults until a wider study tests discovery and repeated edits.
+
+All 159 regression tests passed. Extend the [offline evidence audit](../../tools/check_evidence.py) to check the paired teaching packets, retries, cost totals, operator and typed call counts, typed fixture hashes, both startup archives and combined skill results against the frozen reference. The native replays separately regenerate the C callers and assembly.

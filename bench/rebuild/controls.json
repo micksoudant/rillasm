@@ -1,0 +1,86 @@
+{
+  "reference": {
+    "compiled": true,
+    "public": true,
+    "feedback": "ok",
+    "checks": {
+      "flags": {
+        "timings": 1200,
+        "bad_exit": 1
+      },
+      "video": {
+        "frames": 360,
+        "sha256": "afde50d4ff04b858fdb97b03d64177b74f11a364e545a4a1487811f5353dfc3d"
+      },
+      "trace": {
+        "sky": "e5d8c8fac6d18d69506abec12cf0ec94f45ffb79c1bdad16ab15e0affbdc84f0",
+        "scenes": "64f4762e27ee44cce8893c4031440d388f66e124fab35dda124c67e5cf53d555",
+        "bench": {
+          "frames": 1200,
+          "sha256": "1e6a0e0e1912728c2d81d43dc4e0f97262587124bb02bfbed7850dde97725d6c"
+        }
+      },
+      "native": [
+        {
+          "frames": 672,
+          "sha256": "29630e9f9d499e71682356a7c0a0edf642f018299307901643b66e80a84c2e7c"
+        },
+        {
+          "frames": 84,
+          "sha256": "73e0307f65b6253fc1e010b7712f411210652af83dbaeeb503e02b38286c2dbf"
+        },
+        {
+          "frames": 84,
+          "sha256": "ff670260745ab0c65c8b2c961222a7f6f72374db8a89af4572ab5754a2d9d8b0"
+        },
+        {
+          "frames": 84,
+          "sha256": "1a9a09dbb9b34b6b70797d61971f3732f05fff69f9a1aa8e54c59e0efe67413c"
+        },
+        {
+          "frames": 84,
+          "sha256": "5a206a13c4abf0137be4e7fe7ce7def4881492e529ce5b3afd75e3d58b58ea09"
+        }
+      ],
+      "arm": [
+        {
+          "frames": 672,
+          "sha256": "29630e9f9d499e71682356a7c0a0edf642f018299307901643b66e80a84c2e7c"
+        },
+        {
+          "frames": 84,
+          "sha256": "73e0307f65b6253fc1e010b7712f411210652af83dbaeeb503e02b38286c2dbf"
+        },
+        {
+          "frames": 84,
+          "sha256": "ff670260745ab0c65c8b2c961222a7f6f72374db8a89af4572ab5754a2d9d8b0"
+        },
+        {
+          "frames": 84,
+          "sha256": "1a9a09dbb9b34b6b70797d61971f3732f05fff69f9a1aa8e54c59e0efe67413c"
+        },
+        {
+          "frames": 84,
+          "sha256": "5a206a13c4abf0137be4e7fe7ce7def4881492e529ce5b3afd75e3d58b58ea09"
+        }
+      ]
+    },
+    "passed": true
+  },
+  "negative": {
+    "pause": {
+      "frames": 672,
+      "sha256": "85a0244d83a7790da7ecc4317be8f4768d1b0087f58e775064dbac924d11b6b7"
+    },
+    "lower": {
+      "frames": 84,
+      "sha256": "9b4464caac0df13a2a82c815db6c3e96a804c8a4f83982cf436b4213be77ee37"
+    },
+    "upper": {
+      "frames": 84,
+      "sha256": "66e5ad88915422a72e2bd932c8904187a31d7d4e02aa8f645974a0aad9a52f7f"
+    },
+    "pixel": "snapshot pixel mismatches 1. (0,0) expected 4280360016 got 4280360017",
+    "compiler": "{\"schema\": 1, \"ok\": false, \"error\": {\"code\": \"E_UNKNOWN\", \"line\": 197, \"column\": 9, \"end_line\": 197, \"end_column\": 16, \"message\": \"Unknown variable 'unknown'\", \"hint\": \"Declare a typed local before use.\", \"file\": \"game.rill\"}}"
+  }
+}

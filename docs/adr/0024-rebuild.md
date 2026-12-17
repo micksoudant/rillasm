@@ -23,3 +23,9 @@ Independent review identified omitted operand widths in the skill. Checked again
 ## Consequences
 
 The experiment measures transfer on one application and model family. Full model token usage is unavailable. Use counted material only and label it a proxy. New evidence cannot change the earlier pilot retroactively. A release decision still requires the separate compatibility and stability gates.
+
+### 2026-12-17 — Freeze before authoring
+
+Use the [clean eb2777f package](../../bench/rebuild/freeze.json), [protocol and scoring](../../bench/rebuild/README.md). Two independent contexts receive identical instructions, the public specification and on-demand skill references. Each has up to eight submissions. Keep every replacement and materialized source. End feedback on public success. Measure first and final correctness, the visible token proxy and timings for verified builds. Do not expose hidden results to authors. Retain all failures.
+
+The [reference and negative controls](../../bench/rebuild/controls.json) passed before inviting authors. An independent renderer reproduced the pinned snapshot, 360 video frames, 1,200 benchmark frames and 672 interactive frames. Four further 84-frame scripts exercise both edges of the scoring interval. The screen substitute matched those five scripts on x86-64 and emulated ARM. The scorer caught ignored pause, both one-pixel scoring errors, a modified background pixel and an unknown variable. A dry run of the wrapper preserved an initial compile error and its successful edit. These controls are separate from authoring results.

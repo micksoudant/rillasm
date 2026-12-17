@@ -633,3 +633,18 @@ The packaged [bitmap scan](../bench/bitmap/README.md) reproduced the userspace r
 The [RillASM 1.0.1 release](https://github.com/micksoudant/rillasm/releases/tag/v1.0.1) credits Mick Soudant. Both builds from edb56d8 and the anonymous download matched the [release receipt](../bench/releases/1.0.1.json). The 368,640-byte tar contains 75 payload files plus the manifest. The standalone skill carries exact copies of the Apache 2.0 license and attribution notice.
 
 All 125 tests passed. The 66 assembly comparisons matched 1.0.0. Native x86-64, host portable and emulated AArch64 each passed 18 fixtures and a C caller. macOS arm64 linked only. The compiler changes only its version labels. No new token, build or runtime measurements were collected.
+
+## 2026-12-17 — #41 Agent efficiency baseline (ADR-0035)
+
+The [1.0.1 package](../bench/releases/1.0.1.json) at edb56d8 reproduced all 384 checks on the [three archived streaming repairs](../bench/replay/answers.json). The [replay breakdown](../bench/efficiency/baseline.json) totals 2,570 o200k_base tokens across three correct solutions, or 856.67 each (856.00 on cl100k_base). Each opening response cost 473 tokens including the 292-token skill. The diagnostic, signature and test responses cost 73, 65 and 17. Instructions and commands added 157. Submitted source averaged 71.67. This replay used the original drafts without recruiting new authors.
+
+Historical visible o200k_base tokens per correct solution follow. The final column is 70% of the lower peer cost, calculated before rounding. Each study has its own protocol and denominator.
+
+| Study | Correct per language | Ordinary RillASM | Rust | Go | 30% target vs both |
+|---|---:|---:|---:|---:|---:|
+| [Ten tasks](../bench/ten/metrics.json) | 30/30 | 219.57 | 212.37 | 199.43 | 139.60 |
+| [Two successive edits](../bench/repair/metrics.json) | 3/3 pairs | 751.00 | 705.00 | 653.33 | 457.33 |
+
+The ten-task RillASM total was 4,878 packet tokens, 1,589 source and 120 feedback. The packet alone exceeded both 30% budgets of 4,459 whole tokens against Rust and 4,188 against Go. For each edit pair, instructions, packet, second brief and commands alone cost 486 tokens. Shortening code alone cannot meet both targets with those inputs fixed. Count all attempts and requested references on fresh tasks. These proxies omit private work, orchestration and cache telemetry.
+
+The [1.0.0 timing control](../bench/stable/ten.json) on Linux x86-64, Ryzen 9 7940HS, gave geometric mean build times of 93.36 / 107.15 / 121.27 ms and run times of 3.874 / 3.881 / 6.875 ms for ordinary RillASM / Rust / Go. Rust won five runtime tasks. No new timings or 1.1 performance claims.

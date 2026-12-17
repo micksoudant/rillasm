@@ -38,3 +38,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0032](0032-stable.md) | RillASM 1.0.0 private release | Accepted |
 | [ADR-0033](0033-public.md) | Public distribution and creator attribution | Accepted |
 | [ADR-0034](0034-showcase.md) | Introduce RillASM through source and measured comparisons | Accepted |
+| [ADR-0035](0035-agent-efficiency.md) | RillASM 1.1 agent efficiency and baseline | Accepted |

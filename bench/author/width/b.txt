@@ -1,0 +1,7 @@
+
+Local RillASM exercise. No tools, files or delegation. Reply only with five minimal source lines in order. Separate tasks. Preserve names, types and parameter order, even unused ones. No fences.
+1. Edit u16 map bias, output o then array x then scalar k, now write only k
+2. Edit u8 sum gap, arrays b then a, u64 math and result, now sum b-a
+3. sum pairs of x*y, u32 arrays y then x, u64 math and result
+4. u16 map reduce, array data then scalar m then output result, write data modulo 7
+5. stdin filter clearing the high bit

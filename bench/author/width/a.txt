@@ -1,0 +1,7 @@
+
+Local RillASM exercise. No tools, files or delegation. Reply only with five minimal source lines in order. Separate tasks. Preserve names, types and parameter order. No fences.
+1. sum sq of x*x, u16 array x, u64 math and result
+2. map inv, u8 output o then array t, write 255 minus t
+3. sum hits of a>=k, u8 scalar k then array a, u32 math and result
+4. map plus, u64 output o then arrays b and a, write a+b
+5. stdin bytes, print sum of squares

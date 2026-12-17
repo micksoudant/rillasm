@@ -37,3 +37,9 @@ Record every optimization and rejection with reproducible commands, matched evid
 ### 2026-12-17 — Agent priority clarified
 
 The [current design rule](0042-agent-priority.md) supersedes ADR-0040. Prioritize agent correctness and total token efficiency, with human readability only as a tie-breaker. Retain the original experiments and evidence.
+
+### 2026-12-17 — Maintain the active plan as requirements change
+
+Keep the 1.1 milestone active through verification and publication. Capture steering in dated ADRs and revise dependent checks in this plan. A scope clarification alone does not suspend work or establish completion. Retain the original targets and frozen trials for comparison.
+
+Issue 44 now includes unfamiliar repair, reusable record behavior, independent cross-language research and the agent-first evaluation in [ADR-0042](0042-agent-priority.md). Human readability breaks ties only. Review [the research queue](../LANGUAGE-RESEARCH.md) against total visible cost, first and final correctness and native performance before promoting any new notation. Issue 45 also requires an installed repair and stale edit check, short profile and compact source verification. Record the peer target outcome separately from packaging success.

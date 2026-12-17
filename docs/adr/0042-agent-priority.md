@@ -25,3 +25,7 @@ The [forms comparison](0039-inline.md) found the most compact mechanical spellin
 ## Consequences
 
 Keep an optional source view for inspection. Measure alternative forms in isolated contexts and retain rejected versions and evidence. The 30% target against each peer remains open and separate from any release claim.
+
+### 2026-12-17 — Research queue
+
+Three independent reviews of other languages informed the [research comparison](../LANGUAGE-RESEARCH.md). Projecting an implicit entry point on 24 existing programs preserved all headers and both assembly outputs after reconstruction. It saved about 5% of visible traffic assuming no extra instruction or repair costs. This cannot close the gap to Go on its own. Test argument alignment and targeted type hints on unseen repairs first. Prototype adjacent values and explicit wide reductions only with boundary and alias tests. Token estimates alone qualify none of these spellings for 1.x.

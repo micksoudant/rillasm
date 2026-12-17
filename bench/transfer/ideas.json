@@ -1,0 +1,229 @@
+{
+  "programs": {
+    "astra": {
+      "1b/1": {
+        "body": "b=slurp();n=0;best=0\nfor x in b:\n if u64(x)>=128:\n  n+=1\n  if n>best:best=n\n else:n=0\nprint(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "fa0b14609b46dcd7c1ba00ea22c1ab6f3976c9eee2417cd4f63d7da891fecc2f",
+          "aarch64": "f91cd1663d183c346e4a5a76d856c6860d69e72ed860ab271f042e5aa5260247"
+        }
+      },
+      "1b/2": {
+        "body": "b=slurp();n=0;best=0;t=0\nfor x in b:\n if u64(x)==255:\n  print(best);best=0;n=0;t=0\n else:\n  t+=1\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\nif t>0:print(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "849aab5cd80d50282e0e435d2c98af7cb6884b54e8d8112415ef1666431d0e50",
+          "aarch64": "1234231e4b7731f072a1beb79d0b261f4ab12832d94e364adc5761becdef6d75"
+        }
+      },
+      "1b/3": {
+        "body": "b=slurp();n=0;i=0;prev=65535\nwhile i+1<len(b):\n w=u64(b[i])+256*u64(b[i+1])\n if w>prev:n+=1\n prev=w;i+=2\nprint(n)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "a47a9422fd03af5c32d2b7f08f9c9cad85520d8c2a06ccac33fd8cfd85a377a5",
+          "aarch64": "06b2ed65476604cc29652d6e74fbbc0b6365aedbdb6699fe157c4ec22b7895dd"
+        }
+      },
+      "1b/4": {
+        "body": "b=slurp();i=0;m=0\nwhile i<len(b):\n x=u64(b[i])\n if x==0:m=0\n if x>m:m=x\n b[i]=u8(m);i+=1\nwrite(b)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "a72530c2735e26e41e78fe5b0ea2755cb5f697b74c75a6a7eca2d8d0b61b5261",
+          "aarch64": "0687f05cbd1389c839d01b10ad3204193d89bb60df6d98743a3fcca7babd5f74"
+        }
+      },
+      "2b/1": {
+        "body": "b=slurp();n=0;best=0\nfor x in b:\n if u64(x)>=128:\n  n+=1\n  if n>best:best=n\n else:n=0\nprint(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "fa0b14609b46dcd7c1ba00ea22c1ab6f3976c9eee2417cd4f63d7da891fecc2f",
+          "aarch64": "f91cd1663d183c346e4a5a76d856c6860d69e72ed860ab271f042e5aa5260247"
+        }
+      },
+      "2b/2": {
+        "body": "b=slurp();n=0;best=0;size=0\nfor x in b:\n if u64(x)==255:\n  print(best);best=0;n=0;size=0\n else:\n  size+=1\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\nif size>0:print(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "849aab5cd80d50282e0e435d2c98af7cb6884b54e8d8112415ef1666431d0e50",
+          "aarch64": "1234231e4b7731f072a1beb79d0b261f4ab12832d94e364adc5761becdef6d75"
+        }
+      },
+      "2b/3": {
+        "body": "b=slurp();i=0;n=0;prev=0\nwhile i+1<len(b):\n x=u64(b[i])+256*u64(b[i+1])\n if i>0 and x>prev:n+=1\n prev=x;i+=2\nprint(n)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "e6378bfe7fbc7ee4bb3dc45229cb4c91fcced3faab9965681e6860298edad9e4",
+          "aarch64": "7fc05028f8f94717016eb6b50d0aab494e0d1ea27eb1668ba78bbcf9bb67459e"
+        }
+      },
+      "2b/4": {
+        "body": "b=slurp();best=0;i=0\nfor x in b:\n if u64(x)==0 or u64(x)>best:best=u64(x)\n b[i]=u8(best);i+=1\nwrite(b)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "e9a6472d19aab78fd2336b66518ad4168726df2deba3d8742384de524cf98432",
+          "aarch64": "17f6b4bb7db68071572811a55273916e7dcca187b9e6eeaf37328cc5a312d931"
+        }
+      },
+      "3b/1": {
+        "body": "b=slurp();n=0;best=0\nfor x in b:\n if u64(x)>=128:\n  n+=1\n  if n>best:best=n\n else:n=0\nprint(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "fa0b14609b46dcd7c1ba00ea22c1ab6f3976c9eee2417cd4f63d7da891fecc2f",
+          "aarch64": "f91cd1663d183c346e4a5a76d856c6860d69e72ed860ab271f042e5aa5260247"
+        }
+      },
+      "3b/2": {
+        "body": "b=slurp();n=0;best=0;tail=0\nfor x in b:\n if u64(x)==255:\n  print(best);best=0;n=0;tail=0\n else:\n  tail=1\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\nif tail==1:print(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "b72226b0ad0b57e50ca4e3ba50abda6e4491f8ee2ac8f0c95be477e63f7c625c",
+          "aarch64": "2f140b27c5836365a8b0c6943f4517b5a2bdfd087c33a49381c76f049978e994"
+        }
+      },
+      "3b/3": {
+        "body": "b=slurp();n=0;prev=65536;low=0;odd=0\nfor x in b:\n if odd==0:\n  low=u64(x);odd=1\n else:\n  v=low+256*u64(x);odd=0\n  if v>prev:n+=1\n  prev=v\nprint(n)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "8fe8d91a70eb225728be46417eca8d7238ba01e494f17d2e34fe085b2ed7e538",
+          "aarch64": "5acf72f568a6ef906e13cc5060e18852a6064b24738c211e246ace87aed37c54"
+        }
+      },
+      "3b/4": {
+        "body": "b=slurp();best=u8(0)\nfor i in range(0,len(b),1):\n x=b[i]\n if x==u8(0) or x>best:best=x\n b[i]=best\nwrite(b)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "b90a85140a742076e3850f7091a50e7a16e8f78a8188ede0132a777cd6bc1131",
+          "aarch64": "b591a5e0f5246961b348cbd9f38d68301d6999e7a87527395aef44c88fea3fe6"
+        }
+      }
+    },
+    "sol": {
+      "1b/1": {
+        "body": "b=slurp()\nbest=0\nrun=0\nfor x in b:\n if x>=128:\n  run+=1\n  if run>best:\n   best=run\n else:\n  run=0\nprint(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "ac3be7a90107168cfa69abe6cd9f4e1714c11ecb0a98e7e4799c08662e5dbe16",
+          "aarch64": "4b166624ca1c5c25c9d29f349629596b507bad90c49aa1a1e1bb1653382802cd"
+        }
+      },
+      "1b/2": {
+        "body": "b=slurp()\nbest=0\nrun=0\npending=0\nfor x in b:\n if x==255:\n  print(best)\n  best=0\n  run=0\n  pending=0\n else:\n  pending=1\n  if x>=128:\n   run+=1\n   if run>best:\n    best=run\n  else:\n   run=0\nif pending==1:\n print(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "e6bbd0e87a4875660e87bb01b84c5b54909c0bc26c21b812576e3f4d1dbaa7e1",
+          "aarch64": "71315fc19857c03f2db5f9f07c68b9774a5d74c913c792278482dbccccd50b02"
+        }
+      },
+      "1b/3": {
+        "body": "b=slurp()\nn=len(b)\ni=0\nprev=0\ncount=0\nwhile i+1<n:\n x=u64(b[i])+256*u64(b[i+1])\n if i>0:\n  if x>prev:\n   count+=1\n prev=x\n i+=2\nprint(count)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "7c04d2abbaa0826d7ebf5b5f6468c87ea25f1f37eb688f7fc19b572754dc8e10",
+          "aarch64": "1f69c31138337da7b9e27c0f867e1e07692672a80ea64980a335472616e67985"
+        }
+      },
+      "1b/4": {
+        "body": "b=slurp()\nbest=u8(0)\ni=0\nfor x in b:\n if x==0:\n  best=u8(0)\n else:\n  if x>best:\n   best=x\n b[i]=best\n i+=1\nwrite(b)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "72dce6a351c9d256553f7278a321f0c1cc418a377df5cddd93ec7309458dbee1",
+          "aarch64": "9b9a9ff5638f640994bb1e4471dab0afccc49898d8cb99727d5bfb92ae70a3db"
+        }
+      },
+      "2b/1": {
+        "body": "b=slurp()\nbest=0\nn=0\nfor x in b:\n if x>=128:\n  n+=1\n  if n>best:\n   best=n\n else:\n  n=0\nprint(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "ac3be7a90107168cfa69abe6cd9f4e1714c11ecb0a98e7e4799c08662e5dbe16",
+          "aarch64": "4b166624ca1c5c25c9d29f349629596b507bad90c49aa1a1e1bb1653382802cd"
+        }
+      },
+      "2b/2": {
+        "body": "b=slurp()\nbest=0\nn=0\ntail=0\nfor x in b:\n if x==255:\n  print(best)\n  best=0\n  n=0\n  tail=0\n else:\n  tail=1\n  if x>=128:\n   n+=1\n   if n>best:\n    best=n\n  else:\n   n=0\nif tail!=0:\n print(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "c02ba3c69f37ccf76c90013022666d389ba5aab01cbe77410a19c871a91bd988",
+          "aarch64": "81cb33e8c9e11de2456f14583289681e760891ed7c1db5ac3783cc364452e338"
+        }
+      },
+      "2b/3": {
+        "body": "b=slurp()\nlo=0\nphase=0\nprev=0\nhave=0\ncount=0\nfor x in b:\n if phase==0:\n  lo=u64(x)\n  phase=1\n else:\n  v=lo+256*u64(x)\n  if have!=0:\n   if v>prev:\n    count+=1\n  prev=v\n  have=1\n  phase=0\nprint(count)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "bc087264e4881a65791b6a993f8a941881b9a46615de3ebe8401fe40cc94c863",
+          "aarch64": "31d3d6f778a49b3a59615128765fbfe70a739e9a4f1eb94b70cbe22a3c5812c4"
+        }
+      },
+      "2b/4": {
+        "body": "b=slurp()\nout=buffer(len(b))\ni=0\nhigh=u8(0)\nfor x in b:\n if x==0 or x>high:\n  high=x\n out[i]=high\n i+=1\nwrite(out)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "8fffcb356725e3122aed1ea60def0c5aaa3fe140a9a4648a6b8a87f19900207d",
+          "aarch64": "ffdf1c4da80435dea0cd56f821edcc94049f719aa6ffd870070e5c550c14055b"
+        }
+      },
+      "3b/1": {
+        "body": "b=slurp();n=0;best=0\nfor x in b:\n if x>=128:\n  n+=1\n  if n>best:best=n\n else:n=0\nprint(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "fa0b14609b46dcd7c1ba00ea22c1ab6f3976c9eee2417cd4f63d7da891fecc2f",
+          "aarch64": "f91cd1663d183c346e4a5a76d856c6860d69e72ed860ab271f042e5aa5260247"
+        }
+      },
+      "3b/2": {
+        "body": "b=slurp();n=0;best=0;tail=0\nfor x in b:\n if x==255:\n  print(best);n=0;best=0;tail=0\n else:\n  tail=1\n  if x>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\nif tail!=0:print(best)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "ec918c86266f75b43f6b3c8c23dceedd0ccb76cd775bfd895062498c8201c1e0",
+          "aarch64": "962a41c7fb9a5c5ddb798a221672184ebbaac4ce80f3140811625bcc751ccf5d"
+        }
+      },
+      "3b/3": {
+        "body": "b=slurp();n=0;prev=0;lo=0;odd=0;seen=0\nfor x in b:\n if odd==0:\n  lo=u64(x);odd=1\n else:\n  w=lo+256*u64(x)\n  if seen!=0 and w>prev:n+=1\n  prev=w;seen=1;odd=0\nprint(n)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "fca344be15fa37dda6884a8e8c7accb1f69de820e85aa4a76d8d71da248a4666",
+          "aarch64": "1b3a1af18e4d5cca1da4cc7546c39cee4513f0b87096f3b6dd016d4bcbdb56c7"
+        }
+      },
+      "3b/4": {
+        "body": "b=slurp();out=buffer(len(b));m=u8(0);i=0\nfor x in b:\n if x==0 or x>m:m=x\n out[i]=m;i+=1\nwrite(out)\n",
+        "checks": {
+          "header": "03ad067c0168812268d05cd7b04f0d41c7f9245ba347d39fd3a021aa85b0e8fe",
+          "x86-64": "a8d0d553d228e3bcaa0f7375fac26e63ba54730937f486ce8ee70e2d13597276",
+          "aarch64": "e78d0eb0cf69bd06bfeca51edc6f03b803c0b6917099bf55f44b312110e656b6"
+        }
+      }
+    }
+  },
+  "sketches": {
+    "words": "def main():\n b=slurp();n=0;p:u16=65535\n for i in range(len(b)//2):\n  x=load16(b,i*2);n+=x>p;p=x\n print(n);return 0\n",
+    "indexed": "def main():\n b=slurp();n=0\n for i in range(1,len(b)//2):n+=load16(b,i*2)>load16(b,i*2-2)\n print(n);return 0\n",
+    "pairs": "def main():\n b=slurp();n=0\n for a,x in adjacent(words16le(b)):n+=x>a\n print(n);return 0\n",
+    "scalar": "def hits(a:In[u8],k:u8)->u64:\n n=0\n for i in range(len(a)):n+=a[i]>k\n return n\n",
+    "widen": "@kernel\ndef hits(a:In[u8],k:u8)->u64:return sum64(a>k)\n"
+  },
+  "o200k_base": {
+    "astra": 738,
+    "sol": 806,
+    "sketches": {
+      "words": 52,
+      "indexed": 48,
+      "pairs": 34,
+      "scalar": 36,
+      "widen": 24
+    }
+  },
+  "cl100k_base": {
+    "astra": 749,
+    "sol": 817,
+    "sketches": {
+      "words": 53,
+      "indexed": 49,
+      "pairs": 35,
+      "scalar": 37,
+      "widen": 24
+    }
+  }
+}

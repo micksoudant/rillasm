@@ -1,0 +1,388 @@
+{
+  "outcome": {
+    "1b": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 8162.397614,
+      "first_correct_ms": [
+        2591.550174,
+        8162.397614
+      ]
+    },
+    "1e": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 14893.507705,
+      "first_correct_ms": [
+        3841.265507,
+        14893.507705
+      ]
+    },
+    "2b": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 16520.967545,
+      "first_correct_ms": [
+        3898.748398,
+        16520.967545
+      ]
+    },
+    "2e": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 13619.80349,
+      "first_correct_ms": [
+        4044.782258,
+        13619.80349
+      ]
+    },
+    "3b": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 8306.819482,
+      "first_correct_ms": [
+        3504.609867,
+        8306.819482
+      ]
+    },
+    "3e": {
+      "invalid": 0,
+      "first": [
+        true,
+        true
+      ],
+      "last": [
+        true,
+        true
+      ],
+      "attempts": 2,
+      "failed": 0,
+      "elapsed_ms": 7965.03642,
+      "first_correct_ms": [
+        2691.102188,
+        7965.03642
+      ]
+    }
+  },
+  "o200k_base": {
+    "authors": {
+      "1b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 188,
+          "brief": 52,
+          "feedback": 36,
+          "references": 0,
+          "payload": 195,
+          "closing": 1
+        },
+        "total": 551,
+        "final": [
+          102,
+          165
+        ]
+      },
+      "1e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 194,
+          "brief": 52,
+          "feedback": 29,
+          "references": 158,
+          "payload": 185,
+          "closing": 1
+        },
+        "total": 705,
+        "final": [
+          94,
+          155
+        ]
+      },
+      "2b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 188,
+          "brief": 52,
+          "feedback": 36,
+          "references": 128,
+          "payload": 194,
+          "closing": 1
+        },
+        "total": 685,
+        "final": [
+          102,
+          144
+        ]
+      },
+      "2e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 194,
+          "brief": 52,
+          "feedback": 29,
+          "references": 128,
+          "payload": 189,
+          "closing": 1
+        },
+        "total": 679,
+        "final": [
+          94,
+          141
+        ]
+      },
+      "3b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 188,
+          "brief": 52,
+          "feedback": 36,
+          "references": 0,
+          "payload": 165,
+          "closing": 1
+        },
+        "total": 521,
+        "final": [
+          102,
+          167
+        ]
+      },
+      "3e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 194,
+          "brief": 52,
+          "feedback": 29,
+          "references": 0,
+          "payload": 187,
+          "closing": 1
+        },
+        "total": 542,
+        "final": [
+          94,
+          157
+        ]
+      }
+    },
+    "groups": {
+      "short": {
+        "total": 1757,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 782,
+        "elapsed_ms": 8306.819482,
+        "per_correct": 292.8333333333333
+      },
+      "method": {
+        "total": 1926,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 735,
+        "elapsed_ms": 13619.80349,
+        "per_correct": 321.0
+      }
+    },
+    "contrasts": {
+      "method": {
+        "saving": 0.0877466251298028,
+        "defined": 729,
+        "interval": [
+          -0.08961996596710176,
+          0.2326951399116347
+        ]
+      }
+    }
+  },
+  "cl100k_base": {
+    "authors": {
+      "1b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 193,
+          "brief": 52,
+          "feedback": 39,
+          "references": 0,
+          "payload": 199,
+          "closing": 1
+        },
+        "total": 563,
+        "final": [
+          107,
+          170
+        ]
+      },
+      "1e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 199,
+          "brief": 52,
+          "feedback": 32,
+          "references": 157,
+          "payload": 190,
+          "closing": 1
+        },
+        "total": 717,
+        "final": [
+          99,
+          161
+        ]
+      },
+      "2b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 193,
+          "brief": 52,
+          "feedback": 39,
+          "references": 126,
+          "payload": 190,
+          "closing": 1
+        },
+        "total": 687,
+        "final": [
+          107,
+          149
+        ]
+      },
+      "2e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 13,
+          "packet": 199,
+          "brief": 52,
+          "feedback": 32,
+          "references": 126,
+          "payload": 185,
+          "closing": 1
+        },
+        "total": 681,
+        "final": [
+          99,
+          146
+        ]
+      },
+      "3b": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 193,
+          "brief": 52,
+          "feedback": 39,
+          "references": 0,
+          "payload": 162,
+          "closing": 1
+        },
+        "total": 526,
+        "final": [
+          107,
+          172
+        ]
+      },
+      "3e": {
+        "parts": {
+          "instruction": 73,
+          "commands": 6,
+          "packet": 199,
+          "brief": 52,
+          "feedback": 32,
+          "references": 0,
+          "payload": 191,
+          "closing": 1
+        },
+        "total": 554,
+        "final": [
+          99,
+          162
+        ]
+      }
+    },
+    "groups": {
+      "short": {
+        "total": 1776,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 812,
+        "elapsed_ms": 8306.819482,
+        "per_correct": 296.0
+      },
+      "method": {
+        "total": 1952,
+        "first": 6,
+        "final": 6,
+        "chains": 3,
+        "attempts": 6,
+        "final_source": 766,
+        "elapsed_ms": 13619.80349,
+        "per_correct": 325.3333333333333
+      }
+    },
+    "contrasts": {
+      "method": {
+        "saving": 0.0901639344262295,
+        "defined": 729,
+        "interval": [
+          -0.08272778088317478,
+          0.2319851231985124
+        ]
+      }
+    }
+  }
+}

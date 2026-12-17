@@ -655,16 +655,25 @@ def verify_transfer():
                          text=median(report["linked_text"][i+"/"+k] for k in keys)),folder+m)
 
 
-def verify_blueprints():
-    freeze=read("blueprints/freeze")
+def verify_blueprints(followup=False):
+    base="blueprints/"+("followup/" if followup else "")
+    freeze=read(base+"freeze")
+    if followup:
+        original=read("blueprints/freeze")
+        for field in ("fixtures","assembly","mutants","instructions"):
+            require(freeze[field]==original[field],"matched repair "+field)
     require(digest(BENCH/"blueprints/instructions.txt")==freeze["instructions"]
             and len(freeze["assembly"])==4 and len(freeze["mutants"])==4
             and all(all(t["hidden"] for t in entry.values()) for entry in freeze["mutants"].values()),
             "blueprint controls")
     modes=("base","short","rust","go","method")
-    assignment={i+j:m for i in "123" for j,m in zip("abcde",modes)}
-    for label,totals in (("astra",[2446,1946,1284,1206,1986]),("sol",[2383,3040,1405,1569,1912])):
-        folder="blueprints/"+label+"/"
+    totals_by_model={"astra":[2446,1946,1284,1206,1986],"sol":[2383,3040,1405,1569,1912]}
+    if followup:
+        modes=("short","method")
+        totals_by_model={"astra":[1757,1926],"sol":[1659,1690]}
+    assignment={i+j:m for i in "123" for j,m in zip("be" if followup else "abcde",modes,strict=True)}
+    for label,totals in totals_by_model.items():
+        folder=base+label+"/"
         raw,scores,metrics,timing=[read(folder+f) for f in ("answers","scores","metrics","timing")]
         require(raw.keys()==scores.keys()==metrics["outcome"].keys()==assignment.keys(),label)
         finals={1:{},2:{}}
@@ -683,7 +692,7 @@ def verify_blueprints():
                     finals[r["task"]][key]=r["source"]
                 else:
                     failed+=1
-            require(failed==({} if label=="astra" else
+            require(failed==({} if followup or label=="astra" else
                     {"1b":2,"2b":1,"3b":2,"3e":1}).get(key,0),key+" failed drafts")
         for enc in ("o200k_base","cl100k_base"):
             authors=metrics[enc]["authors"]
@@ -691,7 +700,7 @@ def verify_blueprints():
                 group=metrics[enc]["groups"][m]
                 keys=[k for k in assignment if assignment[k]==m]
                 total=sum(authors[k]["total"] for k in keys)
-                first=6 if label=="astra" else [6,3,6,6,5][i]
+                first=6 if followup or label=="astra" else [6,3,6,6,5][i]
                 require(total==sum(sum(authors[k]["parts"].values()) for k in keys)==group["total"]
                         and (enc!="o200k_base" or total==totals[i]) and group["first"]==first
                         and group["final"]==6 and group["chains"]==3 and group["per_correct"]==total/6
@@ -701,8 +710,8 @@ def verify_blueprints():
             i=r["task"]
             sources=finals[i]
             require(sources.keys()==assignment.keys(),folder+" finalists")
-            for m in modes[:2]:
-                sources["control-"+m]=freeze["references"][m+str(i)]
+            for m in ("base","short"):
+                sources["control-"+m]=(original if followup else freeze)["references"][m+str(i)]
             rt=r["runtime"]
             require(r["sources"]==sources and [rt["input"],rt["output"]]==
                     freeze["fixtures"][str(i)]["speed"][0],folder+" timing inputs")
@@ -717,6 +726,7 @@ def verify_blueprints():
 
 def verify():
     verify_blueprints()
+    verify_blueprints(True)
     verify_transfer()
     verify_efficiency()
     verify_stable()

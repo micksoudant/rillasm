@@ -1,0 +1,242 @@
+{
+  "1b": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM. Patch only the fault. Calls positional. R(n) allocates n zeroed records, R(1) has index 0. Cast mixed widths. rill ref lists topics.\nSmall fast CLI. Keep Stats and add signature. Call add per triple. Standard library only. Binary stdin up to 8 MiB. Print decimal sum plus LF only. Three tries per stage. Bad builds keep edits. Invalid patches keep source.\n@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+1])\n print(s[0].n);return 0\n",
+      "feedback": "main.rill:6:34-52 E_ARITY positional add(a:Span[Stats],x:u8,z:u8,y:u8)->void\n",
+      "brief": "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.\n",
+      "stage": 1,
+      "elapsed_ms": 69.259133
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"add(s,b[j],b[j+1])\",\"add(s,b[j],b[j+2],b[j+1])\"]]\n",
+      "source": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Change. Now zero-pad an incomplete tail to three bytes and cap each triple's contribution at 255 before summing.\n",
+      "elapsed_ms": 2591.550174
+    },
+    {
+      "cmd": "./put",
+      "payload": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):\n v=3*u64(x)+5*u64(y)+7*u64(z)\n if v>255:v=255\n a[0].n+=v\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\n k=3*(len(b)//3)\n if k+1<len(b):add(s,b[k],u8(0),b[k+1])\n elif k<len(b):add(s,b[k],u8(0),u8(0))\n print(s[0].n);return 0\n",
+      "source": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):\n v=3*u64(x)+5*u64(y)+7*u64(z)\n if v>255:v=255\n a[0].n+=v\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\n k=3*(len(b)//3)\n if k+1<len(b):add(s,b[k],u8(0),b[k+1])\n elif k<len(b):add(s,b[k],u8(0),u8(0))\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 8162.397614
+    }
+  ],
+  "1e": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM. Patch only the fault. Calls positional. R(n) allocates n zeroed records, R(1) has index 0. Cast mixed widths. rill ref lists topics.\ns.f(x) calls f(s,x) on a record span.\nSmall fast CLI. Keep Stats and add signature. Call add per triple. Standard library only. Binary stdin up to 8 MiB. Print decimal sum plus LF only. Three tries per stage. Bad builds keep edits. Invalid patches keep source.\nclass Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+1])\n print(s[0].n);return 0\n",
+      "feedback": "main.bp:6:34 E_ARITY Stats.add(x:u8,z:u8,y:u8) got 2\n",
+      "brief": "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.\n",
+      "stage": 1,
+      "elapsed_ms": 41.88666
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"s.add(b[j],b[j+1])\",\"s.add(b[j],b[j+2],b[j+1])\"]]\n",
+      "source": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Change. Now zero-pad an incomplete tail to three bytes and cap each triple's contribution at 255 before summing.\n",
+      "elapsed_ms": 3841.265507
+    },
+    {
+      "cmd": "./ref",
+      "feedback": "rill ref NAME[,NAME...] for built-ins or topics: start max speed min types loops io bytes wire record modules kernel arrays project repair edit cli\napps.md contract.md language.md signatures.txt\n",
+      "stage": 2,
+      "elapsed_ms": 6688.244129
+    },
+    {
+      "cmd": "./ref min,types",
+      "feedback": "Use x if x<y else y for min, x if x>y else y for max. Bind effectful operands once first.\nu8 u16 u32 u64 i32 i64 f32 f64 text buf v64. Block locals inferred on first assignment. No shadowing. Integers wrap, no implicit widening. Untyped ordinary parameters and unconstrained integers default u64, decimals f64. Use n:u8=0 and u64(n). Omitted return type is void for ordinary procedures, u32 for main and shorthand sum kernels. Split dependent effects.\n",
+      "stage": 2,
+      "elapsed_ms": 9431.040461
+    },
+    {
+      "cmd": "./put",
+      "payload": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):\n  v=3*u64(x)+5*u64(y)+7*u64(z)\n  a[0].n+=v if v<255 else 255\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n k=3*(len(b)//3)\n if k<len(b):\n  y:u8=0\n  if k+1<len(b):y=b[k+1]\n  s.add(b[k],u8(0),y)\n print(s[0].n);return 0\n",
+      "source": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):\n  v=3*u64(x)+5*u64(y)+7*u64(z)\n  a[0].n+=v if v<255 else 255\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n k=3*(len(b)//3)\n if k<len(b):\n  y:u8=0\n  if k+1<len(b):y=b[k+1]\n  s.add(b[k],u8(0),y)\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 14893.507705
+    }
+  ],
+  "2b": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM. Patch only the fault. Calls positional. R(n) allocates n zeroed records, R(1) has index 0. Cast mixed widths. rill ref lists topics.\nSmall fast CLI. Keep Stats and add signature. Call add per triple. Standard library only. Binary stdin up to 8 MiB. Print decimal sum plus LF only. Three tries per stage. Bad builds keep edits. Invalid patches keep source.\n@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+1])\n print(s[0].n);return 0\n",
+      "feedback": "main.rill:6:34-52 E_ARITY positional add(a:Span[Stats],x:u8,z:u8,y:u8)->void\n",
+      "brief": "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.\n",
+      "stage": 1,
+      "elapsed_ms": 63.921806
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"add(s,b[j],b[j+1])\",\"add(s,b[j],b[j+2],b[j+1])\"]]\n",
+      "source": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Change. Now zero-pad an incomplete tail to three bytes and cap each triple's contribution at 255 before summing.\n",
+      "elapsed_ms": 3898.748398
+    },
+    {
+      "cmd": "./ref",
+      "feedback": "rill ref NAME[,NAME...] for built-ins or topics: start max speed min types loops io bytes wire record modules kernel arrays project repair edit cli\napps.md contract.md language.md signatures.txt\n",
+      "stage": 2,
+      "elapsed_ms": 7413.270909
+    },
+    {
+      "cmd": "./ref min,loops",
+      "feedback": "Use x if x<y else y for min, x if x>y else y for max. Bind effectful operands once first.\nPython indentation. if/elif/else, while, break, continue, and/or/not, no chained comparisons. for i in range(start,end,step): positive u64 step, exclusive end. for x in b: on named buf or text yields u8. Declare carried state before loop.\n",
+      "stage": 2,
+      "elapsed_ms": 9553.367968
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\",\"y:u8):\\n v=3*u64(x)+5*u64(y)+7*u64(z)\\n a[0].n+=v if v<255 else 255\"],[\" for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\",\" for j in range(0,len(b),3):\\n  y=b[j+1] if j+1<len(b) else u8(0)\\n  z=b[j+2] if j+2<len(b) else u8(0)\\n  add(s,b[j],z,y)\"]]\n",
+      "source": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):\n v=3*u64(x)+5*u64(y)+7*u64(z)\n a[0].n+=v if v<255 else 255\ndef main():\n b=slurp();s=Stats(1)\n for j in range(0,len(b),3):\n  y=b[j+1] if j+1<len(b) else u8(0)\n  z=b[j+2] if j+2<len(b) else u8(0)\n  add(s,b[j],z,y)\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 16520.967545
+    }
+  ],
+  "2e": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM. Patch only the fault. Calls positional. R(n) allocates n zeroed records, R(1) has index 0. Cast mixed widths. rill ref lists topics.\ns.f(x) calls f(s,x) on a record span.\nSmall fast CLI. Keep Stats and add signature. Call add per triple. Standard library only. Binary stdin up to 8 MiB. Print decimal sum plus LF only. Three tries per stage. Bad builds keep edits. Invalid patches keep source.\nclass Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+1])\n print(s[0].n);return 0\n",
+      "feedback": "main.bp:6:34 E_ARITY Stats.add(x:u8,z:u8,y:u8) got 2\n",
+      "brief": "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.\n",
+      "stage": 1,
+      "elapsed_ms": 33.93768
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"s.add(b[j],b[j+1])\",\"s.add(b[j],b[j+2],b[j+1])\"]]\n",
+      "source": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Change. Now zero-pad an incomplete tail to three bytes and cap each triple's contribution at 255 before summing.\n",
+      "elapsed_ms": 4044.782258
+    },
+    {
+      "cmd": "./ref",
+      "feedback": "rill ref NAME[,NAME...] for built-ins or topics: start max speed min types loops io bytes wire record modules kernel arrays project repair edit cli\napps.md contract.md language.md signatures.txt\n",
+      "stage": 2,
+      "elapsed_ms": 6005.283617
+    },
+    {
+      "cmd": "./ref min,loops",
+      "feedback": "Use x if x<y else y for min, x if x>y else y for max. Bind effectful operands once first.\nPython indentation. if/elif/else, while, break, continue, and/or/not, no chained comparisons. for i in range(start,end,step): positive u64 step, exclusive end. for x in b: on named buf or text yields u8. Declare carried state before loop.\n",
+      "stage": 2,
+      "elapsed_ms": 8410.462038
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\",\"\\n  v=3*u64(x)+5*u64(y)+7*u64(z)\\n  a[0].n+=v if v<255 else u64(255)\"],[\"for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\",\"for j in range(0,len(b),3):\\n  y=b[j+1] if j+1<len(b) else u8(0)\\n  z=b[j+2] if j+2<len(b) else u8(0)\\n  s.add(b[j],z,y)\"]]\n",
+      "source": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):\n  v=3*u64(x)+5*u64(y)+7*u64(z)\n  a[0].n+=v if v<255 else u64(255)\ndef main():\n b=slurp();s=Stats(1)\n for j in range(0,len(b),3):\n  y=b[j+1] if j+1<len(b) else u8(0)\n  z=b[j+2] if j+2<len(b) else u8(0)\n  s.add(b[j],z,y)\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 13619.80349
+    }
+  ],
+  "3b": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM. Patch only the fault. Calls positional. R(n) allocates n zeroed records, R(1) has index 0. Cast mixed widths. rill ref lists topics.\nSmall fast CLI. Keep Stats and add signature. Call add per triple. Standard library only. Binary stdin up to 8 MiB. Print decimal sum plus LF only. Three tries per stage. Bad builds keep edits. Invalid patches keep source.\n@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+1])\n print(s[0].n);return 0\n",
+      "feedback": "main.rill:6:34-52 E_ARITY positional add(a:Span[Stats],x:u8,z:u8,y:u8)->void\n",
+      "brief": "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.\n",
+      "stage": 1,
+      "elapsed_ms": 63.610044
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"add(s,b[j],b[j+1])\",\"add(s,b[j],b[j+2],b[j+1])\"]]\n",
+      "source": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Change. Now zero-pad an incomplete tail to three bytes and cap each triple's contribution at 255 before summing.\n",
+      "elapsed_ms": 3504.609867
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\",\"y:u8):\\n v=3*u64(x)+5*u64(y)+7*u64(z)\\n if v>255:v=u64(255)\\n a[0].n+=v\"],[\" print(s\",\" j=3*(len(b)//3)\\n if j+1<len(b):add(s,b[j],u8(0),b[j+1])\\n elif j<len(b):add(s,b[j],u8(0),u8(0))\\n print(s\"]]\n",
+      "source": "@record\nclass Stats:n:u64\ndef add(a:Span[Stats],x:u8,z:u8,y:u8):\n v=3*u64(x)+5*u64(y)+7*u64(z)\n if v>255:v=u64(255)\n a[0].n+=v\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;add(s,b[j],b[j+2],b[j+1])\n j=3*(len(b)//3)\n if j+1<len(b):add(s,b[j],u8(0),b[j+1])\n elif j<len(b):add(s,b[j],u8(0),u8(0))\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 8306.819482
+    }
+  ],
+  "3e": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM. Patch only the fault. Calls positional. R(n) allocates n zeroed records, R(1) has index 0. Cast mixed widths. rill ref lists topics.\ns.f(x) calls f(s,x) on a record span.\nSmall fast CLI. Keep Stats and add signature. Call add per triple. Standard library only. Binary stdin up to 8 MiB. Print decimal sum plus LF only. Three tries per stage. Bad builds keep edits. Invalid patches keep source.\nclass Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+1])\n print(s[0].n);return 0\n",
+      "feedback": "main.bp:6:34 E_ARITY Stats.add(x:u8,z:u8,y:u8) got 2\n",
+      "brief": "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.\n",
+      "stage": 1,
+      "elapsed_ms": 36.085207
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"s.add(b[j],b[j+1])\",\"s.add(b[j],b[j+2],b[j+1])\"]]\n",
+      "source": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):a[0].n+=3*u64(x)+5*u64(y)+7*u64(z)\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Change. Now zero-pad an incomplete tail to three bytes and cap each triple's contribution at 255 before summing.\n",
+      "elapsed_ms": 2691.102188
+    },
+    {
+      "cmd": "./put",
+      "payload": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):\n  v=3*u64(x)+5*u64(y)+7*u64(z)\n  if v>255:v=255\n  a[0].n+=v\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n k=3*(len(b)//3)\n if k<len(b):\n  y=u8(0)\n  if k+1<len(b):y=b[k+1]\n  s.add(b[k],u8(0),y)\n print(s[0].n);return 0\n",
+      "source": "class Stats:\n n:u64\n def add(a,x:u8,z:u8,y:u8):\n  v=3*u64(x)+5*u64(y)+7*u64(z)\n  if v>255:v=255\n  a[0].n+=v\ndef main():\n b=slurp();s=Stats(1)\n for i in range(len(b)//3):j=3*i;s.add(b[j],b[j+2],b[j+1])\n k=3*(len(b)//3)\n if k<len(b):\n  y=u8(0)\n  if k+1<len(b):y=b[k+1]\n  s.add(b[k],u8(0),y)\n print(s[0].n);return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 7965.03642
+    }
+  ]
+}

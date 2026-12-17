@@ -772,3 +772,22 @@ Each cell gives clean build and process milliseconds. Linux x86-64, Ryzen 9 7940
 Short repair ran slower than Rust and faster than Go in all four comparisons. Fixed first-stage build medians rose from 114.09 to 147.26 ms in Astra and from 93.94 to 94.48 ms in Sol. The same control's runtime fell from 4.97 to 4.80 ms in Astra and rose from 3.68 to 3.97 ms in Sol. Avoid attributing differences among independently written programs to compiler changes.
 
 The separate [fixed-source repeat](../bench/blueprints/controls.json) compared 15 builds and 31 processes per stage and toolchain after warm-up. All 64 binaries including warm-ups matched exactly within each stage. Build and runtime medians for stage one were 97.77 / 4.24 ms on 1.0.1 and 99.54 / 4.18 ms on the candidate. Stage two measured 108.78 / 5.12 and 109.39 / 5.14 ms. No difference above 5% repeated.
+
+### Blueprint repair follow-up
+
+The [frozen follow-up](../bench/blueprints/followup/freeze.json) met the [acceptance rule](../bench/blueprints/README.md#preregistered-repair-guidance-follow-up) for optional repair guidance. Ordinary repair first attempts held at 6/6 for Astra and rose from 3/6 to 6/6 for Sol. Final correctness held at 6/6 on each. Pooled cost fell from 4,986 to 3,416 o200k tokens for 12 correct stages, or 415.5 to 284.7 per stage, down 31.5%. The cl100k count fell from 5,076 to 3,454. Keep the 1.0 skill default and methods experimental.
+
+Twelve fresh authors each repaired a missing positional argument, then added zero padding and a cap to the same accumulator. The reminder specifies the allocation count, zero initialization, index zero and narrow edits. Focused lookup now covers min and max. All 12 chains passed both stages without retries, including the method arm where Sol previously had 5/6 first attempts. Each of the 24 submissions passed 28 cases on native Linux x86-64 and emulated AArch64. The reference assembly matches across the two forms on both targets.
+
+| Model and form | Previous → current o200k | Payload | Reference replies | Final source | Per correct stage o200k / cl100k | Per chain o200k | Median chain s | Repair build / run ms | Change build / run ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Astra](../bench/blueprints/followup/astra) ordinary | 1,946 → 1,757 | 554 | 128 | 782 | 292.8 / 296.0 | 585.7 | 8.31 | 88.51 / 3.48 | 94.53 / 3.04 |
+| Astra method | 1,986 → 1,926 | 561 | 286 | 735 | 321.0 / 325.3 | 642.0 | 13.62 | 91.40 / 3.67 | 94.14 / 3.51 |
+| [Sol](../bench/blueprints/followup/sol) ordinary | 3,040 → 1,659 | 518 | 68 | 794 | 276.5 / 279.7 | 553.0 | 8.47 | 90.65 / 3.48 | 93.65 / 2.85 |
+| Sol method | 1,912 → 1,690 | 625 | 0 | 753 | 281.7 / 288.7 | 563.3 | 9.16 | 91.81 / 3.47 | 94.62 / 3.01 |
+
+Visible totals include instructions, commands, packets, briefs, feedback, references, submitted edits and closing. Final source is shown separately. Ordinary reference replies fell from 1,174 to 196 pooled tokens and payloads from 1,664 to 1,072. Sol accounted for five avoided retries. Method source was shorter on both models, but ordinary total savings against methods were 8.8% on Astra and 1.8% on Sol. Whole-author 2.5–97.5 percentile ranges across 729 ordered resampling pairs were −9.0% to 23.3% and −9.4% to 11.1%. Neither direction is settled.
+
+Timings use CPU 6 on a Ryzen 9 7940HS and GCC 16.2.1. Each stage reports the median of three author medians from five shuffled builds and eleven fresh processes over 2,097,151 bytes. Method builds include expansion. Chain time spans opening to last submission. These timings do not establish a compiler speedup.
+
+Only the original [Astra](../bench/blueprints/astra) and [Sol](../bench/blueprints/sol) cohorts measured 1.0.1, Rust and Go. Their pooled o200k costs were 4,829, 2,689 and 2,775 for the same 12 correct stages each. Revised ordinary repair still costs more than both historical peers. No concurrent peer comparison or 30% lead follows. Three authors per cell on one known task, instruction-only isolation and bundled guidance changes limit attribution and transfer. Visible counts exclude private work, orchestration, paths and shell wrappers and cannot establish billing or caching costs.

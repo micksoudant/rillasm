@@ -16,7 +16,7 @@ class Kernel(namedtuple("Kernel", "name line width params output lane")):
 
     @property
     def signature(self):
-        return self.width, self.params, self.output
+        return self.width, self.params, self.output, self.lane.width
 
 
 class Error(Exception):
@@ -27,7 +27,9 @@ class Error(Exception):
 
 IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
 DECL = re.compile(rf"[ \t]*({IDENT})[ \t]+([a-z]+)[ \t]*(:=|=)")
-NAMED = re.compile(rf"[ \t]*({IDENT})[ \t]*\(([^()]*)\)[ \t]*:[ \t]*({IDENT})[ \t]*(:=|=)")
+NAMED = re.compile(rf"[ \t]*({IDENT})[ \t]*\(([^()]*)\)[ \t]*:[ \t]*({IDENT})"
+                   rf"(?:[ \t]*->[ \t]*({IDENT}))?[ \t]*(:=|=)")
+STREAM = re.compile(r"[ \t]*(:=|u64[ \t]*=)")
 ARG = re.compile(rf"[ \t]*([!$]?)({IDENT})[ \t]*")
 WIDTHS = ("u8","u16","u32","u64","f32","f64")
 NUMBER = r"0[xX][0-9a-fA-F]+|0[bB][01]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
@@ -214,10 +216,14 @@ def simplify(node, line, depth=0):
 def signature(match, line, named):
     params = {}
     output = ""
+    wider = None
     if named:
-        _,fields,width,op = match.groups()
+        _,fields,width,wider,op = match.groups()
         if width not in WIDTHS:
             fail(line,match.start(3),"E_WIDTH","Expected "+", ".join(WIDTHS)+".")
+        if wider and (op!="=" or not width.startswith("u") or wider not in WIDTHS
+                      or not wider.startswith("u") or int(wider[1:])<=int(width[1:])):
+            fail(line,match.start(4),"E_WIDTH","Use a strictly wider unsigned type on a sum.")
         pos = match.start(2)
         for field in fields.split(","):
             arg = ARG.fullmatch(field)
@@ -233,7 +239,7 @@ def signature(match, line, named):
             params[name] = {"!":"out","$":"scalar","":"in"}[mark]
             pos += len(field)+1
         if op==":=" and not output:
-            fail(line,match.start(4),"E_SIGNATURE","A map requires exactly one !output.")
+            fail(line,match.start(5),"E_SIGNATURE","A map requires exactly one !output.")
     else:
         _,letters,op = match.groups()
         width = "u32"
@@ -246,7 +252,7 @@ def signature(match, line, named):
             params[c] = "scalar" if c=="k" else "in"
     if "in" not in params.values() and (not named or not output):
         fail(line,match.start(2),"E_SIGNATURE","Declare at least one array input.")
-    return tuple(Param(name,role) for name,role in params.items()),width,output
+    return tuple(Param(name,role) for name,role in params.items()),width,output,wider or width
 
 
 def parse(source):
@@ -257,15 +263,14 @@ def parse(source):
             fail(number,bad.start(),"E_INPUT","Use ASCII and ordinary line endings.")
         if not text.strip():
             continue
-        # A leading map marker has one fixed, public byte-stream interface.
-        stripped = text.lstrip()
-        if stripped.startswith(":="):
-            start = len(text)-len(stripped)
+        stream = STREAM.match(text)
+        if stream:
             if "main" in funcs:
-                fail(number,start,"E_DUP","Duplicate main.")
-            params = (Param("x","in"),Param("out","out"))
-            raw = Expression(number,text,start+2,params,"u8").read()
-            funcs["main"] = Kernel("main",number,"u8",params,"out",simplify(raw,number))
+                fail(number,stream.start(1),"E_DUP","Duplicate main.")
+            mapping = stream[1]==":="
+            params = (Param("x","in"),Param("out","out")) if mapping else (Param("x","in"),)
+            raw = Expression(number,text,stream.end(),params,"u8" if mapping else "u64").read()
+            funcs["main"] = Kernel("main",number,"u8",params,"out" if mapping else "",simplify(raw,number))
             continue
         decl = DECL.match(text)
         named = decl is None
@@ -277,10 +282,12 @@ def parse(source):
         name = decl[1]
         if name in funcs:
             fail(number,decl.start(1),"E_DUP",f"Duplicate kernel {name!r}.")
-        params,width,output = signature(decl,number,named)
-        if name=="main" and (width!="u8" or [p.role for p in params]!=["in","out"]):
-            fail(number,decl.start(1),"E_MAIN","Entry requires main(src,!dst):u8:=EXPR.")
-        raw = Expression(number,text,decl.end(),params,width).read()
+        params,width,output,compute = signature(decl,number,named)
+        if name=="main":
+            roles = [p.role for p in params]
+            if width!="u8" or (compute,roles) not in (("u8",["in","out"]),("u64",["in"])):
+                fail(number,decl.start(1),"E_MAIN","Use main(src,!dst):u8:=EXPR or main(src):u8->u64=EXPR.")
+        raw = Expression(number,text,decl.end(),params,compute).read()
         funcs[name] = Kernel(name,number,width,params,output,simplify(raw,number))
     if not funcs:
         raise Error("E_EMPTY","Expected at least one declaration.")

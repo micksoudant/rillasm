@@ -23,7 +23,7 @@ def signature(fn):
     typ = TYPES[fn.width]
     forms = {"in":f"const {typ} *restrict ", "out":f"{typ} *restrict ", "scalar":typ+" "}
     params = [forms[p.role]+"v_"+p.name for p in fn.params] + ["uint64_t count"]
-    result = "void" if fn.output else typ
+    result = "void" if fn.output else TYPES[fn.lane.width]
     return f"{result} {fn.symbol}({', '.join(params)})"
 
 
@@ -32,7 +32,9 @@ def header(funcs):
 
 
 def definition(fn):
-    typ = TYPES[fn.width]
+    typ = TYPES[fn.lane.width]
+    # A wider accumulator alone would still leave narrow products and shifts.
+    cast = f"({typ})" if fn.width!=fn.lane.width else ""
     code = [signature(fn)+" {"]
     if not fn.output:
         code.append(f"    {typ} total = 0;")
@@ -41,13 +43,13 @@ def definition(fn):
     def visit(x):
         op = x.kind
         if op == "load":
-            return f"v_{x.value}[i]"
+            return f"{cast}v_{x.value}[i]"
         if op == "scalar":
-            return "v_"+x.value
+            return cast+"v_"+x.value
         if op == "const":
-            if fn.width.startswith("f"):
-                return float(x.value).hex() + ("f" if fn.width=="f32" else "")
-            return str(x.value) + ("ULL" if fn.width=="u64" else "U")
+            if fn.lane.width.startswith("f"):
+                return float(x.value).hex() + ("f" if fn.lane.width=="f32" else "")
+            return str(x.value) + ("ULL" if fn.lane.width=="u64" else "U")
         # A typed temporary for each operation enforces rounding and wrap at
         # each node and keeps nested selections linear in the size of the tree.
         if op == "select":
@@ -60,10 +62,10 @@ def definition(fn):
                 expr = f"{a} {cmp} {b} ? {a} : {b}"
             else:
                 # Narrow arithmetic would otherwise promote to signed int.
-                if fn.width in ("u8","u16"):
+                if fn.lane.width in ("u8","u16"):
                     a = "(uint32_t)"+a
                 if op in ("<<",">>"):
-                    b = f"({b} & {int(fn.width[1:])-1}U)"
+                    b = f"({b} & {int(fn.lane.width[1:])-1}U)"
                 expr = f"{a} {op} {b}"
         temp = f"t{len(code)}"
         code.append(f"        {typ} {temp} = ({typ})({expr});")
@@ -98,9 +100,12 @@ def compile_assembly(funcs, target, backend, unroll):
         raise Error("E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
     if (target in ("x86-64","avx2") and backend!="gcc" and
             len(funcs)==1 and funcs[0].name=="main"):
-        from bytes_x86 import emit as byte_map
+        if funcs[0].output:
+            from bytes_x86 import emit as stream
+        else:
+            from sum_x86 import emit as stream
         try:
-            return byte_map(funcs[0])+'.section .note.GNU-stack,"",@progbits\n', True
+            return stream(funcs[0])+'.section .note.GNU-stack,"",@progbits\n', True
         except Error as exc:
             if backend=="direct" or exc.code!="E_DIRECT":
                 raise

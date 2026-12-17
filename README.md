@@ -27,6 +27,20 @@ printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 
 Expect `RillASM 2.0.0-dev`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
+## Count an entire stream in six source tokens
+
+```text
+u64=x>127
+```
+
+This [program](demos/count.rk) counts input bytes above 127, then prints one decimal total. The compiler widens each byte to 64 bits before arithmetic. The sum carries across read boundaries.
+
+```sh
+printf '\000\177\200\377' | ./rill run demos/count.rk
+```
+
+The result is `2`. On 64 MiB + 37 bytes the first direct SSE2 version ran in **5.57 and 5.72 ms** across two trials. Hand-vectorized Rust took 5.70 and 5.85 ms, within measurement variation. Packed Go took 10.68 and 10.92 ms. [Compare all six implementations and the build timings](bench/widen/README.md).
+
 ## Generate a native library
 
 ```text
@@ -35,7 +49,7 @@ clip xk:=x>k?k:x
 gain(src,!dst,$m,$b):u16:=src*m+b
 ```
 
-`dot` sums products. `clip` caps each unsigned input at scalar `k`. `gain` multiplies and adds with 16-bit wrap. Name the output with `!` and broadcast scalars with `$`.
+`dot` sums products. `clip` caps each unsigned input at scalar `k`. `gain` multiplies and adds with 16-bit wrap. Name the output with `!` and broadcast scalars with `$`. Use `d(x,y):u8->u64=x*y` for a byte dot product with 64-bit products and accumulation.
 
 ```sh
 ./rill check demos/kernels.rk --json
@@ -91,7 +105,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0 is a development preview.** Today it supports native map and sum kernels and stateless byte filters. Calls between kernels, general control flow, mutable state, widening reductions and modules are open design questions. The syntax can change.
+**2.0 is a development preview.** Today it supports native map and sum kernels, byte filters and widening stream sums. Calls between kernels, general control flow, user-defined mutable state and modules are open design questions. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

@@ -22,7 +22,7 @@ Every expression computes one lane. `=` sums all lanes in order. `:=` stores one
 | Width | u32 | Required once after the closing parenthesis |
 | Example | `clip ykx:=y>k?k:x` | `clip(!o,y,$k,x):u32:=y>k?k:x` |
 
-The two examples have identical interfaces. **Moving to a named signature requires marking the scalar and output explicitly.** For example `f(x,k):u32=x+k` takes two arrays. A named map may fill an output from just a scalar, as in `paint($value,!dst):u32:=value`. A grouped declaration needs at least one array input. Every sum needs at least one input array. All arguments have the same element type. An output cannot be read, even in an unused branch.
+The two examples have identical interfaces. **Moving to a named signature requires marking the scalar and output explicitly.** For example `f(x,k):u32=x+k` takes two arrays. A named map may fill an output from just a scalar, as in `paint($value,!dst):u32:=value`. A grouped declaration needs at least one array input. Every sum needs at least one input array. All arguments have the same element type. A widening sum may return a wider type. An output cannot be read, even in an unused branch.
 
 ## Grammar
 
@@ -30,8 +30,10 @@ One ASCII declaration per nonblank line. Spaces and tabs separate tokens. A spac
 
 ```text
 declaration = ":=" expr
+            | "u64" "=" expr
             | name WS letters result expr
             | name "(" arg {"," arg} ")" ":" width result expr
+            | name "(" arg {"," arg} ")" ":" width "->" width "=" expr
 arg         = ["$" | "!"] name
 width       = "u8" | "u16" | "u32" | "u64" | "f32" | "f64"
 result      = "=" | ":="
@@ -53,13 +55,24 @@ atom        = name | number | "(" expr ")"
 - Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use `0-x` for subtraction from zero. Check the exact literal against the maximum finite value before rounding. Conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
 - At least one declaration is required. The parser limits recursive expression descent to 96 and operation depth to 256. Direct emission also has a finite register budget.
 
+## Widening sums
+
+`d(x,y):u8->u64=x*y` takes two byte arrays and returns a u64. The arrow applies to sums and requires a strictly wider unsigned type. Every input including a `$` scalar keeps its original type in the interface. Zero-extend it before evaluating the expression. Literals, arithmetic, shifts, comparisons and accumulation use the wider width. This rule supports all six increasing pairs of u8, u16, u32 and u64. A change to either width fails `--against`.
+
+For one pair of bytes equal to 255, `d(x,y):u8=x*y` returns 1 and `d(x,y):u8->u64=x*y` returns 65,025. Use `d(x,y):u8->u64=x*y&255` to sum only the low byte of each product. Unsigned overflow still wraps at the computation width.
+
 ## Executables
+
+`u64=EXPR` declares `main(x):u8->u64=EXPR`. Each input byte x contributes one u64 term. The driver adds block sums modulo 2⁶⁴, including short reads and the last partial block. At EOF it writes one unsigned decimal number and a newline. Empty input prints `0` followed by a newline. A read error aborts without printing a partial total. Write failure yields a nonzero exit. The [native](../compiler/sum.s) and [portable](../compiler/sum.c) drivers share this contract. The standalone form and the byte map below each declare main, so a file can use only one.
+
+`u64=x>127` counts bytes above 127. `u64=x` adds all input bytes. `u64=x*x` sums their squares. The existing u8 sum in a library still wraps modulo 256.
+
 
 `:=EXPR` declares `main(x,!out):u8:=EXPR`. For example, `:=x^255` inverts every input byte. This fixed interface and the named entry point cannot coexist in one file. Use the named form when preserving custom argument names under `--against`.
 
 `main(src,!dst):u8:=EXPR` maps a byte stream from standard input to standard output. Choose any valid parameter names. The roles, order and width are fixed. The native driver supplies disjoint arrays in blocks up to 65,536 bytes, including any final partial block. A short stream may wait for EOF. Empty input produces empty output. I/O failure yields a nonzero exit. Each output depends only on the current byte.
 
-`./rill build FILE.rk -o PROGRAM` links the assembly with the [Linux x86-64 driver](../compiler/stream.s) for direct native streams or [the C driver](../compiler/stream.c) otherwise. `./rill run FILE.rk` builds temporarily and runs the result locally. Use trusted code and compiler tools. There is no sandbox. Cross builds need a target sysroot. Run cross-built programs on an appropriate machine or emulator. These commands require `main`. Other declarations are independent exports. There are no calls, mutable state, modules, explicit loops, signed lanes or widening reductions.
+`./rill build FILE.rk -o PROGRAM` links byte maps with the [Linux x86-64 driver](../compiler/stream.s) for direct native streams or [the C driver](../compiler/stream.c) otherwise. `./rill run FILE.rk` builds temporarily and runs the result locally. Use trusted code and compiler tools. There is no sandbox. Cross builds need a target sysroot. Run cross-built programs on an appropriate machine or emulator. These commands require `main`. Other declarations are independent exports. There are no calls, user-defined mutable state, modules, explicit loops or signed lanes.
 
 ## Libraries and edits
 
@@ -82,6 +95,7 @@ Unsigned constant expressions fold after validation. Each operation wraps at the
 
 - `--target portable` selects host GCC. It is the default except for standalone byte streams on Linux x86-64, which default to `x86-64`. `x86-64` and `aarch64` select baseline Linux targets. `avx2` requires an AVX2 CPU to execute. The cross tool names are `aarch64-linux-gnu-gcc` and `x86_64-linux-gnu-gcc`.
 - For a file containing just `main`, `--backend auto` uses direct SSE2 on x86-64 and avx2. Dynamic shifts, non-power-of-two division or remainder and excessive register demand fall back to GCC. `--backend direct` reports unsupported operations. Direct native Linux x86-64 stream executables use GNU as and ld and require neither libc nor a dynamic loader.
+- For a standalone widening stream, direct SSE2 supports the input byte, a constant or one unsigned comparison between the byte and a literal in either order. Other expressions and named widening libraries use GCC. Forced direct emission rejects unsupported expressions.
 - For library kernels `--backend auto` uses direct AVX2 for eligible u32 operations on the avx2 target. `direct` requires every declaration to fit, with at most five parameters before count. `--unroll` accepts 1, 2, 4 or 8 and defaults to 4. `gcc` forces C11 lowering with `-O3 -ffp-contract=off`. Keep floating-point contraction off when compiling emitted C.
 - Target flags apply to `asm`, `build` and `run`. Assembly and C outputs contain kernels only. The driver is linked by build and run.
 

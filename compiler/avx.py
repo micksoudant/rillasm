@@ -14,7 +14,7 @@ def emit(fn, unroll):
         raise Error("E_DIRECT", reason, fn.line, hint="Use --backend gcc or reduce --unroll.")
     if type(unroll) is not int or unroll not in (1,2,4,8):
         raise Error("E_UNROLL","Direct unroll must be 1, 2, 4 or 8.",fn.line)
-    if len(fn.params) > 5 or fn.width != "u32":
+    if len(fn.params) > 5 or fn.width != "u32" or fn.lane.width != "u32":
         unsupported("Direct kernels take up to five u32 / buffer arguments.")
     sym = fn.symbol
     n = GPR[len(fn.params)]

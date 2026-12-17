@@ -1,6 +1,14 @@
-# RillASM 2.0 byte filters
+# RillASM 2.0 stream programs
 
-Run these examples from the checkout root. Each filter reads raw bytes from stdin and writes one byte per input byte to stdout.
+Run these examples from the checkout root. Each program reads raw bytes from stdin. Filters write one output byte for every input byte. A sum prints a single decimal result.
+
+## Count bytes with the high bit set
+
+```sh
+printf '\000\177\200\377' | ./rill run demos/count.rk
+```
+
+[Count](count.rk) prints `2`. The source `u64=x>127` counts 128 and 255 in the sample. The 64-bit total spans every input block. [Benchmarks against Rust and Go](../bench/widen/README.md) include all three implementations and raw timings.
 
 ## Rotate ASCII letters
 

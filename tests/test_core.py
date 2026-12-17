@@ -149,6 +149,9 @@ class Guide(unittest.TestCase):
         library, entry = examples.rsplit("\n", 1)
         self.assertEqual(library+"\n",(ROOT/"demos/kernels.rk").read_text())
         self.assertEqual(len(parse(examples)),4)
+        self.assertIn((ROOT/"demos/count.rk").read_text().strip(),guide)
+        self.assertIn("d(x,y):u8->u64=x*y",guide)
+        self.assertEqual(parse("d(x,y):u8->u64=x*y")[0].lane.width,"u64")
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp)/"guide.rk"
             src.write_text(entry)

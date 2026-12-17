@@ -193,3 +193,20 @@ taskset -c 6 python3 -B bench/peers/arrays/measure.py
 [Two reproductions](FOUNDATIONS.md) led to input protection and floating literal fixes. All 27 tests passed with the AArch64 cross setup. The integer and typed oracle replays matched the archived results for 993,168 and 8,736 calls respectively. [The peer verifier](../bench/peers/verify.py) confirmed unchanged RillASM filter executables and array assembly against b9347e0 on this host.
 
 [Unsigned cancellation](../bench/invariant/README.md#cancelling-an-input-that-appears-twice) reduced a synthetic 4,096-element invariant sum from 116.83 ± 1.06 to 1.70 ± 0.003 ns per call on CPU 4. The input-dependent control rose from 61.81 ± 0.41 to 62.70 ± 0.80 ns. [Function-level unrolling](../bench/peers/function.json) on CPU 6 lowered 4,096-element clip from 446.08 ± 3.82 to 348.65 ± 2.65 ns but grew total text from 784 to 1,520 bytes. The unrolling probes remain separate from the compiler.
+
+## 2026-12-17 · ADR-0055 widening sums
+
+The [count demo](../demos/count.rk) uses `u64=x>127` to accumulate high bytes across reads. The [widening decision](adr/0055-widening-sums.md) separates byte inputs from arithmetic and result width. The [benchmark](../bench/widen/README.md) compares six compiled programs on Linux x86-64, Ryzen 9 7940HS CPU 6, rustc 1.100.1, Go 1.27.5 and GCC 16.2.1. Source counts are full files under o200k_base / cl100k_base. The compiler supplies RillASM I/O. Agent teaching, tool and repair costs are unmeasured.
+
+[First trial](../bench/widen/result.json) and [repeat](../bench/widen/repeat.json) used shuffled orders. Each trial timed nine builds per program and 15 executions per size after warmup. All 960 executions across both trials, including warmups, per-build checks and extra boundary cases, matched the reference. The 64 MiB + 37 byte input had 33,553,595 matches. Values below are medians ± MAD in ms. Runs include process startup and regular-file I/O.
+
+| Program | Tokens | Repeat build | Large run | Large repeat |
+|---|---:|---:|---:|---:|
+| RillASM direct | 6 / 6 | 39.23 ± 1.56 | 5.57 ± 0.04 | 5.72 ± 0.08 |
+| RillASM GCC | 6 / 6 | 89.98 ± 3.22 | 11.72 ± 0.11 | 11.67 ± 0.17 |
+| Rust bytewise | 126 / 124 | 119.02 ± 9.78 | 22.47 ± 0.27 | 22.86 ± 0.38 |
+| Rust SSE2 | 333 / 333 | 137.20 ± 2.13 | 5.70 ± 0.17 | 5.85 ± 0.13 |
+| Go bytewise | 122 / 120 | 102.39 ± 1.85 | 33.31 ± 0.41 | 33.89 ± 0.33 |
+| Go packed | 194 / 191 | 102.90 ± 1.37 | 10.68 ± 0.07 | 10.92 ± 0.18 |
+
+Direct RillASM and manual Rust SSE2 were close on this workload. The large-file median gap was smaller than the Rust SSE2 MAD in each trial. The GCC path also changes the stream driver. Replay with `taskset -c 6 python3 -B bench/widen/measure.py 5501` and seed 5502, then check saved evidence with `python3 -B bench/widen/verify.py` at the measurement revision.

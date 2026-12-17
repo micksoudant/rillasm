@@ -16,6 +16,7 @@ HELP = VERSION + """
   dot xy=x*y                         sum
   gain(src,!dst,$k):u16:=src*k       map
   :=255-x                           byte stream from stdin to stdout
+  u64=x>127                         count high bytes and print decimal
 """
 COMMANDS = ("check","header","c","asm","build","run")
 OPTIONS = {"--target":"target","--backend":"backend","--unroll":"unroll",
@@ -88,7 +89,8 @@ def protect(a):
                 raise Error("E_PATH","Refusing to overwrite an input.")
 
 
-def executable(a, asm, standalone):
+def executable(a, asm, standalone, entry):
+    runtime = "stream" if entry.output else "sum"
     import subprocess
     import tempfile
     from pathlib import Path
@@ -105,12 +107,12 @@ def executable(a, asm, standalone):
                 raise Error("E_LINK",p.stderr.strip())
         if standalone and driver=="gcc" and sys.platform=="linux":
             obj = str(exe)+".o"
-            runtime = Path(__file__).with_name("stream.s")
+            runtime = Path(__file__).with_name(runtime+".s")
             tool(["as","--64","-o",obj,"-"],asm+runtime.read_text())
             tool(["ld","-static","-pie","--no-dynamic-linker","-z","noexecstack",
                   "-z","noseparate-code","-s",obj,"-o",str(exe)])
         else:
-            runtime = Path(__file__).with_name("stream.c")
+            runtime = Path(__file__).with_name(runtime+".c")
             tool([driver,"-O1","-std=c11",str(runtime),"-x","assembler","-","-o",str(exe)],asm)
         if a.output:
             os.replace(exe,a.output)
@@ -177,15 +179,16 @@ def main(argv,job=False):
         elif a.command=="c":
             out = emit.c_source(funcs)
         else:
-            if a.command!="asm" and not any(f.name=="main" for f in funcs):
-                raise Error("E_MAIN","A program needs main(src,!dst):u8:=EXPR.")
+            entry = next((f for f in funcs if f.name=="main"),None)
+            if a.command!="asm" and entry is None:
+                raise Error("E_MAIN","A program needs a stream entry such as :=x or u64=x.")
             if not a.target:
                 native = sys.platform=="linux" and os.uname().machine=="x86_64"
                 stream = len(funcs)==1 and funcs[0].name=="main"
                 a.target = "x86-64" if native and stream else "portable"
             out,standalone = emit.compile_assembly(funcs,a.target,a.backend or "auto",int(a.unroll or 4))
             if a.command!="asm":
-                status = executable(a,out,standalone)
+                status = executable(a,out,standalone,entry)
                 return dict(ok=True) if job else status
         if a.output:
             with open(a.output,"w",encoding="utf-8") as file:

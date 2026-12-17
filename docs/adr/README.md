@@ -9,3 +9,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0052](0052-clean-slate.md) | Start RillASM 2.0 as a standalone agent language | Accepted |
 | [ADR-0053](0053-basic-efficiency.md) | Measure basic 2.0 optimization opportunities separately | Accepted |
 | [ADR-0054](0054-compiler-experiments-and-peer-baseline.md) | Fix input and literal checks, simplify unsigned expressions and measure peer performance | Accepted |
+| [ADR-0055](0055-widening-sums.md) | Widen unsigned inputs before arithmetic and accumulate across stream blocks | Accepted |

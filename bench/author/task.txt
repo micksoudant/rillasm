@@ -1,0 +1,7 @@
+
+Write two independent .rk programs, one line each, then two library kernels, one line each. Use the shortest correct source.
+1. Change every input byte below 20 to 20, above 210 to 210, otherwise keep it.
+2. Exchange the high and low four bits of each byte.
+3. Grouped u32 sum named diff, arrays y then x, sum squared differences.
+4. Named u16 map named add, scalar bias, input values, output dest, in that order. Write values plus bias.
+Use ./put once here via a quoted heredoc with exactly four lines in that order. No other commands. Reply only done.

@@ -96,6 +96,32 @@ class Objects(unittest.TestCase):
         self.tool(*cc,"-O2","-Werror","host.c","tides.o","-o","play")
         self.tool(*runner,"./play")
 
+    def test_inline(self):
+        src=TIDES.read_text()+"\nbytes(x):u8->u64=x*x\nfloatdot(x,y):f32=x*y\n"
+        src+="f(x,!out,$bias,y,$other):u32:=x+bias+other*0\n"
+        self.cli("header","--inline","-","-o","api.h",src=src)
+        self.assertIn("static inline void rill_sail", (self.d/"api.h").read_text())
+        extra="""
+#include "api.h"
+int extra(void) {
+    uint8_t x[]={255,255};
+    float a[]={-1,1+0x1p-13f}, b[]={1,1-0x1p-13f};
+    uint32_t v=3, out=0;
+    rill_f(&v,&out,9,&v,1,1);
+    if(out!=12) return 1;
+    return rill_bytes(x,0)!=0 || rill_bytes(x,2)!=130050 ||
+           rill_floatdot(a,b,2)!=0;
+}
+"""
+        (self.d/"extra.c").write_text('#define v_bias i\n#define count 42\n#include "api.h"\n'+extra)
+        (self.d/"host.c").write_text("int extra(void);\n"+CALLER.replace("return probe();","return probe() || extra();"))
+        for opt in ["-O0","-O3"]:
+            self.tool("gcc","-std=c11",opt,"-Wall","-Wextra","-Werror","-ffp-contract=off","host.c","extra.c","-o","play")
+            self.tool("./play")
+        for args in [("c","-"),("obj","-","-o","bad.o"),("header","-","--inline")]:
+            self.assertIn("E_USAGE",self.cli(*args,"--inline",status=2,src=src).stderr)
+        self.assertIn("E_ABI",self.cli("header","--inline","-","--against","map.rk",status=1,src=src).stderr)
+
     def test_native(self):
         self.native()
         self.native(("--target","portable","--backend","gcc"))
@@ -132,6 +158,11 @@ int main(void) {
         self.tool("clang","--target=wasm32","-ffreestanding","-nostdlib","-O2",
                   "-Wl,--no-entry,--export=probe","host.c","tides.o","-o","linked.wasm")
         self.cli("wasm","-","-o","api.wasm",src=TIDES.read_text()+"\nu64=x*x\n")
+        self.tool("node","-e",NODE)
+
+        self.cli("header","map.rk","--inline","-o","api.h")
+        self.tool("clang","--target=wasm32","-ffreestanding","-nostdlib","-O2","-ffp-contract=off",
+                  "-Wl,--no-entry,--export=probe","host.c","-o","linked.wasm")
         self.tool("node","-e",NODE)
 
     def test_bad_arguments(self):

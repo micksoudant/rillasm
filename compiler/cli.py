@@ -7,6 +7,7 @@ import emit
 VERSION = "RillASM 2.0.0-alpha.2"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
+  rill header FILE.rk --inline       static inline C11 definitions
   rill sig FILE.rk [--only NAME]      declaration prefixes
   rill edit BASE.rk [PATCH] [-o NEW]  NAME EXPR per line, default stdin
             [--only NAME]             one expression for the named target
@@ -35,12 +36,14 @@ def arguments(argv):
         raise Error("E_USAGE",message,hint="See rill --help.")
     if not argv or argv[0] not in COMMANDS:
         usage("Expected a command and file.")
-    a = SimpleNamespace(command=argv[0],file=None,output=None,against=None,json=False,
+    a = SimpleNamespace(command=argv[0],file=None,output=None,against=None,json=False,inline=False,
                         target=None,backend=None,unroll=None,patch=None,only=None)
     it = iter(argv[1:])
     for flag in it:
         if flag=="--json":
             a.json = True
+        elif flag=="--inline" and a.command=="header" and not a.inline:
+            a.inline = True
         elif flag in OPTIONS:
             value = next(it,None)
             if not value or value.startswith("-") or getattr(a,OPTIONS[flag]) is not None:
@@ -248,7 +251,7 @@ def main(argv,job=False):
                 import json
                 out = json.dumps(dict(ok=True,abi={f.name:emit.signature(f) for f in funcs}))+"\n"
         elif a.command=="header":
-            out = emit.header(funcs)
+            out = emit.header(funcs,a.inline)
         elif a.command=="c":
             out = emit.c_source(funcs)
         else:

@@ -131,6 +131,10 @@ node demos/berth/verify.js tides.wasm
 
 The [JavaScript test](../demos/berth/verify.js) demonstrates allocation and calls. Pass byte offsets for pointers and a BigInt for the u64 count. Use aligned, disjoint slices above `__heap_base`. Grow memory before creating views. Recreate views after growth. The host owns bounds, allocation and I/O.
 
+### Fixed-size calls from C
+
+Use `./rill header rules.rk --inline -o rules.h` in place of the ordinary header **and** object when the host frequently passes small constant counts. Include the file in each caller and compile as C11 with optimization and `-ffp-contract=off`, without fast math. The header contains internal definitions using the same typed operations as `rill c`. GCC or Clang can fold a one-lane loop into the caller, including for wasm32. The compiler decides whether to inline. Keep the ordinary header and object to export symbols or use a direct assembly backend. Do not mix the two headers for the same symbols. Keep host macros out of the `rillpriv_` and `rill_` namespaces.
+
 ## Faster repeat builds
 
 Run `./rill prepare` once in a trusted, writable checkout for repeated launches. It writes checked-hash Python bytecode under `compiler/__pycache__`. Normal commands do not update the cache. After compiler changes rerun preparation to recover the speedup. Single builds can skip it. See [measurements](../bench/startup2/README.md).

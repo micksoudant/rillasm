@@ -19,33 +19,39 @@ def cc(target):
     return "gcc"
 
 
-def signature(fn):
+def signature(fn,prefix=""):
     typ = TYPES[fn.width]
     forms = {"in":f"const {typ} *restrict ", "out":f"{typ} *restrict ", "scalar":typ+" "}
-    params = [forms[p.role]+"v_"+p.name for p in fn.params] + ["uint64_t count"]
+    params = [forms[p.role]+prefix+"v_"+p.name for p in fn.params] + ["uint64_t "+prefix+"count"]
     result = "void" if fn.output else TYPES[fn.lane.width]
     return f"{result} {fn.symbol}({', '.join(params)})"
 
 
-def header(funcs):
+def header(funcs, inline=False):
+    if inline:
+        return "#pragma once\n#include <stdint.h>\n" + "".join("static inline "+definition(f,"rillpriv_") for f in funcs)
     return "#include <stdint.h>\n" + "".join(signature(f)+";\n" for f in funcs)
 
 
-def definition(fn):
+def definition(fn,prefix=""):
     typ = TYPES[fn.lane.width]
     # A wider accumulator alone would still leave narrow products and shifts.
     cast = f"({typ})" if fn.width!=fn.lane.width else ""
-    code = [signature(fn)+" {"]
+    code = [signature(fn,prefix)+" {"]
+    # Avoid macro capture in a host header and allow -Wextra when the
+    # declared ABI preserves unused or folded-away arguments.
+    if prefix:
+        code.extend(f"    (void){prefix}v_{p.name};" for p in fn.params)
     if not fn.output:
-        code.append(f"    {typ} total = 0;")
-    code.append("    for (uint64_t i = 0; i < count; ++i) {")
+        code.append(f"    {typ} {prefix}total = 0;")
+    code.append(f"    for (uint64_t {prefix}i = 0; {prefix}i < {prefix}count; ++{prefix}i) {{")
 
     def visit(x):
         op = x.kind
         if op == "load":
-            return f"{cast}v_{x.value}[i]"
+            return f"{cast}{prefix}v_{x.value}[{prefix}i]"
         if op == "scalar":
-            return cast+"v_"+x.value
+            return cast+prefix+"v_"+x.value
         if op == "const":
             if fn.lane.width.startswith("f"):
                 return float(x.value).hex() + ("f" if fn.lane.width=="f32" else "")
@@ -67,18 +73,18 @@ def definition(fn):
                 if op in ("<<",">>"):
                     b = f"({b} & {int(fn.lane.width[1:])-1}U)"
                 expr = f"{a} {op} {b}"
-        temp = f"t{len(code)}"
+        temp = f"{prefix}t{len(code)}"
         code.append(f"        {typ} {temp} = ({typ})({expr});")
         return temp
 
     result = visit(fn.lane)
     if fn.output:
-        code.append(f"        v_{fn.output}[i] = {result};")
+        code.append(f"        {prefix}v_{fn.output}[{prefix}i] = {result};")
     else:
-        code.append(f"        total += {result};")
+        code.append(f"        {prefix}total += {result};")
     code.append("    }")
     if not fn.output:
-        code.append("    return total;")
+        code.append(f"    return {prefix}total;")
     return "\n".join(code)+"\n}\n"
 
 

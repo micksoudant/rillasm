@@ -44,3 +44,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0038](0038-transfer.md) | Freeze fresh CLI development and transfer trials | Accepted |
 | [ADR-0039](0039-inline.md) | Tighter checked source and optional short profile | Accepted |
 | [ADR-0040](0040-readable-source.md) | Evaluate agent efficiency and human comprehension together | Accepted |
+| [ADR-0041](0041-blueprints.md) | Static record methods and unfamiliar repair protocol | Accepted |

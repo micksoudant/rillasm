@@ -14,18 +14,19 @@ sys.path.insert(0,str(HERE.parent))
 from portfolio import setup,run_case,text_bytes
 
 
-def measure(rows,scores,d):
+def measure(rows,scores,d,*,ASSIGN=ASSIGN,RILL=RILL,MODES=MODES,BRIEFS=BRIEFS,
+            reference=reference,build=build,cases=cases,judge=judge,metrics=metrics):
     summary=metrics(rows,scores)
     report=setup()
     report.update(rust=sp.check_output(["rustc","-V"],text=True).strip(),
                   go=sp.check_output(["go","version"],text=True).strip())
     sp.run(["gcc","-O2",HERE.parent/"jpeg/rss.c","-o",d/"rss"],check=True)
     rng=random.Random(93801)
-    modes={**ASSIGN,**{"control-"+m:m for m in RILL}}
+    modes={**ASSIGN,**{"control-"+m:m for m in ("base","short")}}
     for i in range(1,len(BRIEFS)+1):
         passed={k:next(e["source"] for e in reversed(rows[k]) if e.get("task")==i)
                 for k,r in summary["outcome"].items() if r["last"][i-1]}
-        passed.update({"control-"+m:reference(m,i) for m in RILL})
+        passed.update({"control-"+m:reference(m,i) for m in ("base","short")})
         order=list(passed)
         samples={k:[] for k in order}
         commands={}

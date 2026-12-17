@@ -36,3 +36,26 @@ Separate statements with a semicolon or newline. A closing brace ends a statemen
 Both require one kernel per line. Use the existing compiler for other interfaces, scalar functions and programs. See the [experiment](../bench/lanes/README.md) for executable examples, limitations and results.
 
 For the [multi-file trial](../bench/heatmap/README.md), unpack accepts `from view import render` and `@export` at top level. Call the Python function `agent.dense.unpack(text,mode)` separately for each module, save the translated files as .rill siblings and run `./rill check` on the entry file. The single-file CLI validates without a module path, so even its unpack command rejects imports. It cannot pack a project. No automatic switching between dense and ordinary files is supported.
+
+## Static blueprint experiment
+
+Use [the adapter](blueprint.py) on an explicit .bp input. The [comparison](../bench/blueprints/README.md) includes the equivalent ordinary .rill file. This single-file experiment supports scalar fields followed by methods.
+
+```rill
+class Counter:
+    total:u64
+    def add(rows,index,value):
+        rows[index].total+=value
+
+def main():
+    rows=Counter(2)
+    rows.add(1,7)
+    print(rows[1].total)
+    return 0
+```
+
+```sh
+python3 -B agent/blueprint.py < bench/blueprints/score.bp
+```
+
+The first untyped method parameter denotes a named span of the enclosing record type. Expansion declares a regular @record, moves the operation to a typed function and supplies the receiver first, exactly once. An array or borrowed span can receive calls. A local value created with Counter() cannot. A method chooses which elements it accesses. The same bounds and lifetime rules apply to empty spans and aliases. All method names must be unique across the file and distinct from fields, top-level names and built-ins. Imports, decorators, default arguments, inheritance, overloading and dynamic dispatch are unavailable. A missing method argument reports the authored call. Errors from subsequent compiler checks refer to the displayed expansion. Use the normal .rill language for projects.

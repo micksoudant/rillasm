@@ -12,7 +12,7 @@ console.log(JSON.stringify(Object.fromEntries(['o200k_base','cl100k_base'].map(k
     const enc=t.getEncoding(k);return [k,texts.map(s=>enc.encode(s,[],[]).length)]}))))"""
 
 
-def metrics(rows,scores):
+def metrics(rows,scores,*,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS):
     if rows.keys()!=scores.keys() or rows.keys()!=ASSIGN.keys():
         raise ValueError("coverage")
     parts={}
@@ -64,7 +64,7 @@ def metrics(rows,scores):
                  final_source=sum(sum(authors[k]["final"]) for k in keys),
                  elapsed_ms=median(outcome[k]["elapsed_ms"] for k in keys),per_correct=rate(keys))
         contrasts={}
-        for mode in ("base","rust","go"):
+        for mode in (m for m in MODES if m!="short"):
             a,b=(groups[m]["per_correct"] for m in ("short",mode))
             vals=sorted(1-x/y for x,y in product(samples["short"],samples[mode]) if x and y)
             contrasts[mode]=dict(saving=1-a/b if a and b else None,defined=len(vals),

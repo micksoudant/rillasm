@@ -19,7 +19,7 @@ for i in range(32):
         start=perf_counter_ns()
         out=sp.check_output(commands[name],cwd=root)
         elapsed=(perf_counter_ns()-start)/1e6
-        if out!={"python":b"","version":b"RillASM 2.0.0-alpha.1\n","check":b"ok\n"}[name]:
+        if out!={"python":b"","version":b"RillASM 2.0.0-alpha.2\n","check":b"ok\n"}[name]:
             raise ValueError(name)
         if i:
             values[name].append(elapsed)

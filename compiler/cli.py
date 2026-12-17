@@ -4,15 +4,17 @@ import sys
 from core import Error, parse
 import emit
 
-VERSION = "RillASM 2.0.0-alpha.1"
+VERSION = "RillASM 2.0.0-alpha.2"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
   rill sig FILE.rk [--only NAME]      declaration prefixes
   rill edit BASE.rk [PATCH] [-o NEW]  NAME EXPR per line, default stdin
             [--only NAME]             one expression for the named target
+  rill obj FILE.rk -o OBJECT          native or --target wasm32
+  rill wasm FILE.rk -o MODULE         WebAssembly library with memory
   rill build FILE.rk -o EXECUTABLE
   rill run FILE.rk
-  asm/build/run: --target portable|x86-64|avx2|aarch64
+  asm/obj/build/run: --target portable|x86-64|avx2|aarch64
                  --backend auto|direct|gcc  --unroll 1|2|4|8
   rill prepare            cache compiler modules for later processes
   rill batch              one JSON argv array per line, check or emit to file
@@ -22,7 +24,7 @@ HELP = VERSION + """
   :=255-x                           byte stream from stdin to stdout
   u64=x>127                         count high bytes and print decimal
 """
-COMMANDS = ("check","header","c","asm","build","run","edit","sig")
+COMMANDS = ("check","header","c","asm","obj","wasm","build","run","edit","sig")
 OPTIONS = {"--target":"target","--backend":"backend","--unroll":"unroll",
            "--only":"only","--against":"against","-o":"output","--output":"output"}
 
@@ -62,8 +64,14 @@ def arguments(argv):
         usage("run requires a source path and uses stdin and stdout for program data.")
     if a.command=="build" and not a.output:
         usage("Use build FILE.rk -o PROGRAM.")
-    if a.command not in ("asm","build","run") and (a.target or a.backend or a.unroll):
-        usage("Code generation flags require asm, build or run.")
+    if a.command in ("obj","wasm") and not a.output:
+        usage(f"Use {a.command} FILE.rk -o PATH.")
+    if a.command not in ("asm","obj","build","run") and (a.target or a.backend or a.unroll):
+        usage("Code generation flags require asm, obj, build or run.")
+    if a.command=="obj" and a.target=="wasm32":
+        if a.unroll or a.backend not in (None,"auto"):
+            usage("wasm32 objects use Clang without native backend flags.")
+        return a
     if a.target and a.target not in emit.FLAGS:
         usage("Unknown target. Choose "+", ".join(emit.FLAGS)+".")
     if a.backend and a.backend not in ("auto","gcc","direct"):
@@ -101,11 +109,11 @@ def protect(a):
                 raise Error("E_PATH","Refusing to overwrite an input.")
 
 
-def executable(a, asm, standalone, entry):
-    runtime = "stream" if entry.output else "sum"
+def binary(a, funcs, asm=None, standalone=False, entry=None):
     import subprocess
     from contextlib import contextmanager
-    driver = emit.cc(a.target)
+    wasm = a.command=="wasm" or a.target=="wasm32"
+    driver = "clang" if wasm else emit.cc(a.target)
     if a.command=="run" and driver!="gcc":
         raise Error("E_TARGET","Cross compilation requires build.")
 
@@ -139,10 +147,29 @@ def executable(a, asm, standalone, entry):
     with workspace() as tmp:
         exe = os.path.join(tmp,"program")
         def tool(cmd, text=None):
-            p = subprocess.run(cmd,input=text,text=True,capture_output=True)
+            try:
+                p = subprocess.run(cmd,input=text,text=True,capture_output=True)
+            except OSError as exc:
+                raise Error("E_TOOLCHAIN",f"Cannot run {cmd[0]}: {exc}") from None
             if p.returncode:
                 raise Error("E_LINK",p.stderr.strip())
-        if standalone and driver=="gcc" and sys.platform=="linux":
+        runtime = "stream" if entry and entry.output else "sum"
+        if wasm:
+            flags = ["-c"] if a.command=="obj" else [
+                "-Wl,--no-entry,--export-memory,--export=__heap_base,--strip-all",
+                *("-Wl,--export="+fn.symbol for fn in funcs)]
+            tool([driver,"--target=wasm32","-ffreestanding","-nostdlib","-O3","-std=c11",
+                  "-ffp-contract=off",*flags,"-x","c","-","-o",exe],emit.c_source(funcs))
+        elif a.command=="obj":
+            if asm is None:
+                # A pure GCC module needs no intermediate text assembly.
+                tool([driver,*emit.c_flags(a.target),"-x","c","-c","-","-o",exe],
+                     emit.c_source(funcs))
+            elif driver=="gcc" and sys.platform=="linux":
+                tool(["as","--64","-o",exe,"-"],asm)
+            else:
+                tool([driver,"-x","assembler","-c","-","-o",exe],asm)
+        elif standalone and driver=="gcc" and sys.platform=="linux":
             obj = exe+".o"
             with open(os.path.join(os.path.dirname(__file__),runtime+".s"),encoding="utf-8") as file:
                 tool(["as","--64","-o",obj,"-"],asm+file.read())
@@ -226,14 +253,20 @@ def main(argv,job=False):
             out = emit.c_source(funcs)
         else:
             entry = next((f for f in funcs if f.name=="main"),None)
-            if a.command!="asm" and entry is None:
+            if a.command in ("build","run") and entry is None:
                 raise Error("E_MAIN","A program needs a stream entry such as :=x or u64=x.")
             if not a.target:
                 native = sys.platform=="linux" and os.uname().machine=="x86_64"
                 a.target = "x86-64" if native and entry else "portable"
+            if (a.command=="wasm" or a.command=="obj" and
+                    (a.target=="wasm32" or a.backend=="gcc" or
+                     a.backend!="direct" and (a.target in ("portable","aarch64")
+                                             or a.target=="x86-64" and not entry))):
+                status = binary(a,funcs)
+                return dict(ok=True) if job else status
             out,standalone = emit.compile_assembly(funcs,a.target,a.backend or "auto",int(a.unroll or 4))
             if a.command!="asm":
-                status = executable(a,out,standalone,entry)
+                status = binary(a,funcs,out,standalone,entry)
                 return dict(ok=True) if job else status
         if a.output:
             if a.command=="edit":

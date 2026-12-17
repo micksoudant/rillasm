@@ -55,6 +55,14 @@ def emit(fn, unroll):
         args = tuple(simplify(a) for a in x.args)
         if x.kind == "select":
             cond, yes, no = args
+            # Select an unsigned difference only if the minuend is larger.
+            # Equality can take either branch because a-a == 0.
+            if cond.kind in ("<","<=",">",">="):
+                hi,lo = cond.args if cond.kind[0]==">" else cond.args[::-1]
+                for diff,zero,pair in ((yes,no,(hi,lo)),(no,yes,(lo,hi))):
+                    if (diff.kind=="-" and diff.args==pair and
+                            zero.kind=="const" and zero.value==0):
+                        return Lane("usub","u32",pair)
             if no.kind == "const" and no.value == 0:
                 return Lane("gate","u32",(cond,yes))
             if yes.kind == "const" and yes.value == 0:
@@ -88,10 +96,16 @@ def emit(fn, unroll):
     if invariant:
         acc = 0
 
+    def nonzero(x):
+        return x.kind=="!=" and x.args[1].kind=="const" and x.args[1].value==0
+
     inv = {}
     def broadcasts(x, as_mask=False):
         if x.kind in ("const","scalar"):
             yield x.value
+        elif not as_mask and nonzero(x):
+            yield from broadcasts(x.args[0])
+            yield 1
         elif x.kind in SHIFT:
             yield from broadcasts(x.args[0])
             if x.args[1].kind!="const":
@@ -122,7 +136,7 @@ def emit(fn, unroll):
 
     def lane(offset, slot, width=8):
         reg = "ymm" if width == 8 else "xmm"
-        mov = "vmovd" if width == 1 else "vmovdqu"
+        mov = "vmovd" if width==1 else "vmovq" if width==2 else "vmovdqu"
         free = list(range(15 - len(inv), acc - 1, -1))
 
         def alloc():
@@ -158,6 +172,13 @@ def emit(fn, unroll):
             if x.kind=="load":
                 dst=alloc()
                 ins(f"{mov} {reg}{dst}, {address(x.value,offset)}")
+                return dst
+            if nonzero(x):
+                # min(x,1) equals the unsigned 0/1 result of x!=0.
+                src=walk(x.args[0])
+                release(src)
+                dst=alloc()
+                ins(f"vpminud {reg}{dst}, {reg}{src}, {reg}{inv[1]}")
                 return dst
             if x.kind in COMPARE:
                 dst,invert=mask(x)
@@ -203,12 +224,18 @@ def emit(fn, unroll):
                 return dst
             if a==b:
                 rhs=f"{reg}{left}"
-            elif width>1 and b.kind=="load":
+            elif width>=4 and b.kind=="load":
                 rhs=reg.upper()+"WORD PTR "+address(b.value,offset)
             else:
                 right=walk(b)
                 rhs=f"{reg}{right}"
                 release(right)
+            if x.kind=="usub":
+                dst=alloc()
+                ins(f"vpminud {reg}{dst}, {reg}{left}, {rhs}")
+                ins(f"vpsubd {reg}{dst}, {reg}{left}, {reg}{dst}")
+                release(left)
+                return dst
             release(left)
             dst=alloc()
             ins(f"{INST[x.kind]} {reg}{dst}, {reg}{left}, {rhs}")
@@ -256,6 +283,23 @@ def emit(fn, unroll):
     ins("xor eax, eax")
     for j in range(acc):
         ins(f"vpxor xmm{j}, xmm{j}, xmm{j}")
+    # For the two rewritten map shapes use a single pair and optional third lane.
+    # Unsigned (n-2) <= 1 excludes counts 0, 1 and every count above 3.
+    short = fn.output and (tree.kind=="usub" or
+                           (tree.kind in INST and any(nonzero(a) for a in tree.args)))
+    if short:
+        ins(f"lea r10, [{n}-2]")
+        ins("cmp r10, 1")
+        ins("ja " + label + "body")
+        lane(0,0,2)
+        ins(f"test {n}, 1")
+        ins("jz " + label + "ret")
+        lane(2,0,1)
+        out.append(label + "ret:")
+        if inv:
+            ins("vzeroupper")
+        ins("ret")
+        out.append(label + "body:")
     for width in ([unroll, 1] if unroll > 1 else [1]):
         step = 8 * width
         loop = label + str(width)

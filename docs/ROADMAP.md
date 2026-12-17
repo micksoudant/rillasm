@@ -29,9 +29,9 @@ The first baseline compiles compact expressions directly to typed operations. It
 | P2 [#50](https://github.com/micksoudant/rillasm/issues/50) | Large edits | Measure discovery, multi-file updates and stale revisions before adding a persistent editor service. |
 | P0 [#51](https://github.com/micksoudant/rillasm/issues/51) | Independent replication | Verify untouched workloads, build reproducibility and installations. Publish failures as well as improvements before deciding release scope. |
 
-## After the next release
+## Game workload
 
-[The Last Berth](demos/PIRATE_CREW.md) is the planned first playable pirate voyage. Recruit crew through island visits, a delivery and a rescue. Include ship battles and sea magic learned in play. Start with a seeded offline game and use its real workloads to improve RillASM under [ADR-0068](adr/0068-playable-voyage.md). Ship purchases, customization and a specialized local character model belong to later experiments. [ADR-0066](adr/0066-pirate-crew.md) keeps implementation outside the upcoming release.
+[The Last Berth](demos/PIRATE_CREW.md) is the planned first playable pirate voyage. [Alpha 2](adr/0070-game-libraries.md) adds native and WebAssembly linkage for the independent game build. Recruit crew through island visits, a delivery and a rescue. Include ship battles and sea magic learned in play. Start with a seeded offline game and use its real workloads to improve RillASM under [ADR-0068](adr/0068-playable-voyage.md). Ship purchases, customization and a specialized local character model belong to later experiments. [ADR-0066](adr/0066-pirate-crew.md) keeps implementation outside the upcoming release.
 
 The longer-term scope includes explicit memory lifetimes, general control flow and reusable data definitions. Choose new demos for their operations. There is no requirement to port the prototype portfolio.
 

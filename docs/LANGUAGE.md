@@ -112,8 +112,24 @@ Unsigned constant expressions fold after validation. Each operation wraps at the
 - For `main`, `--backend auto` tries direct SSE2 independently of neighboring declarations on x86-64 and avx2. Dynamic shifts, non-power-of-two division or remainder and excessive register demand fall back to GCC. `--backend direct` reports unsupported operations. On Linux x86-64 a fully direct program uses GNU as and ld and needs neither libc nor a dynamic loader. A file with any GCC-lowered function links with the C driver. Forced `direct` requires every function to be eligible.
 - For a widening stream entry, direct SSE2 supports the input byte, its square (`x*x`), its high bit (`x>>7`), a constant or one unsigned comparison between the byte and a literal in either order. On `--target avx2` the square uses AVX2 with `--unroll` groups of 16 bytes, default 4. Other expressions and named widening libraries use GCC. Forced direct emission rejects unsupported expressions.
 - For library kernels `--backend auto` uses direct AVX2 for eligible u32 operations on the avx2 target. `direct` requires every declaration to fit, with at most five parameters before count. `--unroll` accepts 1, 2, 4 or 8 and defaults to 4. `gcc` forces C11 lowering with `-O3 -ffp-contract=off`. Keep floating-point contraction off when compiling emitted C.
-- Target flags apply to `asm`, `build` and `run`. Assembly and C outputs contain kernels only. The driver is linked by build and run.
+- Native target flags apply to `asm`, `obj`, `build` and `run`. Assembly and C outputs contain kernels only. The driver is linked by build and run.
 
+
+## Native and WebAssembly libraries
+
+```sh
+./rill header demos/berth/tides.rk -o tides.h
+./rill obj demos/berth/tides.rk -o tides.o
+./rill obj demos/berth/tides.rk --target wasm32 -o tides.wasm.o
+./rill wasm demos/berth/tides.rk -o tides.wasm
+node demos/berth/verify.js tides.wasm
+```
+
+`obj` emits a relocatable object, without a driver. Link it into the program that owns `main`. A stream entry exports `rill_main` just like any other kernel. Native objects support the same targets, backend and unrolling options as `asm`. Pure GCC jobs may compile the generated C straight to an object. For AVX2 select `--target avx2` only on a compatible CPU.
+
+`obj --target wasm32` produces a freestanding Clang object for linking with a host compiled for the same target. `wasm` produces a standalone WebAssembly library without imports. It exports the kernel functions, memory and `__heap_base`. Both use a Clang build with wasm32 support. Linking requires wasm-ld. Native code generation options do not apply. Both commands require `-o`, protect the inputs, stage the output, support `--against` and work in batch jobs.
+
+The [JavaScript test](../demos/berth/verify.js) demonstrates allocation and calls. Pass byte offsets for pointers and a BigInt for the u64 count. Use aligned, disjoint slices above `__heap_base`. Grow memory before creating views. Recreate views after growth. The host owns bounds, allocation and I/O.
 
 ## Faster repeat builds
 

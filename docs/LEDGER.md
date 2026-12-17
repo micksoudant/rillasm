@@ -405,3 +405,27 @@ The [follow-up](../bench/review/after.py) compares the [original mixed file](../
 Timing varied even for identical code. Some short calls regressed, including zero bytes on AVX2 in both runs. Nine fresh builds per arm after warmup took 146.43 ± 3.11 → 133.43 ± 3.91 ms for the mixed x86-64 file and 144.24 ± 6.50 → 57.04 ± 2.00 ms for mixed AVX2. The corresponding standalone builds took 56.07 ± 2.19 and 54.66 ± 2.42 ms. Every build passed a 65,792-byte stream check outside the timer. AVX2 can emit both functions directly while the x86-64 dot product still needs GCC. No end-to-end execution timing, peer or agent comparison was made.
 
 Replay with Git history, GNU binutils, GCC and an AVX2 Linux host using `taskset -c 4 python3 -B bench/review/after.py` from the measured checkout. Use an available CPU and an executable temporary directory. The script prints fresh JSON to stdout.
+
+## 2026-12-17 · ADR-0070 headless voyage control
+
+The [native replay](../demos/berth/replay.c) ran the [voyage prototype](../demos/berth/voyage.c) with the [two kernels](../demos/berth/tides.rk) compiled by [2.0.0-alpha.1](https://github.com/micksoudant/rillasm/tree/863b330d346f355ec26bf73790126e4b23b0fdcc). The compiler came from a Git archive of that revision. The game inputs are from the following development cycle. Routing uses one three-lane call per recalculation. Combat resolves two lanes per exchange. The [trace](../demos/berth/trace.json) includes 88 routing and 206 damage calls, 20 distinct argument records overall. A separate scalar check verified all 676 lane results by subtracting one for a matching skill bit or taking the positive part of attack minus guard.
+
+| Source or generated text | Bytes | o200k_base | cl100k_base |
+|---|---:|---:|---:|
+| `tides.rk` | 110 | 42 | 41 |
+| `voyage.c` and `voyage.h` | 6,097 | 2,113 | 2,103 |
+| `replay.c` | 2,143 | 631 | 627 |
+| Alpha 1 emitted C and header | 1,042 | 354 | 354 |
+
+Counts use js-tiktoken 1.0.21, summed per complete file. The C host owns state, encounters, ability rules and tracing. The two RillASM maps alone do not describe the game. These are source counts, with no agent authoring, graphics or player measurements.
+
+On Linux x86-64, GCC 16.2.1, the alpha's portable, x86-64 and AVX2 assembly objects had 477, 477 and 813 text bytes respectively by GNU `size`. The AArch64 object had 436 text bytes. All four replay executables, including static AArch64 under QEMU 11.1.4, and an additional GCC undefined-behavior sanitizer build using emitted C reproduced the trace exactly. The SHA-256 of their identical newline-delimited stdout was `494cd27882b7cbb98c26ed457d1a87fa8cda85418be2f4ec98e2b7c34e9c4071`. The stored JSON uses array formatting, so compare parsed rows. With `RILL` pointing to the archived launcher and an empty working directory containing copies of the game sources, reproduce the AVX2 control on a compatible CPU with
+
+```sh
+"$RILL" header tides.rk -o tides.h
+"$RILL" asm tides.rk --target avx2 -o tides.s
+gcc -O2 -Wall -Wextra -Werror -DTRACE voyage.c replay.c tides.s -o replay
+./replay | sha256sum
+```
+
+An independent WebAssembly control compiled alpha 1 emitted C with Clang 22.1.8 using `--target=wasm32 -ffreestanding -Oz -nostdlib`, no entry, stripped symbols and explicit exports. The two-kernel module occupied 255 bytes. Under Node 26.15.0 it matched the 294 calls, all eight skill masks and 100 unsigned boundary pairs. The game's two berths only produced masks 0 through 6. A separate one-off differential check compared a combined C host and kernel module against the native AVX2 host across 500 seeded random action sequences. All 13,600 checkpoints matched on acceptance and the full 160-byte state, including rejected inputs. Shared host code can still share logic errors. These checks cover arithmetic and replay consistency. They establish no frame rate, subjective gameplay quality, build speed or Rust and Go comparison.

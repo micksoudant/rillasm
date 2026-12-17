@@ -86,6 +86,10 @@ def c_source(funcs):
     return "#include <stdint.h>\n" + "".join(definition(f) for f in funcs)
 
 
+def c_flags(target):
+    return ["-O3", "-std=c11", "-ffp-contract=off", "-fno-asynchronous-unwind-tables", *FLAGS[target]]
+
+
 def assemble(funcs, target, backend, unroll):
     return compile_assembly(funcs,target,backend,unroll)[0]
 
@@ -121,8 +125,7 @@ def compile_assembly(funcs, target, backend, unroll):
     if general:
         import subprocess
         driver = cc(target)
-        command = [driver, "-O3", "-std=c11", "-ffp-contract=off",
-                   "-fno-asynchronous-unwind-tables", *FLAGS[target], "-S", "-x", "c", "-", "-o", "-"]
+        command = [driver,*c_flags(target),"-S","-x","c","-","-o","-"]
         try:
             p = subprocess.run(command, input=c_source(general), capture_output=True, text=True)
         except OSError as exc:

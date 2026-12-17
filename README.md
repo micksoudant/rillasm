@@ -27,7 +27,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.1`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.2`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -61,6 +61,17 @@ printf '\003\004' | ./rill run demos/energy.rk
 | [AVX2 trials](bench/energy/avx/README.md) | **5.04–5.20 ms** | 5.56–5.72 ms | Unmeasured |
 
 These ranges span two run medians on a Ryzen 9 7940HS including startup and file I/O. The earlier GCC path took 11.44–11.46 ms. At 64 KiB the SSE2 kernel alone improved **4.75–4.76×**. Some short calls regressed. RillASM provides a built-in driver. The other programs supply their own.
+
+## Link a host application
+
+Alpha 2 adds [native and WebAssembly library outputs](docs/LANGUAGE.md#native-and-webassembly-libraries). The [host skill supplement](skills/rillasm/LINK.md) covers the linking commands.
+
+```sh
+./rill obj demos/berth/tides.rk -o tides.o
+./rill wasm demos/berth/tides.rk -o tides.wasm
+```
+
+The [headless voyage benchmark](bench/berth/README.md) measured 1.53× faster route calculations and 1.22× faster damage calculations on the recorded AVX2 workload. Four-element controls got slower. These timings exclude graphics.
 
 ## Generate a native library
 
@@ -145,7 +156,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.1 is a prerelease.** Today it supports native map and sum kernels, byte filters and widening stream sums. Calls between kernels, general control flow, user-defined mutable state and modules are open design questions. The syntax can change.
+**2.0.0-alpha.2 is a prerelease.** Today it supports native map and sum kernels, byte filters and widening stream sums. Calls between kernels, general control flow, user-defined mutable state and modules are open design questions. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

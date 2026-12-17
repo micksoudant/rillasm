@@ -1,0 +1,2 @@
+sail(cost,need,$crew,!eta):u32:=cost-((need&crew)!=0)
+damage(power,guard,!out):u32:=power>guard?power-guard:0

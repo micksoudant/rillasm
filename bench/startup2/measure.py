@@ -43,11 +43,11 @@ def stage(folder):
             for path,data in sources.items():
                 (p/path).write_bytes(data)
         elif name!="base":
-            # Use only the workspace implementation from this checkout.
+            # Pin the pre-object-emission executable() implementation.
             # Exclude changes in parsing, editing and native backends.
             cli=p/"compiler/cli.py"
             old=cli.read_text()
-            new=sources["compiler/cli.py"].decode()
+            new=sp.check_output(["git","show","ac549d5:compiler/cli.py"],cwd=ROOT,text=True)
             def body(text):
                 return text[text.index("def executable("):text.index("def source(")]
             cli.write_text(old.replace(body(old),body(new)))

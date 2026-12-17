@@ -1,0 +1,178 @@
+{
+  "01": {
+    "model": "astra",
+    "revised": true,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 121,
+      "prompt": 243,
+      "source": 37,
+      "visible": 280
+    },
+    "cl100k_base": {
+      "skill": 120,
+      "prompt": 241,
+      "source": 37,
+      "visible": 278
+    }
+  },
+  "02": {
+    "model": "sol",
+    "revised": false,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "prompt": 269,
+      "source": 51,
+      "visible": 320
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "prompt": 268,
+      "source": 51,
+      "visible": 319
+    }
+  },
+  "03": {
+    "model": "astra",
+    "revised": false,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "prompt": 269,
+      "source": 51,
+      "visible": 320
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "prompt": 268,
+      "source": 51,
+      "visible": 319
+    }
+  },
+  "04": {
+    "model": "sol",
+    "revised": true,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 121,
+      "prompt": 243,
+      "source": 37,
+      "visible": 280
+    },
+    "cl100k_base": {
+      "skill": 120,
+      "prompt": 241,
+      "source": 37,
+      "visible": 278
+    }
+  },
+  "05": {
+    "model": "sol",
+    "revised": true,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 121,
+      "prompt": 243,
+      "source": 37,
+      "visible": 280
+    },
+    "cl100k_base": {
+      "skill": 120,
+      "prompt": 241,
+      "source": 37,
+      "visible": 278
+    }
+  },
+  "06": {
+    "model": "astra",
+    "revised": false,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "prompt": 269,
+      "source": 51,
+      "visible": 320
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "prompt": 268,
+      "source": 51,
+      "visible": 319
+    }
+  },
+  "07": {
+    "model": "sol",
+    "revised": false,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 147,
+      "prompt": 269,
+      "source": 51,
+      "visible": 320
+    },
+    "cl100k_base": {
+      "skill": 147,
+      "prompt": 268,
+      "source": 51,
+      "visible": 319
+    }
+  },
+  "08": {
+    "model": "astra",
+    "revised": true,
+    "ok": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "o200k_base": {
+      "skill": 121,
+      "prompt": 243,
+      "source": 37,
+      "visible": 280
+    },
+    "cl100k_base": {
+      "skill": 120,
+      "prompt": 241,
+      "source": 37,
+      "visible": 278
+    }
+  }
+}

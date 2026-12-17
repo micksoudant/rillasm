@@ -1,0 +1,10 @@
+{
+  "01": ":=x&248\n:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "02": "main(x,!out):u8:=x&248\nmain(x,!out):u8:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "03": "main(x,!y):u8:=x&248\nmain(x,!y):u8:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "04": ":=x&248\n:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "05": ":=x&248\n:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "06": "main(x,!o):u8:=x&248\nmain(x,!o):u8:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "07": "main(x,!out):u8:=x&248\nmain(x,!out):u8:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount",
+  "08": ":=x&248\n:=x-48<10?x-48:255\ndist ba=b^a\nlower(data,$amount,!result):u16:=data-amount"
+}

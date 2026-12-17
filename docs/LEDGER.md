@@ -2,7 +2,7 @@
 
 ## 2026-12-17 · 2.0.0-dev baseline
 
-This ledger starts with the standalone .rk compiler. [Prototype measurements](https://github.com/micksoudant/rillasm/blob/262e0f9f96c831b763e1b1e88ea1d4e4d518809a/docs/LEDGER.md) belong to the earlier implementation. No performance or agent comparison carries forward.
+All baseline rows and replay instructions through “First native filter timings” refer to [a0cc8f6](https://github.com/micksoudant/rillasm/tree/a0cc8f6b201e63157d56f5b9a2c3ac3601490b81). Check out that revision to reproduce them. [Prototype measurements](https://github.com/micksoudant/rillasm/blob/262e0f9f96c831b763e1b1e88ea1d4e4d518809a/docs/LEDGER.md) belong to the earlier implementation. No performance or agent comparison carries forward.
 
 ### Executable byte filters
 
@@ -78,3 +78,55 @@ The [timing driver](../bench/filters.py) measures a fresh build and a separate p
 | [Selected separate driver at -O1](../bench/filters.json) | 86.37 ± 1.00 | 3.96 ± 0.05 | 82.50 ± 0.55 | 3.87 ± 0.12 |
 
 Run `taskset -c 6 python3 -B bench/filters.py` for the selected path. The earlier rows record exploratory variants. The separate path links the assembly from the normal emitter and compiles only the stream driver at -O1. GCC still optimizes kernels at -O3. The single translation unit compiled the stream driver and kernel together in one compiler invocation. It required another build path. Runs took place in series. Differences of this size do not establish a general speed advantage. No comparison to an optimized peer or to an earlier release was measured.
+
+## 2026-12-17 · Compact streams and direct emission
+
+[ADR-0053](adr/0053-basic-efficiency.md) measures each change separately against the first 2.0 compiler. No Rust or Go comparison was run.
+
+### Source and agent cost
+
+Full-file o200k_base / cl100k_base counts include final newlines. Repeat the Node snippet above on the current checkout.
+
+| File | a0cc8f6 | Revised |
+|---|---:|---:|
+| [ROT13](../demos/rot13.rk) | 34 / 34 | 25 / 25 |
+| [Posterize](../demos/posterize.rk) | 15 / 15 | 8 / 8 |
+| [Library](../demos/kernels.rk) | 31 / 31 | 31 / 31 |
+| [Skill](../skills/rillasm/SKILL.md) | 147 / 147 | 121 / 120 |
+
+The [first pilot](../bench/author/README.md) lost first-pass parity. The original guide passed 16/16 tasks. With the 114-token guide, GPT-6.3 Astra passed 6/8 and GPT-6.2 Sol passed 7/8. All three misses used unsupported division. Astra's visible o200k tokens per correct result rose from 94.75 to 110.33. Sol went from 94.75 to 94.71. The [pilot counts](../bench/author/pilot.json) exclude a permission clarification in one control context, a protocol deviation. The [compiler replay](../bench/author/replay.json) passed all 16 candidate tasks after adding unsigned division by nonzero literals. It reuses drafts and earns no new first-pass credit.
+
+The [separate follow-up](../bench/author/transfer/README.md) used the same updated compiler in both arms. Each model had two fresh authors per guide, each completing the same four tasks without tools or retries. Both guides scored 8/8 per model. For each model the [revised results](../bench/author/transfer/results.json) show 102 → 74 source tokens in aggregate and 80 → 70 visible o200k tokens per correct task, a 12.5% saving including instructions. The cl100k cost was 79.75 → 69.50. This single brief tests guidance and syntax together. It cannot establish improved accuracy, skill discovery, billing savings or general transfer.
+
+### Builds and byte streams
+
+The [speed driver](../bench/speed/check.py) compiles identical explicit declarations under a0cc8f6 and the revised default, isolating compiler changes from source compression. [Recorded samples](../bench/speed/result.json) use Linux x86-64, Ryzen 9 7940HS CPU 6, Python 3.14.10, GCC 16.2.1 and GNU ld 2.47. Each cell gives baseline → revised median ± MAD in ms, one warmup then shuffled pairs. Builds include launch and linking. Runs include process startup and regular-file I/O with warm caches and no fsync. Every executable passed all 256 bytes. Every timed output matched a separate lookup table.
+
+| Filter | Fresh build, 9 pairs | Run 4,096 bytes, 17 pairs | Run 8,388,645 bytes, 17 pairs | Executable bytes |
+|---|---:|---:|---:|---:|
+| ROT13 | 90.66 ± 1.57 → 38.22 ± 1.00 | 0.348 ± 0.007 → 0.140 ± 0.002 | 3.865 ± 0.057 → 2.194 ± 0.065 | 16,328 → 4,888 |
+| Posterize | 89.78 ± 2.01 → 41.42 ± 1.22 | 0.355 ± 0.005 → 0.146 ± 0.005 | 3.852 ± 0.104 → 2.043 ± 0.116 | 16,328 → 4,888 |
+| Identity | 80.50 ± 0.55 → 39.30 ± 0.57 | 0.357 ± 0.009 → 0.144 ± 0.006 | 3.522 ± 0.032 → 2.000 ± 0.040 | 16,376 → 4,888 |
+
+The identity control also improved 1.76× on the large stream. Its empty-input median fell from 0.337 to 0.128 ms. The two demos improved 1.76× and 1.89× on large inputs. These measurements include the new stream driver, instruction selection and linking changes. They cannot isolate SIMD throughput or measure peak memory.
+
+For 16 distinct edited builds, five shuffled rounds took **1,443.66 ± 16.10 ms** for separate baseline invocations, **626.17 ± 30.22 ms** for separate revised invocations and **96.73 ± 3.39 ms** in one revised batch including startup. Batching was 14.93× faster than baseline and 6.47× faster than separate revised processes. Each demo had eight different output XOR masks. All jobs compiled and linked. These totals describe a full batch, while individual demo builds improved 2.37× and 2.17×.
+
+For [32 distinct JSON checks](../bench/speed/checks.json), all returned the exact expected signatures. Five shuffled rounds took 704.08 ± 12.71 ms for individual baseline processes, 721.68 ± 25.42 ms for individual revised processes and 24.63 ± 0.24 ms for one revised batch. The separate invocation median regressed 2.5%. The batch was 28.59× faster than baseline. A [separate startup probe](../bench/speed/startup.json) over 31 runs measured 7.66 ± 0.44 ms for empty Python, 23.26 ± 0.70 ms for the version command and 24.10 ± 1.46 ms for checking ROT13. These commands do no native code generation or linking.
+
+### Invariant sums
+
+The [direct AVX2 benchmark](../bench/invariant/README.md) on CPU 4 measured 12 rotating batches. At 65,536 elements, the invariant sum `repeat xk=k+1` fell from 862.377 ± 1.911 to 1.675 ± 0.005 ns per call, 514.8×. GCC already eliminated that loop. The array-reading control retained identical assembly and measured 1,747.066 → 1,750.417 ns. At zero length the control slowed from 2.094 to 2.723 ns despite identical code, showing sensitivity to layout and measurement conditions. The [raw data](../bench/invariant/result.json) include all six lengths. This optimization applies only when every summand is independent of the array.
+
+### Reproduce this wave
+
+Use Linux x86-64 with AVX2, Git history including a0cc8f6, tar, GNU binutils, GCC, an executable temporary directory and js-tiktoken. The first command regrades the original pilot at [20eda46](https://github.com/micksoudant/rillasm/commit/20eda4650f83cd1fa2431ba067510533a6d28202) or the compiler replay at the revised checkout. Use the revised checkout for the remaining commands.
+
+```sh
+python3 -B bench/author/check.py
+python3 -B bench/author/transfer/check.py
+taskset -c 6 python3 -B bench/speed/check.py
+taskset -c 6 python3 -B bench/speed/checks.py
+taskset -c 6 python3 -B bench/speed/startup.py
+taskset -c 4 python3 -B bench/invariant/measure.py
+```

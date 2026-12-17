@@ -22,3 +22,7 @@ The longer-term scope includes explicit memory lifetimes, general control flow, 
 ## What qualifies
 
 Verify behavior, including error cases, before timing. A wrong-code finding blocks adoption. Require reproducible input and output checks, targets and sample spread. Minimize total tokens per correct agent solution while guarding first-pass success. Evaluate speed against matched implementations, including optimized Rust and Go where practical. Source size, assembly shape, build time and runtime are separate measurements. No prior result transfers automatically to 2.0.
+
+## Basic optimization results
+
+[ADR-0053](adr/0053-basic-efficiency.md) records the first optimizations. Keep explicit widening as the next semantic question. For the performance track, separate cold start from batched feedback and memory throughput from file I/O. Test a lower-startup implementation before predicting tenfold single-build improvements. Use fresh briefs for broader agent testing. The [first two packets](../bench/author/README.md) are retired.

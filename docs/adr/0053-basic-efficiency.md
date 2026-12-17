@@ -2,7 +2,7 @@
 
 Date 2026-12-17
 
-Status Proposed
+Status Accepted
 
 ## Context
 
@@ -18,7 +18,7 @@ Further punctuation removal alone cannot remove the expression. Reusing compiled
 
 ## Evidence
 
-Pending. Preserve the full pilot including failures. Require independent expected outputs, target labels, raw timing and spread. Separate actual results from possible improvements.
+The [ledger](../LEDGER.md#compact-streams-and-direct-emission) includes independent expected outputs, target labels, raw timing, spread, failures and follow-up checks.
 
 ## Consequences
 
@@ -33,3 +33,11 @@ The direct AVX2 backend now evaluates a [constant term](../../bench/invariant/RE
 ### 2026-12-17 · Resolve the missing operation
 
 Add unsigned integer division and remainder by positive literals. This is general enough for quantization, extraction and bit splitting. Reject dynamic or zero divisors to keep lane expressions total and without traps. Lower powers of two to shifts or masks. Use GCC for other divisors. Test boundary divisors, masked high bits, ABI and fallback. Keep the original [failed pilot](../../bench/author/pilot.json) at 20eda46 separate from a compiler replay. Freeze a [new, text-only comparison](../../bench/author/transfer/README.md) using the same updated compiler in both arms before recruitment.
+
+### 2026-12-17 · Adopt the revised candidate
+
+The [independent follow-up](../../bench/author/transfer/README.md) met the stopping rule. Keep the 121-token o200k guide and leading map syntax. Both models produced 8/8 correct answers per arm on a single shared brief, using 70 versus 80 visible tokens per correct answer. The separate replay restored all three previously unrecognized expressions. The follow-up did not use division. The two demos now use 33 instead of 49 source tokens, with unchanged library source. The original task by itself costs 123 tokens on the follow-up, above the 32-token target for a whole exchange. New work must address task representation and context reuse to test that target fairly.
+
+Accept direct SSE2 for supported standalone streams on Linux x86-64 and preserve explicit GCC selection. GNU as and ld build stripped, position-independent executables. The [runtime probe](../../bench/speed/README.md) saw 1.76× and 1.89× for large streams. Sharing a process over 16 changed builds improved total time 14.93× versus the original command, including startup. Individual builds improved 2.17–2.37× and independent checks regressed 2.5%. The version command alone took longer than the 9 ms single-build budget. Use [batch](../LANGUAGE.md#batch-compilation) when multiple commands are available. An invariant reduction measured 514.8× at 65,536 terms. The load-dependent control retained identical assembly and showed no corresponding advantage. None of these measurements establishes a universal ratio.
+
+Independent reviewers checked the language, compiler, queue, trial limitations and ledger. All 24 tests passed, including 38,988 vector calls against guarded byte arrays. Both earlier numerical suites reproduced exactly. The operator matrix covers its original fourteen operators. The new division tests are separate. Keep the broader evaluation open for held-out applications, repeated edits, single-process startup, I/O costs and optimized peers.

@@ -7,4 +7,4 @@ Every change needs a substantive record in the same commit, including experiment
 | Record | Decision | Status |
 |---|---|---|
 | [ADR-0052](0052-clean-slate.md) | Start RillASM 2.0 as a standalone agent language | Accepted |
-| [ADR-0053](0053-basic-efficiency.md) | Measure basic 2.0 optimization opportunities separately | Proposed |
+| [ADR-0053](0053-basic-efficiency.md) | Measure basic 2.0 optimization opportunities separately | Accepted |

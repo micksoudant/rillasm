@@ -29,7 +29,8 @@ The two examples have identical interfaces. **Moving to a named signature requir
 One ASCII declaration per nonblank line. Spaces and tabs separate tokens. A space or tab is required between a grouped name and its input letters. Identifiers and adjacent markers such as `$bias`, `!dst`, `:=` and `<<` cannot be split. No comments, indexing, function calls, unary operators or statements in expressions.
 
 ```text
-declaration = name WS letters result expr
+declaration = ":=" expr
+            | name WS letters result expr
             | name "(" arg {"," arg} ")" ":" width result expr
 arg         = ["$" | "!"] name
 width       = "u8" | "u16" | "u32" | "u64" | "f32" | "f64"
@@ -41,21 +42,24 @@ xor_expr    = and_expr {"^" and_expr}
 and_expr    = shift {"&" shift}
 shift       = add {("<<" | ">>") add}
 add         = product {("+" | "-") product}
-product     = atom {"*" atom}
+product     = atom {"*" atom | ("/" | "%") nonzero_integer_literal}
 atom        = name | number | "(" expr ")"
 ```
 
 - A name begins with an ASCII letter or underscore, followed by letters, digits or underscores. Use distinct argument names and unique kernel names. Only `main` has a special signature. Names are case-sensitive. Grouped letters are unique lowercase ASCII letters.
 - Binary operators associate left. Bitwise operators bind **more tightly** than comparisons. Comparison chains are invalid. Ternaries associate right and require one unsigned comparison at the root of their condition. Write `x!=0?1:0`. For a combined flag use `((x<k)&(y==0))!=0?9:0`. Both branches are checked.
 - Unsigned operations and sums wrap at the declared width. Shifts mask distances by width minus one. Comparisons produce 0 or 1. Counting 256 matches with a u8 sum yields zero. There is no implicit widening.
+- Unsigned `/` gives the integer quotient, rounded down, and `%` gives the remainder. Both take a positive integer literal in range, optionally parenthesized. Dynamic divisors and zero are rejected. Multiplication, division and remainder have equal precedence. `x/16` lowers to `x>>4`.
 - Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use `0-x` for subtraction from zero. Literal conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
 - At least one declaration is required. The parser limits recursive expression descent to 96 and operation depth to 256. Direct emission also has a finite register budget.
 
 ## Executables
 
+`:=EXPR` declares `main(x,!out):u8:=EXPR`. For example, `:=x^255` inverts every input byte. This fixed interface and the named entry point cannot coexist in one file. Use the named form when preserving custom argument names under `--against`.
+
 `main(src,!dst):u8:=EXPR` maps a byte stream from standard input to standard output. Choose any valid parameter names. The roles, order and width are fixed. The native driver supplies disjoint arrays in blocks up to 65,536 bytes, including any final partial block. A short stream may wait for EOF. Empty input produces empty output. I/O failure yields a nonzero exit. Each output depends only on the current byte.
 
-`./rill build FILE.rk -o PROGRAM` links the assembly with [the driver](../compiler/stream.c). `./rill run FILE.rk` builds temporarily and runs the result locally. Use trusted code and compiler tools. There is no sandbox. Cross builds need a target sysroot. Run cross-built programs on an appropriate machine or emulator. These commands require `main`. Other declarations are independent exports. There are no calls, mutable state, modules, explicit loops, signed lanes or widening reductions.
+`./rill build FILE.rk -o PROGRAM` links the assembly with the [Linux x86-64 driver](../compiler/stream.s) for direct native streams or [the C driver](../compiler/stream.c) otherwise. `./rill run FILE.rk` builds temporarily and runs the result locally. Use trusted code and compiler tools. There is no sandbox. Cross builds need a target sysroot. Run cross-built programs on an appropriate machine or emulator. These commands require `main`. Other declarations are independent exports. There are no calls, mutable state, modules, explicit loops, signed lanes or widening reductions.
 
 ## Libraries and edits
 
@@ -72,6 +76,22 @@ printf 'mix(!o,y,$k,x):u32:=y*k\n' | ./rill check - --against original.rk --json
 
 ## Assembly targets
 
-- `--target portable` defaults to host GCC. `x86-64` and `aarch64` select baseline Linux targets. `avx2` requires an AVX2 CPU to execute. The cross tool names are `aarch64-linux-gnu-gcc` and `x86_64-linux-gnu-gcc`.
-- `--backend auto` uses direct AVX2 for eligible u32 operations on the avx2 target. `direct` requires every declaration to fit, with at most five parameters before count. `--unroll` accepts 1, 2, 4 or 8 and defaults to 4. `gcc` forces C11 lowering with `-O3 -ffp-contract=off`. Keep floating-point contraction off when compiling emitted C.
+- `--target portable` selects host GCC. It is the default except for standalone byte streams on Linux x86-64, which default to `x86-64`. `x86-64` and `aarch64` select baseline Linux targets. `avx2` requires an AVX2 CPU to execute. The cross tool names are `aarch64-linux-gnu-gcc` and `x86_64-linux-gnu-gcc`.
+- For a file containing just `main`, `--backend auto` uses direct SSE2 on x86-64 and avx2. Dynamic shifts, non-power-of-two division or remainder and excessive register demand fall back to GCC. `--backend direct` reports unsupported operations. Direct native Linux x86-64 stream executables use GNU as and ld and require neither libc nor a dynamic loader.
+- For library kernels `--backend auto` uses direct AVX2 for eligible u32 operations on the avx2 target. `direct` requires every declaration to fit, with at most five parameters before count. `--unroll` accepts 1, 2, 4 or 8 and defaults to 4. `gcc` forces C11 lowering with `-O3 -ffp-contract=off`. Keep floating-point contraction off when compiling emitted C.
 - Target flags apply to `asm`, `build` and `run`. Assembly and C outputs contain kernels only. The driver is linked by build and run.
+
+
+## Batch compilation
+
+Use `./rill batch` for multiple jobs in one local process. Send one JSON array of CLI arguments per line. Each job gets one JSON reply immediately. Sources must be files. Only `check` can omit `-o`. Use `check --json` for the full ABI. Jobs run in order, even after errors. The process exits with status 1 if any job fails. There is no cache of previous results. As with individual builds use trusted input paths and tools.
+
+```sh
+./rill batch <<'JOBS'
+["check","demos/kernels.rk","--json"]
+["build","demos/rot13.rk","-o","rot13"]
+["build","demos/posterize.rk","-o","posterize"]
+JOBS
+```
+
+`run` and nested batches are rejected. The compiler shares only process setup and imports. Each file is read and checked again.

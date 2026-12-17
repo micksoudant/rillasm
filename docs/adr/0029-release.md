@@ -27,3 +27,9 @@ A disposable Git fixture produced matching archive bytes after an unpublished ed
 ## Consequences
 
 Require an artifact-specific installation report and verified commit before release. Python, GCC, libc and platform tools remain external dependencies. The installer check executes trusted code and computes exact file membership, so run it before creating outputs in the distribution. Apply the compatibility and migration policy before freezing the 0.9 candidate. Defer signing and broader host support until independently verified.
+
+### 2026-12-17 — #35 committed package replay
+
+Rebuilt revision 9fe46659fb93c75a6c09396373ac66927c5d8cea twice, once from an independent local clone using a restrictive umask and C locale. [The archive report](../../bench/releases/0.5.0.json) records identical 317,440-byte artifacts, embedded manifest and the complete matrix from a relocated installation. Checked all 62 payload digests directly against Git. Negative extractions with an extra file, changed source, missing runtime header or nonexecutable launcher each failed before tests. The isolated repair passed. GCC reported miss, hit and miss after the import edit. All three executed routes and the Darwin link matched the original matrix.
+
+The independent recorder verified tar membership and metadata and [recorded](../LEDGER.md) the two-token increase in the skill, both timing directions and measurement limits. Extend the offline evidence audit to check both recorded summaries, revision, digest, manifest coverage, controls and installation results. To validate actual bytes, rebuild with the pinned recipe. Refresh the installed skill after checking the preceding copy against 968b434. Verified package identity and three installed project tests. Continue with the 1.x compatibility proposal in issue 36.

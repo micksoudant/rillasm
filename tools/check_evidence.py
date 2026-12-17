@@ -382,7 +382,27 @@ def verify_surface():
     require(len(data["programs"])==16,"0.5 program count")
 
 
+def verify_distribution(version,commit,archive_digest,files,size,baseline):
+    report=read("releases/"+version)
+    meta=dict(archive=f"rillasm-{version}.tar",commit=commit,version=version,
+              files=files,bytes=size,sha256=archive_digest)
+    require(report["first"]==report["second"]==meta,version+" reproducibility")
+    manifest=report["manifest"]
+    require(manifest["version"]==version and manifest["commit"]==commit and manifest["schema"]==1 and
+            len(manifest["files"])==files and all(len(bytes.fromhex(h))==32 for h in manifest["files"].values()),
+            version+" manifest")
+    for f in ("rill","README.md","skills/rillasm/SKILL.md","skills/rillasm/scripts/rill.py",
+              "tools/install_check.py","tools/conformance.py","docs/schema/1/response.json"):
+        require(f in manifest["files"],version+" "+f)
+    require(report["installation"]==dict(commit=commit,files=files,diagnostic="E_ARITY",symbol="lines.add",
+            project_tests=3,cache=["miss","hit","miss"],matrix=baseline),version+" install")
+    require(report["rejected"]==["extra","changed","mode","missing"],version+" altered package")
+
+
 def verify():
+    verify_distribution("0.5.0","9fe46659fb93c75a6c09396373ac66927c5d8cea",
+            "f1322b0e7aaa17297b6d0efff377d1ebe0eede5948700b666f584d5e149b1384",
+            62,317440,read("surface/conformance"))
     verify_surface()
     verify_repair()
     verify_rebuild("rebuild")

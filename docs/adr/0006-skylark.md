@@ -23,3 +23,7 @@ An initial A/B run on one logical CPU reduced median software rendering from 245
 ## Consequences
 
 The replay tests the renderer. It does not replace human playtesting. Keep SDL optional for non-graphical programs. Preserve a deterministic smoke test and frame timing distribution.
+
+### 2026-12-17 — #2 release acceptance
+
+The integrated SDL dummy test passed. The [1,200-frame run](../../bench/apps.json) measured 0.076 ms median and 0.207 ms p99 software rendering. A repeated 360-frame replay matched the earlier digest exactly. The check covers rendered bytes, the headless driver and scripted input. Interactive display latency and playability on physical hardware still need human evaluation.

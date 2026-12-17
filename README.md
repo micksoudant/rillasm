@@ -16,6 +16,8 @@ Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md) and [the roadma
 
 ## Application demos
 
+[Performance and correctness report](docs/APPS.md) · [Raw samples](bench/apps.json)
+
 ```sh
 mkdir -p bin
 ./rill build apps/base64.rill --target dispatch -o bin/rill64

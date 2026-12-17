@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite RillASM using this metadata when referencing the project."
+title: RillASM
+type: software
+authors:
+  - family-names: Soudant
+    given-names: Mick
+version: "1.0.1"
+date-released: 2026-12-17
+license: Apache-2.0
+repository-code: "https://github.com/micksoudant/rillasm"
+url: "https://github.com/micksoudant/rillasm/releases/tag/v1.0.1"

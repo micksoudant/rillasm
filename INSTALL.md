@@ -1,6 +1,10 @@
 # RillASM installation
 
-Use a trusted private distribution. Check the archive SHA-256 against the digest from the verified release revision. A checksum stored beside a file can detect accidental changes but cannot authenticate its origin. Extract into a fresh directory as a regular user. Keep the launcher and its skills directory together. The release manifest identifies the exact version, Git commit and file digests.
+Created by [Mick Soudant](https://github.com/micksoudant). Get the standalone tar and SHA256SUMS from the [official releases](https://github.com/micksoudant/rillasm/releases). The GitHub-generated source archives contain the development checkout.
+
+RillASM is distributed under the [Apache License 2.0](LICENSE). Preserve applicable [notices](NOTICE) when redistributing it. The standalone skill includes its own copies. See [contributors and runtime code](CONTRIBUTING.md) for distribution guidance.
+
+Check the archive SHA-256 against the digest from the verified release revision. A checksum stored beside a file can detect accidental changes but cannot authenticate its origin. Extract into a fresh directory as a regular user. Keep the launcher and its skills directory together. The release manifest identifies the exact version, Git commit and file digests.
 
 ## Requirements
 

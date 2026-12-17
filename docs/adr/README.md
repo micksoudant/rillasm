@@ -36,3 +36,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0030](0030-candidate.md) | RillASM 0.9 compatibility candidate and migration | Accepted |
 | [ADR-0031](0031-replay.md) | Independent standalone candidate audit | Accepted |
 | [ADR-0032](0032-stable.md) | RillASM 1.0.0 private release | Accepted |
+| [ADR-0033](0033-public.md) | Public distribution and creator attribution | Accepted |

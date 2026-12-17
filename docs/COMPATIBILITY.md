@@ -1,6 +1,6 @@
 # RillASM 1.x compatibility and migration
 
-RillASM 1.0.0 establishes the 1.x contract for ordinary UTF-8 .rill source. Source and project files from 0.9.0 require no changes. Pin an exact private revision for reproducible builds today. Inspect the distribution manifest and run `rill --version` before migrating. Use a fresh project copy and preserve the original source and reference outputs.
+RillASM 1.0.0 establishes the 1.x contract for ordinary UTF-8 .rill source. Source and project files from 0.9.0 require no changes. Pin an exact revision for reproducible builds. Inspect the distribution manifest and run `rill --version` before migrating. Use a fresh project copy and preserve the original source and reference outputs.
 
 ## Stable boundary
 

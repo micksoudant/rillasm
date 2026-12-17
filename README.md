@@ -1,4 +1,8 @@
-# RillASM 1.0.0
+# RillASM
+
+**Created by [Mick Soudant](https://github.com/micksoudant)** · [Download 1.0.1](https://github.com/micksoudant/rillasm/releases/tag/v1.0.1) · [Apache 2.0](LICENSE) · [Cite RillASM](CITATION.cff)
+
+RillASM is a programming language for coding agents. It compiles compact programs to native code for Linux x86-64 and AArch64. General programs use GCC. Selected integer kernels can emit AVX2 assembly directly.
 
 Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
 
@@ -9,6 +13,23 @@ def dot(a, b): return sum(a * b)
 This defines a dot product of two equal-length arrays of unsigned 32-bit integers. Each product and the sum wrap modulo 2³². The result for length zero is zero. The same 12 source tokens specify every array length, including the scalar tail after a SIMD loop.
 
 [Application syntax](skills/rillasm/references/apps.md) · [Language and ABI](skills/rillasm/references/language.md) · [Examples](examples/) · [Assembly](examples/kernels.s) · [Measurements](MEASUREMENTS.md) · [Codex skill](skills/rillasm/SKILL.md)
+
+## Quick start
+
+On Linux x86-64 with Python 3.10+, GCC, libc development files and GNU binutils, try the example project.
+
+```sh
+git clone https://github.com/micksoudant/rillasm.git
+cd rillasm
+./rill test examples/projects/rollup --json
+printf 'a\nb\n' | ./rill run examples/lines.rill
+```
+
+Expect three passing tests and a line count of 2. To give an agent the compiler, copy the complete [skill directory](skills/rillasm/) including its license and notice. See the [installation guide](INSTALL.md) for the standalone archive.
+
+## License and credit
+
+Copyright © 2026 Mick Soudant. RillASM is available under the [Apache License 2.0](LICENSE). You can use, modify and distribute it, including commercially, under those terms. See the [notice](NOTICE), [authors](AUTHORS.md), [contribution guide](CONTRIBUTING.md) and [naming guidelines](TRADEMARK.md).
 
 ## Project
 

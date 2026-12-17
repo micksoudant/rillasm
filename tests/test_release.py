@@ -45,6 +45,23 @@ class Distribution(unittest.TestCase):
         self.assertEqual(p.returncode,0 if ok else 1,p.stderr)
         return json.loads(p.stdout) if ok else p.stderr
 
+    def test_public_distribution(self):
+        meta=self.tool("create","public")
+        prefix="rillasm-"+meta["version"]+"/"
+        with tarfile.open(self.d/"public"/meta["archive"]) as tar:
+            def payload(name):
+                return tar.extractfile(prefix+name).read()
+            for name in ("LICENSE","NOTICE"):
+                self.assertEqual(payload(name),payload("skills/rillasm/"+name))
+            self.assertEqual(hashlib.sha256(payload("LICENSE")).hexdigest(),
+                             "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30")
+            for name in ("NOTICE","AUTHORS.md","CONTRIBUTING.md","TRADEMARK.md","README.md"):
+                self.assertIn(b"Mick Soudant",payload(name))
+            citation=payload("CITATION.cff").decode().splitlines()
+            for line in ('license: Apache-2.0','  - family-names: Soudant','    given-names: Mick',
+                         'version: "'+meta["version"]+'"'):
+                self.assertIn(line,citation)
+
     def test_exact_archive(self):
         meta=self.tool("create","first")
         archive=self.d/"first"/meta["archive"]

@@ -1,5 +1,11 @@
+AUTHORS.md
+CITATION.cff
+CONTRIBUTING.md
 INSTALL.md
+LICENSE
+NOTICE
 RELEASE.md
+TRADEMARK.md
 apps/base64.rill
 apps/cut.rill
 apps/factor.rill
@@ -36,6 +42,8 @@ examples/projects/transpose.rill
 examples/projects/weather.rill
 examples/scan.rill
 rill
+skills/rillasm/LICENSE
+skills/rillasm/NOTICE
 skills/rillasm/SKILL.md
 skills/rillasm/agents/openai.yaml
 skills/rillasm/references/apps.md

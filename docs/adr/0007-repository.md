@@ -27,3 +27,7 @@ An individual namespace is separate from organization ownership. The authenticat
 ### 2026-12-17 — First integration checks
 
 The initial project setup reached origin/main at 61ac90e. Application verification reached origin/main at 89039a3. Local Git uses the existing GitHub CLI credentials for this checkout. GitHub issue closures link back to the tested commits. Keep generated binaries and media outside source control apart from the static preview.
+
+### 2026-12-17 — Public release
+
+[ADR-0033](0033-public.md) supersedes the private visibility requirement. The owner clarified that the account is personal and also used for work. Maintain individual ownership and verified integration on main.

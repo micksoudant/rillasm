@@ -1,4 +1,4 @@
-# Reproduce a private source distribution
+# Reproduce a source distribution
 
 See [ADR-0029](../../docs/adr/0029-release.md). Start with a reviewed revision and the full commit hash recorded in its report. Use the same revision of the release tool. Use Python 3.10+, Git, GNU tar, sha256sum and the [installation prerequisites](../../INSTALL.md). Set scratch to a fresh absolute directory outside the repository. This procedure never modifies a tag, pushes an artifact or fetches from a hosting service.
 

@@ -1,4 +1,4 @@
-"""RillASM 0.3. The Python parser supplies syntax only. Never execute source."""
+"""RillASM 0.4. The Python parser supplies syntax only. Never execute source."""
 import ast as A
 import difflib
 import re
@@ -16,7 +16,7 @@ CTYPE.update(EXTRA)
 RESERVED = set(prim.RESULT) | set(CTYPE) | {"sum", "store", "kernel", "In", "Out", "Buf", "zeros",
                           "range", "len", "print", "read_byte", "chunks", "records"}
 # New library functions remain shadowable so that 0.2 source keeps compiling.
-RESERVED -= {"pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
+RESERVED -= {"mulhi","pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
              "find","filesize","mulmod","ctz","load16","load32","load64","save16","save32","save64"}
 OPS = {A.Add: "+", A.Sub: "-", A.Mult: "*", A.BitXor: "^", A.BitOr: "|",
        A.BitAnd: "&", A.Mod: "%", A.FloorDiv: "/", A.Div: "/",
@@ -136,6 +136,7 @@ class Function:
     module: str = ""
     export: bool = False
     tree: object = None
+    lane: object = None
     output: str = ""
     body: str = ""
     inferred: dict = field(default_factory=dict)
@@ -235,16 +236,9 @@ def kernel_body(fn):
     if any(elem(v) != t for v in fn.args.values()):
         raise Error(f, "E_WIDTH", "All kernel operands must share the element type.")
 
-    def lower(x):
-        if isinstance(x, A.Name) and x.id in fn.args and x.id != fn.output:
-            return "v_" + x.id + ("[i]" if x.id in fn.arrays else "")
-        if isinstance(x, A.Constant):
-            return literal(x, t)
-        if isinstance(x, A.BinOp):
-            return binary(x, t, lower(x.left), lower(x.right), True)
-        raise Error(x, "E_LANE", "Invalid kernel operand",
-                    "Use an In buffer name, scalar parameter or literal. Omit indices.")
-    rhs = lower(fn.tree)
+    from lanes import checked, c_expr
+    fn.lane = checked(fn.tree,fn,t)
+    rhs = c_expr(fn.lane)
     pre, post = "", ""
     if fn.output:
         action = f"v_{fn.output}[i] = {rhs};"
@@ -650,6 +644,17 @@ def syntax(source, path=None):
         if path:
             err.info["file"] = str(path)
         raise err from None
+    if not source.isascii():
+        # Reject spelling aliases before Python's NFKC normalization can hide them.
+        import io, tokenize
+        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+            if tok.type==tokenize.NAME and not tok.string.isascii():
+                err=Error(None,"E_NAME","Use ASCII identifiers.")
+                err.info.update(line=tok.start[0],column=tok.start[1]+1,
+                                end_line=tok.end[0],end_column=tok.end[1]+1)
+                if path:
+                    err.info["file"]=str(path)
+                raise err
     lines = source.replace("\r\n","\n").replace("\r","\n").split("\n")
     for node in A.walk(mod):
         if hasattr(node, "lineno"):
@@ -670,6 +675,8 @@ def signatures(nodes,layouts):
     for f in nodes:
         if isinstance(f,A.Assign) and len(f.targets)==1 and name(f.targets[0]).isupper():
             k = ident(f,name(f.targets[0]))
+            if k in funcs:
+                raise Error(f,"E_CONST","A constant cannot shadow a function.")
             if k in layouts:
                 raise Error(f,"E_DUP",f"Constant conflicts with record {k}.")
             if k in constants or not isinstance(f.value,A.Constant) or type(f.value.value) not in (int,float,str):

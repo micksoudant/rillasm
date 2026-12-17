@@ -1,0 +1,44 @@
+{
+  "rot": [
+    "def rot(o:Out[u32],a:In[u32]):\n for i in range(len(a)):o[i]=a[i]<<7|a[i]>>25",
+    "def rot(o,a):store(o,a<<7|a>>25)",
+    "rot o a:=a<<7|a>>25",
+    "rot:=a<<7|a>>25",
+    "rot a:=a<<7|a>>25"
+  ],
+  "hits": [
+    "def hits(a:In[u32],k:u32)->u32:\n n:u32=0\n for i in range(len(a)):n+=a[i]>k\n return n",
+    "def hits(a,k:u32):return sum(a>k)",
+    "hits a k:u32=a>k",
+    "hits=a>k",
+    "hits ak=a>k"
+  ],
+  "maximum": [
+    "def maximum(o:Out[u32],a:In[u32],b:In[u32]):\n for i in range(len(a)):o[i]=a[i]if a[i]>b[i]else b[i]",
+    "def maximum(o,a,b):store(o,a if a>b else b)",
+    "maximum o a b:=a if a>b else b",
+    "maximum:=a if a>b else b",
+    "maximum ab:=a if a>b else b"
+  ],
+  "mixbits": [
+    "def mixbits(o:Out[u32],a:In[u32]):\n for i in range(len(a)):o[i]=(a[i]^a[i]>>16)*7",
+    "def mixbits(o,a):store(o,(a^a>>16)*7)",
+    "mixbits o a:=(a^a>>16)*7",
+    "mixbits:=(a^a>>16)*7",
+    "mixbits a:=(a^a>>16)*7"
+  ],
+  "choose": [
+    "def choose(o:Out[u32],a:In[u32],b:In[u32],k:u32):\n for i in range(len(a)):o[i]=b[i]if a[i]<=k else a[i]>>k",
+    "def choose(o,a,b,k:u32):store(o,b if a<=k else a>>k)",
+    "choose o a b k:u32:=b if a<=k else a>>k",
+    "choose:=b if a<=k else a>>k",
+    "choose abk:=b if a<=k else a>>k"
+  ],
+  "vary": [
+    "def vary(o:Out[u32],a:In[u32],b:In[u32]):\n for i in range(len(a)):o[i]=a[i]<<b[i]",
+    "def vary(o,a,b):store(o,a<<b)",
+    "vary o a b:=a<<b",
+    "vary:=a<<b",
+    "vary ab:=a<<b"
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "forms": [
+    "loop",
+    "kernel",
+    "dense",
+    "positional",
+    "declared"
+  ],
+  "tokens": {
+    "o200k_base": {
+      "rot": [
+        35,
+        15,
+        12,
+        10,
+        11
+      ],
+      "hits": [
+        38,
+        13,
+        9,
+        5,
+        6
+      ],
+      "maximum": [
+        44,
+        15,
+        12,
+        9,
+        10
+      ],
+      "mixbits": [
+        36,
+        17,
+        14,
+        12,
+        13
+      ],
+      "choose": [
+        49,
+        21,
+        18,
+        12,
+        14
+      ],
+      "vary": [
+        36,
+        12,
+        9,
+        6,
+        7
+      ]
+    },
+    "cl100k_base": {
+      "rot": [
+        35,
+        15,
+        12,
+        10,
+        11
+      ],
+      "hits": [
+        40,
+        13,
+        9,
+        4,
+        5
+      ],
+      "maximum": [
+        44,
+        15,
+        12,
+        9,
+        10
+      ],
+      "mixbits": [
+        36,
+        17,
+        14,
+        12,
+        13
+      ],
+      "choose": [
+        50,
+        22,
+        19,
+        12,
+        14
+      ],
+      "vary": [
+        36,
+        12,
+        9,
+        6,
+        7
+      ]
+    }
+  },
+  "assembly": {
+    "baseline": {
+      "loop": "50655618828bec4ca01f95dbe931fe895fdf134686a7b018b15cd9fb12f7bbe5",
+      "kernel": "e6c329ee910cd29ec0df490c20478aaf28b0c13a0c6b105d0eb25b77b214a37c"
+    },
+    "portable": {
+      "loop": "536e29c59b158c4f77983f2b0f421732f3b0295c67711adf8548f8f23fc50971",
+      "kernel": "75c908ba2a324f1b2ee5685e9932bb1378b5bb9b4d360336b1acd017bea3abbb"
+    },
+    "arm": {
+      "loop": "ae5ee22d646aed2d3f93936f2cd1e5610518291bf823b4bc6d661e1f80690621",
+      "kernel": "2208ce5784de96ee059c21d66361f3849810947abb23b635ee472cf5f2127b0d"
+    },
+    "gcc": {
+      "loop": "1c522ef15c65bf74dcdf602c4645974089673d0e130a7858eafefa70bf3e0f08",
+      "kernel": "76c2a7ca2e2bfb81a00777c9bb6424dbc38a9dfc0f99c416c4fd618280a12eba"
+    },
+    "direct": {
+      "loop": "1c522ef15c65bf74dcdf602c4645974089673d0e130a7858eafefa70bf3e0f08",
+      "kernel": "e7bfb5c9be92a1f443f10119960ef141dc5898bd606fb48decc0491ff68d4128"
+    }
+  },
+  "executed": {
+    "baseline-loop": "18576 correct calls",
+    "baseline-kernel": "18576 correct calls",
+    "portable-loop": "18576 correct calls",
+    "portable-kernel": "18576 correct calls",
+    "arm-loop": "18576 correct calls",
+    "arm-kernel": "18576 correct calls",
+    "gcc-loop": "18576 correct calls",
+    "gcc-kernel": "18576 correct calls",
+    "direct-loop": "18576 correct calls",
+    "direct-kernel": "18576 correct calls"
+  },
+  "whole_file": {
+    "o200k_base": {
+      "six": [
+        238,
+        93,
+        74,
+        54,
+        61
+      ]
+    },
+    "cl100k_base": {
+      "six": [
+        241,
+        94,
+        75,
+        53,
+        60
+      ]
+    }
+  }
+}

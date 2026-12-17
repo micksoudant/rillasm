@@ -16,7 +16,9 @@ U = C.c_uint32
 N = C.c_uint64
 P = C.POINTER(U)
 MASK = (1 << 32) - 1
-OPS = {A.Add: operator.add, A.Sub: operator.sub, A.Mult: operator.mul,
+OPS = {A.LShift:lambda a,b:a<<(b&31), A.RShift:lambda a,b:a>>(b&31),
+       A.Lt:operator.lt, A.LtE:operator.le, A.Gt:operator.gt, A.GtE:operator.ge,
+       A.Eq:operator.eq, A.NotEq:operator.ne, A.Add: operator.add, A.Sub: operator.sub, A.Mult: operator.mul,
        A.BitXor: operator.xor, A.BitAnd: operator.and_, A.BitOr: operator.or_}
 
 
@@ -25,6 +27,10 @@ def oracle(tree, values):
         return values[tree.id]
     if isinstance(tree, A.Constant):
         return tree.value
+    if isinstance(tree,A.Compare):
+        return int(OPS[type(tree.ops[0])](oracle(tree.left,values),oracle(tree.comparators[0],values)))
+    if isinstance(tree,A.IfExp):
+        return oracle(tree.body if oracle(tree.test,values) else tree.orelse,values)
     return OPS[type(tree.op)](oracle(tree.left, values), oracle(tree.right, values)) & MASK
 
 

@@ -18,3 +18,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0012](0012-compiler-contract.md) | Source contract and machine diagnostics | Accepted |
 | [ADR-0013](0013-target-matrix.md) | Linux AArch64 execution and target matrix | Accepted |
 | [ADR-0014](0014-agent-loop.md) | Agent project interface and measured build reuse | Accepted |
+| [ADR-0015](0015-syntax-gate.md) | Expressible efficient code and stable behavior before syntax freeze | Accepted |

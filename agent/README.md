@@ -24,3 +24,12 @@ Pass `--mode han` to each command for the Han spelling. Use `--short` only durin
 | u64, i64, load64, save64, load32, save32 calls | `U I L S R T` | `无 整 取 存 读 写` |
 
 Separate statements with a semicolon or newline. A closing brace ends a statement. Use `x++` or `x--` as standalone increments. The single-line string syntax preserves delimiters inside literals. No comments, triple-quoted strings or embedded newlines inside a statement. Ordinary functions use `def f(a,b)->u64{=a+b}` in ASCII. Keep typed parameters for scalars in kernels. A shorthand reduction is `dot a b=a*b`. A store is `mix out a b gain:u32:=a*gain+b`, with destination first. Preserve unambiguous ASCII identifiers and avoid functions named U I L S R T. See [the reference](../skills/rillasm/references/apps.md) for types and operations. This is a research front end. Compiler diagnostics refer to expanded source. Run only trusted programs.
+
+## Lane spelling experiments
+
+[ADR-0015](../docs/adr/0015-syntax-gate.md) compares compact u32 kernel forms. Use `from agent.implicit import expand` from the repository root in Python to translate these research formats to checked RillASM. They are separate experiments. Never auto-detect a dialect from a file.
+
+- Inferred `expand("hits=a>k")` gives `def hits(a,k:u32):return sum(a>k)`. Use := for a map. Dropping a reference can silently drop an argument.
+- Declared `expand("clip abk:=a if a>k else k",declared=True)` preserves b even though unused. The grouped letters declare consecutive input arrays a to d and optional scalar k. An output o always comes first for := and the native count is always last. This is the preferred form for further kernel trials. The one-character roles restrict the interface.
+
+Both require one kernel per line. Use the existing compiler for other interfaces, scalar functions and programs. See the [experiment](../bench/lanes/README.md) for executable examples, limitations and results.

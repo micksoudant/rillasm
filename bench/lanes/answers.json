@@ -1,0 +1,74 @@
+[
+  {
+    "mode": "kernel",
+    "source": "def fold(a,b):return sum((a^(a>>11))*b)\ndef gate(o,a,b,k:u32):store(o,b if a>k else a^b)\ndef clamp(o,a,b,k:u32):store(o,a if a>k else k)\n",
+    "packet": "Write one definition per line. Array arguments use single letters. Output o goes first on stores. Scalar k has annotation :u32. Examples\ndef dot(a,b):return sum(a*b)\ndef add(o,a,k:u32):store(o,a+k)\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\ndef clamp(o,a,b,k:u32):store(o,a if b>k else k)\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "dense",
+    "source": "fold a b=(a^(a>>11))*b\ngate o a b k:u32:=b if a>k else a^b\nclamp o a b k:u32:=a if a>k else k\n",
+    "packet": "Write one definition per line. List arguments separated by spaces. Output o goes first on stores. Scalar k has annotation :u32. Use = to sum, := to store. Examples\ndot a b=a*b\nadd o a k:u32:=a+k\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\nclamp o a b k:u32:=a if b>k else k\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "positional",
+    "source": "fold=(a ^ (a >> 11)) * b\ngate:=b if a>k else a ^ b\nclamp:=a if a>k else k + (b & 0)\n",
+    "packet": "Write one definition per line. Use = to sum, := to store. Arguments are inferred from used operands, in order (output o for stores, then consecutive arrays a,b,c,d, then scalar k if used). Examples\ndot=a*b\nadd:=a+k\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\nclamp:=a if b>k else k\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "positional",
+    "source": "fold=(a^(a>>11))*b\ngate:=b if a>k else a^b\nclamp:=a+(b&0) if a>k else k\n",
+    "packet": "Write one definition per line. Use = to sum, := to store. Arguments are inferred from used operands, in order (output o for stores, then consecutive arrays a,b,c,d, then scalar k if used). Examples\ndot=a*b\nadd:=a+k\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\nclamp:=a if b>k else k\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "dense",
+    "source": "fold a b=(a^(a>>11))*b\ngate o a b k:u32:=b if a>k else a^b\nclamp o a b k:u32:=a if a>k else k\n",
+    "packet": "Write one definition per line. List arguments separated by spaces. Output o goes first on stores. Scalar k has annotation :u32. Use = to sum, := to store. Examples\ndot a b=a*b\nadd o a k:u32:=a+k\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\nclamp o a b k:u32:=a if b>k else k\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "kernel",
+    "source": "def fold(a,b):return sum((a^(a>>11))*b)\ndef gate(o,a,b,k:u32):store(o,b if a>k else a^b)\ndef clamp(o,a,b,k:u32):store(o,a if a>k else k)\n",
+    "packet": "Write one definition per line. Array arguments use single letters. Output o goes first on stores. Scalar k has annotation :u32. Examples\ndef dot(a,b):return sum(a*b)\ndef add(o,a,k:u32):store(o,a+k)\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\ndef clamp(o,a,b,k:u32):store(o,a if b>k else k)\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "declared",
+    "source": "fold ab=(a^(a>>11))*b\ngate abk:=b if a>k else a^b\nclamp abk:=a if a>k else k\n",
+    "packet": "Write one definition per line. Declare consecutive input arrays a to d and optional scalar k together in order after the space. Use = to sum, := to store (output o automatically first). Examples\ndot ab=a*b\nadd ak:=a+k\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\nclamp abk:=a if b>k else k\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  },
+  {
+    "mode": "declared",
+    "source": "fold ab=(a^(a>>11))*b\ngate abk:=b if a>k else a^b\nclamp abk:=a if a>k else k\n",
+    "packet": "Write one definition per line. Declare consecutive input arrays a to d and optional scalar k together in order after the space. Use = to sum, := to store (output o automatically first). Examples\ndot ab=a*b\nadd ak:=a+k\nAll operands are unsigned 32-bit lanes. Arithmetic wraps per operation. Shifts mask distances with 31. Use Python expression syntax and precedence with + - * ^ & | << >> and comparisons yielding 0 or 1. Conditional form x if a>b else y. No indexing, calls or comments inside expressions.\nCreate answer.txt containing three definitions in order. Only use the provided card. No compiler calls.\n1. fold(a,b) returns the wrapping sum of (a xor (a shifted right 11)) multiplied by b elementwise.\n2. gate(o,a,b,k) stores b when a is greater than k, otherwise a xor b.\n3. Edit the existing clamp definition below to store the larger of a and k. Preserve its exact argument order and ABI including the b input, even though its value no longer affects the result.\nclamp abk:=a if b>k else k\n",
+    "assembly": {
+      "x86-64": "fbfcb83f2c47d89d91456f0824e94928a563b069f2d484a8af38a8b2d4a28ce5",
+      "avx2": "e00d475342ecfa02266876b34cbcd8f28c576eb0870ffce90d7349a654108738"
+    }
+  }
+]

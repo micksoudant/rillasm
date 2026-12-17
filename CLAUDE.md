@@ -7,3 +7,5 @@
 Use `./rill check file.rill --json` for diagnostics. Run `python3 -B -m unittest discover -s tests -v` and relevant app checks. Never run .rill as Python. The compiler lives in `skills/rillasm/scripts`.
 
 Keep the repo private. Push tested, accepted work to `origin/main` and verify the remote hash. Temporary branches are for comparisons. Merge improvements back into main and record rejected alternatives in an ADR.
+
+[ADR-0015](docs/adr/0015-syntax-gate.md) puts base syntax, assembly coverage and demo correctness ahead of additional tooling. Keep alternative spellings experimental until the agent and ABI checks pass.

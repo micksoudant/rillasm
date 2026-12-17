@@ -1,0 +1,102 @@
+{
+  "o200k_base": [
+    {
+      "mode": "kernel",
+      "card": 242,
+      "draft": 56,
+      "total": 298
+    },
+    {
+      "mode": "dense",
+      "card": 242,
+      "draft": 47,
+      "total": 289
+    },
+    {
+      "mode": "positional",
+      "card": 237,
+      "draft": 42,
+      "total": 279
+    },
+    {
+      "mode": "positional",
+      "card": 237,
+      "draft": 38,
+      "total": 275
+    },
+    {
+      "mode": "dense",
+      "card": 242,
+      "draft": 47,
+      "total": 289
+    },
+    {
+      "mode": "kernel",
+      "card": 242,
+      "draft": 56,
+      "total": 298
+    },
+    {
+      "mode": "declared",
+      "card": 235,
+      "draft": 38,
+      "total": 273
+    },
+    {
+      "mode": "declared",
+      "card": 235,
+      "draft": 38,
+      "total": 273
+    }
+  ],
+  "cl100k_base": [
+    {
+      "mode": "kernel",
+      "card": 243,
+      "draft": 56,
+      "total": 299
+    },
+    {
+      "mode": "dense",
+      "card": 242,
+      "draft": 46,
+      "total": 288
+    },
+    {
+      "mode": "positional",
+      "card": 235,
+      "draft": 39,
+      "total": 274
+    },
+    {
+      "mode": "positional",
+      "card": 235,
+      "draft": 35,
+      "total": 270
+    },
+    {
+      "mode": "dense",
+      "card": 242,
+      "draft": 46,
+      "total": 288
+    },
+    {
+      "mode": "kernel",
+      "card": 243,
+      "draft": 56,
+      "total": 299
+    },
+    {
+      "mode": "declared",
+      "card": 233,
+      "draft": 35,
+      "total": 268
+    },
+    {
+      "mode": "declared",
+      "card": 233,
+      "draft": 35,
+      "total": 268
+    }
+  ]
+}

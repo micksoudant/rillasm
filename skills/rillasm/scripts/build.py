@@ -94,6 +94,8 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
                 code += f"static inline {typ} rill_priv_{kind}_{t}({typ} a,{typ} b) {{ if (!b || (a==INT{bits}_MIN && b== -1)) __builtin_trap(); return a {op} b; }}\n"
     code += "".join(r.definition() for r in getattr(funcs,"layouts",{}).values())
     body = definitions(funcs,skip)
+    if "rill_priv_mulhi(" in body:
+        code += (ROOT/"arithmetic.h").read_text()
     vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body or "RV_MASK_FAST" in body
     io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
     if io:
@@ -157,8 +159,8 @@ def assemble(funcs, backend, target, unroll, choices=None, cache=None):
                 if not fast:
                     raise Error(f.node, "E_TARGET", "Direct code requires --target avx2 or native with AVX2.")
                 direct[k] = avx.emit(f, width)
-            except Error:
-                if route == "direct":
+            except Error as error:
+                if route == "direct" or error.info["code"]=="E_UNROLL":
                     raise
         routes[k] = "avx2" if k in direct else "gcc"
     if backend == "direct" and not direct:

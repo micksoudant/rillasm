@@ -7,6 +7,7 @@ OPS = {
     "window": ("void","text","u64","u64","u64"), "present": ("void","buf"),
     "keys": ("u64",), "ticks": ("u64",), "waitns": ("void","u64"),
     "fill32": ("void","buf","u64","u64","u32"),
+    "mulhi": ("u64","u64","u64"),
     "ctz": ("u64","u64"), "mulmod": ("u64","u64","u64","u64"),
     "decimal": ("u64","buf","u64","u64"),
     "digits": ("void","u64","u64"), "signed": ("void","i64"),
@@ -95,6 +96,8 @@ def emit(lower, x, key):
         if key in ("argc","first","argument"):
             return {"argc":"((uint64_t)rl_argc)", "first":"rl_first()",
                     "argument":"rl_argument()"}[key]
+        if key=="mulhi":
+            return f"rill_priv_mulhi({values[0]},{values[1]})"
         if key == "pop":
             return f"((uint64_t)__builtin_popcountll({values[0]}))"
         if key == "fail":

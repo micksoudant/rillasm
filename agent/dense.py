@@ -69,7 +69,19 @@ def unpack(text, mode="ascii"):
             raise ValueError("unknown non-ASCII syntax outside string")
         output.append(" " * len(stack) + body)
 
+    text=text.replace("\r\n","\n").replace("\r","\n")
     for raw, sep in segments(text):
+        outside=QUOTED.sub("",raw)
+        if "\\" in outside:
+            raise ValueError("line continuations outside strings are unsupported")
+        delimiters=[]
+        for c in outside:
+            if c in "([":
+                delimiters.append(c)
+            elif c in ")]" and (not delimiters or delimiters.pop()!={")":"(","]":"["}[c]):
+                raise ValueError("unmatched delimiter")
+        if delimiters:
+            raise ValueError("expressions cannot cross statement boundaries")
         opening = sep == "{"
         if opening and not raw:
             if stack:
@@ -88,11 +100,13 @@ def unpack(text, mode="ascii"):
                     continue
                 if raw!="@kernel" and not re.fullmatch(r"[A-Z_][A-Z_0-9]*\s*=.+", raw):
                     raise ValueError("expected constant, kernel or function")
-            if opening and raw.startswith("def "):
+            if opening and re.match(r"def[ \t]",raw):
                 if stack:
                     raise ValueError("nested function")
-                fn = re.match(rf"def +({IDENT})",raw)
-                if fn: check_function(fn[1])
+                fn = re.match(rf"def[ \t]+({IDENT})",raw)
+                if not fn:
+                    raise ValueError("expected function name")
+                check_function(fn[1])
                 line(raw+":")
             elif opening:
                 if not stack:
@@ -152,7 +166,10 @@ def shrink_names(tree):
 
 
 def pack(source, mode="ascii", short=False):
-    base = compact(source,parse(source))
+    funcs=parse(source)
+    if funcs.project:
+        raise ValueError("dense syntax currently requires single-file functions")
+    base = compact(source,funcs)
     tree = ast.parse(base)
     heads,codes = DIALECTS[mode]
     if any(isinstance(f,ast.FunctionDef) and f.name in set(DIALECTS["ascii"][1]) for f in tree.body):

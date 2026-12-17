@@ -1,16 +1,20 @@
 """Direct AVX2 backend for unsigned 32-bit lane expressions, SysV x86-64."""
-import ast as A
+from lanes import Lane, strength
 from language import Error, elem
 
 GPR = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 LOW = ("edi", "esi", "edx", "ecx", "r8d")
-INST = {A.Add: "vpaddd", A.Sub: "vpsubd", A.Mult: "vpmulld",
-        A.BitOr: "vpor", A.BitAnd: "vpand", A.BitXor: "vpxor"}
+INST = {"+":"vpaddd", "-":"vpsubd", "*":"vpmulld", "|":"vpor", "&":"vpand", "^":"vpxor",
+        "min":"vpminud","max":"vpmaxud"}
+COMPARE={"==","!=","<","<=",">",">="}
+SHIFT={"<<":"vpslld",">>":"vpsrld"}
 
 
 def emit(fn, unroll):
     def unsupported(reason):
         raise Error(fn.node, "E_DIRECT", reason, "Use --backend gcc or reduce --unroll.")
+    if type(unroll) is not int or unroll not in (1,2,4,8):
+        raise Error(fn.node,"E_UNROLL","Direct unroll must be 1, 2, 4 or 8.")
     if not fn.kernel or len(fn.args) > 5 or any(elem(v) != "u32" for v in fn.args.values()):
         unsupported("Direct kernels take up to five u32 / buffer arguments.")
     sym = fn.symbol
@@ -27,33 +31,39 @@ def emit(fn, unroll):
     # Broadcast invariants once. Reserve low registers for independent sums.
     # Modular multiplication distributes over sum. Move invariant factors
     # to the single scalar result, even if intermediate products wrap.
-    tree, factors = fn.tree, []
-    def invariant(x):
-        return isinstance(x, A.Constant) or (isinstance(x, A.Name) and x.id not in fn.arrays)
-    while acc and isinstance(tree, A.BinOp):
-        if isinstance(tree.op,A.Add) and A.dump(tree.left)==A.dump(tree.right):
-            factors.append(A.Constant(2))
-            tree=tree.left
-            continue
-        if not isinstance(tree.op,A.Mult):
-            break
-        if invariant(tree.right):
-            factors.append(tree.right)
-            tree = tree.left
-        elif invariant(tree.left):
-            factors.append(tree.left)
-            tree = tree.right
+    tree, factors = fn.lane, []
+    while acc and tree.kind in ("+","*"):
+        left,right=tree.args
+        if tree.kind=="+":
+            if left!=right:
+                break
+            factors.append(Lane("const","u32",value=2))
+            tree=left
+        elif right.kind in ("scalar","const"):
+            factors.append(right)
+            tree=left
+        elif left.kind in ("scalar","const"):
+            factors.append(left)
+            tree=right
         else:
             break
 
+    tree=strength(tree)
     inv = {}
-    for x in A.walk(tree):
-        if isinstance(x, A.Constant):
-            key = x.value
-        elif isinstance(x, A.Name) and x.id not in fn.arrays:
-            key = x.id
+    def broadcasts(x):
+        if x.kind in ("const","scalar"):
+            yield x.value
+        elif x.kind in SHIFT:
+            yield from broadcasts(x.args[0])
+            if x.args[1].kind!="const":
+                yield 31
+                yield from broadcasts(x.args[1])
         else:
-            continue
+            for child in x.args:
+                yield from broadcasts(child)
+            if x.kind in COMPARE:
+                yield 1
+    for key in broadcasts(tree):
         if key in inv:
             continue
         r = 15 - len(inv)
@@ -79,33 +89,84 @@ def emit(fn, unroll):
                 unsupported("Expression exceeds the vector register budget.")
             return free.pop()
 
+        def release(*regs):
+            for r in dict.fromkeys(regs):
+                if r not in inv.values():
+                    free.append(r)
+
+        def mask(x):
+            # For unsigned a>b, max(a,b)==b means false. Keep inversion
+            # symbolic for blend, or use and-not when materializing 0/1.
+            a,b=map(walk,x.args)
+            if x.kind in ("==","!="):
+                release(a,b)
+                dst=alloc()
+                ins(f"vpcmpeqd {reg}{dst}, {reg}{a}, {reg}{b}")
+                return dst,x.kind=="!="
+            keep,other=(a,b) if x.kind in (">=","<") else (b,a)
+            release(other)
+            dst=alloc()
+            ins(f"vpmaxud {reg}{dst}, {reg}{a}, {reg}{b}")
+            ins(f"vpcmpeqd {reg}{dst}, {reg}{dst}, {reg}{keep}")
+            release(keep)
+            return dst,x.kind in (">","<")
+
         def walk(x):
-            if isinstance(x, A.Constant):
+            if x.kind in ("const","scalar"):
                 return inv[x.value]
-            if isinstance(x, A.Name):
-                if x.id in inv:
-                    return inv[x.id]
-                dst = alloc()
-                ins(f"{mov} {reg}{dst}, {address(x.id, offset)}")
+            if x.kind=="load":
+                dst=alloc()
+                ins(f"{mov} {reg}{dst}, {address(x.value,offset)}")
                 return dst
-            left = walk(x.left)
-            if A.dump(x.left) == A.dump(x.right):
-                rhs = f"{reg}{left}"
-            elif width > 1 and isinstance(x.right, A.Name) and x.right.id in fn.arrays:
-                rhs = reg.upper() + "WORD PTR " + address(x.right.id, offset)
+            if x.kind in COMPARE:
+                dst,invert=mask(x)
+                code="vpandn" if invert else "vpand"
+                ins(f"{code} {reg}{dst}, {reg}{dst}, {reg}{inv[1]}")
+                return dst
+            if x.kind=="select":
+                m,invert=mask(x.args[0])
+                yes,no=map(walk,x.args[1:])
+                if invert:
+                    yes,no=no,yes
+                release(yes,no,m)
+                dst=alloc()
+                ins(f"vpblendvb {reg}{dst}, {reg}{no}, {reg}{yes}, {reg}{m}")
+                return dst
+            a,b=x.args
+            left=walk(a)
+            if x.kind in SHIFT:
+                code=SHIFT[x.kind]
+                if b.kind=="const":
+                    bits=b.value & 31
+                    if not bits:
+                        return left
+                    release(left)
+                    dst=alloc()
+                    ins(f"{code} {reg}{dst}, {reg}{left}, {bits}")
+                else:
+                    right=walk(b)
+                    release(right)
+                    count=alloc()
+                    ins(f"vpand {reg}{count}, {reg}{right}, {reg}{inv[31]}")
+                    release(count,left)
+                    dst=alloc()
+                    ins(f"{code[:-1]}vd {reg}{dst}, {reg}{left}, {reg}{count}")
+                return dst
+            if a==b:
+                rhs=f"{reg}{left}"
+            elif width>1 and b.kind=="load":
+                rhs=reg.upper()+"WORD PTR "+address(b.value,offset)
             else:
-                right = walk(x.right)
-                rhs = f"{reg}{right}"
-                if right not in inv.values():
-                    free.append(right)
-            if left not in inv.values():
-                free.append(left)
-            dst = alloc()
-            ins(f"{INST[type(x.op)]} {reg}{dst}, {reg}{left}, {rhs}")
+                right=walk(b)
+                rhs=f"{reg}{right}"
+                release(right)
+            release(left)
+            dst=alloc()
+            ins(f"{INST[x.kind]} {reg}{dst}, {reg}{left}, {rhs}")
             return dst
 
-        if acc and width>1 and isinstance(tree,A.Name) and tree.id in fn.arrays:
-            ins(f"vpaddd {reg}{slot}, {reg}{slot}, {reg.upper()}WORD PTR {address(tree.id,offset)}")
+        if acc and width>1 and tree.kind=="load":
+            ins(f"vpaddd {reg}{slot}, {reg}{slot}, {reg.upper()}WORD PTR {address(tree.value,offset)}")
             return
         result = walk(tree)
         if fn.output:
@@ -158,11 +219,11 @@ def emit(fn, unroll):
     if acc:
         ins("vmovd eax, xmm0")
         for factor in factors:
-            if isinstance(factor, A.Constant):
+            if factor.kind=="const":
                 signed = (factor.value + 2**31) % 2**32 - 2**31
                 ins(f"imul eax, eax, {signed}")
             else:
-                ins(f"imul eax, {scalar[factor.id]}")
+                ins(f"imul eax, {scalar[factor.value]}")
     ins("vzeroupper")
     ins("ret")
     out.append(f".size {sym}, .-{sym}")

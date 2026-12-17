@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as d:
     shutil.copytree(here,frozen)
     (root/"agent").mkdir()
     adapter=root/"agent/dense.py"
-    shutil.copyfile(repo/"agent/dense.py",adapter)
+    adapter.write_bytes(sp.check_output(["git","show","2c94e1a:agent/dense.py"],cwd=repo))
     sp.run(["patch","-s",adapter,frozen/"frozen.diff"],check=True)
     def run(phase):
         return json.loads(sp.check_output([sys.executable,"-B",frozen/"protocol.py",phase,root/"actors"]))

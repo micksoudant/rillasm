@@ -55,6 +55,8 @@ class Dense(unittest.TestCase):
         for mode in DIALECTS:
             with self.assertRaises(ValueError):
                 unpack("def U(x)->u64{=x+1}",mode)
+            with self.assertRaises(ValueError):
+                unpack("def \tU(x)->u64{=x+1}{print(U(3));=0}",mode)
             pack("def UI(x)->u64: return x",mode)
             pack("def add(out:Out[u64],x:In[u64]): store(out,x+1)",mode)
         self.assertIn("u64 (x)",unpack("{print(U (x));=0}"))

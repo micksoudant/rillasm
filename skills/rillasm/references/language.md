@@ -18,7 +18,7 @@ def dot(a: In[u32], b: In[u32]) -> u32:
     return sum(a * b)
 ```
 
-For other types, use the explicit @kernel form. All parameters must have the same element type T. At least one buffer is required. A store has exactly one output, named as its first operand. A sum has none. Scalar parameters and literals broadcast. Each input name reads its current lane. Kernels allow + - * and integer & | ^. An empty sum is zero. Empty stores touch nothing. Every arithmetic step is in T, including the sum. Float sums accumulate in index order. There is no implicit widening.
+For other types, use the explicit @kernel form. All parameters must have the same element type T. At least one buffer is required. A store has exactly one output, named as its first operand. A sum has none. Scalar parameters and literals broadcast. Each input name reads its current lane. Kernels allow + - * and unsigned & | ^ << >>. Unsigned comparisons produce 0 or 1. Conditional lanes take a single comparison. Shift distances are masked by lane width minus one. An empty sum is zero. Empty stores touch nothing. Every arithmetic step is in T, including the sum. Float sums accumulate in index order. There is no implicit widening.
 
 ## Ordinary functions
 
@@ -49,3 +49,14 @@ def main() -> u32:
 Run `rill header module.rill` for exact C11 prototypes. Each function has a rill_ prefix, System V AMD64 calling convention and source argument order. For In or Out arguments, append one uint64_t count in elements. A lowercase buf instead passes a pointer and its own byte length by value in rl_buf. Supply valid naturally aligned storage for count elements per buffer, and honor the disjoint output contract, including in non-kernel functions. No SIMD alignment needed. Invalid foreign pointers or aliasing can produce undefined behavior. No runtime is required for standalone arithmetic kernels.
 
 `rill c` emits the reference C lowering. `rill asm` emits Intel-syntax GNU assembly. `--target x86-64` is the default. `--target avx2` requires AVX2 at execution. `--target native` is specific to the compilation host. Auto uses the direct AVX2 route where supported, GCC elsewhere. Direct supports at most five u32 parameters plus count and has a finite register budget. Use --unroll 1, 2, 4 or 8. Tune compares the GCC AVX2 route with those four variants for standalone u32 kernel modules. It uses synthetic data. With one --sizes length, --emit-best file.s selects a route for each kernel by median time, then emits one combined assembly file. --brief omits timing samples. Validation checks different lengths from the performance samples. No command sandboxes untrusted programs.
+
+## Unsigned lane expressions
+
+```rill
+def scramble(o,a):store(o,(a^a>>16)*7)
+def hits(a,k:u32):return sum(a>k)
+def clamp(o,a,k:u32):store(o,a if a>k else k)
+def high(a,b)->u64:return mulhi(a,b)
+```
+
+All operands inside a kernel use its lane type, including constants in comparisons. A u32 kernel compares (1<<32) to 1 as equal. An ordinary unconstrained literal comparison uses u64 and yields false. Give width-sensitive operands explicit types when porting a scalar loop. Kernel output must be disjoint from all other inputs. A scalar loop using overlapping buffers cannot be replaced by a kernel without changing its contract. The scalar primitive mulhi(a,b) returns the upper 64 bits of the unsigned 128-bit product of two u64 inputs. Older functions with the same name keep their existing call behavior.

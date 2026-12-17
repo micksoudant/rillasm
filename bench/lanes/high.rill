@@ -1,0 +1,1 @@
+def x(a,b)->u64:return mulhi(a,b)

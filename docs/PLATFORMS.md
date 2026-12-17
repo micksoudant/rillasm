@@ -35,3 +35,5 @@ int main(void) {
 ```
 
 Save as caller.c. Run `aarch64-linux-gnu-gcc -static caller.c kernels.s -o verify` followed by `qemu-aarch64-static ./verify`. See the [contract](../skills/rillasm/references/contract.md) for lifetimes, alignment and symbol visibility. The [project tests](../tests/test_projects.py) and [invalid lifetime examples](../tests/test_records.py) also exercise rejection paths.
+
+[0.4.0 repeat](../bench/lanes/conformance.json) reproduced all recorded results above with the same fixtures, compilers and limitations. The [lane probes](../bench/lanes/README.md) additionally execute explicit AVX2 and cross-compiled high-product cases.

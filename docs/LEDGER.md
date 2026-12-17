@@ -315,3 +315,21 @@ The [harness](../bench/rebuild.py) timed 20 fresh processes per condition on Ryz
 | Clean lines, Go | 133.522 / 139.133 | 132.886 / 145.258 |
 
 Single-file lines sources cost 33 / 33 (RillASM), 146 / 146 (Rust) and 116 / 115 (Go) before benchmark comments. Builds rotated order after one warm-up per compiler, with fresh paths, changed comments, direct optimized rustc and a warm private Go dependency cache. Every executable reported 73. Both sessions tied within 5%. Rerun Rust / RillASM and Go / RillASM medians were 0.978× and 1.008×. Peer edits, cold starts, larger projects and application runtime remain unmeasured here.
+
+## 2026-12-17 — Kernel syntax and high multiply
+
+The [source comparison](../bench/lanes/results.json) counts six u32 computations in one file. Token pairs use o200k_base / cl100k_base. The separate [blind trial](../bench/lanes/answers.json) gave two authors per form the same two creations and one ABI-preserving edit. All eight complete submissions passed on the first attempt.
+
+| Form | Six-function file | Mean trial draft | Mean proxy per successful submission |
+|---|---:|---:|---:|
+| Scalar loops | 238 / 241 | — | — |
+| Kernel | 93 / 94 | 56 / 56 | 298 / 299 |
+| Dense ASCII | 74 / 75 | 47 / 46 | 289 / 288 |
+| Positional | 54 / 53 | 40 / 37 | 277 / 272 |
+| Grouped declarations | 61 / 60 | 38 / 35 | 273 / 268 |
+
+The four kernel forms produced identical C headers and byte-identical assembly per route across baseline x86, portable, AArch64 under QEMU and both GCC and direct AVX2. On each route the [C caller](../bench/lanes/check.c) verified 18,576 kernel calls and as many loop calls on disjoint buffers, including repeats. [Assembly against `07ec6e3`](../bench/lanes/compat.json) matched for all 59 source and target pairs, including 32 across all 11 demos. Cross SDL was excluded.
+
+Removing the last use of `b` drops it from the positional ABI. Both authors kept `b & 0`, producing [three distinct direct AVX2 outputs](../bench/lanes/before.json) across six drafts. After simplification all eight drafts matched per target. Grouped declarations retain unused inputs for restricted signatures. This follow-up reused the task after seeing the original results. The eight authors used one model and produced five distinct drafts. The [proxy](../bench/lanes/cost.json) counts instructions, starter and draft once each. It excludes reasoning and tool traffic. No retries occurred.
+
+[Unsigned high multiply](../bench/lanes/product.json) passed 100,121 input pairs per native implementation and the same pairs for AArch64 `umulh` under QEMU. Each of 15 rounds on CPU 0 timed eight million chained calls including overhead. Median ns per call ± MAD was 2.327 ± 0.012 for split arithmetic (59 / 59 tokens), 1.719 ± 0.030 for `mulhi` (13 / 13) and 1.679 ± 0.037 for Rust (43 / 44 including ABI declarations). The new primitive cut median time by 26.1% and trailed Rust by 2.4%, within the tie band. No Go comparison, build timing or demo runtime measurements here.

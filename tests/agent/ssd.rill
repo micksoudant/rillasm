@@ -1,0 +1,2 @@
+def ssd(a, b):
+    return sum((a - b) * (a - b))

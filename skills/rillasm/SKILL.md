@@ -1,0 +1,18 @@
+---
+name: rillasm
+description: Write, check, tune and compile RillASM (.rill) programs and kernels to Linux x86-64 assembly. Use for explicit RillASM or .rill work.
+---
+
+Use `python3 <skill-directory>/scripts/rill.py` as `rill` below, or `./rill` in the project. Python 3.10+ and GCC. Never execute .rill as Python.
+
+```python
+def dot(a, b): return sum(a * b)
+def mix(out, a, b, gain: u32): store(out, a * gain + b)
+```
+
+Untyped kernel parameters are equal-length read-only u32 arrays except the disjoint store destination. Annotate scalars. Use elementwise + - * & | ^ without indices. Arithmetic wraps. See [reference](references/language.md) for programs, types and C ABI.
+
+- `rill check f.rill --json` shows signatures or the first diagnostic on stderr.
+- `rill asm f.rill -o f.s` defaults to baseline GCC. Add `--target avx2 --backend direct` to require direct lowering of every kernel. `rill header f.rill -o f.h` emits C declarations.
+- For trusted u32 kernel-only files on AVX2, `rill tune f.rill --sizes 4096 --emit-best fast.s --brief` measures GCC and four direct variants. Substitute the workload length. Recheck near ties. Test the algorithm independently, since tune checks agreement with the expression.
+- `rill run f.rill` executes a trusted main. Use `rill build f.rill -o app` to keep the executable.

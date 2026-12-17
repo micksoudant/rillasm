@@ -1,0 +1,4 @@
+interface:
+  display_name: "RillASM"
+  short_description: "Compile and tune RillASM for x86-64"
+  default_prompt: "Use $rillasm to write and test a numeric kernel and inspect its assembly."

@@ -1,0 +1,14 @@
+# Architecture decision records
+
+All project changes belong here. Start with the [template](TEMPLATE.md). Use a new four-digit number and a short slug. Add the record to this index. Append dated results when testing an existing decision. Use a new record when changing the decision.
+
+| Record | Decision | Status |
+|---|---|---|
+| [ADR-0001](0001-records.md) | Record every project change | Accepted |
+| [ADR-0002](0002-language.md) | Typed, compact agent-facing syntax | Accepted |
+| [ADR-0003](0003-targets.md) | Native targets, fallback and dispatch | Accepted |
+| [ADR-0004](0004-evidence.md) | Correctness and measurement standards | Accepted |
+| [ADR-0005](0005-base64.md) | Base64 compatibility and optimization | Accepted |
+| [ADR-0006](0006-skylark.md) | Interactive graphical demo | Accepted |
+| [ADR-0007](0007-repository.md) | Private ownership and continuous integration into main | Accepted |
+| [ADR-0008](0008-delivery.md) | Delivery milestones and future app portfolio | Accepted |

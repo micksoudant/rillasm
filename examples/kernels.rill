@@ -1,0 +1,7 @@
+def dot(a, b): return sum(a * b)
+
+def mix(out, a, b, gain: u32): store(out, a * gain + b)
+
+def distance(a, b): return sum((a - b) * (a - b))
+
+def checksum(a): return sum((a ^ 2654435769) * 16777619)

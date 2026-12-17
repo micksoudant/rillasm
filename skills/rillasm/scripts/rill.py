@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Command-line API. Successful text outputs go to stdout unless -o is set."""
+import sys
+sys.dont_write_bytecode = True
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+from language import Error, parse
+import build
+
+
+def main():
+    parser = argparse.ArgumentParser(description="RillASM 0.2 | Linux x86-64")
+    parser.add_argument("command", choices=["check", "asm", "header", "c", "build", "run", "tune"])
+    parser.add_argument("file", help="source file, or - for stdin")
+    parser.add_argument("-o", "--output")
+    parser.add_argument("--target", choices=build.TARGET, default="x86-64")
+    parser.add_argument("--backend", choices=["auto", "gcc", "direct"], default="auto")
+    parser.add_argument("--unroll", type=int, choices=[1, 2, 4, 8], default=4)
+    parser.add_argument("--json", action="store_true", help="structured checks and diagnostics")
+    parser.add_argument("--sizes", default="31,4096,262144", help="tune lengths")
+    parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
+    parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
+    parser.add_argument("--version", action="version", version="RillASM 0.2.0")
+    parser.add_argument("--args", nargs=argparse.REMAINDER, default=[], help="pass remaining arguments to run")
+    a = parser.parse_args()
+    try:
+        if a.emit_best and (a.command != "tune" or "," in a.sizes):
+            raise Error(None, "E_PROFILE", "--emit-best requires tune with exactly one --sizes length.")
+        files = [Path(p).resolve() for p in (a.output, a.emit_best) if p]
+        if len(set(files)) != len(files) or (a.file != "-" and Path(a.file).resolve() in files):
+            raise Error(None, "E_PATH", "Output would overwrite source.")
+        source = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
+        funcs = parse(source)
+        cmd = a.command
+        if cmd == "check":
+            signatures = {k: {"abi": f.proto(), "kernel": f.kernel} for k, f in funcs.items()}
+            result = (json.dumps(dict(ok=True, functions=signatures)) + "\n" if a.json else
+                      f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n")
+        elif cmd == "header":
+            result = build.header(funcs)
+        elif cmd == "c":
+            result = build.c_source(funcs, target=a.target)
+        elif cmd == "tune":
+            from tune import measure
+            report = measure(funcs, a.sizes)
+            if a.emit_best:
+                choices = {}
+                for row in report["results"]:
+                    tag = row["best"]
+                    choices[row["kernel"]] = ("gcc", 1) if tag == "gcc" else ("direct", int(tag[1:]))
+                tuned, _ = build.assemble(funcs, "auto", "avx2", 1, choices)
+                Path(a.emit_best).write_text(tuned)
+            if a.brief:
+                for row in report["results"]:
+                    del row["samples_ns"]
+            result = json.dumps(report, indent=None if a.brief else 2) + "\n"
+        else:
+            asm, routes = build.assemble(funcs, a.backend, a.target, a.unroll)
+            if cmd == "asm":
+                result = asm
+            else:
+                if "main" not in funcs:
+                    raise Error(None, "E_MAIN", "An executable requires def main() -> u32:", "Use asm for libraries.")
+                if cmd == "run" and a.target == "avx2" and not build.cpu_avx2():
+                    raise Error(None, "E_CPU", "AVX2 unavailable on this host.")
+                if cmd == "run" and a.output:
+                    raise Error(None, "E_PATH", "Use build -o to keep a binary.")
+                with tempfile.TemporaryDirectory() as d:
+                    exe = (a.output or "a.out") if cmd == "build" else d + "/run"
+                    if a.file != "-" and Path(exe).resolve() == Path(a.file).resolve():
+                        raise Error(None, "E_PATH", "Output would overwrite source.")
+                    libs = ["-lSDL3"] if "SDL_" in asm else []
+                    build.gcc(["-x", "assembler", "-", "-o", exe, *libs], asm)
+                    if cmd == "run":
+                        rc = subprocess.run([exe,*a.args]).returncode
+                        return rc if rc >= 0 else 128 - rc
+                    if a.json:
+                        print(json.dumps(dict(ok=True, binary=exe, routes=routes)))
+                    return 0
+        if a.output:
+            Path(a.output).write_text(result)
+        else:
+            sys.stdout.write(result)
+        return 0
+    except (Error, OSError, UnicodeError, RecursionError, ValueError) as e:
+        info = e.info if isinstance(e, Error) else Error(None, "E_INPUT", str(e)).info
+        if a.json:
+            print(json.dumps(dict(ok=False, error=info)), file=sys.stderr)
+        else:
+            print(f"{a.file}:{info['line']}:{info['column']} {info['code']} {info['message']}", file=sys.stderr)
+            if info['hint']:
+                print("  " + info['hint'], file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

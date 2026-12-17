@@ -1,0 +1,134 @@
+"""Backend selection, C ABI and reproducible compiler flags."""
+import platform
+import re
+import subprocess
+from pathlib import Path
+from language import Error, CTYPE, INT
+import avx
+
+TARGET = {"portable": [], "dispatch": ["-march=x86-64"], "x86-64": ["-march=x86-64"], "avx2": ["-march=x86-64", "-mavx2"],
+          "native": ["-march=native"]}
+FLAGS = ["-O3", "-std=c11", "-ffp-contract=off", "-fno-semantic-interposition",
+         "-fno-asynchronous-unwind-tables"]
+
+
+def cpu_avx2():
+    return platform.machine() == "x86_64" and " avx2 " in Path("/proc/cpuinfo").read_text()
+
+
+def gcc(args, source):
+    p = subprocess.run(["gcc", *args], input=source, text=True, capture_output=True)
+    if p.returncode:
+        raise Error(None, "E_GCC", p.stderr.strip())
+    return p.stdout
+
+
+ROOT = Path(__file__).parent
+BUF = """#ifndef RILL_BUF_TYPE
+#define RILL_BUF_TYPE
+typedef struct { uint8_t *p; uint64_t n; } rl_buf;
+#endif
+"""
+
+
+def header(funcs):
+    decl = "".join(f.proto() + ";\n" for f in funcs.values() if not f.internal)
+    return "#include <stdint.h>\n" + (BUF if "rl_buf" in decl else "") + decl
+
+
+def definitions(funcs,skip):
+    code = ""
+    for k,f in funcs.items():
+        if k not in skip:
+            code += ("static inline " if f.internal else "") + f.proto() + ";\n"
+        else:
+            code += f.proto() + ";\n"
+    for k,f in funcs.items():
+        if k not in skip:
+            code += ("static inline " if f.internal else "") + f.proto() + " {\n" + f.body + "}\n"
+    return code
+
+
+def c_source(funcs, skip=(), target="portable"):
+    code = """#include <stdint.h>
+#include <stdio.h>
+static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
+    if (i >= n) __builtin_trap();
+    return i;
+}
+"""
+    for t,bits in INT.items():
+        typ = CTYPE[t]
+        code += f"static inline {typ} rill_priv_nz_{t}({typ} v) {{ if (!v) __builtin_trap(); return v; }}\n"
+        if t.startswith("i"):
+            for kind,op in [("div","/"),("rem","%")]:
+                code += f"static inline {typ} rill_priv_{kind}_{t}({typ} a,{typ} b) {{ if (!b || (a==INT{bits}_MIN && b== -1)) __builtin_trap(); return a {op} b; }}\n"
+    body = definitions(funcs,skip)
+    vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body
+    io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
+    if io:
+        code += BUF + (ROOT/"runtime.h").read_text()
+    if any("rl_"+op+"(" in body for op in ("window","present","keys","ticks","waitns")):
+        code += (ROOT/"display.h").read_text()
+    dispatch = vector and target=="dispatch" and "main" in funcs
+    native = vector and target=="native" and cpu_vbmi()
+    if dispatch or native:
+        code += "#include <immintrin.h>\n"
+    vec = (ROOT/"vectors.h").read_text() if vector else ""
+    if native:
+        code += "#define RL_VBMI\n"
+    code += vec + body
+    entry = "rill_main()"
+    if dispatch:
+        # Keep the baseline ABI and target-specific types in separate regions.
+        # All string literals in lowered source are escaped by the frontend.
+        code += """
+#undef RV_CONST
+#define RL_VBMI
+#pragma GCC push_options
+#pragma GCC target("avx512f,avx512bw,avx512vbmi")
+"""
+        wide = re.sub(r"\brv_", "wide_rv_", vec + body)
+        wide = re.sub(r"\brill_(?!priv_)", "wide_rill_", wide)
+        code += wide + "#pragma GCC pop_options\n"
+        entry = '(__builtin_cpu_supports("avx512vbmi") && __builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f") ? wide_rill_main() : rill_main())'
+    if "main" in funcs:
+        if io:
+            code += "int main(int argc,char **argv) { rl_argc=argc; rl_argv=argv; "
+        else:
+            code += "int main(void) { "
+        code += "return (int)(" + entry + " & 255u); }\n"
+    return code
+
+
+def cpu_vbmi():
+    if platform.machine() != "x86_64":
+        return False
+    flags = Path("/proc/cpuinfo").read_text().split("flags",1)[-1].splitlines()[0].split()
+    return all(f in flags for f in ("avx512f","avx512bw","avx512vbmi"))
+
+
+def assemble(funcs, backend, target, unroll, choices=None):
+    fast = target == "avx2" or (target == "native" and cpu_avx2())
+    direct, routes = {}, {}
+    for k, f in funcs.items():
+        route, width = (choices or {}).get(k, (backend, unroll))
+        if f.kernel and route != "gcc":
+            try:
+                if not fast:
+                    raise Error(f.node, "E_TARGET", "Direct code requires --target avx2 or native with AVX2.")
+                direct[k] = avx.emit(f, width)
+            except Error:
+                if route == "direct":
+                    raise
+        routes[k] = "avx2" if k in direct else "gcc"
+    if backend == "direct" and not direct:
+        raise Error(None, "E_DIRECT", "This module has no kernels.")
+    asm = ""
+    if len(direct) != len(funcs):
+        asm = gcc([*FLAGS, *TARGET[target], "-S", *(["-masm=intel"] if target!="portable" else []), "-x", "c", "-", "-o", "-"],
+                  c_source(funcs, direct, target))
+    asm += "".join(direct.values())
+    if target!="portable" and ".note.GNU-stack" not in asm:
+        asm += '.section .note.GNU-stack,"",@progbits\n'
+    return asm, routes

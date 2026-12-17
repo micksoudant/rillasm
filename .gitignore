@@ -1,0 +1,8 @@
+/bin/
+/a.out
+__pycache__/
+*.pyc
+*.o
+*.so
+core
+/node_modules/

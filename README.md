@@ -1,0 +1,86 @@
+# RillASM | 0.2 development
+
+Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
+
+```python
+def dot(a, b): return sum(a * b)
+```
+
+This defines a dot product of two equal-length arrays of unsigned 32-bit integers. Each product and the sum wrap modulo 2³². The result for length zero is zero. The same 12 source tokens specify every array length, including the scalar tail after a SIMD loop.
+
+[Language and ABI](skills/rillasm/references/language.md) · [Examples](examples/) · [Assembly](examples/kernels.s) · [Measurements](MEASUREMENTS.md) · [Codex skill](skills/rillasm/SKILL.md)
+
+## Project
+
+Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md) and [the roadmap](docs/adr/0008-delivery.md). Record every change in a numbered ADR. Enable the reviewed local hook with `git config --local core.hooksPath .githooks`. See [future app benchmarks](docs/FUTURE.md).
+
+## Application demos
+
+```sh
+mkdir -p bin
+./rill build apps/base64.rill --target dispatch -o bin/rill64
+printf 'RillASM' | bin/rill64 | bin/rill64 -d
+./rill build apps/skylark.rill -o bin/skylark
+bin/skylark
+```
+
+The Base64 demo reads standard input or one file. It supports -d, -i and -w. Dispatch selects the VBMI path on compatible x86-64 CPUs and scalar code elsewhere. The game requires SDL3 development files. Hold Space, Up or the left mouse button to climb through rings. Release to descend. Three misses end the flight. P pauses and Esc exits.
+
+![Skylark](docs/skylark.png)
+
+## Run the compiler examples
+
+Linux x86-64, Python 3.10+ and GCC with GNU assembler. Tested with Python 3.14 and GCC 16.2.1. No pip dependencies. Run these commands from the directory containing this file.
+
+```sh
+./rill run examples/demo.rill
+printf 'one\ntwo\n' | ./rill run examples/lines.rill
+./rill check examples/kernels.rill --json
+./rill asm examples/kernels.rill -o kernels.s
+./rill header examples/kernels.rill -o kernels.h
+gcc -c kernels.s -o kernels.o
+```
+
+The demo prints 884 and 12 on separate lines. The second program counts two newline bytes. The last three commands produce native code with a C11 interface. Function names have a rill_ prefix, with one trailing element count shared by every buffer.
+
+For an AVX2 machine, try a direct compile and a measured compile.
+
+```sh
+./rill asm examples/kernels.rill --target avx2 --backend direct -o vector.s
+./rill tune examples/kernels.rill --sizes 4096 --emit-best fast.s --brief
+./rill build examples/demo.rill --target native -o demo
+./demo
+```
+
+The tuner checks candidate outputs on 78 lengths and times five implementations per function. It writes one implementation per function based on the requested size. The resulting functions still accept any valid length. Use `--sizes 31,4096,262144` without `--emit-best` to investigate tradeoffs. Check close results in the real application. The tuner runs native code and its decisions depend on the machine, data, alignment and current load.
+
+## What the compiler does
+
+- A restricted Python syntax tree gives the agent familiar expressions, indentation and precedence. The compiler enforces its own types and semantics. There is no Python interpreter in the compiled program.
+- General functions support typed scalar arithmetic, conditions, loops, recursion, local arrays, explicit casts, standard input and numeric output. The general backend emits C11 and uses GCC -O3 to produce assembly. Use `./rill c file.rill` to inspect the lowering.
+- On AVX2 the direct backend handles u32 array maps and reductions with up to five source parameters and enough vector registers. It generates Intel-syntax GNU assembly directly, including independent accumulators, broadcast invariants, folded memory operands, four-wide and single-element tails. A repeated square evaluates its shared operand once. A constant factor can move outside a wrapping sum.
+- The default target is baseline x86-64. With `--target avx2` or compatible `--target native`, auto mode uses direct lowering when available. `--backend gcc` forces the reference path. `--backend direct` reports unsupported kernels. Ordinary functions always use GCC.
+- The generated arithmetic kernels have no language runtime dependency. Executables use the system C startup and libc for I/O. Only run trusted programs. The command line provides no isolation.
+
+## Teach a new agent
+
+The [skill directory](skills/rillasm/) includes the whole compiler. Copy that directory as a unit into a skill search path on another machine. The top-level launcher simply locates the same scripts. Agents without skill discovery can read SKILL.md and call the compiler directly.
+
+Try this request in a session with the skill loaded.
+
+> Use $rillasm to write a u32 squared-distance kernel. Test empty inputs and overflow against an independent implementation. Tune for 4,096 elements on this machine. Save the selected assembly and its C header.
+
+`check --json` returns the inferred ABI on stdout or one structured diagnostic on stderr with code, location, message and hint. `--brief` trims timing samples. Keep assembly in files unless an instruction-level inspection is needed. The compiler and examples are local. Nothing is submitted to model providers.
+
+## Reproduce the checks
+
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 bench/compare.py > new-results.json
+```
+
+The benchmark needs AVX2. The tests skip native AVX2 execution if unavailable. The optional tokenizer experiment uses Node.js and js-tiktoken 1.0.21. Run `node bench/tokens.cjs` with that package available. See [measurements](MEASUREMENTS.md) for what the numbers cover.
+
+## Scope
+
+Linux x86-64 is the verified platform. The portable GCC lowering is experimental. The application preview adds signed integers, byte buffers, slices, text, block I/O, options, byte-vector operations and optional SDL3 graphics. The original measurements and reference cover the 0.1 subset. Records, modules, broad platform support and concurrency remain future work.

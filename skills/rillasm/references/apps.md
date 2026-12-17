@@ -21,6 +21,8 @@ def main():
 - First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. Arithmetic never implicitly widens. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.
 - Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment works on scalar names, record fields and readable, writable elements. In h[x]+=1 the index is checked once and the old value is loaded before the right side. A single unsigned index variable widens to u64. Declarations inside a block stay in that block. No shadowing.
 - Additional integers are u16, i32 and i64. Signed operations use two's-complement wrapping on the supported GCC target. Right shift of a negative signed value is arithmetic. Signed // truncates toward zero and % has the dividend's sign. Zero divisors and signed minimum divided by −1 trap, including remainder. Signed kernels are unavailable.
+- Use one target per assignment and one operator per comparison. Join comparisons with and/or. Cast before arithmetic to change its width or sign. For example, use `i64(i)-1` for a signed difference from a u64 counter.
+- Byte positions, buffer lengths, argc, arg indices, pick indices and results, fill32 word counts, pitch and rows use u64. The fill32 color is u32. The lookup byte argument and result are u8.
 - Use separate statements for side effects. GCC evaluation order for different operands and call arguments is unspecified. All input primitives share the selected stream position. `read` and `option` require standalone assignments.
 
 - Use `for i in range(end)`, `range(start,end)` or `range(start,end,step)` with u64 bounds, exclusive end and positive step. Iterate bytes with `for c in name` on a named text or buf. The byte is u8. Use a separate binding for a slice first.
@@ -66,7 +68,7 @@ A v64 has 64 byte lanes. Functions using v64 in signatures are internal. Use `--
 
 ## Display
 
-SDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window. `present(buf)` presents w × h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/left mouse, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. Keep these calls on the main thread.
+SDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window. `present(buf)` presents w × h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/left mouse, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. The window dimensions, zoom, keys result, ticks result and waitns argument use u64. Keep these calls on the main thread.
 
 ## Agent source forms
 

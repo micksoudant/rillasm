@@ -27,3 +27,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0021](0021-storage.md) | Share typed storage facts across native routes | Accepted |
 | [ADR-0022](0022-input.md) | Preserve the selected input stream across readers | Accepted |
 | [ADR-0023](0023-dependencies.md) | Select graphics dependencies from resolved calls | Accepted |
+| [ADR-0024](0024-rebuild.md) | Rebuild Skylark from the packaged skill | Accepted |

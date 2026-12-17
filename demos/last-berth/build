@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Run from any directory. Keep generated files out of the source tree.
+set -euo pipefail
+cd "$(dirname "$0")"
+out=../../bin/last-berth
+mkdir -p "$out"
+rill=../../rill
+target=${1:-linux}
+mode=${2:-inline}
+case "$target" in
+  linux|web) ;;
+  *) echo "usage: $0 [linux|web] [inline|object]" >&2; exit 2 ;;
+esac
+d="$out/$target-$mode"
+case "$mode" in
+  inline|object) ;;
+  *) echo "expected inline or object" >&2; exit 2 ;;
+esac
+mkdir -p "$d"
+link=()
+if [[ $mode == inline ]]; then
+  "$rill" header rules.rk --inline -o "$d/rules.h"
+else
+  "$rill" header rules.rk -o "$d/rules.h"
+  flags=()
+  if [[ $target == web ]]; then flags+=(--target wasm32); fi
+  "$rill" obj rules.rk "${flags[@]}" -o "$d/rules.o"
+  link+=("$d/rules.o")
+fi
+flags=(-I"$d" -std=c11 -O3 -ffp-contract=off -Wall -Wextra)
+if [[ $target == linux ]]; then
+  pkg-config --exists sdl2 cairo || { echo "Install the SDL2 and Cairo development files." >&2; exit 1; }
+  cc "${flags[@]}" linux.c "${link[@]}" $(pkg-config --cflags --libs sdl2 cairo) -lm -o "$out/berth"
+  exit
+fi
+clang --target=wasm32 "${flags[@]}" -ffreestanding -nostdlib -c sea.c -o "$d/sea.o"
+wasm-ld --no-entry --export-memory --allow-undefined --export=launch --export=paint \
+  --export=point --export=key --export=summary --export=step --export=verifyRules --export=frameId --export=moving \
+  --export=historyText --export=loadTest --export=replays "$d/sea.o" "${link[@]}" -o "$d/berth.wasm"
+{
+  cat shell.html
+  printf '\nboot("'
+  base64 -w0 "$d/berth.wasm"
+  printf '")\n</script>\n<script type="text/plain" id="license">\n'
+  cat ../../NOTICE ../../LICENSE
+  printf '\n</script>\n</html>\n'
+} > "$out/The Last Berth.html"

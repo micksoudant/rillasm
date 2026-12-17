@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Berth</title>
+<style>
+*{margin:0}body{display:grid;place-items:center;height:100dvh;background:#050b19;color:#ffdd9b}
+canvas{width:min(100vw,177.7777778dvh);height:auto;touch-action:manipulation;user-select:none;outline:0}
+</style>
+<canvas width="1280" height="720" tabindex="0" aria-label="The Last Berth. Press numbers one to four to choose, Space to skip, M for motion."></canvas>
+<script>
+"use strict"
+let game
+const canvas=document.querySelector('canvas'), screenCtx=canvas.getContext('2d',{alpha:false})
+const back=document.createElement('canvas')
+back.width=1280
+back.height=720
+const bg=back.getContext('2d',{alpha:false})
+let ctx=screenCtx
+const decoder=new TextDecoder()
+function read(p){
+ let bytes=new Uint8Array(game.memory.buffer)
+ return decoder.decode(bytes.subarray(p,bytes.indexOf(0,p)))
+}
+function color(c){
+ let a=c>>>24||255
+ return '#'+((c<<8|a)>>>0).toString(16).padStart(8,'0')
+}
+const env={
+ sin:Math.sin,cos:Math.cos,pow:Math.pow,exp:Math.exp,
+ save:()=>ctx.save(),restore:()=>ctx.restore(),rotate:a=>ctx.rotate(a),
+ shift:(x,y)=>ctx.translate(x,y),scale:(x,y)=>ctx.scale(x,y),
+ begin:()=>ctx.beginPath(),M:(x,y)=>ctx.moveTo(x,y),L:(x,y)=>ctx.lineTo(x,y),
+ C:(x,y,a,b,u,v)=>ctx.bezierCurveTo(x,y,a,b,u,v),
+ fill:c=>{ctx.fillStyle=color(c);ctx.fill()},
+ stroke:(c,w)=>{ctx.lineWidth=w;ctx.strokeStyle=color(c);ctx.stroke()},
+ clip:()=>ctx.clip(),
+ gradient:(a,b,x,y,u,v)=>{
+ let g=ctx.createLinearGradient(x,y,u,v)
+ g.addColorStop(0,color(a));g.addColorStop(1,color(b));ctx.fillStyle=g;ctx.fill()
+ },
+ label:(p,x,y,size,c,face,mid)=>{
+ ctx.textAlign=mid?'center':'left'
+ ctx.font=(face===1?'bold ':'')+size+'px '+(face===2?'"Liberation Serif","Times New Roman",serif':'"Liberation Sans",Arial,sans-serif')
+ ctx.fillStyle=color(c)
+ ctx.fillText(read(p),x,y)
+ },
+ pixels:p=>{
+ let data=new Uint32Array(game.memory.buffer,p,1280*720)
+ for(let i=0;i<data.length;i++){
+ let n=data[i];data[i]=(n&0xff00ff00)|((n&255)<<16)|((n>>>16)&255)
+ }
+ ctx.putImageData(new ImageData(new Uint8ClampedArray(game.memory.buffer,p,data.byteLength),1280,720),0,0)
+ },
+ cache:k=>{ctx=k?screenCtx:bg;if(k===2)ctx.drawImage(back,0,0)}
+}
+function boot(bytes){
+ game=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))),{env}).exports
+ game.launch(Number(new URLSearchParams(location.search).get('seed')??7),matchMedia('(prefers-reduced-motion: reduce)').matches)
+ let last=performance.now(),then=0
+ function paint(t){
+ game.paint(Math.max(0,Math.min(.1,(t-last)/1000)))
+ last=t
+ }
+ function loop(t){
+ if(t-then>30&&game.moving()){paint(t);then=t}
+ requestAnimationFrame(loop)
+ }
+ function pointer(e,click){
+ let r=canvas.getBoundingClientRect()
+ let k=game.point((e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height,click)
+ canvas.style.cursor=k?'pointer':'default'
+ if(click||!game.moving())paint(performance.now())
+ return k
+ }
+ canvas.onpointermove=e=>pointer(e,0)
+ let pressed
+ canvas.onpointerdown=e=>{
+   if(e.isPrimary&&e.button===0)pressed={id:game.frameId(),key:pointer(e,0)}
+ }
+ canvas.onpointercancel=()=>{pressed=null}
+ canvas.onclick=e=>{
+   const down=pressed
+   pressed=null
+   if(e.detail<=1&&down&&down.id===game.frameId()&&down.key===pointer(e,0))pointer(e,1)
+ }
+ window.onkeydown=e=>{
+ let k=e.code==='Space'?8:e.key.toLowerCase()==='m'?9:/^[1-4]$/.test(e.key)?+e.key:0
+ if(k&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+ e.preventDefault();game.key(k);paint(performance.now())
+ }
+ }
+ paint(last);requestAnimationFrame(loop)
+}

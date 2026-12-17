@@ -62,6 +62,16 @@ printf '\003\004' | ./rill run demos/energy.rk
 
 These ranges span two run medians on a Ryzen 9 7940HS including startup and file I/O. The earlier GCC path took 11.44–11.46 ms. At 64 KiB the SSE2 kernel alone improved **4.75–4.76×**. Some short calls regressed. RillASM provides a built-in driver. The other programs supply their own.
 
+## Play The Last Berth
+
+Captain the *Nightjar*, find two recruits and survive the voyage home. [Launch the Linux or offline browser edition](demos/last-berth/README.md). One line of RillASM decides whether a sailor can save you a watch.
+
+```text
+fare(base,mask,skill):u32=base-((mask&skill)>0)
+```
+
+An independent agent wrote [all three rules](demos/last-berth/rules.rk) on the first attempt using the alpha 2 skill. A C host manages state, rendering and input. For these one-element calls, letting the host compiler specialize the loop reduced median simulation time from **163 to 120 ns per voyage**. [Reproduce the comparison](bench/agent-game/README.md). These measurements exclude rendering.
+
 ## Link a host application
 
 Alpha 2 adds [native and WebAssembly library outputs](docs/LANGUAGE.md#native-and-webassembly-libraries). The [host skill supplement](skills/rillasm/LINK.md) covers the linking commands.

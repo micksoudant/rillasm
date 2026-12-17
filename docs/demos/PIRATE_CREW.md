@@ -4,6 +4,12 @@
 
 The owner requested this demo after the next language version. [RillASM 2.0.0-alpha.1](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0-alpha.1) shipped first. [ADR-0066](../adr/0066-pirate-crew.md) established the voyage and [ADR-0068](../adr/0068-playable-voyage.md) brings combat, learnable sea magic and game-driven language optimization into the first playable build. This file is the requirements reference across sessions.
 
+## Current delivery and next experiment
+
+The [first playable build](../../demos/last-berth/README.md) uses three single-lane rules for travel, damage and healing. This differs from the original three-lane suggestion below. Preserve it as the [comparison build](../../bench/agent-game/README.md). Keep the seeded offline Linux and browser editions.
+
+The next experiment adds a freely walkable deck with crew conversations, direct helm control on the ocean, smooth sprite animation with painted anime layers and depth, and dynamic ship combat in which positioning affects the fight. Check the effect of steering, broadsides, enemy movement, magic and damage under real input. Test keyboard and pointer access, first-time navigation, talking to recruited crew, completing and losing a voyage, replay consistency and the cost of rendering in both editions. Keep later ship purchasing and AI generation outside this experiment.
+
 ## Owner requirements and scope
 
 | When | Deliverable | How to check it |

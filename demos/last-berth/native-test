@@ -1,0 +1,31 @@
+#!/bin/bash
+set -eu
+ulimit -c 0
+cd "$(dirname "$0")/../../bin/last-berth"
+./berth --test
+# Test the real SDL event queue and the resized software renderer.
+run() {
+  local mode="$1" seed="$2" inputs="$3" name="$4" want="$5" actual expected
+  actual=$(./berth "$mode" "$seed" "$inputs" "$name.png")
+  expected=$(./berth --replay "$seed" "$want")
+  echo "$name  $actual"
+  if [[ "$actual" != "$expected" ]]; then echo "expected $expected"; exit 1;fi
+}
+run --input 7 "" start ""
+run --input 7 1 map 1
+run --input 17 1111 battle 1111
+run --small 17 1111 small-battle 1111
+run --input 17 9111132111 person 1111132111
+run --input 17 9111132111111 rescue 11111321111111
+run --input 7 9111132111111 scarf 11111321111111
+gate=9111132111111211211
+log=111113211111112112111
+run --input 17 "$gate" night "$log"
+run --input 17 "${gate}32141" home "${log}32141"
+run --small 17 "${gate}32141" small "${log}32141"
+run --small 17 "${gate}11" defeat "${log}11"
+run --small 17 "${gate}111" retry 1
+run --input 17 "${gate}321940" storm "${log}3214"
+run --small 17 9111132121111211211321940 ward 1111132121111121121113214
+run --small 17 11181838281811111821121183828184818 skipped "${log}32141"
+run --small 1 91111321211111112211321431211 tide 1111132121111111122111321431211

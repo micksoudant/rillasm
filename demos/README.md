@@ -1,4 +1,8 @@
-# RillASM 2.0 stream programs
+# RillASM 2.0 demos
+
+[The Last Berth](last-berth/README.md) is a graphical pirate voyage with Linux and browser editions. Its [three rules](last-berth/rules.rk) cover route discounts, damage and healing. The earlier [headless prototype](berth/) remains an independent benchmark.
+
+## Stream programs
 
 Run these examples from the checkout root. Each program reads raw bytes from stdin. Filters write one output byte for every input byte. A sum prints a single decimal result.
 

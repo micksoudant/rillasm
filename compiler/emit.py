@@ -126,7 +126,8 @@ def compile_assembly(funcs, target, backend, unroll):
                 if backend=="direct" or exc.code!="E_DIRECT":
                     raise
         elif backend=="direct":
-            raise Error("E_DIRECT","Direct emission requires an x86 target.",fn.line)
+            target_hint = "x86-64 or --target avx2" if all(f.name=="main" for f in funcs) else "avx2"
+            raise Error("E_DIRECT",f"Direct emission requires --target {target_hint}.",fn.line)
         general.append(fn)
     if general:
         import subprocess

@@ -1,0 +1,3 @@
+fare(base,mask,skill):u32=base-((mask&skill)>0)
+strike(hull,power,guard):u32=hull-min(hull,power-min(power,guard))
+mend(hull,gain,$cap):u32=min(hull+gain,cap)

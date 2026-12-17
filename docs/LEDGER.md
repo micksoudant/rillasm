@@ -429,3 +429,42 @@ gcc -O2 -Wall -Wextra -Werror -DTRACE voyage.c replay.c tides.s -o replay
 ```
 
 An independent WebAssembly control compiled alpha 1 emitted C with Clang 22.1.8 using `--target=wasm32 -ffreestanding -Oz -nostdlib`, no entry, stripped symbols and explicit exports. The two-kernel module occupied 255 bytes. Under Node 26.15.0 it matched the 294 calls, all eight skill masks and 100 unsigned boundary pairs. The game's two berths only produced masks 0 through 6. A separate one-off differential check compared a combined C host and kernel module against the native AVX2 host across 500 seeded random action sequences. All 13,600 checkpoints matched on acceptance and the full 160-byte state, including rejected inputs. Shared host code can still share logic errors. These checks cover arithmetic and replay consistency. They establish no frame rate, subjective gameplay quality, build speed or Rust and Go comparison.
+
+## 2026-12-17 · ADR-0070 alpha 2 results
+
+The [AVX2 experiment](../bench/berth/README.md) replayed the prototype's 294 calls on a Ryzen 9 7940HS, Linux x86-64, CPU 6. Times are ns per call, median ± median absolute deviation across six link orders. The arithmetic rewrites alone slowed both recorded workloads. Adding bounded two- and three-element paths improved both, with a cost at four elements.
+
+| Input | Alpha 1 | Alpha 2 | Orders favoring alpha 2 |
+|---|---:|---:|---:|
+| Three routes | 2.803 ± 0.245 | 1.830 ± 0.178 | 6/6 |
+| Two damage values | 2.114 ± 0.140 | 1.729 ± 0.022 | 6/6 |
+| Four routes | 1.965 ± 0.010 | 2.203 ± 0.017 | 0/6 |
+| Four damage values | 1.881 ± 0.343 | 2.170 ± 0.165 | 2/6 |
+
+The [object builds](../bench/berth/objects.json) took 39.54 ± 2.91 ms for alpha 1 assembly plus GNU as and 48.50 ± 2.49 ms for alpha 2 `obj` across 12 rotating trials. Native objects shrank from 1,632 to 1,560 bytes. A standalone 509-byte WebAssembly module took 130.24 ± 8.17 ms with Clang 22.1.8. Both the command sequence and compiler changed.
+
+## 2026-12-17 · ADR-0071–0073 independent game and fixed-count calls
+
+The [builder](adr/0071-independent-game.md) received the [brief](../bench/agent-game/brief.md), [alpha 2 skill files](https://github.com/micksoudant/rillasm/tree/85cadf1/skills/rillasm) and compiler. Its first check accepted all three [rules](../demos/last-berth/rules.rk). Each call passes count one. The host owns the voyage state, random generation, rendering and input. Counts use js-tiktoken 1.0.21 on each complete UTF-8 file. The game rows cover the [first playable snapshot](../demos/last-berth/) at the 23:16 audit. The [benchmark](../bench/agent-game/result.json) pins the hashes of both simulation inputs.
+
+| Material | Bytes | o200k_base | cl100k_base |
+|---|---:|---:|---:|
+| Product brief | 11,712 | 2,342 | 2,359 |
+| Core skill | 264 | 103 | 102 |
+| Host supplement | 407 | 134 | 131 |
+| Optional edit supplement | 244 | 74 | 74 |
+| RillASM fares, damage and healing (`rules.rk`) | 159 | 60 | 60 |
+| C simulation (`voyage.h`) | 9,543 | 3,031 | 3,064 |
+| Shared C artwork (`art.h`, before review) | 23,003 | 9,746 | 9,742 |
+
+The table measures available material and selected sources. It excludes evolving UI and platform glue (`ui.h`, `linux.c`, `sea.c`, `shell.html`), tests, scripts, generated output, tool traffic and retries. The builder reported missing bitwise precedence guidance. The [revised supplement](adr/0072-inline.md) cost 178/176 tokens at ed97bab. Its effect on new builders remains untested.
+
+The [subsequent replay benchmark](../bench/agent-game/measure.py) compared ordinary objects with `header --inline` on the same compiler, after the frozen builder trial began. The [12 alternating builds per mode](../bench/agent-game/result.json) used Linux x86-64, Ryzen 9 7940HS CPU 4 and GCC 16.2.1 at `-O3`. Each timed run simulated 900,000 seeded journeys across two winning scripts and one defeat. Values show median ± median absolute deviation.
+
+| Native replay | Separate object | Inline header |
+|---|---:|---:|
+| Build including C host and link, ms | 238.04 ± 13.24 | 159.28 ± 5.71 |
+| Simulation, ns per journey | 163.04 ± 2.17 | 120.48 ± 2.16 |
+| GNU size text bytes | 8,296 | 6,754 |
+
+Both modes reproduced the [trace](../bench/agent-game/calls.csv), checksum 1029527307 and [263,361 scalar checks](../bench/agent-game/oracle.c) per mode including 24 route controls. The [324 route cases](../bench/agent-game/routes.c) yielded 144 early wins, 144 last-watch wins and 36 rescue detours one watch short. The measured 1.35× simulation speedup excludes rendering, input and browser execution. No matched Rust or Go game, human enjoyment study or repeat builder trial was measured.

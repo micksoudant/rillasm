@@ -27,3 +27,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0070](0070-game-libraries.md) | Release alpha 2 for native and WebAssembly game integration | Accepted |
 | [ADR-0071](0071-independent-game.md) | Evaluate a skill-only game builder on the released compiler | Accepted |
 | [ADR-0072](0072-inline.md) | Specialize fixed counts with optional inline C11 definitions | Accepted |
+| [ADR-0073](0073-first-voyage.md) | Publish the independent first voyage and preserve the turn-based control | Accepted |

@@ -1,4 +1,6 @@
-# Future RillASM benchmark goals
+# Original RillASM benchmark plan
+
+Historical scope from the planning phase. All nine benchmark modes have since been implemented. See the [current progress ledger](LEDGER.md) for measured outcomes and remaining work.
 
 Each milestone starts with an executable reference and a correctness contract. These nine projects are candidates for later work. The initial local probes used the original tools only.
 

@@ -145,6 +145,13 @@ def main() -> u32:
                 self.assertLess(p.returncode, 0)
 
     @AVX
+    def test_folded_reductions(self):
+        src="def twice(a): return sum(a+a)\ndef scaled(a,b:u32): return sum((a+a)*b)\ndef total(a): return sum(a)"
+        report=json.loads(cli("tune","-","--sizes","65","--brief",src=src).stdout)
+        self.assertEqual(report["verified_lengths"],78)
+        self.assertEqual(len(report["results"]),3)
+
+    @AVX
     def test_tune_and_abi(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)

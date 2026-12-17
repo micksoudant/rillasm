@@ -1,0 +1,22 @@
+def main():
+    key = arg(1)
+    m = len(key)
+    hits = 0
+    for b in records(262144):
+        n = len(b)
+        if not m:
+            hits += count(b,10)
+            if n and b[n-1] != 10: hits += 1
+        elif n >= m:
+            end = n-m+1
+            i = 0
+            while i < end:
+                i = find(b,i,end,key[0])
+                if i == end: break
+                if m == 1 or (b[i+m-1] == key[m-1] and same(b,i,key)):
+                    hits += 1
+                    i = find(b,i+m,n,10)+1
+                else:
+                    i += 1
+    print(hits)
+    return 0 if hits else 1

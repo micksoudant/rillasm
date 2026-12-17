@@ -1,0 +1,84 @@
+CHUNK = 65536
+
+# Prefix lengths fit in 32 bits for Linux arguments.
+def advance(p: text, links: buf, k: u64, x: u8) -> u64:
+    while p[k] != x:
+        if not k: return 0
+        j = k * 4
+        k = u64(links[j]) | (u64(links[j+1]) << 8) | (u64(links[j+2]) << 16) | (u64(links[j+3]) << 24)
+    return k + 1
+
+# The extra byte at data[n] terminates a search with no match.
+def seek(data: buf, i: u64, n: u64, x: u8) -> u64:
+    data[n] = x
+    while data[i] != x: i += 1
+    return i
+
+def main():
+    p = arg(1)
+    m = len(p)
+    links = buffer(4 * (m + 1))
+    k = 0
+    masks: Buf[u64] = zeros(256)
+    done = m
+    if m and m <= 64:
+        done = 1 << (m - 1)
+        for i in range(m):
+            ch = u64(p[i])
+            masks[ch] = masks[ch] | (1 << i)
+    else:
+        for i in range(m):
+            if not i: continue
+            k = advance(p, links, k, p[i])
+            j = (i + 1) * 4
+            links[j] = u8(k)
+            links[j+1] = u8(k >> 8)
+            links[j+2] = u8(k >> 16)
+            links[j+3] = u8(k >> 24)
+
+    data = buffer(CHUNK + 1)
+    count = 0
+    k = 0
+    initial = p[0] if m else u8(0)
+    tail = 0
+    while True:
+        n = read(data, 0, CHUNK)
+        if not n: break
+        i = 0
+        if not m:
+            while i < n:
+                i = seek(data, i, n, 10)
+                if i == n: break
+                count += 1
+                i += 1
+            tail = 0 if data[n-1] == 10 else 1
+            continue
+
+        # Skip to LF after a hit. It cannot occur in the literal.
+        while i < n:
+            if k >= done:
+                i = seek(data, i, n, 10)
+                if i == n: break
+                k = 0
+                i += 1
+            if not k:
+                i = seek(data, i, n, initial)
+                if i == n: break
+                k = 1
+                i += 1
+
+            # Shift-And for short literals, prefix links for long ones.
+            # k reaches done when its top pattern bit is set or its length is m.
+            if m <= 64:
+                while i < n and k and k < done:
+                    k = ((k << 1) | 1) & masks[u64(data[i])]
+                    i += 1
+            else:
+                while i < n and k and k < done:
+                    k = advance(p, links, k, data[i])
+                    i += 1
+            if k >= done: count += 1
+
+    count += tail
+    print(count)
+    return 0 if count else 1

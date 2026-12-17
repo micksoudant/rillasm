@@ -1,0 +1,124 @@
+{
+  "a": {
+    "34f1e295184b3956922a424856439cdf0295e1254675c835012ff7f7ae51138b": {
+      "files": [
+        "first.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "be7a206952ec003c8c82017edbc40e280ff8f68f4d332974874385e718143eec": {
+      "files": [
+        "repair1.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "032450f38711a9cd5f01a36d224a5c3ce8ab6b3802045d657ac487f258d927d6": {
+      "files": [
+        "repair2.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "1b5ba98664950fbb4719db1ef98879674873374b31fd5c8a63fada6fa725edc5": {
+      "files": [
+        "repair3.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "30f0b302fb38d14f74004abc2da3bdadeaa905316f17397548c32039343ade33": {
+      "files": [
+        "repair4.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "649e7981711d48fa5a207ac2ecb9b24ba0e6a54ceb2dd1a44de900f5b607fbc7": {
+      "files": [
+        "repair5.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "e65b343aaaa1197d4af593aace495be8e317e76e1ac3c28a0794e0028d40ebf4": {
+      "files": [
+        "repair6.rill",
+        "solution.rill"
+      ],
+      "failed": [],
+      "total": 48
+    }
+  },
+  "b": {
+    "8e52fbae0691d22a9ef2e4c649dad25c22cbe33a5bd769102adf24e30c6bfb2e": {
+      "files": [
+        "first.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "c14400443640bda389a6705c28398efe6eb339326f9ad6d49c470b5df907643f": {
+      "files": [
+        "repair1.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "b642fce681a1ecb90da66ae7769d01f2f872c9203cdaf3b57135fe1160a5ae57": {
+      "files": [
+        "repair2.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "e211a7c2bb4e172c9797e9dbc5389a75b9c86925ca2d76f548b2022ec30769d6": {
+      "files": [
+        "repair3.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "3513675447cb69bdb12c7a7167180c0d9e1dbd416e0bb18187d5ba9a499236ff": {
+      "files": [
+        "solution.rill"
+      ],
+      "failed": [],
+      "total": 48
+    }
+  },
+  "c": {
+    "f8bdfc86f3ca1ac3822ac7e35ec4e187cb9efa75d896b7cc7a256228d17bda58": {
+      "files": [
+        "first.rill"
+      ],
+      "failed": [],
+      "total": 48
+    },
+    "4ab5bfc6c96d33a7932e751d0afe90dc7ce387c9b3e1aa83d77afe2188d312bc": {
+      "files": [
+        "repair1.rill"
+      ],
+      "failed": [
+        16,
+        17,
+        18,
+        19,
+        40,
+        41,
+        42,
+        43
+      ],
+      "total": 48
+    },
+    "1f887ff39a7022c6264161aaa7c8030090b7e6895fd5fd391713072fb83ae2d2": {
+      "files": [
+        "repair2.rill",
+        "solution.rill"
+      ],
+      "failed": [],
+      "total": 48
+    }
+  }
+}

@@ -12,9 +12,15 @@ This defines a dot product of two equal-length arrays of unsigned 32-bit integer
 
 ## Project
 
-Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md) and [the roadmap](docs/adr/0008-delivery.md). Record every change in a numbered ADR. Enable the reviewed local hook with `git config --local core.hooksPath .githooks`. See [future app benchmarks](docs/FUTURE.md).
+Read [AGENTS.md](AGENTS.md), [the ADR index](docs/adr/README.md) and [the roadmap](docs/adr/0008-delivery.md). Record every change in a numbered ADR. Enable the reviewed local hook with `git config --local core.hooksPath .githooks`. See the [original portfolio plan](docs/FUTURE.md).
+
+## Current evidence
+
+The [progress ledger](docs/LEDGER.md) records source tokens, builds, runtime and regressions for all eleven apps, line counting, kernel comparisons, and three independent agent rebuilds. The [benchmark guide](bench/README.md) explains how to rerun them and interpret the Rust and Go comparisons. Run `python3 -B tools/check_evidence.py` to verify the saved results.
 
 ## Application demos
+
+The [application folder](apps/) also includes wc, fixed-string line counting, field selection, P6 transpose, PBM Life, LZ4 frame decompression, grayscale JPEG decoding, unsigned factorization and weather aggregation. Each implements the [scoped workload](docs/adr/0009-campaign.md).
 
 [Performance and correctness report](docs/APPS.md) · [Raw samples](bench/apps.json)
 

@@ -1,0 +1,49 @@
+CHUNK = 65536
+
+# Prefix lengths fit in 32 bits for Linux arguments.
+def advance(p: text, links: buf, k: u64, x: u8) -> u64:
+    while p[k] != x:
+        if not k: return 0
+        j = k * 4
+        k = u64(links[j]) | (u64(links[j+1]) << 8) | (u64(links[j+2]) << 16) | (u64(links[j+3]) << 24)
+    return k + 1
+
+def main():
+    p = arg(1)
+    m = len(p)
+    links = buffer(4 * (m + 1))
+    k = 0
+    for i in range(m):
+        if i:
+            k = advance(p, links, k, p[i])
+            j = (i + 1) * 4
+            links[j] = u8(k)
+            links[j+1] = u8(k >> 8)
+            links[j+2] = u8(k >> 16)
+            links[j+3] = u8(k >> 24)
+
+    data = buffer(CHUNK)
+    count = 0
+    k = 0
+    tail = 0
+    while True:
+        n = read(data, 0, CHUNK)
+        if not n: break
+        if not m:
+            for i in range(n):
+                if data[i] == 10: count += 1
+            tail = 0 if data[n-1] == 10 else 1
+            continue
+
+        # A complete match stays latched up to the next LF.
+        for i in range(n):
+            x = data[i]
+            if k == m:
+                if x == 10: k = 0
+            else:
+                k = advance(p, links, k, x)
+                if k == m: count += 1
+
+    count += tail
+    print(count)
+    return 0 if count else 1

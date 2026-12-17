@@ -72,6 +72,10 @@ class More(unittest.TestCase):
                 self.assertEqual((p.stdout,p.returncode),(ref,0))
                 self.assertNotEqual(execute(self.path/"gray",data=src[:-2]).returncode,0)
 
+    def test_conditions(self):
+        src=b"def main():\n    if 1 and (2==2 if 3 else 4==5): print(9)\n    return 0"
+        self.assertEqual(execute(RILL,"run","-",data=src).stdout,b"9\n")
+
     def test_primitives(self):
         for target in ["portable","x86-64","dispatch"]:
             exe=self.path/target

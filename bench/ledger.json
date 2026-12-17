@@ -1,0 +1,540 @@
+{
+  "apps": {
+    "base64": {
+      "current": {
+        "sha256": "e7a80e83fd21bdbee25c27b18f5735e0bc2f2b15d11a3d35a426e8a679551c30",
+        "authored": {
+          "o200k_base": 1576,
+          "cl100k_base": 1582
+        },
+        "asm_sha256": "7a45cb81dfb62d34b6468e919ca2c215f2a457573d5d27f4142464073ebed716",
+        "expand": {
+          "o200k_base": 1850,
+          "cl100k_base": 1856
+        },
+        "compact": {
+          "o200k_base": 1428,
+          "cl100k_base": 1429
+        }
+      },
+      "old": {
+        "sha256": "2e34112da349b92daa05ae3f6cf091b0ddc2ea9585fd29ec1c08f9d7b6c5fbc7",
+        "authored": {
+          "o200k_base": 1595,
+          "cl100k_base": 1603
+        },
+        "asm_sha256": "00ea96a10ab818b9a2f719334bc2d8e946bde41fb600f35743f8283969182f72",
+        "expand": {
+          "o200k_base": 1871,
+          "cl100k_base": 1876
+        },
+        "compact": {
+          "o200k_base": 1447,
+          "cl100k_base": 1450
+        }
+      }
+    },
+    "cut": {
+      "current": {
+        "sha256": "08cf040ac181ebdfeae1cbe45b7bc01c28d9b2beb21b5b24e1755230db335f21",
+        "authored": {
+          "o200k_base": 728,
+          "cl100k_base": 729
+        },
+        "asm_sha256": "19bd293da6098efbb8476c0cad0f4070bdd5eb38ab6d4d49fa09f5c799362ca0",
+        "expand": {
+          "o200k_base": 916,
+          "cl100k_base": 916
+        },
+        "compact": {
+          "o200k_base": 714,
+          "cl100k_base": 714
+        }
+      }
+    },
+    "factor": {
+      "current": {
+        "sha256": "5d41f3f1f400375b6fe97e28d4e459ba362c376f2c86130881eec6e800fafca7",
+        "authored": {
+          "o200k_base": 1415,
+          "cl100k_base": 1412
+        },
+        "asm_sha256": "78966bab74c9aed3843cb2d08c8080be860bb57c81dbfbd64c25df16c2ad247d",
+        "expand": {
+          "o200k_base": 1842,
+          "cl100k_base": 1842
+        },
+        "compact": {
+          "o200k_base": 1354,
+          "cl100k_base": 1351
+        }
+      }
+    },
+    "gray": {
+      "current": {
+        "sha256": "3304b772b82b9f2fa79087073c7cca739d67ecd462fe2864ae146080a75813a3",
+        "authored": {
+          "o200k_base": 2381,
+          "cl100k_base": 2365
+        },
+        "asm_sha256": "dd8dca31be28073e290af664d69a759ee65cc6a23f73bb3a2fc64c275c149810",
+        "expand": {
+          "o200k_base": 3096,
+          "cl100k_base": 3093
+        },
+        "compact": {
+          "o200k_base": 2312,
+          "cl100k_base": 2299
+        }
+      }
+    },
+    "grep": {
+      "current": {
+        "sha256": "c454e201cac39f6a8e7ce4de3d0953e7756a5ed3f0abf5d83bcb17a0912dd82b",
+        "authored": {
+          "o200k_base": 211,
+          "cl100k_base": 210
+        },
+        "asm_sha256": "404daea480568de91f775dd1f767bab0e9f53ce4e4df51fa936a2141f1ea4faa",
+        "expand": {
+          "o200k_base": 258,
+          "cl100k_base": 258
+        },
+        "compact": {
+          "o200k_base": 190,
+          "cl100k_base": 189
+        }
+      },
+      "rust": {
+        "o200k_base": 190,
+        "cl100k_base": 189
+      },
+      "go": {
+        "o200k_base": 221,
+        "cl100k_base": 215
+      }
+    },
+    "life": {
+      "current": {
+        "sha256": "5e9cfb78311c91665a0f3b9b6c140c5d5d62b45862216b263bf08be5b1c41116",
+        "authored": {
+          "o200k_base": 912,
+          "cl100k_base": 912
+        },
+        "asm_sha256": "42db5a6c55c7c325f3f65c570f5625f7a772525280302985e9df8b83e4665acb",
+        "expand": {
+          "o200k_base": 1104,
+          "cl100k_base": 1104
+        },
+        "compact": {
+          "o200k_base": 823,
+          "cl100k_base": 822
+        }
+      }
+    },
+    "skylark": {
+      "current": {
+        "sha256": "88813fa27483335caa32688e7c7477c89aeefc310d62013bd0581b3f6c795fb0",
+        "authored": {
+          "o200k_base": 3584,
+          "cl100k_base": 3593
+        },
+        "asm_sha256": "38a8040684c316271e2b0338b3ac1cfeca52084f2769710f329730a35046210b",
+        "expand": {
+          "o200k_base": 4231,
+          "cl100k_base": 4232
+        },
+        "compact": {
+          "o200k_base": 3170,
+          "cl100k_base": 3174
+        }
+      },
+      "old": {
+        "sha256": "53ca7d6bb6edbc457f95473fcabf3beb5d0c2a8879eac941737304c5d1211b32",
+        "authored": {
+          "o200k_base": 3897,
+          "cl100k_base": 3906
+        },
+        "asm_sha256": "8ad2606bdc23fdb5da767f70846400014232cec04b9da388d45d6ca6d23967c2",
+        "expand": {
+          "o200k_base": 4563,
+          "cl100k_base": 4564
+        },
+        "compact": {
+          "o200k_base": 3477,
+          "cl100k_base": 3486
+        }
+      }
+    },
+    "transpose": {
+      "current": {
+        "sha256": "2ae6a681dde7bc1b03f6cd28ffa3fd67f64081df22b3058a7be24756776ee8db",
+        "authored": {
+          "o200k_base": 449,
+          "cl100k_base": 450
+        },
+        "asm_sha256": "4866480be752d8587562caa883648b88f4e3bffc998586c830d306a94fadabbc",
+        "expand": {
+          "o200k_base": 552,
+          "cl100k_base": 552
+        },
+        "compact": {
+          "o200k_base": 416,
+          "cl100k_base": 416
+        }
+      },
+      "rust": {
+        "o200k_base": 462,
+        "cl100k_base": 463
+      },
+      "go": {
+        "o200k_base": 445,
+        "cl100k_base": 443
+      }
+    },
+    "unlz4": {
+      "current": {
+        "sha256": "c06ff1fbc8de20e2341b1c4b4f511f33ac9ec016509e3ca1b0171efcb1ac1e8f",
+        "authored": {
+          "o200k_base": 1396,
+          "cl100k_base": 1398
+        },
+        "asm_sha256": "50dee0550578d3a6a7783ab04eee629b7936232a59b2e02d9344692c94f332dd",
+        "expand": {
+          "o200k_base": 1757,
+          "cl100k_base": 1757
+        },
+        "compact": {
+          "o200k_base": 1329,
+          "cl100k_base": 1333
+        }
+      }
+    },
+    "wc": {
+      "current": {
+        "sha256": "259042592274a2d50b74d2224b1a2ed9ac57866c6fd202f4da999e803221eb4a",
+        "authored": {
+          "o200k_base": 309,
+          "cl100k_base": 308
+        },
+        "asm_sha256": "d2c48b863d21aebedf32773bfa94bec251dd0e1c9678d56f00f5070e1886fe71",
+        "expand": {
+          "o200k_base": 398,
+          "cl100k_base": 398
+        },
+        "compact": {
+          "o200k_base": 275,
+          "cl100k_base": 274
+        }
+      }
+    },
+    "weather": {
+      "current": {
+        "sha256": "e88e02ec12f88b7220de522c56e56246abd63fe7c357adbbd273dbd313567bd7",
+        "authored": {
+          "o200k_base": 1141,
+          "cl100k_base": 1134
+        },
+        "asm_sha256": "da9df5794cbb5a8dc148007157bc377d03c7e90d44e7a4506b5599d30c4cdaed",
+        "expand": {
+          "o200k_base": 1410,
+          "cl100k_base": 1410
+        },
+        "compact": {
+          "o200k_base": 1072,
+          "cl100k_base": 1068
+        }
+      }
+    },
+    "lines": {
+      "current": {
+        "sha256": "c561023b16b913cbfac264929bbfbc72b4c5014cb931d4c5d9de4fc2325f2b31",
+        "authored": {
+          "o200k_base": 33,
+          "cl100k_base": 33
+        },
+        "asm_sha256": "515e30711f33a7be1637c5fe2480329d0bf5a52e4072272d751d60953eb02e1d",
+        "expand": {
+          "o200k_base": 45,
+          "cl100k_base": 45
+        },
+        "compact": {
+          "o200k_base": 30,
+          "cl100k_base": 30
+        }
+      },
+      "old": {
+        "sha256": "dc435be61616095aefbbaa9fa416ba2ff0e6ab10b370852980255ddc6fe91615",
+        "authored": {
+          "o200k_base": 74,
+          "cl100k_base": 74
+        },
+        "asm_sha256": "1aa60b8e4fca2d8e5b34655a8df7f56886e71c46c97a40fc7c57f0585390bdc7",
+        "expand": {
+          "o200k_base": 74,
+          "cl100k_base": 74
+        },
+        "compact": {
+          "o200k_base": 56,
+          "cl100k_base": 56
+        }
+      },
+      "rust": {
+        "o200k_base": 146,
+        "cl100k_base": 146
+      },
+      "go": {
+        "o200k_base": 116,
+        "cl100k_base": 115
+      }
+    },
+    "kernels": {
+      "current": {
+        "sha256": "c363e427573c39e35b00ad57868cc7d08ce624b2f3f1678eecf72b01dde01d01",
+        "authored": {
+          "o200k_base": 74,
+          "cl100k_base": 74
+        },
+        "asm_sha256": "c1d65cb310387cb3167807d0cbed13f8dde581ccd781f5184cbda9bf41ed3978",
+        "expand": {
+          "o200k_base": 137,
+          "cl100k_base": 137
+        },
+        "compact": {
+          "o200k_base": 59,
+          "cl100k_base": 60
+        }
+      },
+      "old": {
+        "sha256": "c363e427573c39e35b00ad57868cc7d08ce624b2f3f1678eecf72b01dde01d01",
+        "authored": {
+          "o200k_base": 74,
+          "cl100k_base": 74
+        },
+        "asm_sha256": "c1d65cb310387cb3167807d0cbed13f8dde581ccd781f5184cbda9bf41ed3978",
+        "expand": {
+          "o200k_base": 137,
+          "cl100k_base": 137
+        },
+        "compact": {
+          "o200k_base": 59,
+          "cl100k_base": 60
+        }
+      },
+      "rust": {
+        "o200k_base": 408,
+        "cl100k_base": 400
+      }
+    },
+    "scan": {
+      "current": {
+        "sha256": "33d3c15d2393e44da47ee09f1682bda6eba11fa18b8b2090789db61f7e62022d",
+        "authored": {
+          "o200k_base": 126,
+          "cl100k_base": 125
+        },
+        "asm_sha256": "acf1540e45bec878e259e486292285eba598abdb450d5f8da747f5253ce69e9e",
+        "expand": {
+          "o200k_base": 170,
+          "cl100k_base": 170
+        },
+        "compact": {
+          "o200k_base": 117,
+          "cl100k_base": 116
+        }
+      }
+    }
+  },
+  "skill_docs": {
+    "old": {
+      "SKILL.md": {
+        "o200k_base": 453,
+        "cl100k_base": 452
+      },
+      "references/apps.md": {
+        "o200k_base": 1333,
+        "cl100k_base": 1332
+      },
+      "references/language.md": {
+        "o200k_base": 1259,
+        "cl100k_base": 1259
+      }
+    },
+    "current": {
+      "SKILL.md": {
+        "o200k_base": 541,
+        "cl100k_base": 540
+      },
+      "references/apps.md": {
+        "o200k_base": 1900,
+        "cl100k_base": 1897
+      },
+      "references/language.md": {
+        "o200k_base": 1289,
+        "cl100k_base": 1287
+      }
+    }
+  },
+  "blind": {
+    "a": {
+      "first.rill": {
+        "o200k_base": 434,
+        "cl100k_base": 429
+      },
+      "repair1.rill": {
+        "o200k_base": 627,
+        "cl100k_base": 623
+      },
+      "repair2.rill": {
+        "o200k_base": 535,
+        "cl100k_base": 530
+      },
+      "repair3.rill": {
+        "o200k_base": 615,
+        "cl100k_base": 610
+      },
+      "repair4.rill": {
+        "o200k_base": 675,
+        "cl100k_base": 671
+      },
+      "repair5.rill": {
+        "o200k_base": 712,
+        "cl100k_base": 708
+      },
+      "repair6.rill": {
+        "o200k_base": 763,
+        "cl100k_base": 758
+      },
+      "solution.rill": {
+        "o200k_base": 763,
+        "cl100k_base": 758
+      }
+    },
+    "b": {
+      "first.rill": {
+        "o200k_base": 350,
+        "cl100k_base": 350
+      },
+      "repair1.rill": {
+        "o200k_base": 394,
+        "cl100k_base": 394
+      },
+      "repair2.rill": {
+        "o200k_base": 412,
+        "cl100k_base": 412
+      },
+      "repair3.rill": {
+        "o200k_base": 457,
+        "cl100k_base": 457
+      },
+      "solution.rill": {
+        "o200k_base": 446,
+        "cl100k_base": 446
+      }
+    },
+    "c": {
+      "first.rill": {
+        "o200k_base": 182,
+        "cl100k_base": 182
+      },
+      "repair1.rill": {
+        "o200k_base": 357,
+        "cl100k_base": 357
+      },
+      "repair2.rill": {
+        "o200k_base": 426,
+        "cl100k_base": 426
+      },
+      "solution.rill": {
+        "o200k_base": 426,
+        "cl100k_base": 426
+      }
+    }
+  },
+  "added_lines": {
+    "a": {
+      "first.rill": {
+        "o200k_base": 434,
+        "cl100k_base": 429
+      },
+      "repair1.rill": {
+        "o200k_base": 200,
+        "cl100k_base": 201
+      },
+      "repair2.rill": {
+        "o200k_base": 173,
+        "cl100k_base": 173
+      },
+      "repair3.rill": {
+        "o200k_base": 116,
+        "cl100k_base": 116
+      },
+      "repair4.rill": {
+        "o200k_base": 263,
+        "cl100k_base": 264
+      },
+      "repair5.rill": {
+        "o200k_base": 97,
+        "cl100k_base": 97
+      },
+      "repair6.rill": {
+        "o200k_base": 105,
+        "cl100k_base": 104
+      },
+      "solution.rill": {
+        "o200k_base": 0,
+        "cl100k_base": 0
+      }
+    },
+    "b": {
+      "first.rill": {
+        "o200k_base": 350,
+        "cl100k_base": 350
+      },
+      "repair1.rill": {
+        "o200k_base": 74,
+        "cl100k_base": 74
+      },
+      "repair2.rill": {
+        "o200k_base": 115,
+        "cl100k_base": 115
+      },
+      "repair3.rill": {
+        "o200k_base": 174,
+        "cl100k_base": 174
+      },
+      "solution.rill": {
+        "o200k_base": 231,
+        "cl100k_base": 231
+      }
+    },
+    "c": {
+      "first.rill": {
+        "o200k_base": 182,
+        "cl100k_base": 182
+      },
+      "repair1.rill": {
+        "o200k_base": 274,
+        "cl100k_base": 274
+      },
+      "repair2.rill": {
+        "o200k_base": 143,
+        "cl100k_base": 143
+      },
+      "solution.rill": {
+        "o200k_base": 0,
+        "cl100k_base": 0
+      }
+    }
+  },
+  "matched": {
+    "rs": {
+      "o200k_base": 692,
+      "cl100k_base": 690
+    },
+    "go": {
+      "o200k_base": 430,
+      "cl100k_base": 426
+    }
+  }
+}

@@ -1,0 +1,243 @@
+# RillASM evidence ledger
+
+17 December 2026 · Baseline **0.2** (`369c7dd`) · Current skill, compiler and demos **0.2.1** (`c52d113`)
+
+[Reproduce the measurements](../bench/README.md) · [Raw data](../bench/) · [Decisions and reviews](adr/0009-campaign.md) · [Blind trial brief](../bench/blind/brief.md)
+
+All measurements come from one Linux x86-64 AMD Ryzen 9 7940HS with GCC 16.2.1. Peer builds use rustc 1.100.1 and Go 1.27.5. JSON paths are relative to `bench/`. The raw files contain samples, output hashes and, where available, median absolute deviations (MAD).
+
+**Reading the tables.** Application and build times are median milliseconds unless specified. Ratios divide comparison time by RillASM time. For descriptive counts, unrounded ratios from 0.95 to 1.05 inclusive count as ties. This band is a reporting choice and carries no statistical significance. Compare implementations within a row. Inputs, processor affinity and load vary across sessions.
+
+**File method.** Seven fresh processes per variant in shuffled order with warm file input through stdin, regular file output and no fsync. Updated harnesses verify status and output outside the timed interval. CPU 2 unless specified. Peer builds use five timed commands after one warm-up per compiler, fresh source and executable paths and a changed comment. Go dependencies use a private warm cache. Rust uses neither Cargo nor incremental builds.
+
+## Literal search with comparable implementations
+
+`matched.json` compares the RillASM literal-search program against the Rust and Go `fastgrep` implementations and the reference tool. The test counted lines containing one literal on a 25,600,000-byte fixture. It included 30 correctness checks. Input hashes, output hashes and statuses match the corresponding cases in `peers.json` and `blind/results.json`.
+
+| Literal | RillASM ± MAD | Rust ± MAD | Go ± MAD | Reference ± MAD | Rust / RillASM | Go / RillASM |
+|---|---:|---:|---:|---:|---:|---:|
+| ERR | 7.157 ± 0.147 | 6.861 ± 0.441 | 7.573 ± 0.088 | 6.351 ± 0.236 | 0.959× | 1.058× |
+| not-found | 6.969 ± 0.104 | 6.953 ± 0.432 | 7.516 ± 0.121 | 6.413 ± 0.290 | 0.998× | 1.079× |
+| aa | 9.794 ± 0.156 | 10.012 ± 0.089 | 10.907 ± 0.417 | 10.160 ± 0.163 | 1.022× | 1.114× |
+
+Rust and RillASM tied in all three cases. Go took 6–11% longer. The reference beat RillASM on `ERR` and `not-found` and tied on `aa`. Median builds took 128.636 ms for RillASM, 187.798 ms for Rust and 141.803 ms for Go. Linked text was 1,392, 250,043 and 634,033 bytes respectively. Runtime linkage differs, so these sizes cannot establish total deployment or memory cost.
+
+The earlier Rust implementation in `peers.json` took 9.62 times as long as RillASM on `ERR`. The matched Rust version took 0.96 times as long in its own session. The earlier gap depended on implementation choice. Keep the two sets separate.
+
+## Source and context costs
+
+All token pairs below are **o200k_base / cl100k_base** from `ledger.json`. Authored counts use the saved source. Compact and expanded forms are mechanical transformations. Compare like forms across revisions.
+
+| Program | 0.2 authored | Current authored | 0.2 compact | Current compact | Current expanded |
+|---|---:|---:|---:|---:|---:|
+| base64 | 1,595 / 1,603 | 1,576 / 1,582 | 1,447 / 1,450 | 1,428 / 1,429 | 1,850 / 1,856 |
+| skylark | 3,897 / 3,906 | 3,584 / 3,593 | 3,477 / 3,486 | 3,170 / 3,174 | 4,231 / 4,232 |
+| wc | — | 309 / 308 | — | 275 / 274 | 398 / 398 |
+| grep | — | 211 / 210 | — | 190 / 189 | 258 / 258 |
+| cut | — | 728 / 729 | — | 714 / 714 | 916 / 916 |
+| transpose | — | 449 / 450 | — | 416 / 416 | 552 / 552 |
+| life | — | 912 / 912 | — | 823 / 822 | 1,104 / 1,104 |
+| unlz4 | — | 1,396 / 1,398 | — | 1,329 / 1,333 | 1,757 / 1,757 |
+| gray | — | 2,381 / 2,365 | — | 2,312 / 2,299 | 3,096 / 3,093 |
+| factor | — | 1,415 / 1,412 | — | 1,354 / 1,351 | 1,842 / 1,842 |
+| weather | — | 1,141 / 1,134 | — | 1,072 / 1,068 | 1,410 / 1,410 |
+| lines | 74 / 74 | 33 / 33 | 56 / 56 | 30 / 30 | 45 / 45 |
+| scan | — | 126 / 125 | — | 117 / 116 | 170 / 170 |
+| kernels | 74 / 74 | 74 / 74 | 59 / 60 | 59 / 60 | 137 / 137 |
+
+* Base64 and Skylark together fell from 5,492 / 5,509 to 5,160 / 5,175 authored tokens, and from 4,924 / 4,936 to 4,598 / 4,603 compact tokens. That is a 6.0% authored reduction and a 6.6% compact reduction on o200k_base. Both source and compiler changed.
+* Across the two demos and nine portfolio programs, the current totals are 14,102 / 14,093 authored, 13,083 / 13,069 compact and 17,414 / 17,418 expanded. This excludes the separate lines, scan and kernel examples. The compact form saved 7.2% against current authored source on o200k_base.
+* Loading `SKILL.md` alone grew from 453 / 452 to 541 / 540 tokens. Including the application and language references brings those totals to 3,045 / 3,043 and 3,730 / 3,724. The additional 685 o200k_base tokens for all three documents exceed the 332 authored tokens saved on the two original demos. Actual context use depends on which documents are loaded and reused.
+
+| Authored program | RillASM | Rust | Go |
+|---|---:|---:|---:|
+| Matched grep | 211 / 210 | 692 / 690 | 430 / 426 |
+| Earlier grep | 211 / 210 | 190 / 189 | 221 / 215 |
+| Lines | 33 / 33 | 146 / 146 | 116 / 115 |
+| Transpose | 449 / 450 | 462 / 463 | 445 / 443 |
+| Kernels | 74 / 74 | 408 / 400 | — |
+
+The earlier Rust grep was shorter than authored RillASM. Go transpose was also slightly shorter. Counts describe these source files and exclude toolchains, dependencies and model interactions.
+
+## Blind reconstruction of literal search
+
+Three agents received the same `blind/brief.md`, fresh contexts and separate directories. Agent A received 0.2 and B and C received 0.2.1. The filesystem was shared. Instructions separated the agents from each other and the evaluator, without operating-system access controls. The brief allowed eight compiler invocations and locally generated tests. Package and evaluation hashes are in `blind/freeze.json`.
+
+**All three first submissions and all three final submissions built and passed 111/111 held-out checks each** (`blind/results.json`). The reference solution also passed. All 15 logged development builds succeeded. Invocation counts include optimization experiments. This is one task with one baseline and two current attempts, too few to attribute differences to a skill version.
+
+| Agent | Skill | Invocations | First source | Final source | Added-line token total |
+|---|---|---:|---:|---:|---:|
+| A | 0.2 | 7 | 434 / 429 | 763 / 758 | 1,388 / 1,384 |
+| B | 0.2.1 | 5 | 350 / 350 | 446 / 446 | 944 / 944 |
+| C | 0.2.1 | 3 | 182 / 182 | 426 / 426 | 599 / 599 |
+
+`ledger.json` records full source snapshots and `added_lines` separately. The latter counts tokens in the first file and then only added lines in each successive diff. A changed line counts in full. An unchanged copy adds zero. This proxy omits deleted lines, prompts, tool traffic, reasoning and any unsaved revisions. Exact per-agent chat and tool token counts were unavailable.
+
+| Agent | First | Repair 1 | Repair 2 | Repair 3 | Repair 4 | Repair 5 | Repair 6 | Final file |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | 434 / 429 | 200 / 201 | 173 / 173 | 116 / 116 | 263 / 264 | 97 / 97 | 105 / 104 | 0 / 0 |
+| B | 350 / 350 | 74 / 74 | 115 / 115 | 174 / 174 | — | — | — | 231 / 231 |
+| C | 182 / 182 | 274 / 274 | 143 / 143 | — | — | — | — | 0 / 0 |
+
+**Separate revision audit.** `blind/audit.json` tested 48 supplemental cases on each of 15 distinct source revisions. Fourteen passed all 48. C’s `repair1.rill` failed eight dense-match cases. Adding a pending match to an all-ones mask wrapped to zero, losing the count on a long matching line. C fixed it by retaining the pending match across blocks without LF. The first and final versions passed all 48. A and C copied their last repair unchanged to the final file. B’s final file was a distinct fifth build. See `blind/c/log.md` for the reproducer.
+
+| Final runtime | A | B | C | Repository grep | GNU |
+|---|---:|---:|---:|---:|---:|
+| ERR | 11.455 | 7.692 | 8.337 | 6.066 | 5.773 |
+| not-found | 11.569 | 7.451 | 8.470 | 5.817 | 5.675 |
+| aa | 12.008 | 8.470 | 8.421 | 8.481 | 9.579 |
+
+The repository grep hash matches the current authored file in `ledger.json`. All three submissions trailed both references for `ERR` and `not-found`. B and C tied repository grep on `aa` and led GNU there. Their final files were longer than their own first drafts and the repository solution.
+
+## Runtime and builds against 0.2
+
+The two race sessions matched input and output hashes on each case. The first pair comes from `race-first.json`. The last four columns use `race.json`. The common input was 16,777,217 bytes and decoding consumed the 22,369,624-byte encoded file.
+
+| Case | First 0.2 / current | 0.2 | Current | GNU | 0.2 / current |
+|---|---:|---:|---:|---:|---:|
+| lines | 47.373 / 6.672 | 45.490 | 5.826 | 5.306 | 7.81× |
+| scan | 16.699 / 6.912 | 14.128 | 4.836 | 4.400 | 2.92× |
+| encode | 14.678 / 14.519 | 11.687 | 11.696 | 17.988 | 1.00× |
+| decode | 14.711 / 15.328 | 11.523 | 11.433 | 29.119 | 1.01× |
+
+ADR-0009 records edits to the line counter and both demos alongside compiler changes. These comparisons include both effects. Lines and scan improved against 0.2 but trailed GNU. Base64 tied 0.2 both ways and beat GNU. Lines took 5.826 ms against Rust’s 9.996 ms. Native variants measured 5.247 vs 6.004 ms. Skylark’s replay hash matched both sessions and the historical replay. The median of seven frame medians rose from 62.838 to 66.274 µs in the rerun and from 71.931 to 80.010 µs in the first session.
+
+Clean build medians from the rerun, in ms, using five observations each. The assembly row measures a separate output stage.
+
+| Build | 0.2 | Current | Rust | 0.2 / current |
+|---|---:|---:|---:|---:|
+| lines | 148.61 | 202.52 | 201.55 | 0.73× |
+| scan | 135.47 | 158.34 | — | 0.86× |
+| base64 | 641.04 | 372.72 | — | 1.72× |
+| skylark | 544.55 | 593.44 | — | 0.92× |
+| assembly | 58.45 | 55.53 | 63.70 | 1.053× |
+
+Base64 built faster while lines, scan and Skylark built slower than 0.2. Native lines builds reversed direction against Rust between sessions (377.77 vs 220.74 ms first, 183.37 vs 203.67 rerun). No stable native build advantage established.
+
+## Earlier Rust and Go controls
+
+`peers.json` records 10 line checks, 30 search checks and 5 transpose checks. The JSON labels the additional implementation “reference”. Its grep/ERR input and output hashes match the CPU 0 grep fixture. Other rows and CPU assignments differ across studies. These comparisons apply to the particular implementations measured.
+
+| Runtime case | RillASM | Rust | Go | Reference | Rust / RillASM | Go / RillASM |
+|---|---:|---:|---:|---:|---:|---:|
+| lines/random | 5.015 | 9.166 | 5.288 | 4.388 | 1.828× | 1.054× |
+| lines/dense | 5.316 | 9.111 | 5.232 | 4.501 | 1.714× | 0.984× |
+| lines/none | 4.833 | 8.665 | 5.466 | 4.628 | 1.793× | 1.131× |
+| grep/ERR | 5.940 | 57.118 | 9.030 | 5.838 | 9.615× | 1.520× |
+| grep/not-found | 5.843 | 50.327 | 8.929 | 5.981 | 8.614× | 1.528× |
+| grep/aa | 8.651 | 11.075 | 9.255 | 9.633 | 1.280× | 1.070× |
+| transpose/2049x2047 | 30.056 | 30.617 | 35.379 | 124.213 | 1.019× | 1.177× |
+| transpose/4096x256 | 8.785 | 8.771 | 12.210 | 33.711 | 0.998× | 1.390× |
+| transpose/257x4095 | 8.495 | 9.388 | 11.869 | 29.796 | 1.105× | 1.397× |
+
+For these earlier implementations only, RillASM runtime wins / ties / losses were **7 / 2 / 0 against Rust**, **8 / 1 / 0 against Go** and **4 / 3 / 2 against the reference**. Rust edged ahead at 4096 × 256 and Go on dense lines, both inside the tie band. The two clear losses were reference line counts on random and dense data.
+
+These build times use the same warm-dependency method as the matched comparison.
+
+| Build | RillASM | Rust | Go | Rust / RillASM | Go / RillASM |
+|---|---:|---:|---:|---:|---:|
+| lines | 128.152 | 123.152 | 134.432 | 0.961× | 1.049× |
+| grep | 123.642 | 172.882 | 140.659 | 1.398× | 1.138× |
+| transpose | 154.773 | 152.312 | 141.584 | 0.984× | 0.915× |
+
+Build wins / ties / losses were **1 / 2 / 0 against Rust** and **1 / 1 / 1 against Go**. Grep built faster than both. Go won transpose. Rust had lower line and transpose medians within the tie band. Linked text ranged from 1,392–2,356 bytes for RillASM, 247,371–249,819 for Rust and 632,081–636,689 for Go. Different runtime linkage limits interpretation. These figures do not represent total installation or memory costs.
+
+## Portfolio • nine workloads
+
+`docs/adr/0009-campaign.md` records 34 passing tests, 2,360 matched GNU decode cases and 48 sanitizer round trips per codec path with leak checks disabled. Updates include checked terminal LZ4 sequences, field and factor parsing fixes, little-endian word transfers, batched GCD, JPEG block shortcuts and narrower x86 headers. The harness checks output and status outside timed intervals.
+
+CPU 0 for the next two tables. Earlier and latest input and output hashes match across all 18 cases. Reference times moved between sessions. Changes across sessions cannot isolate individual optimizations.
+
+### Text and image programs
+
+`portfolio.json` gives earlier dispatch values. Other columns use `current.json`. The text fixture is 25,600,000 bytes. Word counting assumes C locale and POSIXLY_CORRECT unset. Search uses one literal without a newline. Field selection uses a single byte other than LF.
+
+| Mode | Earlier dispatch | Reference | Portable | Dispatch | Ref / dispatch |
+|---|---:|---:|---:|---:|---:|
+| wc | 8.340 | 28.377 | 31.749 | 7.118 | 3.99× |
+| grep | 7.481 | 7.481 | 7.588 | 7.474 | 1.00× |
+| cut | 19.812 | 27.548 | 20.064 | 19.887 | 1.39× |
+| transpose | 43.232 | 162.223 | 38.869 | 35.628 | 4.55× |
+| life | 5.133 | 42.286 | 4.231 | 4.177 | 10.12× |
+
+Grep tied. Portable wc lost. Dispatch wc linked text was 11,678 bytes against 2,851 portable. Image cases cover P6 RGB8 transpose and one P1/P4 Life generation only.
+
+### Codecs and number theory
+
+RillASM columns follow `before-more.json`, `batched.json` and `more.json`. References and ratios come from the last session alone. The reference programs were lz4 1.11.1, djpeg from libjpeg-turbo 3.2.1 and GNU factor 9.12.
+
+| Case | Early | Interim | Latest | Reference | Ref / latest |
+|---|---:|---:|---:|---:|---:|
+| unlz4/runs | 12.565 | 10.367 | 9.314 | 18.281 | 1.96× |
+| unlz4/records | 12.833 | 10.965 | 9.686 | 18.572 | 1.92× |
+| unlz4/random | 29.132 | 22.000 | 21.181 | 39.815 | 1.88× |
+| gray/flat50 | 9.344 | 4.113 | 3.174 | 2.905 | 0.92× |
+| gray/flat90 | 9.237 | 4.298 | 3.378 | 2.846 | 0.84× |
+| gray/flat98 | 9.339 | 4.443 | 3.182 | 2.962 | 0.93× |
+| gray/texture50 | 18.969 | 13.175 | 11.125 | 6.272 | 0.56× |
+| gray/texture90 | 22.361 | 14.154 | 12.531 | 7.646 | 0.61× |
+| gray/texture98 | 21.541 | 13.293 | 12.642 | 8.538 | 0.68× |
+| factor/small | 3.344 | 3.358 | 2.777 | 2.716 | 0.98× |
+| factor/prime | 5.197 | 5.539 | 4.882 | 4.070 | 0.83× |
+| factor/power | 7.220 | 7.455 | 3.340 | 3.631 | 1.09× |
+| factor/semiprime | 45.014 | 7.360 | 6.167 | 5.223 | 0.85× |
+
+* LZ4 led on three independent-frame decodes of 16 MiB each. Compressed input is buffered and output can precede a final checksum error.
+* Grayscale JPEG lost all six cases. Scope is single-component, single-scan sequential 8-bit Huffman JPEG without restarts, up to 100 million pixels.
+* Unsigned 64-bit factorization led on powers, tied on small inputs and lost on primes and semiprimes. Bounded retries can fail. The semiprime change coincided with linked text growing from 6,961 to 8,273 bytes.
+
+### Weather aggregation
+
+CPU 6, named file, captured output, fresh processes including OpenJDK 21.0.13.1 startup. One million rows used five timed runs after warm-up with alternating order. The billion-row test used **one observation each**. RillASM uses integer tenths and up to 10,000 UTF-8 keys of 1–100 bytes.
+
+| JSON file | Rows | Portable | Java baseline | Java gonix | Baseline / portable | gonix / portable |
+|---|---:|---:|---:|---:|---:|---:|
+| million.json | 1,000,000 | 33.004 | 491.810 | 178.207 | 14.90× | 5.40× |
+| million-current.json | 1,000,000 | 18.923 | 470.817 | 166.236 | 24.88× | 8.79× |
+| billion.json | 1,000,000,000 | 27,892.015 | 108,169.350 | 13,160.950 | 3.88× | 0.47× |
+| billion-current.json | 1,000,000,000 | 13,856.304 | 111,713.148 | 12,429.065 | 8.06× | 0.90× |
+
+The Java source hashes match upstream revision `db064194be375edc02d6dbcd21268ad40f7e2869`. The early and current fixtures at each scale differ in byte counts and input and output hashes. Each row compares programs on the same input. RillASM led both Java programs on both million-row fixtures, where fresh JVM startup matters. On the current billion-row input, RillASM took 13.856 s against 12.429 s for gonix and 111.713 s for baseline. It took 11.5% longer than gonix. There is no estimate of dispersion from a single observation.
+
+The first accepted billion-row output hash began `4fd58fe7fcd6` after a UTF-8 locale fix. A separate 14.41 s probe on a different core matched that digest. The current billion-row output begins `e39df4536ba3`. Peak resident memory includes mapped file pages. Multicore scaling remains unmeasured.
+
+## Kernel measurements
+
+`race.json` records nine samples and 78 verified lengths on CPU 2 with AVX2. Units are ns/element. Both u4 columns use fixed four-way unrolling. Tuned is the fastest measured variant per row, chosen on the timed data. C uses the factored control for checksum. This selection favors RillASM and cannot predict a fixed default.
+
+| Kernel | Elements | 0.2 u4 | Current u4 | Tuned | Variant | Rust | C |
+|---|---:|---:|---:|---:|---|---:|---:|
+| dot | 31 | 0.08991 | 0.08990 | 0.08301 | u1 | 0.13143 | 0.09682 |
+| dot | 4,096 | 0.04428 | 0.04454 | 0.04435 | u8 | 0.04442 | 0.04434 |
+| dot | 262,144 | 0.07406 | 0.07633 | 0.07382 | u2 | 0.07665 | 0.07342 |
+| mix | 31 | 0.09187 | 0.09190 | 0.08482 | u2 | 0.12724 | 0.10098 |
+| mix | 4,096 | 0.08381 | 0.08548 | 0.08384 | u1 | 0.08343 | 0.08597 |
+| mix | 262,144 | 0.10153 | 0.10228 | 0.10192 | u8 | 0.10171 | 0.10041 |
+| distance | 31 | 0.10269 | 0.09687 | 0.08997 | u2 | 0.17829 | 0.10387 |
+| distance | 4,096 | 0.04464 | 0.04441 | 0.04420 | u1 | 0.04478 | 0.04513 |
+| distance | 262,144 | 0.07523 | 0.07460 | 0.07460 | u4 | 0.07595 | 0.07609 |
+| checksum | 31 | 0.09738 | 0.09687 | 0.08307 | u2 | 0.16770 | 0.09699 |
+| checksum | 4,096 | 0.02219 | 0.02258 | 0.02258 | u4 | 0.02307 | 0.02829 |
+| checksum | 262,144 | 0.03629 | 0.03573 | 0.03573 | u4 | 0.03626 | 0.03601 |
+
+With fixed u4 the current build had lower medians than Rust on 9 of 12 rows and lower medians than 0.2 on 6 of 12. Several differences were very small. The selected variant led Rust and 0.2 on all four 31-element cases. Larger cases were within the tie band against Rust and 0.2, including slightly slower mix medians. At 4,096 elements the checksum ratio was 1.25× against factored C, 1.02× against Rust and 0.98× against 0.2.
+
+## Earlier checkpoints
+
+* `61ac90e` introduced typed Python-like source, GCC lowering and direct AVX2 kernels. In `results.json` the 4,096-element checksum ratio fell from 1.61× against plain C to 1.27× against factored C. Large mix lost to C. A subsequent run in `kernels-new.json` gave 1.25× against factored C and lost on large distance.
+* `89039a3`, `apps.json`, ADRs 0005–0006. Nine samples per Base64 case on CPU 2, 33,554,433-byte payload. Dispatch against GNU 9.12 measured 1.93–3.86× with tmpfs output and 3.64–8.72× with discarded output. Portable plain encoding lost with both sinks. Skylark rendered 1,200 headless 480 × 270 frames at 0.0764 ms median and 0.2074 ms p99. Replay and SDL dummy tests passed. Physical display and input latency remain unmeasured.
+* `369c7dd` froze 0.2 with 23 tests passing. Explicit and compact forms produced identical assembly per demo (`app_tokens.json`). `01cfa7e` integrated five more programs with 29 tests passing. Before streaming, grep and cut trailed their references at 0.31× and 0.64× (`before-streaming.json`). The early `before-more.json` copy matched byte for byte (`e8c69ac24ff5`). The intermediate run is preserved once as `batched.json` (`f7893458a925`).
+
+
+## Change log and next measurements
+
+| Change | Evidence to keep | Remaining question |
+|---|---|---|
+| SSE2 and AVX2 byte masks | Same scan source on both compilers, 14.13 to 4.84 ms in race.json | How much comes from byte comparisons and how much from I/O on other CPUs? |
+| Short buffer calls and untyped u64 parameters | Base64 lost 19 authored tokens. Build time fell with narrower GCC headers. | Does a smaller reference card offset the extra skill context? |
+| Constant tables for glyphs and witnesses | Skylark lost 313 authored tokens. Replay was identical. | Can the renderer recover the frame-time regression without extra state? |
+| Streaming chunks, records and byte counts | 33-token line counter, three successful literal-search reconstructions | How do memory and throughput change on long LF-free streams and short pipe reads? |
+| Unaligned word transfers and lookup tables | Faster JPEG and weather sessions, with Java and djpeg controls | Can textured JPEG close its remaining gap? |
+| Batched GCD, powers of two and trial division | Three separate factor sessions with the same four input classes | Which classes benefit from a wider modular arithmetic backend? |
+
+For the next checkpoint, repeat independent builds with balanced groups and more tasks, record compiler invocations automatically and keep a separate holdout for tuning. Track records and modules in [issue 4](https://github.com/micksoudant/rillasm/issues/4) and an executed second architecture in [issue 5](https://github.com/micksoudant/rillasm/issues/5). The current results establish neither a universal language ranking nor a hardware limit.

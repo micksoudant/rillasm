@@ -25,3 +25,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0068](0068-playable-voyage.md) | Add tactical ship combat, learned sea magic and a game-driven compiler experiment | Accepted |
 | [ADR-0069](0069-native-first.md) | Prioritize the game compiler, native Linux and a shareable second edition | Accepted |
 | [ADR-0070](0070-game-libraries.md) | Release alpha 2 for native and WebAssembly game integration | Accepted |
+| [ADR-0071](0071-independent-game.md) | Evaluate a skill-only game builder on the released compiler | Accepted |

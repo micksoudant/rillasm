@@ -1,0 +1,90 @@
+{
+  "o200k_base": [
+    {
+      "mode": "plain",
+      "context": 267,
+      "source": 182,
+      "total": 449,
+      "pass": true
+    },
+    {
+      "mode": "ascii",
+      "context": 260,
+      "source": 157,
+      "total": 417,
+      "pass": true
+    },
+    {
+      "mode": "han",
+      "context": 260,
+      "source": 102,
+      "total": 362,
+      "pass": true
+    },
+    {
+      "mode": "han",
+      "context": 260,
+      "source": 103,
+      "total": 363,
+      "pass": true
+    },
+    {
+      "mode": "ascii",
+      "context": 260,
+      "source": 157,
+      "total": 417,
+      "pass": true
+    },
+    {
+      "mode": "plain",
+      "context": 267,
+      "source": 113,
+      "total": 380,
+      "pass": true
+    }
+  ],
+  "cl100k_base": [
+    {
+      "mode": "plain",
+      "context": 267,
+      "source": 182,
+      "total": 449,
+      "pass": true
+    },
+    {
+      "mode": "ascii",
+      "context": 259,
+      "source": 157,
+      "total": 416,
+      "pass": true
+    },
+    {
+      "mode": "han",
+      "context": 260,
+      "source": 101,
+      "total": 361,
+      "pass": true
+    },
+    {
+      "mode": "han",
+      "context": 260,
+      "source": 102,
+      "total": 362,
+      "pass": true
+    },
+    {
+      "mode": "ascii",
+      "context": 259,
+      "source": 157,
+      "total": 416,
+      "pass": true
+    },
+    {
+      "mode": "plain",
+      "context": 267,
+      "source": 113,
+      "total": 380,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+@export
+def render(h:buf):
+ b=buffer(256)
+ for i in range(256):
+  b[i]=u8(255)-h[i%16*16+i//16]
+ say("P5\n16 16\n255\n")
+ write(b)

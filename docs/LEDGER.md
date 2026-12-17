@@ -333,3 +333,29 @@ The four kernel forms produced identical C headers and byte-identical assembly p
 Removing the last use of `b` drops it from the positional ABI. Both authors kept `b & 0`, producing [three distinct direct AVX2 outputs](../bench/lanes/before.json) across six drafts. After simplification all eight drafts matched per target. Grouped declarations retain unused inputs for restricted signatures. This follow-up reused the task after seeing the original results. The eight authors used one model and produced five distinct drafts. The [proxy](../bench/lanes/cost.json) counts instructions, starter and draft once each. It excludes reasoning and tool traffic. No retries occurred.
 
 [Unsigned high multiply](../bench/lanes/product.json) passed 100,121 input pairs per native implementation and the same pairs for AArch64 `umulh` under QEMU. Each of 15 rounds on CPU 0 timed eight million chained calls including overhead. Median ns per call ± MAD was 2.327 ± 0.012 for split arithmetic (59 / 59 tokens), 1.719 ± 0.030 for `mulhi` (13 / 13) and 1.679 ± 0.037 for Rust (43 / 44 including ABI declarations). The new primitive cut median time by 26.1% and trailed Rust by 2.4%, within the tie band. No Go comparison, build timing or demo runtime measurements here.
+
+## 2026-12-17 — #18 streaming heatmap
+
+The [brief](../bench/heatmap/brief.txt) combined a new streaming byte counter with an edit to a supplied renderer. Each form had two authors per sample. All [ten first submissions](../bench/heatmap/answers.json) and [six follow-ups](../bench/heatmap/short-answers.json) passed 34 cases each against the [byte oracle](../bench/heatmap/study.py) on Linux x86-64. All 12 RillASM submissions also passed under AArch64 QEMU. The oracle checks output and exit status. It cannot establish bounded memory or preservation of the input buffer by itself.
+
+Mean tokens per success use o200k_base / cl100k_base. The [first sample](../bench/heatmap/results.json) and [shorter card follow-up](../bench/heatmap/short-results.json) charge the brief, card, original renderer and both submitted files once each. No retries occurred. Reasoning and tool traffic are excluded. The follow-up reused a known task and omitted Rust and Go.
+
+| Form | First source | First proxy | Follow-up source | Follow-up proxy |
+|---|---:|---:|---:|---:|
+| Plain RillASM | 114.5 / 114.5 | 471.5 / 470.5 | 147.5 / 147.5 | 414.5 / 414.5 |
+| Dense ASCII | 99.5 / 99.5 | 476.5 / 475.5 | 157 / 157 | 417 / 416 |
+| Dense Han | 103 / 102.5 | 480 / 482.5 | 102.5 / 101.5 | 362.5 / 361.5 |
+| Rust | 274.5 / 275.5 | 512.5 / 514.5 | — | — |
+| Go | 171 / 163.5 | 395 / 384.5 | — | — |
+
+ASCII saved 15 source tokens over plain on each encoding in the first sample. The longer card added 20 tokens, leaving a five-token loss. Plain had the lowest RillASM proxy, 19.4% / 22.4% above Go. With shorter cards, both ASCII authors and one plain author wrote the 13 header bytes individually, increasing source cost. Both Han authors used a string. Two drafts per form on one task leave the effect of syntax unresolved.
+
+[Native timings](../bench/heatmap/timing.json) cover only the first sample on Ryzen 9 7940HS CPU 0. Values are pooled median ± MAD in ms across six RillASM, two Rust and two Go submissions. Each had one warm-up, five shuffled builds with warm dependencies and nine shuffled fresh processes per input with warm file input and regular file output. Builds include source staging and dense expansion where applicable. Go may reuse packages.
+
+| Language | Build | 8 MiB random | 8 MiB repeated X | 16,383 random bytes |
+|---|---:|---:|---:|---:|
+| RillASM | 136.37 ± 2.91 | 8.146 ± 0.564 | 9.854 ± 1.922 | 1.679 ± 0.110 |
+| Rust | 141.22 ± 2.40 | 7.595 ± 0.509 | 23.168 ± 0.438 | 1.953 ± 0.137 |
+| Go | 139.46 ± 8.54 | 7.442 ± 0.575 | 8.160 ± 1.624 | 2.447 ± 0.259 |
+
+Build medians tied within 5%. RillASM took 7.3% longer than Rust and 9.5% longer than Go on 8 MiB random input. Repeated X took 57.5% less time than Rust and 20.8% more than Go, with high dispersion. The small input took 14.1% less time than Rust and 31.4% less than Go. Three distinct RillASM assembly hashes per target in the first sample reflect different renderer implementations. These timings mix implementation differences with process startup and I/O. No earlier RillASM or original application was timed.

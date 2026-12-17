@@ -33,3 +33,5 @@ Separate statements with a semicolon or newline. A closing brace ends a statemen
 - Declared `expand("clip abk:=a if a>k else k",declared=True)` preserves b even though unused. The grouped letters declare consecutive input arrays a to d and optional scalar k. An output o always comes first for := and the native count is always last. This is the preferred form for further kernel trials. The one-character roles restrict the interface.
 
 Both require one kernel per line. Use the existing compiler for other interfaces, scalar functions and programs. See the [experiment](../bench/lanes/README.md) for executable examples, limitations and results.
+
+For the [multi-file trial](../bench/heatmap/README.md), unpack accepts `from view import render` and `@export` at top level. Expand each module separately with `unpack` and save the translated files as siblings. The single-file command still cannot discover dense imports or pack a project. No automatic switching between dense and ordinary files is supported.

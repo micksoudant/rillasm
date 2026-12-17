@@ -98,7 +98,13 @@ def unpack(text, mode="ascii"):
                             "store("+args[0].split(":")[0]+","+expr+")")
                     line(f"def {fn}({','.join(args)}):{body}")
                     continue
-                if raw!="@kernel" and not re.fullmatch(r"[A-Z_][A-Z_0-9]*\s*=.+", raw):
+                imported=re.fullmatch(rf"from +{IDENT} +import +({IDENT}(?: *, *{IDENT})*)",raw)
+                if imported:
+                    for key in imported[1].split(","):
+                        check_function(key.strip())
+                    line(raw)
+                    continue
+                if raw not in ("@kernel","@export") and not re.fullmatch(r"[A-Z_][A-Z_0-9]*\s*=.+", raw):
                     raise ValueError("expected constant, kernel or function")
             if opening and re.match(r"def[ \t]",raw):
                 if stack:

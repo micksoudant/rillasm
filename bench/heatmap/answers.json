@@ -1,0 +1,128 @@
+[
+  {
+    "mode": "plain",
+    "main": "from view import render\n\ndef main():\n h=buffer(256)\n for b in chunks(4096):\n  for x in b:\n   i=u64(x)\n   if h[i]<255:h[i]=h[i]+1\n render(h)\n return 0\n",
+    "view": "@export\ndef render(h:buf):\n say(\"P5\\n16 16\\n255\\n\")\n b=buffer(256)\n for y in range(16):\n  for x in range(16):\n   b[y*16+x]=u8(255)-h[x*16+y]\n write(b)\n",
+    "host": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "bab0c366a7e3c6f0dbd0d46ce938cc674170461307ad17dedd2cf81d1213cbd8"
+    },
+    "arm": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "0c36f159f8d9b34cd0280a9f01b5ee17af330ffa775ebf7780c189f19e35823b"
+    }
+  },
+  {
+    "mode": "ascii",
+    "main": "from view import render\n{h=buffer(256);@b:chunks(4096){@x:b{i=U(x);?h[i]<255{h[i]=h[i]+1}}}render(h);=0}\n",
+    "view": "@export;def render(h:buf){\nsay(\"P5\\n16 16\\n255\\n\")\nb=buffer(256)\n@y 16{@x 16{b[y*16+x]=255-h[x*16+y]}}\nwrite(b)}\n",
+    "host": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "bab0c366a7e3c6f0dbd0d46ce938cc674170461307ad17dedd2cf81d1213cbd8"
+    },
+    "arm": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "0c36f159f8d9b34cd0280a9f01b5ee17af330ffa775ebf7780c189f19e35823b"
+    }
+  },
+  {
+    "mode": "han",
+    "main": "from view import render\n{h=buffer(256)\n每b:chunks(4096){每x:b{i=无(x);如h[i]<255{h[i]=h[i]+1}}}\nrender(h);回0}\n",
+    "view": "@export;def render(h:buf){\nsay(\"P5\\n16 16\\n255\\n\")\np=buffer(256)\n每y 16{每x 16{p[y*16+x]=255-h[x*16+y]}}\nwrite(p)}\n",
+    "host": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "bab0c366a7e3c6f0dbd0d46ce938cc674170461307ad17dedd2cf81d1213cbd8"
+    },
+    "arm": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "0c36f159f8d9b34cd0280a9f01b5ee17af330ffa775ebf7780c189f19e35823b"
+    }
+  },
+  {
+    "mode": "rust",
+    "main": "mod view;\nuse std::io::{self, Read};\n\nfn main() -> io::Result<()> {\n    let mut input = io::stdin().lock();\n    let mut buf = [0; 4096];\n    let mut h = [0u8; 256];\n    loop {\n        match input.read(&mut buf) {\n            Ok(0) => break,\n            Ok(n) => for &b in &buf[..n] {\n                let c = &mut h[b as usize];\n                *c = c.saturating_add(1);\n            },\n            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,\n            Err(e) => return Err(e),\n        }\n    }\n    view::render(&h);\n    Ok(())\n}\n",
+    "view": "pub fn render(h: &[u8; 256]) {\n    use std::io::Write;\n    let mut out = [0; 269];\n    out[..13].copy_from_slice(b\"P5\\n16 16\\n255\\n\");\n    for y in 0..16 {\n        for x in 0..16 {\n            out[13 + 16*y + x] = 255 - h[16*x + y];\n        }\n    }\n    std::io::stdout().write_all(&out).unwrap();\n}\n",
+    "host": {
+      "passed": 34,
+      "failures": []
+    }
+  },
+  {
+    "mode": "go",
+    "main": "package main\n\nimport (\n\t\"io\"\n\t\"os\"\n)\n\nfunc main() {\n\tvar h [256]byte\n\tvar b [4096]byte\n\tfor {\n\t\tn, err := os.Stdin.Read(b[:])\n\t\tfor _, v := range b[:n] {\n\t\t\tif h[v] < 255 {\n\t\t\t\th[v]++\n\t\t\t}\n\t\t}\n\t\tif err == io.EOF {\n\t\t\tbreak\n\t\t}\n\t\tif err != nil {\n\t\t\tos.Exit(1)\n\t\t}\n\t}\n\trender(&h)\n}\n",
+    "view": "package main\n\nimport \"os\"\n\nfunc render(h *[256]byte) {\n\tconst header = \"P5\\n16 16\\n255\\n\"\n\tvar p [len(header) + 256]byte\n\tcopy(p[:], header)\n\tfor i, v := range h {\n\t\tp[len(header)+i%16*16+i/16] = ^v\n\t}\n\tos.Stdout.Write(p[:])\n}\n",
+    "host": {
+      "passed": 34,
+      "failures": []
+    }
+  },
+  {
+    "mode": "go",
+    "main": "package main\nimport \"os\"\nfunc main(){\n var h [256]byte\n var b [4096]byte\n for {\n  n,e:=os.Stdin.Read(b[:])\n  for _,c:=range b[:n]{\n   if h[c]<255 { h[c]++ }\n  }\n  if e!=nil { break }\n }\n render(&h)\n}\n",
+    "view": "package main\nimport \"os\"\nfunc render(h *[256]byte){\n var p [256]byte\n for i:=range p { p[i]=^h[i%16*16+i/16] }\n os.Stdout.WriteString(\"P5\\n16 16\\n255\\n\")\n os.Stdout.Write(p[:])\n}\n",
+    "host": {
+      "passed": 34,
+      "failures": []
+    }
+  },
+  {
+    "mode": "rust",
+    "main": "mod view;\nuse std::io::{self, Read};\n\nfn main() -> io::Result<()> {\n    let mut input = io::stdin().lock();\n    let mut buf = [0; 4096];\n    let mut h = [0u8; 256];\n    loop {\n        let n = match input.read(&mut buf) {\n            Ok(0) => break,\n            Ok(n) => n,\n            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,\n            Err(e) => return Err(e),\n        };\n        for &b in &buf[..n] {\n            let count = &mut h[b as usize];\n            *count = count.saturating_add(1);\n        }\n    }\n    view::render(&h);\n    Ok(())\n}\n",
+    "view": "pub fn render(h: &[u8; 256]) {\n    use std::io::Write;\n    let mut pixels = [0; 256];\n    for y in 0..16 {\n        for x in 0..16 {\n            pixels[16 * y + x] = 255 - h[16 * x + y];\n        }\n    }\n    let mut out = std::io::stdout().lock();\n    out.write_all(b\"P5\\n16 16\\n255\\n\").unwrap();\n    out.write_all(&pixels).unwrap();\n}\n",
+    "host": {
+      "passed": 34,
+      "failures": []
+    }
+  },
+  {
+    "mode": "han",
+    "main": "from view import render\n{h=buffer(256);每b:chunks(4096){每x:b{i=无(x);如h[i]<255{h[i]=h[i]+1}}}render(h);回0}\n",
+    "view": "@export;def render(h:buf){b=buffer(256);每y 16{每x 16{b[16*y+x]=255-h[16*x+y]}}say(\"P5\\n16 16\\n255\\n\");write(b)}\n",
+    "host": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "9ab926b27409cba0c86b9e4a619c77dc48a4379c6b8084dea117cbf0a5797657"
+    },
+    "arm": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "d6f103bfea8af1ac8b9e135f8acc12d5dd3a43b707d667a4e1c44f1a51555834"
+    }
+  },
+  {
+    "mode": "ascii",
+    "main": "from view import render\n{h=buffer(256)\n@b:chunks(4096){@x:b{i=U(x);?h[i]<255{h[i]=h[i]+1}}}\nrender(h);=0}\n",
+    "view": "@export;def render(h:buf){\nb=buffer(256)\n@i 256{b[i]=255-h[i%16*16+i//16]}\nsay(\"P5\\n16 16\\n255\\n\");write(b)}\n",
+    "host": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "379a434f66ddca1929b4677b95fcf311bb1bc42c250abb70a85e1e2c3801a9c2"
+    },
+    "arm": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "7c7c11434ef77ef17e63e2798e6eb8d03d8a3dc701a61e9ac4314fa624f76e9c"
+    }
+  },
+  {
+    "mode": "plain",
+    "main": "from view import render\n\ndef main():\n h=buffer(256)\n for b in chunks(4096):\n  for x in b:\n   i=u64(x)\n   if h[i]<255:h[i]=h[i]+1\n render(h)\n return 0\n",
+    "view": "@export\ndef render(h:buf):\n b=buffer(256)\n for i in range(256):\n  b[i]=u8(255)-h[i%16*16+i//16]\n say(\"P5\\n16 16\\n255\\n\")\n write(b)\n",
+    "host": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "379a434f66ddca1929b4677b95fcf311bb1bc42c250abb70a85e1e2c3801a9c2"
+    },
+    "arm": {
+      "passed": 34,
+      "failures": [],
+      "assembly": "7c7c11434ef77ef17e63e2798e6eb8d03d8a3dc701a61e9ac4314fa624f76e9c"
+    }
+  }
+]

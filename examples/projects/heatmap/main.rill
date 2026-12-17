@@ -1,0 +1,10 @@
+from view import render
+
+def main():
+ h=buffer(256)
+ for b in chunks(4096):
+  for x in b:
+   i=u64(x)
+   if h[i]<255:h[i]=h[i]+1
+ render(h)
+ return 0

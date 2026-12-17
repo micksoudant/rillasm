@@ -9,14 +9,12 @@ def main():
         while size>=10:
             size=size//10
             width+=1
-    data=buffer(131072)
     lines=0
     words=0
     total=0
     space=1
-    while True:
-        n=read(data)
-        if not n: break
+    for data in chunks(131072):
+        n=len(data)
         total+=n
         i=0
         while fastmask() and i+64<=n:

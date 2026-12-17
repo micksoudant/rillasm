@@ -8,6 +8,7 @@ OPS = {
     "keys": ("u64",), "ticks": ("u64",), "waitns": ("void","u64"),
     "fill32": ("void","buf","u64","u64","u32"),
     "ctz": ("u64","u64"), "mulmod": ("u64","u64","u64","u64"),
+    "decimal": ("u64","buf","u64","u64"),
     "digits": ("void","u64","u64"), "signed": ("void","i64"),
     "filesize": ("u64",), "find": ("u64","buf","u64","u64","u8"),
     "same": ("u64","buf","u64","text"), "compare": ("i64","buf","buf"),
@@ -26,7 +27,7 @@ OPS = {
     "mask": ("u64","v64"), "match": ("u64","v64","u8"), "splat": ("v64","u8"),
     "pop": ("u64","u64"),
 }
-SPECIAL = {"fastmask":"u64","slurp":"buf","emit":"void","wide":"u64", "option":"text", "lanes":"v64", "ascii64":"v64", "inverse":"v64",
+SPECIAL = {"count":"u64","pick":"u64","fastmask":"u64","slurp":"buf","emit":"void","wide":"u64", "option":"text", "lanes":"v64", "ascii64":"v64", "inverse":"v64",
            "lookup":"u8", "buffer":"buf"}
 RESULT = {**{k:v[0] for k,v in OPS.items()}, **SPECIAL}
 VOPS = {A.Add:"add", A.Sub:"sub", A.BitOr:"or", A.BitAnd:"and", A.BitXor:"xor"}
@@ -100,6 +101,15 @@ def emit(lower, x, key):
             key = "die"
         prefix = "rv_" if "v64" in OPS.get(key,()) else "rl_"
         return prefix + key + "(" + ",".join(values) + ")"
+    if key=="count" and len(args)==2:
+        return "rv_count("+lower.expr(args[0],"buf")+","+lower.expr(args[1],"u8")+")"
+    if key=="pick" and len(args)>=2:
+        idx=lower.expr(args[0],"u64")
+        data=tuple(literal(a,int) for a in args[1:])
+        if any(v<0 or v>=2**64 for v in data):
+            raise ValueError("pick entries must fit u64.")
+        table=lower.tables.setdefault(data,"lut_"+str(len(lower.tables)))
+        return f"rill_priv_pick({table},{len(data)},{idx})"
     if key=="fastmask" and not args:
         return "RV_MASK_FAST"
     if key=="wide" and not args:

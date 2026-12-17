@@ -1,0 +1,81 @@
+{
+  "cpu": "AMD Ryzen 9 7940HS w/ Radeon 780M Graphics",
+  "logical_cpu": 6,
+  "gcc": "16.2.1",
+  "method": "Pinned CPU set, named file, fresh processes, output captured, JVM startup included. Alternate order after one warm-up per program for small runs. One run each only above 10M.",
+  "linked_text": {
+    "portable": 7866
+  },
+  "results": [
+    {
+      "name": "weather",
+      "input": "66e4f9ab8c66b9b53cb8304619a9aa427853ff67411a34672d0c047eca870506",
+      "bytes": 13797212,
+      "output": "54c632c75cc67b13e20ca8c9fff155bba5f82edbd75aa9343dd01738f49b54c9",
+      "peak_kib": {
+        "portable": [
+          22124,
+          22124,
+          22124,
+          22124,
+          22124,
+          22124
+        ],
+        "gonix": [
+          64668,
+          64552,
+          64800,
+          64576,
+          64500,
+          64740
+        ],
+        "original": [
+          186632,
+          185912,
+          186036,
+          186132,
+          185844,
+          186124
+        ]
+      },
+      "samples_ms": {
+        "portable": [
+          35.846564,
+          33.004024,
+          34.618341,
+          32.194266,
+          32.549532
+        ],
+        "gonix": [
+          178.206596,
+          198.01642,
+          163.072739,
+          164.751227,
+          179.745381
+        ],
+        "original": [
+          530.112816,
+          557.686538,
+          491.810418,
+          452.426031,
+          460.213853
+        ]
+      },
+      "median_ms": {
+        "portable": 33.004024,
+        "gonix": 178.206596,
+        "original": 491.810418
+      }
+    }
+  ],
+  "cpu_set": [
+    6
+  ],
+  "rows": 1000000,
+  "java": "openjdk 21.0.13.1 2026-11-17",
+  "sources": {
+    "CalculateAverage_baseline.java": "d63c993ce57fa619eecec643fe60cd35d224289c06f697ffb968d8018cae4fb9",
+    "CreateMeasurements.java": "efc83686387bfb2fd4b7d03c6e6248ff8828764758ae6dd32ea817a2207a093d",
+    "CalculateAverage_gonix.java": "bfe215372350520adaff24e06ba4d782be78464e34abff4cf8494fabd0ccc410"
+  }
+}

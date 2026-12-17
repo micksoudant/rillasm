@@ -52,6 +52,9 @@ def definitions(funcs,skip):
 def c_source(funcs, skip=(), target="portable"):
     code = """#include <stdint.h>
 #include <stdio.h>
+static inline uint64_t rill_priv_pick(const uint64_t *a,uint64_t n,uint64_t i) {
+    return i<n ? a[i] : 0;
+}
 static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
     if (i >= n) __builtin_trap();
     return i;
@@ -73,7 +76,13 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
     dispatch = vector and target=="dispatch" and "main" in funcs
     native = vector and target=="native" and cpu_vbmi()
     if vector and target!="portable" and platform.machine()=="x86_64":
-        code += "#include <immintrin.h>\n#define RL_SIMD\n"
+        if target=="x86-64":
+            code += "#include <emmintrin.h>\n"
+        elif dispatch or native:
+            code += (ROOT/"dispatch.h").read_text()
+        else:
+            code += "#include <immintrin.h>\n"
+        code += "#define RL_SIMD\n"
     vec = (ROOT/"vectors.h").read_text() if vector else ""
     if native:
         code += "#define RL_VBMI\n"

@@ -1,0 +1,159 @@
+# Independent LZ4 frames. XXH32 state: four lanes, length, partial stripe.
+A=0x9e3779b1
+B=0x85ebca77
+C=0xc2b2ae3d
+D=0x27d4eb2f
+E=0x165667b1
+
+def rol(v:u32,n:u32) -> u32:
+    return (v<<n)|(v>>(32-n))
+
+def init(h:buf):
+    save32(h,0,A+B)
+    save32(h,4,B)
+    save32(h,8,0)
+    save32(h,12,-A)
+    save64(h,16,0)
+
+def stripe(h:buf,b:buf,p):
+    for i in range(0,16,4):
+        save32(h,i,rol(load32(h,i)+load32(b,p+i)*B,13)*A)
+
+def feed(h:buf,b:buf,n):
+    total=load64(h,16)
+    save64(h,16,total+n)
+    tail=total&15
+    p=0
+    if tail:
+        p=16-tail if n>=16-tail else n
+        copy(h,24+tail,b,0,p)
+        if p+tail==16: stripe(h,h,24)
+        else: return
+    a=load32(h,0)
+    c=load32(h,4)
+    d=load32(h,8)
+    e=load32(h,12)
+    while p+16<=n:
+        a=rol(a+load32(b,p)*B,13)*A
+        c=rol(c+load32(b,p+4)*B,13)*A
+        d=rol(d+load32(b,p+8)*B,13)*A
+        e=rol(e+load32(b,p+12)*B,13)*A
+        p+=16
+    save32(h,0,a)
+    save32(h,4,c)
+    save32(h,8,d)
+    save32(h,12,e)
+    copy(h,24,b,p,n-p)
+
+def digest(h:buf) -> u32:
+    n=load64(h,16)
+    v:u32=E
+    if n>=16:
+        v=rol(load32(h,0),1)+rol(load32(h,4),7)+rol(load32(h,8),12)+rol(load32(h,12),18)
+    v+=u32(n)
+    p=24
+    end=p+(n&15)
+    while p+4<=end:
+        v=rol(v+load32(h,p)*C,17)*D
+        p+=4
+    while p<end:
+        v=rol(v+u32(h[p])*E,11)*A
+        p+=1
+    v=(v^(v>>15))*B
+    v=(v^(v>>13))*C
+    return v^(v>>16)
+
+def unpack(b:buf,d:buf) -> u64:
+    p=0
+    o=0
+    while p<len(b):
+        tag=u64(b[p])
+        p+=1
+        literals=tag>>4
+        if literals==15:
+            while True:
+                if p>=len(b): fail("literal extension")
+                extra=u64(b[p])
+                p+=1
+                literals+=extra
+                if extra!=255: break
+        if literals>len(b)-p or literals>len(d)-o: fail("literal length")
+        copy(d,o,b,p,literals)
+        p+=literals
+        o+=literals
+        if p==len(b):
+            if o>literals and literals<5: fail("short final run")
+            return o
+        if len(b)-p<2: fail("missing offset")
+        offset=u64(load16(b,p))
+        p+=2
+        if not offset or offset>o: fail("invalid offset")
+        count=4+(tag&15)
+        if count==19:
+            while True:
+                if p>=len(b): fail("match extension")
+                extra=u64(b[p])
+                p+=1
+                count+=extra
+                if extra!=255: break
+        if count>len(d)-o: fail("match length")
+        repeat(d,o,offset,count)
+        o+=count
+    fail("missing final sequence")
+    return 0
+
+def main():
+    s=slurp()
+    p=0
+    block=buffer(40)
+    content=buffer(40)
+    if not len(s): fail("empty input")
+    while p<len(s):
+        if len(s)-p<7 or load32(s,p)!=0x184d2204: fail("bad frame magic")
+        p+=4
+        start=p
+        flag=s[p]
+        desc=s[p+1]
+        p+=2
+        if flag&227!=96 or desc&143 or desc<64: fail("requires independent blocks without dictionary")
+        size=1<<(8+2*u64(desc>>4))
+        expected=0
+        if flag&8:
+            if len(s)-p<9: fail("truncated size")
+            expected=load64(s,p)
+            p+=8
+        init(block)
+        feed(block,slice(s,start,p-start),p-start)
+        if s[p]!=u8(digest(block)>>8): fail("header checksum")
+        p+=1
+        dst=buffer(size)
+        init(content)
+        total=0
+        while True:
+            if len(s)-p<4: fail("missing block size")
+            tag=load32(s,p)
+            p+=4
+            if not tag: break
+            n=u64(tag&0x7fffffff)
+            if n>size or n>len(s)-p: fail("truncated block")
+            b=slice(s,p,n)
+            p+=n
+            if flag&16:
+                init(block)
+                feed(block,b,n)
+                if len(s)-p<4 or load32(s,p)!=digest(block): fail("block checksum")
+                p+=4
+            if tag>>31:
+                if flag&4: feed(content,b,n)
+                write(b)
+                total+=n
+            else:
+                length=unpack(b,dst)
+                if flag&4: feed(content,dst,length)
+                write(dst,length)
+                total+=length
+        if flag&8 and total!=expected: fail("bad content size")
+        if flag&4:
+            if len(s)-p<4 or load32(s,p)!=digest(content): fail("content checksum")
+            p+=4
+    return 0

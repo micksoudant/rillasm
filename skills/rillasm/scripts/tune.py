@@ -87,7 +87,7 @@ def tag_symbols(asm, tag):
     return re.sub(r"(?<![A-Za-z0-9_])rill_|(?<=\.L_)rill_", tag + "_rill_", asm)
 
 
-def measure(funcs, sizes, baseline=None, control=None):
+def measure(funcs, sizes, baseline=None, control=None, *, comparison_objects=None):
     if not build.cpu_avx2():
         raise Error(None, "E_CPU", "Tuning requires Linux x86-64 with AVX2.")
     if any(not f.kernel for f in funcs.values()):
@@ -102,7 +102,7 @@ def measure(funcs, sizes, baseline=None, control=None):
         if assembly:
             asm = "".join(line for line in asm.splitlines(True) if ".note.GNU-stack" not in line)
         assembly += tag_symbols(asm, tag)
-    tags = list(variants)
+    tags = list(variants) + list(comparison_objects or {})
     if baseline:
         tags.append("c")
     def candidates(fn):
@@ -129,6 +129,7 @@ static uint64_t now(void) {
         (path/"kernels.s").write_text(assembly)
         (path/"timer.c").write_text(harness)
         sources = [str(path/"kernels.s"), str(path/"timer.c")]
+        sources.extend(map(str,(comparison_objects or {}).values()))
         if baseline:
             c = path/"baseline.c"
             c.write_text("".join(f"#define {k} c_rill_{k}\n" for k in funcs) + baseline)

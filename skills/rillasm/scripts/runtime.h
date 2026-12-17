@@ -179,6 +179,13 @@ static inline void rl_repeat(rl_buf b,uint64_t pos,uint64_t distance,uint64_t co
         dst+=step; count-=step; distance+=step;
     }
 }
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#define RL_PACK(W,T) \
+static inline T rl_load##W(rl_buf b,uint64_t i) { \
+    T v; memcpy(&v,rl_at(b,i,sizeof v),sizeof v); return v; } \
+static inline void rl_save##W(rl_buf b,uint64_t i,T v) { \
+    memcpy(rl_at(b,i,sizeof v),&v,sizeof v); }
+#else
 #define RL_PACK(W,T) \
 static inline T rl_load##W(rl_buf b,uint64_t i) { \
     uint8_t *p=rl_at(b,i,sizeof(T)); T v=0; \
@@ -187,6 +194,7 @@ static inline T rl_load##W(rl_buf b,uint64_t i) { \
 static inline void rl_save##W(rl_buf b,uint64_t i,T v) { \
     uint8_t *p=rl_at(b,i,sizeof(T)); \
     for (unsigned j=0;j<sizeof(T);j++) p[j]=(uint8_t)(v>>(j*8)); }
+#endif
 RL_PACK(16,uint16_t)
 RL_PACK(32,uint32_t)
 RL_PACK(64,uint64_t)
@@ -219,4 +227,13 @@ static inline rl_buf rl_records_next(rl_records *r) {
         r->emitted=i;
         return (rl_buf){s->p,i};
     }
+}
+static inline uint64_t rl_decimal(rl_buf b,uint64_t p,uint64_t n) {
+    char text[20]; unsigned i=20;
+    do {text[--i]='0'+n%10; n/=10;} while (n);
+    memcpy(rl_at(b,p,20-i),text+i,20-i);
+    return p+(20-i);
+}
+static inline rl_buf rl_chunks_next(rl_records *r) {
+    return (rl_buf){r->storage.p,rl_readall(r->storage)};
 }

@@ -131,3 +131,12 @@ RV_BIN(rv_and,&)
 RV_BIN(rv_xor,^)
 #undef RV_BIN
 #endif
+static inline uint64_t rv_count(rl_buf b,uint8_t x) {
+    uint64_t i=0,total=0;
+#if defined(RL_SIMD) || defined(RL_VBMI)
+    for (;i+64<=b.n;i+=64)
+        total+=__builtin_popcountll(rv_match(rv_get(b,i),x));
+#endif
+    for (;i<b.n;i++) total+=b.p[i]==x;
+    return total;
+}

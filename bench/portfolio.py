@@ -25,7 +25,7 @@ def text_bytes(exe):
                     if line.split() and line.split()[0]==".text"))
 
 
-def run_case(d,name,fixture,commands,rounds=7):
+def run_case(d,name,fixture,commands,rounds=7,status=0):
     file=d/"in"
     file.write_bytes(fixture)
     result=d/"out"
@@ -34,7 +34,7 @@ def run_case(d,name,fixture,commands,rounds=7):
             t=time.perf_counter_ns()
             p=sp.run(argv,stdin=src,stdout=dst,stderr=sp.PIPE,cwd=d,timeout=120)
             ms=(time.perf_counter_ns()-t)/1e6
-        if p.returncode!=0: raise ValueError((argv,p.returncode,p.stderr[:300]))
+        if p.returncode!=status: raise ValueError((argv,p.returncode,p.stderr[:300]))
         return ms
     order=list(commands)
     samples={k:[] for k in order}
@@ -47,14 +47,19 @@ def run_case(d,name,fixture,commands,rounds=7):
     rng=random.Random(813)
     for _ in range(rounds):
         rng.shuffle(order)
-        for k in order: samples[k].append(run(commands[k]))
-    return dict(name=name,bytes=len(fixture),input=sha(fixture),output=digest,
+        for k in order:
+            samples[k].append(run(commands[k]))
+            if sha(result.read_bytes())!=digest: raise ValueError((name,k,"timed output mismatch"))
+    lengths=result.stat().st_size
+    return dict(name=name,bytes=len(fixture),input=sha(fixture),output=digest,output_bytes=lengths,status=status,
+                mad_ms={k:statistics.median(abs(x-statistics.median(v)) for x in v) for k,v in samples.items()},
                 median_ms={k:statistics.median(v) for k,v in samples.items()},samples_ms=samples)
 
 
 def setup():
     cpu=sorted(os.sched_getaffinity(0))[0]
     os.sched_setaffinity(0,{cpu})
+    os.environ.pop("POSIXLY_CORRECT",None)
     os.environ["LC_ALL"]="C"
     return dict(cpu=next(l.split(":",1)[1].strip() for l in Path("/proc/cpuinfo").read_text().splitlines() if l.startswith("model name")),
                 logical_cpu=cpu,gcc=sp.check_output(["gcc","-dumpfullversion"],text=True).strip(),

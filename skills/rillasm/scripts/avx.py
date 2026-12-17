@@ -30,7 +30,13 @@ def emit(fn, unroll):
     tree, factors = fn.tree, []
     def invariant(x):
         return isinstance(x, A.Constant) or (isinstance(x, A.Name) and x.id not in fn.arrays)
-    while acc and isinstance(tree, A.BinOp) and isinstance(tree.op, A.Mult):
+    while acc and isinstance(tree, A.BinOp):
+        if isinstance(tree.op,A.Add) and A.dump(tree.left)==A.dump(tree.right):
+            factors.append(A.Constant(2))
+            tree=tree.left
+            continue
+        if not isinstance(tree.op,A.Mult):
+            break
         if invariant(tree.right):
             factors.append(tree.right)
             tree = tree.left
@@ -98,6 +104,9 @@ def emit(fn, unroll):
             ins(f"{INST[type(x.op)]} {reg}{dst}, {reg}{left}, {rhs}")
             return dst
 
+        if acc and width>1 and isinstance(tree,A.Name) and tree.id in fn.arrays:
+            ins(f"vpaddd {reg}{slot}, {reg}{slot}, {reg.upper()}WORD PTR {address(tree.id,offset)}")
+            return
         result = walk(tree)
         if fn.output:
             ins(f"{mov} {address(fn.output, offset)}, {reg}{result}")

@@ -1,0 +1,179 @@
+# Unsigned 64-bit factorization. Trial division, Miller–Rabin, Pollard rho.
+def power(a,b,n) -> u64:
+    r=1
+    while b:
+        if b&1: r=mulmod(r,a,n)
+        a=mulmod(a,a,n)
+        b>>=1
+    return r
+
+def prime(n) -> u64:
+    if n<2 or not (n&1): return n==2
+    s=ctz(n-1)
+    for i in range(7):
+        a=pick(i,2,325,9375,28178,450775,9780504,1795265022)
+        if not (a%n): continue
+        x=power(a,(n-1)>>s,n)
+        if x==1 or x==n-1: continue
+        for j in range(1,s):
+            x=mulmod(x,x,n)
+            if x==n-1: break
+        if x!=n-1: return 0
+    return 1
+
+def step(x,k,n) -> u64:
+    y=mulmod(x,x,n)
+    return y-(n-k) if y>=n-k else y+k
+
+def gcd(a,b) -> u64:
+    while b:
+        r=a%b
+        a=b
+        b=r
+    return a
+
+def rho(n) -> u64:
+    for k in range(1,128):
+        y=2
+        span=1
+        g=1
+        while span<=262144 and g==1:
+            x=y
+            for i in range(span): y=step(y,k,n)
+            for i in range(0,span,64):
+                start=y
+                product=1
+                for j in range(64 if span>=64 else span):
+                    y=step(y,k,n)
+                    product=mulmod(product,x-y if x>=y else y-x,n)
+                g=gcd(n,product)
+                if g==n:
+                    y=start
+                    for j in range(64 if span>=64 else span):
+                        y=step(y,k,n)
+                        g=gcd(n,x-y if x>=y else y-x)
+                        if g>1: break
+                if g>1: break
+            span*=2
+        if g>1 and g<n: return g
+    fail("factor search exhausted")
+    return 0
+
+def split(n,f:buf,p) -> u64:
+    if n==1: return p
+    if prime(n):
+        save64(f,p,n)
+        return p+8
+    d=rho(n)
+    q=split(d,f,p)
+    return split(n//d,f,q)
+
+def render(n,exp,f:buf,o:buf,p) -> u64:
+    q=decimal(o,p,n)
+    o[q]=58
+    q+=1
+    if n<2:
+        o[q]=10
+        return q+1
+    twos=ctz(n)
+    n>>=twos
+    k=twos*8
+    for i in range(0,k,8): save64(f,i,2)
+    while not (n%3):
+        save64(f,k,3)
+        k+=8
+        n=n//3
+    d=5
+    stride=2
+    limit=1024 if n<1048576 else 97
+    while d*d<=n and d<=limit:
+        while not (n%d):
+            save64(f,k,d)
+            k+=8
+            n=n//d
+        d+=stride
+        stride=6-stride
+    if n>1:
+        if d*d>n:
+            save64(f,k,n)
+            k+=8
+        else:
+            start=k
+            k=split(n,f,k)
+            for i in range(start+8,k,8):
+                x=load64(f,i)
+                j=i
+                while j>start and load64(f,j-8)>x:
+                    save64(f,j,load64(f,j-8))
+                    j-=8
+                save64(f,j,x)
+    i=0
+    while i<k:
+        a=load64(f,i)
+        o[q]=32
+        q=decimal(o,q+1,a)
+        i+=8
+        if exp:
+            count=1
+            while i<k and load64(f,i)==a:
+                count+=1
+                i+=8
+            if count>1:
+                o[q]=94
+                q=decimal(o,q+1,count)
+    o[q]=10
+    return q+1
+
+def main():
+    exp=0
+    while True:
+        opt=option("h/exponents")
+        if opt=="": break
+        exp=1
+    idx=first()
+    f=buffer(512)
+    dst=buffer(65536)
+    p=0
+    bad=0
+    if idx<argc():
+        for i in range(idx,argc()):
+            a=arg(i)
+            n=0
+            k=0
+            while k<len(a) and a[k]==32: k+=1
+            if k<len(a) and a[k]==43: k+=1
+            valid=k<len(a)
+            for j in range(k,len(a)):
+                c=a[j]
+                if c<48 or c>57 or n>(18446744073709551615-(u64(c)-48))//10:
+                    valid=0
+                    break
+                n=n*10+u64(c)-48
+            if valid: p=render(n,exp,f,dst,p)
+            else: bad=1
+            if p>64000:
+                write(dst,p)
+                p=0
+    else:
+        for chunk in records(65536):
+            n=0
+            seen=0
+            invalid=0
+            for j in range(len(chunk)+1):
+                c=chunk[j] if j<len(chunk) else 32
+                if c==32 or c==9 or c==10:
+                    if invalid or seen==2: bad=1
+                    elif seen: p=render(n,exp,f,dst,p)
+                    if p>64000:
+                        write(dst,p)
+                        p=0
+                    seen=0
+                    n=0
+                    invalid=0
+                elif c==43 and not seen: seen=2
+                elif c<48 or c>57 or n>(18446744073709551615-(u64(c)-48))//10: invalid=1
+                else:
+                    n=10*n+u64(c)-48
+                    seen=1
+    write(dst,p)
+    return u32(bad)

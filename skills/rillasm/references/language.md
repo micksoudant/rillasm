@@ -1,8 +1,8 @@
 # RillASM core reference
 
-This documents the original 0.1 subset. The [0.2 application reference](apps.md) supersedes restrictions on strings, local declarations, control flow, mutable byte buffers, application effects and result annotations.
+This documents the original 0.1 subset. The [application reference](apps.md) supersedes restrictions on strings, local declarations, control flow, mutable byte buffers, application effects and result annotations.
 
-A UTF-8 module contains one or more functions. Python 3 indentation, comments, expression precedence and integer literal syntax apply. The parser accepts a restricted AST. Imports, strings, classes, comprehensions, attributes, arbitrary decorators, dynamic execution, default arguments and keyword arguments are unavailable. Use ASCII identifiers and avoid built-in names. No overloading or shadowing. Functions may refer to later functions or recurse.
+A UTF-8 module contains one or more functions. Python 3 indentation, comments, expression precedence and integer literal syntax apply. The parser accepts a restricted AST. Imports, classes, comprehensions, attributes, arbitrary decorators, dynamic execution, default arguments and keyword arguments are unavailable. Use ASCII identifiers and avoid built-in names. No overloading or shadowing. Functions may refer to later functions or recurse.
 
 ## Kernels
 
@@ -36,16 +36,16 @@ def main() -> u32:
     return 0
 ```
 
-- Annotate parameters, result and new locals. Use `x: u64 = 0` followed by `x = x + 1`. Locals have block scope. Scalar parameters are local copies. Scalar functions return on all paths. Void functions may fall through or use bare return.
+- Annotations on u64 parameters, inferred locals, void procedures and main are optional. Use `x: u64 = 0` followed by `x = x + 1`. Locals have block scope. Scalar parameters are local copies. Scalar functions return on all paths. Void functions may fall through or use bare return.
 - Types are unsigned u8, u32, u64 and binary f32, f64. Use void only as a result. Types must match. Integer arithmetic wraps modulo 2^width. Integer // and % trap on zero. Shift distances are masked modulo the left operand width. Both operands use the same type. Float division uses /. GCC compiles without fast math or fused contraction. Unary minus and integer ~ work in ordinary functions.
 - Literals take the surrounding type and must fit. Use u64(x) etc. for explicit integer width changes, integer to float, and float width changes. There is no float-to-integer cast. For an expression without an expected type, a typed operand supplies the type. Unconstrained integers default to u64. Give floating expressions a typed operand or local.
-- Use if/elif/else, while and for i in range(n). The exclusive u64 bound is evaluated once. Loop indices are read-only u64. Conditions are single comparisons (== != < <= > >=) joined with short-circuit and/or. No break, continue, augmented assignment or loop else.
+- Use if/elif/else, while and for i in range(n). The exclusive u64 bound is evaluated once. Loop indices are read-only u64. Conditions are single comparisons (== != < <= > >=) joined with short-circuit and/or. See apps.md for additional loop forms, break, continue and compound assignment. Loop else is unavailable.
 - `In[T]` parameters are read-only. `Out[T]` parameters are write-only and require a void function. `Buf[T]` locals use zeros(N) with a positive literal and at most 64 KiB of buffers per function. Use len(a) and u64 indices. Out-of-bounds accesses trap. Stack depth and termination are the caller's responsibility.
 - Pass buffers by name. All buffer arguments in a call must have the same statically known extent or share the incoming count. A local buffer can fill either role. No output may alias any other argument. Read-only arguments may coincide.
 - Void calls and print(expr) are statements allowed in void functions and main. Print writes a decimal number and newline. Only main can use `ch: u32 = read_byte()` as a declaration. EOF or input error gives 4294967295. Executables require `def main() -> u32:`. The process returns the low eight bits. Main cannot be called from RillASM. Programs use libc for startup and I/O.
 
 ## Native interface
 
-Run `rill header module.rill` for exact C11 prototypes. Each function has a rill_ prefix, System V AMD64 calling convention and source argument order. If any argument is a buffer, append one uint64_t count in elements. Supply valid naturally aligned storage for count elements per buffer, and honor the disjoint output contract, including in non-kernel functions. No SIMD alignment needed. Invalid foreign pointers or aliasing can produce undefined behavior. No runtime is required for standalone arithmetic kernels.
+Run `rill header module.rill` for exact C11 prototypes. Each function has a rill_ prefix, System V AMD64 calling convention and source argument order. For In or Out arguments, append one uint64_t count in elements. A lowercase buf instead passes a pointer and its own byte length by value in rl_buf. Supply valid naturally aligned storage for count elements per buffer, and honor the disjoint output contract, including in non-kernel functions. No SIMD alignment needed. Invalid foreign pointers or aliasing can produce undefined behavior. No runtime is required for standalone arithmetic kernels.
 
 `rill c` emits the reference C lowering. `rill asm` emits Intel-syntax GNU assembly. `--target x86-64` is the default. `--target avx2` requires AVX2 at execution. `--target native` is specific to the compilation host. Auto uses the direct AVX2 route where supported, GCC elsewhere. Direct supports at most five u32 parameters plus count and has a finite register budget. Use --unroll 1, 2, 4 or 8. Tune compares the GCC AVX2 route with those four variants for standalone u32 kernel modules. It uses synthetic data. With one --sizes length, --emit-best file.s selects a route for each kernel by median time, then emits one combined assembly file. --brief omits timing samples. Validation checks different lengths from the performance samples. No command sandboxes untrusted programs.

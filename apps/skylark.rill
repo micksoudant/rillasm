@@ -30,46 +30,19 @@ def tint(a:u32,b:u32,t:u32) -> u32:
     return 0xff000000|(rb&0xff00ff)|(g&0xff00)
 
 def glyph(ch:u8) -> u64:
-    if ch == 65: return 0x0e11111f111111
-    if ch == 66: return 0x1e11111e11111e
-    if ch == 67: return 0x0f10101010100f
-    if ch == 68: return 0x1e11111111111e
-    if ch == 69: return 0x1f10101e10101f
-    if ch == 70: return 0x1f10101e101010
-    if ch == 71: return 0x0f10101711110f
-    if ch == 72: return 0x1111111f111111
-    if ch == 73: return 0x0e04040404040e
-    if ch == 74: return 0x0702020212120c
-    if ch == 75: return 0x11121418141211
-    if ch == 76: return 0x1010101010101f
-    if ch == 77: return 0x111b1515111111
-    if ch == 78: return 0x11191513111111
-    if ch == 79: return 0x0e11111111110e
-    if ch == 80: return 0x1e11111e101010
-    if ch == 81: return 0x0e11111115120d
-    if ch == 82: return 0x1e11111e141211
-    if ch == 83: return 0x0f10100e01011e
-    if ch == 84: return 0x1f040404040404
-    if ch == 85: return 0x1111111111110e
-    if ch == 86: return 0x11111111110a04
-    if ch == 87: return 0x11111115151b11
-    if ch == 88: return 0x11110a040a1111
-    if ch == 89: return 0x11110a04040404
-    if ch == 90: return 0x1f01020408101f
-    if ch == 48: return 0x0e11131519110e
-    if ch == 49: return 0x040c040404040e
-    if ch == 50: return 0x1e01010e10101f
-    if ch == 51: return 0x1e01010e01011e
-    if ch == 52: return 0x02060a121f0202
-    if ch == 53: return 0x1f10101e01011e
-    if ch == 54: return 0x0e10101e11110e
-    if ch == 55: return 0x1f010204080808
-    if ch == 56: return 0x0e11110e11110e
-    if ch == 57: return 0x0e11110f01010e
-    if ch == 45: return 0x0000001f000000
-    if ch == 47: return 0x01010204081010
-    if ch == 43: return 0x0004041f040400
-    return 0
+    i=lookup("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/+",ch)
+    return pick(u64(i),
+        0x0e11111f111111,0x1e11111e11111e,0x0f10101010100f,0x1e11111111111e,
+        0x1f10101e10101f,0x1f10101e101010,0x0f10101711110f,0x1111111f111111,
+        0x0e04040404040e,0x0702020212120c,0x11121418141211,0x1010101010101f,
+        0x111b1515111111,0x11191513111111,0x0e11111111110e,0x1e11111e101010,
+        0x0e11111115120d,0x1e11111e141211,0x0f10100e01011e,0x1f040404040404,
+        0x1111111111110e,0x11111111110a04,0x11111115151b11,0x11110a040a1111,
+        0x11110a04040404,0x1f01020408101f,0x0e11131519110e,0x040c040404040e,
+        0x1e01010e10101f,0x1e01010e01011e,0x02060a121f0202,0x1f10101e01011e,
+        0x0e10101e11110e,0x1f010204080808,0x0e11110e11110e,0x0e11110f01010e,
+        0x0000001f000000,0x01010204081010,0x0004041f040400,
+    )
 
 def letter(f:buf,ch:u8,x:i64,y:i64,size:i64,c:u32):
     g = glyph(ch)

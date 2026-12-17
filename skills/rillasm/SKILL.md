@@ -5,6 +5,10 @@ description: Write, check, tune and compile RillASM (.rill) programs and kernels
 
 Use `python3 <skill-directory>/scripts/rill.py` as `rill` below, or `./rill` in the project. Python 3.10+ and GCC. Never execute .rill as Python.
 
+For a CLI app, read [the app reference](references/apps.md) first. Use a single file with `def main():` and `return 0`. Use `for b in chunks(65536):` for raw blocks and `records(65536)` for whole-line batches. Variables are block-scoped. Cast widths explicitly. The short form for an ordinary unsigned scalar parameter is just its name.
+
+For arithmetic kernels use the following shorthand.
+
 ```python
 def dot(a, b): return sum(a * b)
 def mix(out, a, b, gain: u32): store(out, a * gain + b)
@@ -16,5 +20,5 @@ Untyped kernel parameters are equal-length read-only u32 arrays except the disjo
 - `rill asm f.rill -o f.s` defaults to baseline GCC. Add `--target avx2 --backend direct` to require direct lowering of every kernel. `rill header f.rill -o f.h` emits C declarations.
 - For trusted u32 kernel-only files on AVX2, `rill tune f.rill --sizes 4096 --emit-best fast.s --brief` measures GCC and four direct variants. Substitute the workload length. Recheck near ties. Test the algorithm independently, since tune checks agreement with the expression.
 - `rill run f.rill` executes a trusted main. Use `rill build f.rill -o app` to keep the executable.
-- For programs, see [0.2 application primitives](references/apps.md). Use `--target dispatch` on x86-64 to choose wide byte operations at runtime and `--target portable` for the scalar GCC path. SDL3 is optional for graphics.
+- For programs, see [application primitives](references/apps.md). Use `--target dispatch` on x86-64 to choose wide byte operations at runtime and `--target portable` for the scalar GCC path. SDL3 is optional for graphics.
 - `rill compact f.rill` produces short source for context. `rill expand f.rill` makes inferred declarations explicit. Both remove comments and verify the lowered program. Keep the original file for maintenance.

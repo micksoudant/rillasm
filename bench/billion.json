@@ -1,0 +1,54 @@
+{
+  "cpu": "AMD Ryzen 9 7940HS w/ Radeon 780M Graphics",
+  "logical_cpu": 6,
+  "gcc": "16.2.1",
+  "method": "Pinned CPU set, named file, fresh processes, output captured, JVM startup included. Alternate order after one warm-up per program for small runs. One run each only above 10M.",
+  "linked_text": {
+    "portable": 7866
+  },
+  "results": [
+    {
+      "name": "weather",
+      "input": "40f5a13b9fbaf35151e42e259bdc8f318aadec74854d5b3a33fa86a597b9756c",
+      "bytes": 13795431054,
+      "output": "4fd58fe7fcd64ec61a72a898ed57e41ad3860402611d8c610fba4ccd6848bc42",
+      "peak_kib": {
+        "portable": [
+          22316
+        ],
+        "gonix": [
+          13559560
+        ],
+        "original": [
+          196564
+        ]
+      },
+      "samples_ms": {
+        "portable": [
+          27892.015056
+        ],
+        "gonix": [
+          13160.950173
+        ],
+        "original": [
+          108169.350486
+        ]
+      },
+      "median_ms": {
+        "portable": 27892.015056,
+        "gonix": 13160.950173,
+        "original": 108169.350486
+      }
+    }
+  ],
+  "cpu_set": [
+    6
+  ],
+  "rows": 1000000000,
+  "java": "openjdk 21.0.13.1 2026-11-17",
+  "sources": {
+    "CalculateAverage_baseline.java": "d63c993ce57fa619eecec643fe60cd35d224289c06f697ffb968d8018cae4fb9",
+    "CreateMeasurements.java": "efc83686387bfb2fd4b7d03c6e6248ff8828764758ae6dd32ea817a2207a093d",
+    "CalculateAverage_gonix.java": "bfe215372350520adaff24e06ba4d782be78464e34abff4cf8494fabd0ccc410"
+  }
+}

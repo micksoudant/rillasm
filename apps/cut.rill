@@ -11,7 +11,9 @@ def main():
             if len(d)!=1: fail("single byte delimiter required")
             delim=d[0]
         if opt=="s": skip=1
-        if opt=="f": spec=argument()
+        if opt=="f":
+            if len(spec): fail("duplicate field list")
+            spec=argument()
     if not len(spec) or first()<argc(): fail("expected -f LIST on stdin")
     spans=buffer(16*len(spec))
     count=0
@@ -42,7 +44,7 @@ def main():
         save64(spans,count*16+8,hi)
         count+=1
         if k==len(spec): break
-        if spec[k]!=44 or k+1==len(spec): fail("invalid field list")
+        if (spec[k]!=44 and spec[k]!=32 and spec[k]!=9) or k+1==len(spec): fail("invalid field list")
         k+=1
     for data in records(131072):
         n=len(data)

@@ -15,7 +15,7 @@ CTYPE.update(EXTRA)
 RESERVED = set(prim.RESULT) | set(CTYPE) | {"sum", "store", "kernel", "In", "Out", "Buf", "zeros",
                           "range", "len", "print", "read_byte"}
 # New library functions remain shadowable so that 0.2 source keeps compiling.
-RESERVED -= {"slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
+RESERVED -= {"pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
              "find","filesize","mulmod","ctz","load16","load32","load64","save16","save32","save64"}
 OPS = {A.Add: "+", A.Sub: "-", A.Mult: "*", A.BitXor: "^", A.BitOr: "|",
        A.BitAnd: "&", A.Mod: "%", A.FloorDiv: "/", A.Div: "/",
@@ -383,6 +383,8 @@ class Lower:
         return val
 
     def condition(self, x):
+        if isinstance(x,A.IfExp):
+            return f"({self.condition(x.test)} ? {self.condition(x.body)} : {self.condition(x.orelse)})"
         if isinstance(x,A.Constant) and type(x.value) is bool:
             return "(1)" if x.value else "(0)"
         if isinstance(x,A.UnaryOp) and isinstance(x.op,A.Not):
@@ -495,11 +497,12 @@ class Lower:
             self.block(s.body)
             self.loops -= 1
             self.put("}")
-        elif isinstance(s,A.For) and not s.orelse and call(s.iter,"records",1):
+        elif isinstance(s,A.For) and not s.orelse and (call(s.iter,"records",1) or call(s.iter,"chunks",1)):
             k=ident(s.target,name(s.target))
             length=self.expr(s.iter.args[0],"u64")
             self.put(f"{{ rl_records rec_{k} __attribute__((cleanup(rl_records_drop)))=rl_records_new({length});")
-            self.put(f"for (;;) {{ rl_buf v_{k}=rl_records_next(&rec_{k}); if (!v_{k}.n) break;")
+            readfn="rl_records_next" if name(s.iter.func)=="records" else "rl_chunks_next"
+            self.put(f"for (;;) {{ rl_buf v_{k}={readfn}(&rec_{k}); if (!v_{k}.n) break;")
             self.loops+=1
             self.block(s.body,s.target,"buf")
             self.loops-=1
@@ -556,6 +559,8 @@ class Lower:
                     raise Error(x, "E_DISCARD", "Use the scalar return value.")
                 self.put(code + ";")
         else:
+            if isinstance(s,A.For):
+                raise Error(s,"E_FOR","Iterate over a named text or buf, range, chunks or records. No loop else.")
             raise Error(s, "E_STMT", "Unsupported statement.", "Declare locals as x: u32 = 0. Use x = x + 1.")
         return False
 
@@ -563,7 +568,8 @@ class Lower:
         self.depth = 0
         if not self.block(self.fn.node.body) and self.fn.ret != "void":
             raise Error(self.fn.node, "E_RETURN", "A scalar function must return on all paths.")
-        decl = [f"    static const uint8_t {k}[256] = {{" + ",".join(map(str,data)) + "};"
+        decl = [f"    static const uint{8 if isinstance(data,bytes) else 64}_t {k}[] = {{" +
+                ",".join(f"{v}ULL" for v in data) + "};"
                 for data,k in self.tables.items()]
         return "\n".join(decl+self.lines) + "\n"
 

@@ -1,4 +1,4 @@
-# RillASM 0.2 applications
+# RillASM 0.2.1 applications
 
 The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. The compiler accepts one module, compiled with GCC. Linux x86-64 is the tested system.
 
@@ -11,17 +11,20 @@ def main():
     data = buffer(CHUNK)
     if argc() > 1: source(arg(1))
     while True:
-        n = read(data,0,CHUNK)
+        n = read(data)
         if not n: break
-        write(data,0,n)
+        write(data,n)
     return 0
 ```
 
 - Uppercase module constants are integer, decimal or text literals declared before use. They are substituted into expressions. Keep names distinct from locals.
-- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Scalar parameters still require annotations. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.
+- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. No implicit widening. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.
 - Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment only works on scalar names. Declarations inside a block stay in that block. No shadowing.
 - Additional integers are u16, i32 and i64. Signed operations use two's-complement wrapping on the supported GCC target. Right shift of a negative signed value is arithmetic. Signed // truncates toward zero and % has the dividend's sign. Zero divisors and signed minimum divided by −1 trap, including remainder. Signed kernels are unavailable.
 - Use separate statements for side effects. GCC evaluation order for different operands and call arguments is unspecified. Do not mix buffered read_byte with raw read. `read` and `option` require standalone assignments.
+
+- Use `for i in range(end)`, `range(start,end)` or `range(start,end,step)` with u64 bounds, exclusive end and positive step. Iterate bytes with `for c in name` on a named text or buf. The byte is u8. Use a separate binding for a slice first.
+- `pick(i,7,9,13)` selects a zero-based constant u64, giving zero outside the table. Use nonnegative integer literals. `ctz(u64)` counts trailing zeros, returning 64 at zero. `mulmod(a,b,m)` computes the exact u64 product modulo nonzero m.
 
 ## Text, arguments and I/O
 
@@ -32,6 +35,13 @@ Text is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing 
 - `b = buffer(n)` allocates n zeroed bytes. The buffer binding is fixed. Storage is released on scope exit. A `buf` parameter borrows mutable bytes. `s = slice(b,start,n)` creates an independently sized view sharing the same storage. A function cannot return buf. Calls may pass multiple views, including overlapping ones. Use the separate In/Out roles for restricted equal-size kernels.
 - `read(b,pos,n)` returns a u64 byte count, possibly short, or zero at EOF for nonzero requests. `write(b,pos,n)` completes the requested output or fails. Interrupted operations retry. `copy(dst,pos,src,start,n)` permits overlap. `fill32(b,wordIndex,count,color)` fills little-endian u32 words. Bounds violations trap.
 - `rill run file.rill --args ...` passes the remaining command line verbatim. Build a binary first to avoid compiler overhead when benchmarking.
+
+## Short forms and binary data
+
+- `for b in chunks(n):` yields borrowed buf blocks of up to n bytes until EOF. `for b in records(n):` yields batches ending in LF plus a possible final fragment at EOF. Each batch can include many records. Storage lasts one iteration and grows to fit the longest line. Use a positive n. `b=slurp()` owns all remaining bytes in memory. `filesize()` gives regular-file size or UINT64_MAX.
+- `read(b)` and `write(b)` request the entire buffer, or add n for its first n bytes. Reads may be short. `print(x)` prints a number and LF. `emit(a,b,...)` writes text, integers and byte buffers in order without separators or LF. `digits(n[,width])` left-pads unsigned output with spaces up to width 64. `signed(i64)` writes signed decimal. `end=decimal(b,pos,n)` writes unsigned ASCII digits into b and returns the offset just after them.
+- `count(b,x)` counts byte x. `find(b,start,end,x)` returns the first matching byte index in [start,end), or end on a miss. `same(b,pos,text)` tests for a literal or text variable at pos. `compare(a,b)` compares buf contents lexicographically, returning negative, zero or positive i64.
+- `load16(b,pos)`, `load32`, `load64` and `save16(b,pos,value)`, `save32`, `save64` use unaligned little-endian **byte** offsets and unsigned values of that width. `repeat(b,pos,distance,n)` copies n prior bytes forward starting distance bytes behind pos, including overlaps. Bounds are checked.
 
 ## Byte vectors
 
@@ -49,7 +59,7 @@ A v64 has 64 byte lanes. Functions using v64 in signatures are internal. Use `--
 | pair16(a,b) | Multiply signed 16-bit pairs and sum adjacent products modulo 2³². |
 | mask(v), match(v,x), pop(n) | High bits, byte equality mask or u64 population count. Bit zero denotes the first lane. |
 
-Vectors support lane-wise wrapping + and − and bitwise &, | and ^.
+`between(v,lo,hi)` returns a u64 bit mask for the inclusive u8 interval, zero for reversed bounds. `fastmask()` reports availability of a SIMD mask implementation, including baseline x86-64. Vectors support lane-wise wrapping + and − and bitwise &, | and ^.
 
 ## Display
 

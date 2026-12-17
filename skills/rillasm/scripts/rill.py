@@ -12,7 +12,7 @@ import build
 
 
 def main():
-    parser = argparse.ArgumentParser(description="RillASM 0.2 | Linux x86-64")
+    parser = argparse.ArgumentParser(description="RillASM 0.2.1 | Linux x86-64")
     parser.add_argument("command", choices=["compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
     parser.add_argument("file", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--sizes", default="31,4096,262144", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
     parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
-    parser.add_argument("--version", action="version", version="RillASM 0.2.0")
+    parser.add_argument("--version", action="version", version="RillASM 0.2.1")
     parser.add_argument("--args", nargs=argparse.REMAINDER, default=[], help="pass remaining arguments to run")
     a = parser.parse_args()
     try:

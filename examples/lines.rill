@@ -1,10 +1,5 @@
-def main() -> u32:
-    lines: u64 = 0
-    while 1 == 1:
-        ch: u32 = read_byte()
-        if ch == 4294967295:
-            print(lines)
-            return u32(0)
-        if ch == 10:
-            lines = lines + 1
+def main():
+    n=0
+    for b in chunks(65536): n+=count(b,10)
+    print(n)
     return 0

@@ -1,4 +1,4 @@
-# RillASM 0.2
+# RillASM 0.2.1
 
 Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
 

@@ -122,18 +122,27 @@ def verify_storage():
                 all(len(v)==15 for v in b["samples_ms"].values()),"storage CLI")
 
 
-def verify_rebuild():
+def verify_rebuild(group):
     root=BENCH/"rebuild"
-    freeze=read("rebuild/freeze")
-    answers=read("rebuild/answers")
-    outcomes=read("rebuild/results")
+    freeze=read(group+"/freeze")
+    answers=read(group+"/answers")
+    outcomes=read(group+"/results")
     controls=read("rebuild/controls")
     oracle=read("rebuild/oracle")
-    cost=read("rebuild/metrics")
-    timing=read("rebuild/timing")
+    cost=read(group+"/metrics")
+    timing=read(group+"/timing")
     def fingerprint(text):
         return hashlib.sha256(text.encode()).hexdigest()
+    if group=="guide":
+        previous=read("rebuild/freeze")
+        for key,diff in [("tools",set()),("protocol",{"study.py","instructions.txt"}),
+                         ("package",{"skills/rillasm/SKILL.md","skills/rillasm/references/graphics.md"})]:
+            a,b=previous[key],freeze[key]
+            require({k for k in a.keys()|b.keys() if a.get(k)!=b.get(k)}==diff,("guide",key))
+        for path,name in [("SKILL.md","entry.md"),("references/graphics.md","graphics.md")]:
+            require(freeze["package"]["skills/rillasm/"+path]==digest(BENCH/"guide"/name),path)
     for path,h in freeze["protocol"].items():
+        if group=="guide" and path in ("study.py","instructions.txt"): continue
         if not path.startswith("../../"):
             require(digest(root/path)==h,("game protocol",path))
     original=freeze["protocol"]["../../apps/skylark.rill"]
@@ -178,13 +187,41 @@ def verify_rebuild():
         require(index==len(tries)==summary["attempts"] and summary["first"]==bool(tries and tries[0]["passed"])
                 and summary["final"]==bool(tries and tries[-1]["passed"]),(author,"attempts"))
         if summary["final"]: sources[author]=fingerprint(src)
-    require(cost["correct"]==len(sources)-1 and timing["sources"]==sources,"game finalists")
+    require(cost["correct"]==len(sources)-1,"game successes")
+    if group=="guide":
+        sources={"original":original,**{"guide-"+k:h for k,h in sources.items() if k!="original"},
+                 **{"prior-"+k:h for k,h in read("rebuild/timing")["sources"].items() if k!="original"}}
     for enc in ("cl100k_base","o200k_base"):
         info=cost["proxy"][enc]
         require(set(info["authors"])==set(answers) and
                 all(sum(v["parts"].values())==v["total"] for v in info["authors"].values()) and
                 sum(v["total"] for v in info["authors"].values())==info["total"] and
                 info["per_correct"]==(info["total"]/cost["correct"] if cost["correct"] else None),enc)
+    check_game_timing(sources,timing)
+    if group=="guide":
+        repeat=read("guide/repeat")
+        check_game_timing(sources,repeat)
+        require(timing["elf"]==repeat["elf"] and timing["linked_text"]==repeat["linked_text"],"repeat builds")
+        extra=read("guide/testmode")
+        src=answers["one"][-1]["source"]
+        old="if test:key=2 if frame%32<12 else 0"
+        require(src.count(old)==1,"test-mode input defect")
+        fixed=src.replace(old,"if test and frame%32<12:key=2")
+        require(extra["sources"]==dict(sources,repair=fingerprint(fixed)) and
+                extra["repair"]==controls["reference"],"test-mode repair")
+        expected=extra["expected"]
+        require({k:v["frames"] for k,v in expected.items()}==dict(idle=160,live=160,quit=5)
+                and len({v["sha256"] for v in expected.values()})==3,"test-mode scenarios")
+        require(set(extra["results"])==set(extra["sources"]),"test-mode coverage")
+        require(extra["failures"]==[["guide-one",cpu,"live"] for cpu in ("x86-64","aarch64")],
+                "test-mode failures")
+        for label,runs in extra["results"].items():
+            want=expected if label!="guide-one" else dict(expected,live=expected["idle"])
+            require(runs=={"x86-64":want,"aarch64":want},(label,"test-mode frames"))
+
+
+def check_game_timing(sources,timing):
+    require(timing["sources"]==sources,"game finalists")
     for k in sources:
         require(timing["linked_text"][k]>0 and len(timing["elf"][k])==64 and
                 set(timing["timing"][k])=={"build_ms","snapshot_ms","wall_ms","mean_ns","p50_ns",
@@ -196,7 +233,8 @@ def verify_rebuild():
 
 
 def verify():
-    verify_rebuild()
+    verify_rebuild("rebuild")
+    verify_rebuild("guide")
     streams=read("streams/results")
     require(streams["source"]==digest(BENCH/"streams/sum.rill") and streams["control"]=="93d63a9",
             "stream comparison")

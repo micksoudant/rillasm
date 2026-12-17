@@ -1,0 +1,77 @@
+{
+  "authors": {
+    "one": {
+      "attempts": 1,
+      "first": true,
+      "final": true,
+      "elapsed_ms": 74713.772833
+    },
+    "two": {
+      "attempts": 1,
+      "first": true,
+      "final": true,
+      "elapsed_ms": 90306.173393
+    }
+  },
+  "correct": 2,
+  "proxy": {
+    "o200k_base": {
+      "authors": {
+        "one": {
+          "total": 10244,
+          "parts": {
+            "instructions": 215,
+            "commands": 13,
+            "material": 7076,
+            "feedback": 2,
+            "submitted": 2938
+          },
+          "final_source": 2938
+        },
+        "two": {
+          "total": 11782,
+          "parts": {
+            "instructions": 215,
+            "commands": 16,
+            "material": 8629,
+            "feedback": 2,
+            "submitted": 2920
+          },
+          "final_source": 2920
+        }
+      },
+      "original_source": 3395,
+      "total": 22026,
+      "per_correct": 11013.0
+    },
+    "cl100k_base": {
+      "authors": {
+        "one": {
+          "total": 10249,
+          "parts": {
+            "instructions": 218,
+            "commands": 13,
+            "material": 7072,
+            "feedback": 2,
+            "submitted": 2944
+          },
+          "final_source": 2944
+        },
+        "two": {
+          "total": 11783,
+          "parts": {
+            "instructions": 218,
+            "commands": 16,
+            "material": 8622,
+            "feedback": 2,
+            "submitted": 2925
+          },
+          "final_source": 2925
+        }
+      },
+      "original_source": 3406,
+      "total": 22032,
+      "per_correct": 11016.0
+    }
+  }
+}

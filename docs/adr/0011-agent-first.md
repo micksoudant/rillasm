@@ -35,3 +35,7 @@ At `8a59e24` the [ledger](../LEDGER.md) records 14,102 authored and 13,083 compa
 ## Consequences
 
 Apply this rule to syntax, typed operations, the compiler interface, skill, future MCP tools and performance studies. This changes selection criteria immediately. It leaves 0.2.1 source and the 0.3 delivery queue intact. New experiments can live beside the frozen compiler until the evidence supports migration.
+
+### 2026-12-17 — Relevance to 1.0
+
+Linked the alternative route into [the 1.0 proposal](0010-road-to-1-0.md). Early prototypes showed that structural compression warrants a direct authoring trial. Isolated character substitution remains a control. Evaluate a change to the default grammar separately from accepting a compressor for tool traffic. The owner's 100× performance and token targets are independent research objectives. No universal ratio follows from a finite suite.

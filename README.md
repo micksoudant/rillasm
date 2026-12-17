@@ -64,13 +64,17 @@ These ranges span two run medians on a Ryzen 9 7940HS including startup and file
 
 ## Play The Last Berth
 
-Captain the *Nightjar*, find two recruits and survive the voyage home. [Launch the Linux or offline browser edition](demos/last-berth/README.md). One line of RillASM decides whether a sailor can save you a watch.
+[Play The Last Berth on Linux or in an offline browser](https://github.com/micksoudant/rillasm/releases/tag/last-berth-v0.2.0). Take the helm, fire a broadside, and walk the deck to meet your crew. [Controls and source](demos/last-berth/README.md).
+
+One line of RillASM decides whether a sailor can save you a watch.
 
 ```text
 fare(base,mask,skill):u32=base-((mask&skill)>0)
 ```
 
-An independent agent wrote [all three rules](demos/last-berth/rules.rk) on the first attempt using the alpha 2 skill. A C host manages state, rendering and input. For these one-element calls, letting the host compiler specialize the loop reduced median simulation time from **163 to 120 ns per voyage**. [Reproduce the comparison](bench/agent-game/README.md). These measurements exclude rendering.
+An independent agent wrote the [three voyage rules](demos/last-berth/rules.rk) on its first attempt with the alpha 2 skill. A fourth [41-token rule](demos/last-berth/pigment.rk) now mixes watercolor samples across the frame. The C host handles physics, drawing and input. Linux and WebAssembly agreed on state and available weapons at [55,468 combat checkpoints](bench/helm/README.md).
+
+In the earlier [turn-based control](bench/agent-game/README.md), inline rules reduced median simulation time from **163 to 120 ns per voyage**. That comparison excludes rendering and real-time combat.
 
 ## Link a host application
 

@@ -4,11 +4,75 @@
 
 The owner requested this demo after the next language version. [RillASM 2.0.0-alpha.1](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0-alpha.1) shipped first. [ADR-0066](../adr/0066-pirate-crew.md) established the voyage and [ADR-0068](../adr/0068-playable-voyage.md) brings combat, learnable sea magic and game-driven language optimization into the first playable build. This file is the requirements reference across sessions.
 
-## Current delivery and next experiment
+## Live sailing edition · v0.2.0
 
-The [first playable build](../../demos/last-berth/README.md) uses three single-lane rules for travel, damage and healing. This differs from the original three-lane suggestion below. Preserve it as the [comparison build](../../bench/agent-game/README.md). Keep the seeded offline Linux and browser editions.
+The [playable build](../../demos/last-berth/README.md) implements the expanded brief below. The [first voyage](../../bench/agent-game/README.md) preserves the turn-based control. The original targets further down describe that earlier design. Use [ADR-0074](../adr/0074-live-helm.md) and this section for current mechanics. The game uses three scalar rules plus a pixel mixer. Human playtests remain open.
 
-The next experiment adds a freely walkable deck with crew conversations, direct helm control on the ocean, smooth sprite animation with painted anime layers and depth, and dynamic ship combat in which positioning affects the fight. Check the effect of steering, broadsides, enemy movement, magic and damage under real input. Test keyboard and pointer access, first-time navigation, talking to recruited crew, completing and losing a voyage, replay consistency and the cost of rendering in both editions. Keep later ship purchasing and AI generation outside this experiment.
+### The loop
+
+1. **Plot a voyage** from Lantern Harbor. Inspect either route and confirm its price. A captain travels free, with two empty berths and eight watches.
+2. **Take the helm.** Sail toward the marked port, steer away to explore or let the sloop follow its course. Skip the passage if you want to get to the next encounter immediately.
+3. **Run past the raider.** Both ships keep moving while you steer, fire, reload and protect your hull. Win and learn one spell.
+4. **Build a crew.** Visit piers, deliver a sealed chart and decide whether to rescue the castaway. Walk the deck between encounters to talk and work with the people you chose.
+5. **Come home.** Defeat the Widow under a stormlit moon. The harbor accepts two distinct recruits through the eighth watch. A ship that clears the gate early with fewer hands can leave again if a crossing is affordable. A cleared gate stays open.
+
+The chart and a passage share one voyage. Free sailing is a separate practice space accessible from the title or chart. It lets the player steer among shoals indefinitely and start a live practice fight. On victory, defeat or leaving the drill, the prior voyage and hull are restored. The practice fight uses the current spell and matches the corresponding enemy.
+
+### Navigation and time
+
+The chart shows every island, harbor, route, crew discount, survivor and remaining watch. The first draw uses seed 7 to stage the opening dilemma. New voyage advances to a different seed. Same seed restarts at the chart.
+
+| Crossing in either direction | Base watches | Saves one watch |
+|---|---:|---|
+| Lantern Harbor and Kite Cay | 2 | Navigator |
+| Kite Cay and Bell Island | 3 | Rigger |
+| Bell Island and Lantern Harbor | 3 | Helmsman |
+
+Lock the fare on departure. Duplicate skills never stack. A new recruit helps on the next leg. Planning, conversation and fighting spend no watches. The rescue adds one watch only on confirmation. When the clock reaches zero, resolve the crossing and any blockade before judging the arrival. At an island, resolve available free offers before declaring the ship stranded while time remains.
+
+On the water, left and right apply rudder, full sail builds speed, and reefing slows the ship. The northeast wind changes speed with heading. A waypoint arrow shows the course. Click water to steer or hand the course back to the crew. The boat keeps moving without another command. The only hard time pressure comes from weapons in combat. Sailing aimlessly costs no extra watches.
+
+### Life aboard
+
+**Island** — Each pier has a different volunteer. Inspect name, face, home port, skill, route and voice before inviting or passing. A pass closes that offer for this voyage.
+
+**Mission** — At Kite Cay, take the sealed chart to Bell Island. Delivery introduces the keeper's apprentice before the local volunteer. An unfinished delivery remains available on a later visit.
+
+**Rescue** — The first crossing between the two islands reveals the survivor. Compare the extra watch with the current fare home and the skill waiting on the pier. A rescue offers a berth or safe passage ashore. A full roster still permits a passenger. No one can be displaced. An unaffordable rescue is disabled.
+
+**Walking and conversation** — Visit the deck while moored or under way. Sailing pauses while the captain walks. Move in depth among the crew, click a sailor to approach, or walk close and speak. Each sailor can explain their trade or share a personal story. A specific follow-up lets the captain respond to that memory. Working together restores up to two hull once per recruit. Conversation stays available afterward. Return through the wheel or the chart or resume control.
+
+The local generator draws four distinct home ports from twelve across several regions. Names come from the corresponding port. Voyage seed and encounter slot determine appearance and motive. Skill uses a separate draw. The same face appears on the pier, on deck, during dialogue and in the final company record. The ending shows where each person joined and where they came from.
+
+### Real-time ship combat
+
+The simulation advances at 60 steps per second. The camera frames both moving ships. The captain can steer while firing. The opening pass brings the ships alongside one another, then the enemy tries to circle and close the gap. Aiming assistance leads the target at the moment of discharge. A course change during flight can evade an impact. Fire controls show readiness, range restrictions and reloads. Pause freezes ships, ammunition and projectiles.
+
+| Weapon or action | Use and current tuning |
+|---|---|
+| Broadside | Fire from either flank when the arcs turn turquoise. 6 damage inside 690 m. About 2.7 seconds to reload. |
+| Chain shot | A swivel weapon reaches 870 m in any direction. 3 damage. Slows the target for about 3.3 seconds. A hit during the warning interrupts a volley. About 5.6 seconds to reload. |
+| Brace | Stop up to 10 damage per impact for about 2.1 seconds. About 6.4 seconds to recover. |
+| Stormcall | A lightning strike for 12 damage. |
+| Sheltering Tide | Restore up to 8 hull and ward the ship for about 3.8 seconds. |
+
+Nightjar begins with 18 hull. Damage carries between encounters. The 16-hull Reef Raider teaches the first pass with single volleys. The 30-hull Widow fires more often and alternates single and spread fire. Red targets lock ahead of the ship before the enemy fires. Turn, reef or accelerate out of the zone, time a brace, or tangle the rigging before discharge. Enemy hits gain 3 damage after a minute. Zero hull ends the run immediately.
+
+The first victory teaches one spell. Each weapon hit or successful block earns one charge toward a maximum of three in the return fight. Casting spends three and starts a six-second cooldown. Practice lets a player try the learned spell before risking the return.
+
+### Controls and presentation
+
+| Context | Keyboard | Pointer |
+|---|---|---|
+| Menus and encounters | Number keys | Choose a card or a destination |
+| Sailing and combat | A/D turn, W full sail, S reef. Arrows also work | Hold the matching controls. On passage, click the water to steer |
+| Passage | 1 skip, 2 switch helm, 3 walk deck | Passage controls |
+| Free sail | 1 chart, 2 practice battle, 3 deck | Sailing controls |
+| Combat | Space or 1 fire, 2 brace, 3 chain, 4 cast, P pause, 5 leave drill | Weapon controls, pause and exit drill |
+| Deck | WASD or arrows, E interact, 1 or 2 approach, 3 return | Click the boards, sailor, wheel or return |
+| Motion | M | Motion switch |
+
+Use watercolor anime illustration with an adult crew. Build translucent skin washes, small reserved highlights, dry hair strokes and irregular pigment blooms from each seeded profile. Carry the cold-press paper texture across the islands, sea, canvas sails and deck. Apply pigment diffusion before drawing the controls to preserve their sharpness. Use luminous peach, violet and deep indigo skies, layered peaks, lanterns and broken turquoise reflections. Project animated sails, hull, rigging and sprite-like figures into depth. Let the moving wake show the path of a turn. Keep hit zones, sail silhouettes and weapon feedback legible at 960 × 540 and above. Reduced motion suppresses decorative drift and bobbing. Essential steering, weapon travel and movement remain visible. Pause is always available during a fight.
 
 ## Owner requirements and scope
 

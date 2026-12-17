@@ -35,3 +35,28 @@ class Voyage(unittest.TestCase):
                         self.assertEqual(result,(BENCH/"calls.csv").read_text())
                     else:
                         self.assertIn("144 last watch wins",result)
+
+    def test_live_voyage_and_pigment(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("rules", "pigment"):
+                sp.run([RILL,"header",GAME/(name+".rk"),"--inline","-o",name+".h"],
+                       cwd=d,check=True)
+            test=r"""
+#include <assert.h>
+#include "voyage.h"
+#include "oracle.h"
+int main(void) {
+    assert(verifyRules()==65620 && verifyPigment()==65536);
+    reset(7);
+    assert(replay("1111.218;2.125;") && g.hp==MAXHP);
+    reset(17);
+    assert(replay("11113.90;1.180;12.120;b.30;a.60;1.30;11111121121113.90;1.180;12.30;4.60;3.29;"));
+    assert(g.screen==END && g.result==HOME && g.count==2 && g.spent==8);
+    assert(digest()==0x38f6baf4);
+    reset(17);
+    assert(replay("1111.1226;") && g.screen==END && g.result==SUNK);
+}
+"""
+            sp.run(["gcc","-O2","-std=c11","-ffp-contract=off","-I.","-I",GAME,
+                    "-x","c","-","-lm","-o","live"],input=test,text=True,cwd=d,check=True)
+            sp.run(["./live"],cwd=d,check=True,timeout=10)

@@ -17,6 +17,7 @@ case "$mode" in
   *) echo "expected inline or object" >&2; exit 2 ;;
 esac
 mkdir -p "$d"
+"$rill" header pigment.rk --inline -o "$d/pigment.h"
 link=()
 if [[ $mode == inline ]]; then
   "$rill" header rules.rk --inline -o "$d/rules.h"
@@ -34,9 +35,7 @@ if [[ $target == linux ]]; then
   exit
 fi
 clang --target=wasm32 "${flags[@]}" -ffreestanding -nostdlib -c sea.c -o "$d/sea.o"
-wasm-ld --no-entry --export-memory --allow-undefined --export=launch --export=paint \
-  --export=point --export=key --export=summary --export=step --export=verifyRules --export=frameId --export=moving \
-  --export=historyText --export=loadTest --export=replays "$d/sea.o" "${link[@]}" -o "$d/berth.wasm"
+wasm-ld --no-entry --export-memory --allow-undefined --export=launch --export=paint --export=point --export=key --export=summary --export=press --export=lift --export=blurGame --export=payload --export=runLog --export=status --export=ready --export=steps --export=verifyRules --export=verifyPigment --export=moving --export=historyText --export=loadTest --export=replays "$d/sea.o" "${link[@]}" -o "$d/berth.wasm"
 {
   cat shell.html
   printf '\nboot("'

@@ -93,8 +93,14 @@ static D fbm(D x, D y) {
 }
 static U backdrop[1280 * 720];
 static void atmosphere(int kind) {
-    int night = kind == 1, chart = kind == 2;
-    int h = kind == 3 ? 468 : 405, sx = kind == 3 ? 835 : 644, sy = night ? 192 : h - 99;
+    int night = kind == 1 || kind == 5, chart = kind == 2;
+    int h = kind >= 4   ? 232
+            : kind == 3 ? 468
+                        : 405,
+        sx = kind == 3 ? 835 : 644,
+        sy = kind >= 4 ? 139
+             : night   ? 192
+                       : h - 99;
     for (int y = 0; y < 720; y++)
         for (int x = 0; x < 1280; x++) {
             D u = x - sx, v = y - sy, d = __builtin_sqrt(u * u + v * v);
@@ -185,7 +191,7 @@ static void tower(D x, D y, D size, U c) {
     restore();
 }
 static void isles(int kind) {
-    int night = kind == 1, h = kind == 3 ? 468 : 405;
+    int night = kind == 1 || kind == 5, h = kind >= 4 ? 232 : kind == 3 ? 468 : 405;
     rng = 979;
     for (int j = 0; j < 4; j++) {
         U c = (U[]){0xca7481, 0x8b567c, 0x483a65, 0x212849}[j];
@@ -236,11 +242,11 @@ static void horizon(int kind) {
     cache(2);
     rng = 901;
     if (kind != 2) {
-        int h = kind == 3 ? 468 : 405;
+        int h = kind >= 4 ? 232 : kind == 3 ? 468 : 405;
         for (int i = 0; i < 74; i++) {
             D a = randf() * 1280, b = randf() * 330 + 83, t = timeSea * .64 + i;
             dot(a + 24 * sin(t * .4), b + 13 * cos(t), 1 + randf(), 1 + randf(),
-                alpha(kind == 1 ? sea : gold, .34 + .27 * sin(t)));
+                alpha(kind == 1 || kind == 5 ? sea : gold, .34 + .27 * sin(t)));
         }
         for (int i = 0; i < 225; i++) {
             D a = randf() * 1280, b = randf(), y = h + 5 + b * 260 + 2 * sin(timeSea * 2 + a);
@@ -426,6 +432,7 @@ static void ship(D x, D y, D s, int enemy, D health) {
     }
     restore();
 }
+#include "watercolor.h"
 static void portrait(Person p, D x, D y, D z, int scarf) {
     save();
     shift(x, y);
@@ -441,11 +448,11 @@ static void portrait(Person p, D x, D y, D z, int scarf) {
     int style = p.face >> 11 & 3;
     D tilt = (int)(p.face >> 3 & 7) - 3;
     if (style == 2 || style == 3) {
-        dot(58, -105, 59, 58, hair);
+        daub(58, -105, 59, 58, hair, 1);
         for (int i = 0; i < 18; i++) {
             D px = 57 + randf() * 86;
             D py = -101 + randf() * 157;
-            dot(px, py, 33, 38, shade);
+            daub(px, py, 37, 46, shade, .89);
         }
     }
     begin();
@@ -508,7 +515,8 @@ static void portrait(Person p, D x, D y, D z, int scarf) {
         C(-151, 232, -133, 95, -56, 154);
         gradient(silk, 0x651529, -160, 132, -121, 204);
     }
-    rotate(tilt * .023);
+    rotate(tilt * .031);
+    scale(.95 + ((p.face >> 18) & 3) * .016, 1.04);
     for (int i = -1; i <= 1; i += 2) {
         dot(76 * i, 10, 16, 27, blush);
         dot(i * 79, 13, 6, 13, dark);
@@ -525,74 +533,123 @@ static void portrait(Person p, D x, D y, D z, int scarf) {
     C(-19, 99, -60, 64, -68, 43);
     C(-75, 25, -79, -12, -81, -44);
     clip();
-    fade(-88, -126, 180, 244, light, blush, 0);
-    begin();
-    M(-90, -24);
-    L(-35, -90);
-    L(34, -69);
-    C(62, -15, 76, 22, 31, 76);
-    L(4, 101);
-    L(-60, 72);
-    fill(skin);
-    P(mix(light, skin, .42), -75, -34, -16, -73, 17, -52, -12, -19, -14, 12, -46, 42, -59, 18);
+    // First wash, then transparent rose madder, sienna and cool reflected shadow.
+    fade(-88, -126, 180, 244, mix(skin, paper, .44), mix(skin, 0x542c48, .56), 0);
+    pool(-15, 8, 83, 115, light, .52);
+    pool(-28, -28, 76, 45, skin, .6);
+    pool(62, 23, 39, 80, 0x853e54, .45);
+    pool(-9, 69, 55, 47, skin, .42);
+    pool(5, 73, 25, 11, dark, .24);
+    pool(-8, 84, 24, 16, light, .53);
+    pool(-8, -43, 32, 28, 0xffdb94, .28);
+    pool(10, 18, 14, 39, dark, .48);
+    pool(-7, 24, 8, 29, 0xffe6c6, .4);
+    pool(1, 32, 16, 9, 0xc84646, .36);
+    pool(-4, 39, 13, 5, dark, .41);
     for (int i = -1; i <= 1; i += 2) {
         save();
         scale(i, 1);
-        dot(41, 25, 24, 10, alpha(blush, .25));
-        // brows and almond eyes
+        pool(44, 23, 45, 27, 0xd94743, .39);
+        pool(38, 11, 30, 11, 0xac4c42, .4);
+        pool(37, -11, 32, 20, 0x4b2640, .55);
+        pool(50, 41, 20, 40, dark, .27);
+        pool(32, 18, 22, 10, 0xffdfae, .43);
+        pool(18, -30, 18, 15, light, .29);
+        pool(21, -2, 13, 17, dark, .27);
+        for (int j = 0; j < 20; j++) {
+            D u = randf() * 38 + 12;
+            line(u, 18 + randf() * 9, u + 6, 10 + randf() * 11, alpha(j % 3 ? 0xb6392b : paper, .2),
+                 .6 + randf());
+        }
+        // Arch is suggested by many tapering hairs.
+        for (int j = 0; j < 13; j++) {
+            D b = randf() * 5 - 3;
+            begin();
+            M(11 + randf() * 9, -21 + tilt + b);
+            C(24, -23 + b, 39, -40 + b, 60 + randf() * 6, -27 + b * .3);
+            stroke(alpha(hair, .24 + randf() * .25), .42 + randf());
+        }
+        // Lids, iris and a pinprick of reserved white paper
+        shift(2, 0);
+        scale(.94, .91);
         begin();
-        M(11, -22 + tilt);
-        C(27, -28, 43, -39, 64, -26);
-        C(39, -32, 38, -23, 14, -17 + tilt);
-        fill(hair);
+        M(14, 3);
+        C(23, -10, 38, -14, 57, -6);
+        C(50, 5, 30, 10, 14, 3);
+        gradient(0xaf796d, 0xffeed5, 29, -11, 30, 5);
+        save();
         begin();
-        M(13, 2);
-        C(19, -13, 46, -16, 57, -6);
-        C(50, 9, 29, 12, 13, 2);
-        fill(0xffe6ce);
-        dot(33, -1, 10, 11, eye);
-        dot(33, -4, 6.6, 9, 0x1d1521);
-        dot(33, 6, 3.8, 1.8, mix(eye, gold, .57));
-        dot(29, -5, 2.6, 2.6, paper);
+        M(14, 3);
+        C(23, -10, 38, -14, 57, -6);
+        C(50, 5, 30, 10, 14, 3);
+        clip();
+        D gx = 34 + i * ((int)(p.face >> 13 & 7) - 4) * .68;
+        dot(gx, -2, 10, 11, 0x321f2c);
+        oval(gx, -2, 9, 10);
+        gradient(0x171421, mix(eye, gold, .42), gx, -6, gx, 8);
+        for (int j = 0; j < 18; j++) {
+            D a = randf() * TAU;
+            line(gx + 4 * cos(a), -2 + 4 * sin(a), gx + 9 * cos(a), -2 + 9 * sin(a),
+                 alpha(gold, .27), .7);
+        }
+        dot(gx, -3, 5.4, 6.8, 0x271829);
+        dot(gx - i * 4, -5, 2.1, 2.1, 0xfff8d7);
+        dot(gx + i * 4, 2, 1.3, 1.1, 0xffd692);
+        restore();
         begin();
-        M(12, 3);
-        C(25, -23, 46, -10, 64, -14);
-        L(55, -5);
-        C(38, -13, 26, -11, 12, 3);
-        fill(0x221728);
+        M(13, 4);
+        C(23, -15, 47, -11, 62, -14);
+        L(55, -6);
+        C(41, -10, 26, -9, 13, 4);
+        fill(0x301c28);
+        for (int j = 0; j < 9; j++) {
+            D u = 46 + j * 1.25;
+            begin();
+            M(u, -8);
+            C(u + 3, -9, u + 7, -13, u + 8, -16 - randf() * 3);
+            stroke(hair, .77);
+        }
         begin();
-        M(50, 4);
-        C(43, 9, 33, 10, 27, 9);
-        stroke(dark, 1.3);
+        M(54, -2);
+        C(46, 8, 24, 8, 18, 5);
+        stroke(alpha(dark, .84), 1);
         begin();
-        M(18, -12);
-        C(34, -23, 49, -18, 57, -16);
-        stroke(blush, 1.3);
-        if (style == 1)
-            for (int k = 0; k < 8; k++) {
-                D px = 20 + randf() * 38;
-                D py = 15 + randf() * 13;
-                dot(px, py, 1.1, 1, dark);
-            }
+        M(20, -10);
+        C(26, -17, 48, -18, 57, -14);
+        stroke(alpha(dark, .68), 1.2);
+        line(20, 6, 27, 7, alpha(paper, .78), 1);
+        if (style == 1 || style == 3)
+            for (int j = 0; j < 29; j++)
+                dot(14 + randf() * 44, 13 + randf() * 15, .3 + randf(), .4 + randf(),
+                    alpha(dark, .47));
         restore();
     }
-    P(blush, 5, 4, 10, 34, -8, 34, 2, 29);
-    line(-8, 32, -3, 34, dark, 1.2);
-    D smile = (int)(p.face >> 22 & 7) - 4;
+    // A soft edge on the nose and two strokes under the tip.
     begin();
-    M(-24, 54 + smile);
+    M(6, 5);
+    C(3, 19, 6, 24, 10, 32);
+    stroke(alpha(dark, .42), .87);
+    line(-10, 34, -5, 36, dark, 1.2);
+    line(7, 35, 11, 34, dark, 1.2);
+    dot(-5, 29, 3.8, 1.7, alpha(paper, .7));
+    line(-3, 13, -4, 23, alpha(paper, .69), 1.4);
+    D smile = (int)(p.face >> 22 & 7) - 4;
+    pool(0, 55, 24, 10, 0x9e2737, .59);
+    begin();
+    M(-22, 54 + smile);
     L(-5, 49);
     L(0, 51);
     L(6, 49);
-    L(22, 53);
-    C(9, 68, -10, 64, -24, 54 + smile);
-    fill(0xa63649);
+    L(21, 53);
+    C(9, 65, -10, 65, -22, 54 + smile);
+    gradient(0x862337, 0xe37267, 0, 49, 0, 62);
     begin();
     M(-23, 54 + smile);
     C(-11, 52, 5, 57, 22, 53);
-    stroke(0x632133, 1.8);
-    line(-7, 59, 4, 59, 0xff9581, 1.6);
-    dot(35, 21, 1.4, 1.4, dark);
+    stroke(0x632133, 1.3);
+    line(-9, 58, -1, 59, alpha(paper, .57), 1.3);
+    dot(3, 59, 1.2, .9, paper);
+    dot(35, 21, 1.2, 1.2, dark);
     restore();
     // Windblown forelock
     begin();
@@ -637,6 +694,51 @@ static void portrait(Person p, D x, D y, D z, int scarf) {
         line(42, -67, 111, -128, gold, 4);
         diamond(104, -124, 12, gold);
         diamond(113, -127, 8, silk);
+    }
+    // Strand groups, fine dry lines and thin pools of reflected colour.
+    for (int j = 0; j < 104; j++) {
+        int side = j % 2 ? 1 : -1;
+        D a = randf(), b = randf();
+        save();
+        scale(side, 1);
+        U c = mix(hair, side > 0 ? 0xc9876a : 0xc2b0b4, b * .73);
+        begin();
+        M(-8, -121 + randf() * 13);
+        C(43 + a * 68, -122 + b * 19, 61 + a * 56, -63, 78 + a * 38, -5 + a * 83);
+        stroke(alpha(c, .08 + b * .44), .3 + randf() * 1.74);
+        if (j % 3 == 0) {
+            begin();
+            M(73 + a * 22, -33);
+            C(78 + a * 64, 63 + b * 34, 96 + a * 56, 105 + b * 45, 160 + a * 53, 138 + b * 74);
+            stroke(alpha(j % 4 ? hair : sheen, .54), .5 + randf() * 1.7);
+        }
+        restore();
+    }
+    for (int j = 0; j < 23; j++) {
+        D a = randf() * 59;
+        begin();
+        M(-6 + a * .24, -107);
+        C(0 - a * .58, -34, -125 + a, -89, -81 + a * .52, 22 + randf() * 31);
+        stroke(alpha(j % 4 ? hair : sheen, .4 + randf() * .4), .33 + randf() * 1.43);
+    }
+    if (z > 1) {
+        for (int j = 0; j < 92; j++) {
+            D t = randf(), u = randf() * 165;
+            int side = j % 2 ? -1 : 1;
+            daub(side * (70 + u * .44), 137 + t * 104, 10 + randf() * 45, 12 + randf() * 21,
+                 j % 4 ? 0x567495 : 0xbba0af, .13 + randf() * .31);
+        }
+        for (int j = 0; j < 98; j++) {
+            D t = randf(), u = randf() * 30;
+            int side = j % 2 ? -1 : 1;
+            line(side * (45 + t * 118), 112 + t * 60 + u, side * (93 + t * 108), 166 + t * 48 + u,
+                 alpha(j % 5 ? sheen : gold, .26), .38 + randf() * 1.52);
+        }
+        for (int j = 0; j < 108; j++) {
+            D a = randf() * TAU, r = randf() * 63 + 98;
+            dot(r * cos(a), r * sin(a) * 1.24, randf() * 1.4 + .2, randf() * 1.2 + .22,
+                alpha(j % 2 ? gold : paper, randf() * .76));
+        }
     }
     restore();
 }

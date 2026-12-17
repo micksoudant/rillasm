@@ -14,10 +14,9 @@ void *memset(void *to, int a, unsigned n) {
     return to;
 }
 void launch(U seed, int still) {
-    changed();
     reset(seed);
     motion = !still;
-    timeSea = phase = fx = 0;
+    timeSea = phase = accumulator = pending = deck = roam = training = talk = controls = paused = 0;
 }
 void paint(D seconds) {
     tick(seconds);
@@ -26,16 +25,39 @@ void paint(D seconds) {
 int point(int x, int y, int click) {
     int k = pick(x, y);
     hot = k;
-    if (click && k)
-        input(k);
+    if (click)
+        clickAt(x, y);
     return k;
 }
 void key(int k) { input(k); }
 U summary(void) { return digest(); }
-int step(int k) { return act(k); }
-U frameId(void) { return revision; }
-int moving(void) { return motion; }
-Str historyText(void) { return logbook; }
+void press(int bit, int down) { held(down ? controls | bit : controls & ~bit); }
+void lift(void) {
+    if (pointerKey) {
+        held(controls & ~pointerKey);
+        pointerKey = 0;
+    }
+}
+void blurGame(void) {
+    releaseAll();
+    if (g.screen == FIGHT)
+        paused = 1;
+}
+static char command[131072];
+char *payload(void) { return command; }
+int runLog(void) { return replay(command); }
+int status(void) { return g.screen + 10 * deck + 20 * !!talk + 40 * roam + 80 * paused; }
+int ready(int n) { return g.screen == FIGHT && available(n); }
+void steps(int frames) {
+    while (frames-- > 0)
+        tick(1. / 60);
+}
+
+int moving(void) { return motion || active(); }
+Str historyText(void) {
+    flushFrames();
+    return logbook;
+}
 U loadTest(int n) {
     U total = 0;
     for (int i = 0; i < n; i++)
@@ -46,8 +68,8 @@ U replays(int n) {
     U total = 0;
     for (int i = 0; i < n; i++) {
         reset(i);
-        for (Str a = "11111321111111211211132141"; *a; a++)
-            act(*a - 48);
+        if (!replay(command))
+            return 0;
         total += digest();
     }
     return total;

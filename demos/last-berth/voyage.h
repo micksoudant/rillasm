@@ -41,22 +41,21 @@ typedef struct {
 static Str name(Person p) { return p.face & 1 ? world[p.origin].a : world[p.origin].b; }
 enum { TITLE, MAP, PLAN, SAIL, FIGHT, LEARN, RESCUE, OFFER, PARCEL, END };
 enum { HOME, SUNK, LATE, STRANDED };
-enum { OPEN, VOLLEY, GUARD, FIRE };
+
 enum { MAXHP = 18 };
 typedef struct {
     U seed;
     Person people[4];
     int screen, port, target, spent, paid, delay, done, delivery, met, guest, who, count, crew[2],
         mask;
-    int hp, foe, rival, turn, cool, charge, spell, riposte, move, damage, taken, block, heal,
-        result;
+    int hp, foe, rival, charge, spell, result;
 } State;
 static State g;
-static char logbook[512];
-static int used;
+static char logbook[131072];
+static int used, pending, training;
 static void reset(U seed) {
-    g = (State){.seed = seed, .hp = MAXHP, .move = -1};
-    used = 0;
+    g = (State){.seed = seed, .hp = MAXHP};
+    used = pending = training = 0;
     logbook[0] = 0;
     U pool[12];
     for (int i = 0; i < 12; i++)
@@ -127,53 +126,20 @@ static void land(void) {
         dock();
 }
 static int enemyMax(void) { return g.rival ? 30 : 16; }
+#include "live.h"
 static void crossing(void) {
     if (!g.spell || (!g.target && !g.rival)) {
         g.rival = !g.target;
         g.foe = enemyMax();
-        g.turn = g.cool = g.charge = g.riposte = 0;
-        g.move = -1;
+        g.charge = 0;
+        beginDuel();
         g.screen = FIGHT;
     } else
         land();
 }
-static int intent(void) {
-    static const int pattern[2][6] = {{OPEN, VOLLEY, GUARD, FIRE, OPEN, VOLLEY},
-                                      {VOLLEY, GUARD, OPEN, FIRE, VOLLEY, OPEN}};
-    return pattern[g.rival][g.turn % 6];
-}
-static int threat(void) {
-    static const int shot[2][4] = {{2, 10, 0, 5}, {2, 13, 4, 7}};
-    return shot[g.rival][intent()] + 3 * high(0, g.turn - 11);
-}
-typedef struct {
-    int hp, foe, blocked, healed;
-} Result;
-static Result preview(int m) {
-    int ward = 0, hit = 0, armor = intent() == GUARD ? 4 : 0, t = threat(), h = g.hp;
-    if (m == 1)
-        hit = 5 + 3 * g.riposte + 2 * (intent() == OPEN);
-    if (m == 2)
-        ward = 7;
-    if (m == 3) {
-        hit = 3;
-        armor = 0;
-        if (intent() == VOLLEY)
-            ward = t;
-    }
-    if (m == 4) {
-        armor = 0;
-        if (g.spell == 1)
-            hit = 12;
-        else if (g.spell == 2) {
-            h = mend(h, 8);
-            ward = t;
-        }
-    }
-    int f = strike(g.foe, hit, armor);
-    return (Result){strike(h, f ? t : 0, ward), f, f ? low(t, ward) : 0, h - g.hp};
-}
 static int legal(int m) {
+    if ((g.screen == MAP || g.screen == SAIL) && m >= 7 && m <= 8)
+        return g.hp < MAXHP && g.count > m - 7 && !(g.done & (1 << m));
     if (m < 1 || m > 4)
         return 0;
     switch (g.screen) {
@@ -187,7 +153,7 @@ static int legal(int m) {
     case SAIL:
         return m == 1;
     case FIGHT:
-        return m == 3 ? !g.cool : m == 4 ? g.spell && g.charge >= 3 : 1;
+        return available(m);
     case LEARN:
         return m <= 2;
     case RESCUE:
@@ -199,35 +165,13 @@ static int legal(int m) {
     }
     return 0;
 }
-static void roundOfFire(int m) {
-    Result r = preview(m);
-    g.move = m;
-    g.damage = g.foe - r.foe;
-    g.taken = g.hp + r.healed - r.hp;
-    g.block = r.blocked;
-    g.heal = r.healed;
-    g.hp = r.hp;
-    g.foe = r.foe;
-    g.turn++;
-    g.cool = m == 3 ? 2 : high(0, g.cool - 1);
-    g.charge = g.spell ? (m == 4 ? 0 : low(3, g.charge + 1 + (m == 2))) : 0;
-    if (m == 2)
-        g.riposte = 1;
-    if (m == 1)
-        g.riposte = 0;
-    if (!g.hp)
-        end(SUNK);
-    else if (!g.foe) {
-        if (g.rival)
-            land();
-        else
-            g.screen = LEARN;
-    }
-}
 static int act(int m) {
     if (!legal(m))
         return 0;
-    if (g.screen == END || g.screen == TITLE) {
+    if (m >= 7) {
+        g.done |= 1 << m;
+        g.hp = mend(g.hp, 2);
+    } else if (g.screen == END || g.screen == TITLE) {
         reset(m == 1 ? g.seed : hash(g.seed + 1));
         g.screen = MAP;
     } else
@@ -253,7 +197,7 @@ static int act(int m) {
             crossing();
             break;
         case FIGHT:
-            roundOfFire(m);
+            shoot(m);
             break;
         case LEARN:
             g.spell = m;
@@ -296,7 +240,7 @@ static int act(int m) {
                 chart();
             break;
         }
-    if (used < 510) {
+    if (!training && used < 131040) {
         logbook[used] = '0' + (!used ? 1 : m);
         used++;
         logbook[used] = 0;
@@ -308,5 +252,98 @@ static U digest(void) {
     U n = 2166136261u;
     for (unsigned i = 0; i < sizeof g; i++)
         n = (n ^ p[i]) * 16777619u;
+    // Include combat state, quantizing floats so different libm implementations
+    // can agree within a thousandth of a world unit.
+    if (g.screen == FIGHT) {
+        const Duel *f = &fight;
+        #define MIX(x) n = (n ^ (U)(x)) * 16777619u
+        #define REAL(x) MIX((int64_t)((x)*1000.0+((x)<0?-.5:.5)))
+        #define POS(v) do { REAL((v).x); REAL((v).y); } while (0)
+        MIX(f->frames); MIX(f->keys); MIX(f->ward); MIX(f->slow);
+        MIX(f->fire); MIX(f->warning); MIX(f->salvo);
+        POS(f->aim); POS(f->spread);
+        for (int i=0; i<4; i++) { MIX(f->cd[i]); }
+        for (int i=0; i<2; i++) {
+            const Vessel *v = i ? &f->enemy : &f->boat;
+            POS(v->pos); REAL(v->speed); REAL(v->angle); REAL(v->rudder);
+        }
+        for (int i=0; i<12; i++) {
+            const Shot *s=&f->shots[i];
+            MIX(s->life);
+            if (s->life) { MIX(s->type); MIX(s->power); MIX(s->age); POS(s->to); }
+        }
+        #undef POS
+        #undef REAL
+        #undef MIX
+    }
     return n;
+}
+
+// Encode only simulation time and changes to helm inputs between decisions.
+
+static void recordChar(char c) {
+    if (!training && used < 131040) {
+        logbook[used++] = c;
+        logbook[used] = 0;
+    }
+}
+static void flushFrames(void) {
+    if (!pending)
+        return;
+    recordChar('.');
+    char d[12];
+    int n = 0;
+    while (pending) {
+        d[n++] = pending % 10 + 48;
+        pending /= 10;
+    }
+    while (n)
+        recordChar(d[--n]);
+    recordChar(';');
+}
+static void liveFrame(void) {
+    if (g.screen != FIGHT)
+        return;
+    duelTick();
+    pending++;
+    if (g.screen != FIGHT || pending == 60000)
+        flushFrames();
+}
+static void helm(int bits) {
+    if (g.screen != FIGHT || fight.keys == bits)
+        return;
+    flushFrames();
+    fight.keys = bits;
+    recordChar('a' + bits);
+}
+static int replay(Str s) {
+    while (*s) {
+        if (*s == '.') {
+            int n = 0;
+            s++;
+            if (*s < '0' || *s > '9') return 0;
+            while (*s >= '0' && *s <= '9') {
+                n = n * 10 + *s++ - 48;
+                if (n > 60000)
+                    return 0;
+            }
+            if (*s++ != ';')
+                return 0;
+            while (n--) {
+                if (g.screen != FIGHT)
+                    return 0;
+                liveFrame();
+            }
+        } else if (*s >= 'a' && *s <= 'p') {
+            if (g.screen != FIGHT)
+                return 0;
+            helm(*s++ - 'a');
+        } else {
+            flushFrames();
+            if (!act(*s++ - 48))
+                return 0;
+        }
+    }
+    flushFrames();
+    return 1;
 }

@@ -48,6 +48,10 @@ void label(Str s, D x, D y, D size, U c, int face, int mid) {
     cairo_show_text(cr, s);
     cairo_new_path(cr);
 }
+void liftPaint(U *p) {
+    cairo_surface_flush(buf);
+    memcpy(p, cairo_image_surface_get_data(buf), 1280 * 720 * 4);
+}
 void pixels(U *p) {
     cairo_surface_t *surf = cairo_image_surface_create_for_data(
         (unsigned char *)p, CAIRO_FORMAT_RGB24, 1280, 720, 5120);
@@ -67,12 +71,23 @@ void cache(int k) {
         cairo_paint(cr);
     }
 }
+static cairo_surface_t *surface(int w, int h) {
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h);
+    cairo_status_t status = cairo_surface_status(s);
+    if (status != CAIRO_STATUS_SUCCESS) {
+        fprintf(stderr, "Cannot allocate canvas (%s)\n", cairo_status_to_string(status));
+        exit(6);
+    }
+    return s;
+}
 static void canvas(void) {
-    buf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 1280, 720);
-    bg = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 1280, 720);
+    buf = surface(1280, 720);
+    bg = surface(1280, 720);
     cr = maincr = cairo_create(buf);
 }
 static void dump(void) {
+    if (training) finishPractice();
+    flushFrames();
     printf("%u %s %08x screen=%d hp=%d foe=%d spent=%d crew=%d mask=%d spell=%d ending=%d\n",
            g.seed, logbook, digest(), g.screen, g.hp, g.foe, g.spent, g.count, g.mask, g.spell,
            g.result);
@@ -88,14 +103,39 @@ static int pointer(SDL_Window *w, int x, int y) {
     return pick((x - r.x) * 1280 / r.w, (y - r.y) * 720 / r.h);
 }
 static void event(SDL_Window *window, SDL_Event e) {
-    if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+    if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+        releaseAll();
+        if (g.screen == FIGHT)
+            paused = 1;
+    }
+    if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && !e.key.repeat) {
         SDL_Keycode k = e.key.keysym.sym;
-        input(k == SDLK_m ? 9 : k == SDLK_SPACE ? 8 : k >= SDLK_1 && k <= SDLK_4 ? k - SDLK_0 : 0);
+        int bit = k == SDLK_a || k == SDLK_LEFT    ? 1
+                  : k == SDLK_d || k == SDLK_RIGHT ? 2
+                  : k == SDLK_w || k == SDLK_UP    ? 4
+                  : k == SDLK_s || k == SDLK_DOWN  ? 8
+                                                   : 0;
+        if (bit)
+            held(e.type == SDL_KEYDOWN ? controls | bit : controls & ~bit);
+        else if (e.type == SDL_KEYDOWN)
+            input(k == SDLK_e                  ? 15
+                  : k == SDLK_p                ? 14
+                  : k == SDLK_m                ? 9
+                  : k == SDLK_SPACE            ? 8
+                  : k >= SDLK_1 && k <= SDLK_5 ? k - SDLK_0
+                                               : 0);
     }
     if (e.type == SDL_MOUSEMOTION)
         hot = pointer(window, e.motion.x, e.motion.y);
-    if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == 1 && e.button.clicks < 2)
-        input(pointer(window, e.button.x, e.button.y));
+    if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == 1 &&
+        (g.screen == FIGHT || e.button.clicks < 2)) {
+        SDL_Rect r = viewport(window);
+        clickAt((e.button.x - r.x) * 1280 / r.w, (e.button.y - r.y) * 720 / r.h);
+    }
+    if (e.type == SDL_MOUSEBUTTONUP && pointerKey) {
+        held(controls & ~pointerKey);
+        pointerKey = 0;
+    }
 }
 static int simulate(Str seq, Str png, int small) {
     SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
@@ -119,14 +159,19 @@ static int simulate(Str seq, Str png, int small) {
     render();
     for (int i = 0; seq[i]; i++) {
         int k = seq[i] - 48;
-        if (k == 0) {
-            tick(.38);
+        if (k == 0 || seq[i] == '-') {
+            tick(seq[i] == '-' ? .1 : .5);
             render();
             continue;
         }
         SDL_Event e;
         memset(&e, 0, sizeof e);
-        if (i % 2 && k != 8) {
+        if (seq[i] >= 'A') {
+            e.type = seq[i] <= 'Z' ? SDL_KEYDOWN : SDL_KEYUP;
+            e.key.keysym.sym = seq[i] | 32;
+        } else if (i % 2 && k != 8) {
+            if (deck && !talk && k <= 2)
+                k += 20;
             int n = 0;
             while (n < nb && buttons[n].key != k)
                 n++;
@@ -161,7 +206,7 @@ static int simulate(Str seq, Str png, int small) {
     SDL_RenderClear(renderer);
     SDL_RenderCopy(renderer, texture, 0, &dst);
     int w = small ? 960 : 1280, h = small ? 540 : 720;
-    cairo_surface_t *snap = cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h);
+    cairo_surface_t *snap = surface(w, h);
 
     if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888,
                              cairo_image_surface_get_data(snap), 4 * w)) {
@@ -182,11 +227,10 @@ int main(int argc, char **argv) {
     if (argc == 5 && (!strcmp(argv[1], "--input") || !strcmp(argv[1], "--small")))
         return simulate(argv[3], argv[4], !strcmp(argv[1], "--small"));
     if (argc == 4 && !strcmp(argv[1], "--replay")) {
-        for (Str a = argv[3]; *a; a++)
-            if (!act(*a - '0')) {
-                dump();
-                return 1;
-            }
+        if (!replay(argv[3])) {
+            dump();
+            return 1;
+        }
         dump();
         return 0;
     }
@@ -223,7 +267,10 @@ int main(int argc, char **argv) {
     int dirty = 1;
     for (;;) {
         D t = now();
-        U displayed = revision;
+        dirty |= active();
+        // Consume queued choices against the scene the player actually saw.
+        int scene = g.screen, onDeck = deck, atSea = roam, talking = talk, page = topic;
+        int transitioned = 0;
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)) {
@@ -231,15 +278,17 @@ int main(int argc, char **argv) {
                 SDL_Quit();
                 return 0;
             }
-            if (displayed == revision)
+            if (!transitioned || e.type == SDL_MOUSEBUTTONUP || e.type == SDL_KEYUP ||
+                e.type == SDL_WINDOWEVENT)
                 event(w, e);
+            transitioned |= scene != g.screen || onDeck != deck || atSea != roam ||
+                            talking != talk || page != topic;
             dirty = 1;
         }
-        // Interpret queued events against the frame the player saw.
-        if (displayed == revision)
-            tick(t - last);
+        if (!transitioned)
+            tick(limit(t - last, 0, .1));
         last = t;
-        if (dirty || motion) {
+        if (dirty || motion || active() || scene != g.screen) {
             render();
             cairo_surface_flush(buf);
             SDL_UpdateTexture(tex, 0, cairo_image_surface_get_data(buf), 5120);
@@ -249,7 +298,7 @@ int main(int argc, char **argv) {
             SDL_RenderPresent(r);
             dirty = 0;
         }
-        D ms = 33 - (now() - t) * 1000;
+        D ms = 16.67 - (now() - t) * 1000;
         if (ms > 0)
             SDL_Delay(ms);
     }

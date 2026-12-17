@@ -31,9 +31,11 @@ The [harness](measure.py) builds one C11 replay program in alternating order wit
 
 The [raw results](result.json) record 1.35× faster simulation and 1.49× faster replay builds on one Ryzen 9 7940HS. Each mode passed 263,361 scalar checks and 324 assignments of crew skills, spells and rescue choices. The [sample trace](calls.csv) has three arguments, count and result after each rule name. Seed rows close each example with its story and state hash. The final row gives the totals from 10,000 checked journeys and 24 fare controls.
 
-## Compare the shipped editions
+The local [voyage header](voyage.h) freezes the first simulation for the benchmark and tests. The [live game](../helm/README.md) has its own parity checks.
 
-After [building both editions](../../demos/last-berth/README.md) with the default inline mode, run
+## Compare the first shipped editions
+
+Use the [v0.1.0 source](https://github.com/micksoudant/rillasm/tree/e0ae0a2/demos/last-berth) for this historical page test. Build both editions in that checkout with the default inline mode, then run
 
 ```sh
 gcc -O3 -std=c11 -Ibin/last-berth/linux-inline -Idemos/last-berth bench/agent-game/parity.c -o bin/last-berth/parity

@@ -445,7 +445,7 @@ The [object builds](../bench/berth/objects.json) took 39.54 ± 2.91 ms for alpha
 
 ## 2026-12-17 · ADR-0071–0073 independent game and fixed-count calls
 
-The [builder](adr/0071-independent-game.md) received the [brief](../bench/agent-game/brief.md), [alpha 2 skill files](https://github.com/micksoudant/rillasm/tree/85cadf1/skills/rillasm) and compiler. Its first check accepted all three [rules](../demos/last-berth/rules.rk). Each call passes count one. The host owns the voyage state, random generation, rendering and input. Counts use js-tiktoken 1.0.21 on each complete UTF-8 file. The game rows cover the [first playable snapshot](../demos/last-berth/) at the 23:16 audit. The [benchmark](../bench/agent-game/result.json) pins the hashes of both simulation inputs.
+The [builder](adr/0071-independent-game.md) received the [brief](../bench/agent-game/brief.md), [alpha 2 skill files](https://github.com/micksoudant/rillasm/tree/85cadf1/skills/rillasm) and compiler. Its first check accepted all three [rules](../demos/last-berth/rules.rk). Each call passes count one. The host owns the voyage state, random generation, rendering and input. Counts use js-tiktoken 1.0.21 on each complete UTF-8 file. The game rows cover the [first playable game](https://github.com/micksoudant/rillasm/tree/e0ae0a2c33f44ec972c07b9c5ff3f6ec7ea11738/demos/last-berth) as measured at the 23:16 audit, before integration fixes. The [benchmark](../bench/agent-game/result.json) pins the hashes of both simulation inputs.
 
 | Material | Bytes | o200k_base | cl100k_base |
 |---|---:|---:|---:|
@@ -459,7 +459,7 @@ The [builder](adr/0071-independent-game.md) received the [brief](../bench/agent-
 
 The table measures available material and selected sources. It excludes evolving UI and platform glue (`ui.h`, `linux.c`, `sea.c`, `shell.html`), tests, scripts, generated output, tool traffic and retries. The builder reported missing bitwise precedence guidance. The [revised supplement](adr/0072-inline.md) cost 178/176 tokens at ed97bab. Its effect on new builders remains untested.
 
-The [subsequent replay benchmark](../bench/agent-game/measure.py) compared ordinary objects with `header --inline` on the same compiler, after the frozen builder trial began. The [12 alternating builds per mode](../bench/agent-game/result.json) used Linux x86-64, Ryzen 9 7940HS CPU 4 and GCC 16.2.1 at `-O3`. Each timed run simulated 900,000 seeded journeys across two winning scripts and one defeat. Values show median ± median absolute deviation.
+The [turn-based replay benchmark](../bench/agent-game/measure.py) compared ordinary objects with `header --inline` on the same compiler, after the frozen builder trial began. The [12 alternating builds per mode](../bench/agent-game/result.json) used Linux x86-64, Ryzen 9 7940HS CPU 4 and GCC 16.2.1 at `-O3`. Each timed run simulated 900,000 seeded journeys across two winning scripts and one defeat. Values show median ± median absolute deviation.
 
 | Native replay | Separate object | Inline header |
 |---|---:|---:|
@@ -468,3 +468,32 @@ The [subsequent replay benchmark](../bench/agent-game/measure.py) compared ordin
 | GNU size text bytes | 8,296 | 6,754 |
 
 Both modes reproduced the [trace](../bench/agent-game/calls.csv), checksum 1029527307 and [263,361 scalar checks](../bench/agent-game/oracle.c) per mode including 24 route controls. The [324 route cases](../bench/agent-game/routes.c) yielded 144 early wins, 144 last-watch wins and 36 rescue detours one watch short. The measured 1.35× simulation speedup excludes rendering, input and browser execution. No matched Rust or Go game, human enjoyment study or repeat builder trial was measured.
+
+## 2026-12-17 · ADR-0074 live sailing and watercolor
+
+The same independent builder continued with the alpha 2 kit. The revised [game](../demos/last-berth/) added helm control, combat at 60 simulation ticks per second, deck movement, conversations and watercolor rendering. The C host handles these systems. This was a scope revision within one session. The earlier turn-based timings apply only to the [archived simulation](../bench/agent-game/voyage.h).
+
+| RillASM source, counted per file with js-tiktoken 1.0.21 | Bytes | o200k_base | cl100k_base |
+|---|---:|---:|---:|
+| Builder's unchanged [fare, strike and mend](../demos/last-berth/rules.rk) | 159 | 60 | 60 |
+| Integrator's [packed pigment blend](../demos/last-berth/pigment.rk) added after submission | 83 | 41 | 41 |
+
+The builder's optional direct assembly probes failed on the default and baseline x86-64 targets. Explicit AVX2 succeeded. No expression changes were required. A separate trace of 142 calls during play matched independent arithmetic for 118 fares, 23 strikes and one heal. The builder kept the default native assembly because direct AVX2 took 49% longer in the synthetic single-lane loop.
+
+### Builder's submission before pigment integration
+
+One Linux build took 2.746 s and one offline page build took 0.715 s. The table shows median [minimum–maximum] in ms on one host, from five alternating samples per native mode and three Chromium samples. Both workload checksums matched across all three builds.
+
+| Workload | Linux default | Linux direct AVX2 | Chromium Wasm |
+|---|---:|---:|---:|
+| One million scalar rule triples | 4.826 [4.712–5.345] | 7.167 [6.806–7.391] | 7 [7–12] |
+| 1,000 live replays with state hashing | 63.984 [63.596–66.347] | 64.429 [62.281–71.186] | 108 [107–110] |
+| Warm battle frame with simulation | 17.782 [17.071–18.753] | 17.952 [17.023–19.786] | 18.57 [18.39–18.62] |
+
+Before the watercolor revision, warm frame medians were 8.484 ms on default Linux and 7.16 ms in Chromium. The artwork changed the workload. Native timing excluded SDL presentation and Chromium used a Canvas readback. Neither measures displayed frame rate. See [integrated renderer measurements](../bench/helm/README.md) for the later build.
+
+### Correctness and review
+
+The builder fixed stale frames in reduced motion, corrected deck hit targets in the test harness and adjusted scripted shots for impact and reload times. The native suite won on 10,000 seeds with each spell. All 48 directed route and mask cases passed. A controller choosing helm and weapons every 1.25 seconds against the rival won 278 times and sank 222 times, with zero unfinished fights or replay differences. These results characterize the controller only. Offline Chromium matched 35 native replay cases. ASan and UBSan covered the C host with leak detection disabled. Assembly remained outside sanitizer instrumentation.
+
+The integrated native suite and 16 [SDL scenarios](../demos/last-berth/native-test) passed. The [pigment oracle](../demos/last-berth/oracle.h) checked 65,536 inputs against separate channel calculations on both targets. Across 1,536 duels spanning 1,848,994 ticks, [native fragments](../bench/helm/compare.c) matched the [embedded Wasm](../bench/helm/compare.cjs) on state hashes and available weapons at 55,468 checkpoints. Shared simulation logic can reproduce the same mistake on both targets. Human playtesting and independent hardware replication remain open.

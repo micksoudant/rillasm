@@ -1,6 +1,6 @@
 # RillASM 2.0 demos
 
-[The Last Berth](last-berth/README.md) is a graphical pirate voyage with Linux and browser editions. Its [three rules](last-berth/rules.rk) cover route discounts, damage and healing. The earlier [headless prototype](berth/) remains an independent benchmark.
+[The Last Berth](last-berth/README.md) is a graphical pirate voyage with Linux and browser editions. Its [three rules](last-berth/rules.rk) cover route discounts, damage and healing. A fourth [pigment rule](last-berth/pigment.rk) mixes the watercolor wash. The earlier [headless prototype](berth/) remains an independent benchmark.
 
 ## Stream programs
 

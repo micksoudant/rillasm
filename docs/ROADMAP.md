@@ -31,7 +31,7 @@ The first baseline compiles compact expressions directly to typed operations. It
 
 ## Game workload
 
-[The Last Berth](demos/PIRATE_CREW.md) has a [playable first voyage](../demos/last-berth/README.md). The [independent build](../bench/agent-game/README.md) motivated inline headers and more precise diagnostic guidance. Compare the next hands-on sailing, crew dialogue and moving combat experiment against this turn-based checkpoint. [Alpha 2](adr/0070-game-libraries.md) adds native and WebAssembly linkage for the independent game build. Recruit crew through island visits, a delivery and a rescue. Include ship battles and sea magic learned in play. Start with a seeded offline game and use its real workloads to improve RillASM under [ADR-0068](adr/0068-playable-voyage.md). Ship purchases, customization and a specialized local character model belong to later experiments. [ADR-0066](adr/0066-pirate-crew.md) keeps implementation outside the upcoming release.
+[The Last Berth](demos/PIRATE_CREW.md) now has [live sailing](../demos/last-berth/README.md), moving combat and deck conversations on Linux and offline WebAssembly. Preserve the [turn-based control](../bench/agent-game/README.md). [ADR-0074](adr/0074-live-helm.md) records independent reviews and the [renderer comparison](../bench/helm/README.md). Next, test discoverability, enjoyment and visual variety with human players, profile paper rendering, and retest the revised skill with fresh agents. Ship purchases, customization and a specialized local character model remain later experiments.
 
 The longer-term scope includes explicit memory lifetimes, general control flow and reusable data definitions. Choose new demos for their operations. There is no requirement to port the prototype portfolio.
 

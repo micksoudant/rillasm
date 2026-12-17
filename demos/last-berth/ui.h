@@ -1,21 +1,14 @@
 #include <stdarg.h>
 #include "voyage.h"
 #include "art.h"
-static int motion = 1, hot, fx;
+static int motion = 1, hot;
 static D phase;
-static State before;
+
 typedef struct {
     int x, y, w, h, key;
 } Hit;
 static Hit buttons[24];
 static int nb;
-// Invalidate the previous hit map whenever an action or animation advances.
-// A press begun before a screen change must never act on the next screen.
-static U revision;
-static void changed(void) {
-    ++revision;
-    nb = hot = 0;
-}
 static int pick(int x, int y) {
     for (int i = nb - 1; i >= 0; i--) {
         Hit h = buttons[i];
@@ -99,9 +92,13 @@ static void masthead(void) {
             diamond(533 + 27 * j, 37, 7, ink);
     }
 }
+static void meter(int, int, int, Str, U);
+#include "ocean.h"
+#include "deck.h"
 static void start(void) {
     horizon(3);
     ship(909, 554, 1.22, 0, 1);
+    paintWash();
     fade(0, 0, 760, 720, 0xfa081329, alpha(ink, 0), 0);
     fade(0, 530, 1280, 190, alpha(ink, 0), 0xea07132a, 1);
     cap("A   P I R A T E   V O Y A G E", 83, 140, 17, gold);
@@ -113,7 +110,9 @@ static void start(void) {
     txt("Bring a crew home before the lights go out.", 84, 483, 22, paper);
     btn(1, 84, 539, 269, "Plot a voyage", 0, 1);
     btn(2, 368, 539, 232, "New seed", 0, 0);
-    cap(fmt("SEED   %d", g.seed), 85, 661, 16, muted);
+    panel(3, 84, 612, 269, 52, "3    Walk the deck", 0);
+    panel(4, 368, 612, 232, 52, "4    Free sailing", 0);
+    cap(fmt("SEED   %d", g.seed), 85, 699, 16, muted);
     txt("Click a choice or press its number", 867, 673, 19, paper);
 }
 static void island(int id, int x, int y) {
@@ -185,6 +184,9 @@ static void map(void) {
     center("N", 0, -64, 19, paper, 2);
     restore();
     int x[] = {364, 162, 650}, y[] = {518, 174, 221};
+    for (int j = 0; j < 3; j++)
+        island(j, x[j], y[j]);
+    paintWash();
     for (int a = 0; a < 3; a++)
         for (int b = a + 1; b < 3; b++)
             for (int j = 1; j < 26; j++) {
@@ -195,7 +197,7 @@ static void map(void) {
                         : 0xabe7d9);
             }
     for (int i = 0; i < 3; i++) {
-        island(i, x[i], y[i]);
+
         rect(x[i] - 103, y[i] + 60, 206, 35, alpha(ink, .94));
         center(place[i], x[i], y[i] + 85, 22, i == g.port ? gold : paper, 2);
         if (i != g.port && g.screen == MAP)
@@ -265,7 +267,9 @@ static void map(void) {
                 txt("Empty berth", 858, yy, 19, muted);
             line(858, yy + 15, 1246, yy + 15, 0x35435e, 1);
         }
-        txt(fmt("Magic   /   %s", magic[g.spell]), 858, 645, 19, muted);
+        panel(3, 858, 605, 190, 49, "3    Walk deck", 0);
+        panel(4, 1059, 605, 187, 49, "4    Free sail", 0);
+        txt(fmt("Magic   /   %s", magic[g.spell]), 858, 688, 18, muted);
     } else {
         cap(g.screen == PLAN ? "PASSAGE TO" : "UNDER WAY", 858, 120, 17, gold);
         title(place[g.target], 855, 174, 44, paper);
@@ -308,8 +312,11 @@ static void meeting(void) {
             pine(55 + randf() * 147, 564, randf() * 1.8, 0x151932);
         for (int j = 0; j < 35; j++)
             line(0, 626 + randf() * 61, randf() * 420, 630 + randf() * 58, alpha(ink, .55), 7);
-    } else
+    } else {
+        vellum(g.people[id], 330, 363, 1.5);
         portrait(g.people[id], 340, 370, 1.53, id == 3);
+    }
+    paintWash();
     fade(0, 585, 1280, 135, alpha(ink, 0), 0xff071024, 1);
     fade(479, 0, 277, 720, alpha(ink, 0), 0xfd0b162c, 0);
     rect(756, 0, 524, 720, ink);
@@ -380,143 +387,18 @@ static void meter(int x, int value, int max, Str title, U c) {
     rect(x, 69, 316, 12, 0x445470);
     rect(x, 69, 316. * value / max, 12, c);
 }
-static void battle(void) {
-    horizon(g.rival);
-    ship(299, 438, .87, 0, g.hp / 18.);
-    ship(980, 435, .73 + .18 * g.rival, 1, (D)g.foe / enemyMax());
-    fade(0, 0, 1280, 151, 0xfa060d24, alpha(ink, 0), 1);
-    meter(36, g.hp, 18, "Nightjar", sea);
-    meter(846, g.foe, enemyMax(), g.rival ? "The Widow" : "Reef Raider", red);
-    rect(449, 26, 365, 86, 0xee101c34);
-    frame(449, 26, 365, 86, 0xc79973);
-    center(fmt("%s    /    %d incoming", ((Str[]){"OPEN", "VOLLEY", "GUARD", "CANNON"})[intent()],
-               threat()),
-           631, 61, 23, intent() == VOLLEY ? red : gold, 1);
-    center(((Str[]){"Broadside deals 2 extra", "Chain shot cancels this attack",
-                    "Blocks 4 from a broadside", "Brace to absorb the hit"})[intent()],
-           631, 91, 18, paper, 0);
-    if (fx) {
-        D a = phase;
-        if (g.move == 4 && g.spell == 1) {
-            // A forked bolt, its corona and a shower of sparks.
-            for (int k = 0; k < 3; k++) {
-                rng = 42 + (int)(a * 6);
-                begin();
-                M(881, 92);
-                for (int i = 1; i < 17; i++)
-                    L(888 + i * 6 + (randf() - .5) * 58, 92 + i * 17);
-                stroke(k == 0   ? 0x4784adff
-                       : k == 1 ? 0x8597c2ff
-                                : 0xeeffff,
-                       k == 0   ? 31
-                       : k == 1 ? 14
-                                : 4);
-            }
-            for (int i = 0; i < 34; i++) {
-                D t = randf() * 6.28, r = (40 + 96 * randf()) * a;
-                line(978 + cos(t) * r, 366 + sin(t) * r, 978 + cos(t) * r * 1.22,
-                     366 + sin(t) * r * 1.22, sea, 2);
-            }
-            glow(982, 361, 140, 0xb6edff);
-        } else if (g.move != 2 && g.move != 4) {
-            for (int i = 0; i < 4; i++) {
-                D t = clamp(a * 1.7 - i * .06);
-                D x = lerp(339, 973, t), y = 383 - sin(t * 3.14) * (83 + i * 32);
-                glow(x, y, 30, 0xff9836);
-                dot(x, y, 7, 5, paper);
-            }
-        }
-        if (g.taken && a > .32) {
-            D t = (a - .32) * 1.5;
-            glow(951 - t * 658, 392 - 74 * sin(t * 3.14), 33, red);
-        }
-        if (g.move == 4 && g.spell == 2) {
-            for (int i = 0; i < 5; i++) {
-                D t = a + i * .2;
-                if (t > 1)
-                    t -= 1;
-                oval(291, 437 - 260 * t, 207 - 90 * t, 42);
-                stroke(alpha(sea, 1 - t), 9 - 6 * t);
-            }
-            for (int i = 0; i < 36; i++) {
-                D u = randf() * 380 + 94;
-                diamond(u, 430 - randf() * 265 * a, 1 + randf() * 4, sea);
-            }
-        }
-        if (g.block || g.move == 2 || (g.move == 4 && g.spell == 2)) {
-            oval(291, 325, 209, 177);
-            fill(alpha(sea, .18));
-            oval(291, 325, 209, 177);
-            stroke(sea, 5);
-        }
-        if (g.damage && a > .47) {
-            glow(978, 380, 100, red);
-            dot(811, 302 - a * 70, 45, 33, alpha(ink, .9));
-            center(fmt("−%d", g.damage), 811, 314 - a * 70, 37, paper, 1);
-        }
-    }
-    fade(0, 442, 1280, 41, alpha(ink, 0), ink, 1);
-    rect(0, 483, 1280, 237, ink);
-    if (g.turn >= 11)
-        cap("The storm builds. Incoming fire rises by 3 each round.", 34, 514, 18, red);
-    else if (g.turn)
-        cap(fmt("Last exchange     %d dealt     /     %d blocked     /     %d taken     /     %d "
-                "healed",
-                g.damage, g.block, g.taken, g.heal),
-            34, 514, 18, paper);
-    else
-        cap(g.rival ? "The harbor chain is up. Break through to get home."
-                    : "Keep your hull intact. Damage carries into the next fight.",
-            34, 514, 19, paper);
-    cap(g.spell ? fmt("MAGIC    %d / 3", g.charge) : "MAGIC    /    LOCKED", 947, 514, 17, gold);
-    for (int i = 1; i <= 4; i++) {
-        Result r = preview(i);
-        Str sub = fmt("Deal %d    /    Take %d", g.foe - r.foe, g.hp + r.healed - r.hp);
-        if (i == 3 && g.cool)
-            sub = fmt("Ready in %d round%s", g.cool, g.cool == 1 ? "" : "s");
-        if (i == 4)
-            sub = !g.spell       ? "Win to learn a spell"
-                  : !legal(4)    ? "Requires 3 charge"
-                  : g.spell == 1 ? sub
-                                 : fmt("Heal %d    /    Take 0", r.healed);
-        if (legal(i) && !r.hp)
-            sub = fmt("Deal %d    /    Sinks you", g.foe - r.foe);
-        btn(i, 34 + 306 * (i - 1), 543, 294,
-            i == 1    ? "Broadside"
-            : i == 2  ? "Brace"
-            : i == 3  ? "Chain shot"
-            : g.spell ? magic[g.spell]
-                      : "Sea magic",
-            sub, 0);
-        txt(i == 1   ? g.riposte ? "Primed   /   +3 damage"
-                       : g.spell ? "5 damage   /   +1 charge"
-                                 : "5 damage   /   +2 on open"
-            : i == 2 ? g.spell ? "Block 7   /   +2 charge" : "Block up to 7 damage"
-                     : "",
-            36 + 306 * (i - 1), 654, 17, muted);
-    }
-    txt("Prime next broadside", 342, 681, 17, sea);
-    txt("Pierce guard or stop volley", 648, 654, 17, muted);
-    txt("Two rounds to reload", 648, 681, 17, muted);
-    txt(g.spell == 1   ? "12 piercing damage"
-        : g.spell == 2 ? "Heal 8 and block all"
-                       : "Combat costs no watches",
-        954, 654, 17, muted);
-    if (g.spell)
-        txt("Cast for 3 charge", 954, 681, 17, gold);
-    txt("Strike first. A kill stops fire.", 36, 681, 17, gold);
-}
 static void learn(void) {
     horizon(0);
     ship(630, 439, .8, 0, g.hp / 18.);
+    paintWash();
     fade(0, 0, 1280, 198, 0xdd091127, alpha(ink, 0), 1);
     center("The raider falls", 640, 85, 58, paper, 2);
     center(fmt("Hull   %d / 18     •     A drowned voice offers one spell for the return.", g.hp),
            640, 134, 22, paper, 0);
     fade(0, 419, 1280, 301, alpha(ink, 0), 0xff0a162b, 1);
-    btn(1, 175, 513, 448, "Stormcall", "Strike for 12 through any guard.", 0);
+    btn(1, 175, 513, 448, "Stormcall", "Call lightning for 12 damage.", 0);
     btn(2, 657, 513, 448, "Sheltering Tide", "Restore up to 8 hull and block all fire.", 0);
-    center("Cast at 3 charge. Earn 1 per attack or 2 when bracing.", 640, 658, 21, paper, 0);
+    center("Cast at 3 charge. Earn 1 per hit or successful block.", 640, 658, 21, paper, 0);
 }
 static void ending(void) {
     horizon(1);
@@ -531,6 +413,7 @@ static void ending(void) {
         fade(0, 455, 1280, 42, alpha(0x062242, 0), alpha(0x122547, .88), 1);
     } else
         ship(906, 475, .89, 0, g.hp / 18.);
+    paintWash();
     fade(0, 0, 880, 720, 0xfa081329, alpha(ink, 0), 0);
     fade(0, 483, 1280, 237, alpha(ink, 0), 0xf9081329, 1);
     cap(fmt("NIGHTJAR     /     WATCH  %d OF 8", g.spent), 68, 100, 18, gold);
@@ -561,98 +444,214 @@ static void ending(void) {
     cap(fmt("SEED   %d", g.seed), 70, 676, 17, gold);
     txt(fmt("Log   %s%s", used > 78 ? "…" : "", logbook + high(0, used - 78)), 340, 676, 17, muted);
 }
+static void finishPractice(void) {
+    g = savedVoyage;
+    used = checkpoint;
+    logbook[used] = 0;
+    pending = 0;
+    training = paused = controls = 0;
+    roam = 1;
+}
+static int active(void) { return g.screen == FIGHT || g.screen == SAIL || roam || deck; }
 static void render(void) {
     nb = 0;
-    State after = g;
-    if (fx) {
-        g = before;
-        g.move = after.move;
-        g.damage = after.damage;
-        g.taken = after.taken;
-        g.block = after.block;
-    }
-    switch (g.screen) {
-    case TITLE:
-        start();
-        break;
-    case MAP:
-    case PLAN:
-    case SAIL:
-        map();
-        break;
-    case OFFER:
-    case RESCUE:
-    case PARCEL:
-        meeting();
-        break;
-    case FIGHT:
-        battle();
-        break;
-    case LEARN:
-        learn();
-        break;
-    case END:
-        ending();
-        break;
-    }
-    if (fx) {
-        g = after;
-        nb = 0;
-        rect(0, 478, 1280, 242, ink);
-        center(fmt("%d dealt     /     %d blocked     /     %d taken     /     %d healed", g.damage,
-                   g.block, g.taken, g.heal),
-               640, 559, 24, paper, 1);
-        center("Space or click to skip", 640, 633, 19, gold, 0);
-        area(8, 0, 0, 1280, 720);
-    }
-    if (g.screen != FIGHT && !fx)
+    if (deck)
+        deckView();
+    else if (roam || g.screen == SAIL)
+        passage();
+    else
+        switch (g.screen) {
+        case TITLE:
+            start();
+            break;
+        case MAP:
+        case PLAN:
+            map();
+            break;
+        case OFFER:
+        case RESCUE:
+        case PARCEL:
+            meeting();
+            break;
+        case FIGHT:
+            combat();
+            break;
+        case LEARN:
+            learn();
+            break;
+        case END:
+            ending();
+            break;
+        }
+    if (g.screen != FIGHT)
         toggle();
-    else {
-        rect(1177, 29, 76, 51, ink);
-        center(motion ? "M  on" : "M  off", 1215, 60, 16, gold, 1);
-        area(9, 1177, 29, 76, 51);
+    else
+        panel(9, 1171, 27, 83, 47, motion ? "M  on" : "M  off", 0);
+}
+static void held(int bits) {
+    controls = bits;
+    if (deck)
+        return;
+    if (g.screen == FIGHT) {
+        if (!paused)
+            helm(bits);
+    } else if (bits && (roam || g.screen == SAIL)) {
+        autoPilot = steering = 0;
     }
+}
+static void releaseAll(void) {
+    pointerKey = 0;
+    held(0);
 }
 static void input(int k) {
+    hot = 0;
     if (k == 9) {
-        changed();
         motion = !motion;
-        if (!motion) {
-            fx = 0;
-            if (g.screen == SAIL)
+        return;
+    }
+    if (deck) {
+        if (talk) {
+            if (k == 3)
+                talk = 0;
+            else if (k == 2)
+                topic = topic == 2 ? 0 : 3;
+            else if (k == 1) {
+                if (topic == 1)
+                    topic = 2;
+                else if (topic == 2) {
+                    topic = act(6 + talk) ? 4 : 0;
+                } else
+                    topic = 1;
+            }
+            return;
+        }
+        if (k == 3) {
+            deck = 0;
+            releaseAll();
+        } else if (k == 15) {
+            for (int i = 1; i <= g.count; i++)
+                if (length(sub(station(i), captain)) < 161) {
+                    talk = i;
+                    topic = walking = 0;
+                    return;
+                }
+            visit(3);
+        } else if (k == 23)
+            visit(3);
+        else if (k >= 21 && k <= 20 + g.count)
+            visit(k - 20);
+        else if (k >= 1 && k <= g.count)
+            visit(k);
+        return;
+    }
+    if (g.screen == FIGHT) {
+        if (k == 5 && training) {
+            finishPractice();
+            return;
+        }
+        if (k == 14) {
+            releaseAll();
+            paused = !paused;
+            return;
+        }
+        if (paused)
+            return;
+        if (k == 8)
+            k = 1;
+        if (k >= 1 && k <= 4) {
+            if (available(k)) {
+                flushFrames();
+                act(k);
+            } else
+                message(k == 1 && !inArc() ? 11 : 12);
+        }
+        return;
+    }
+    if ((g.screen == MAP || g.screen == TITLE || g.screen == SAIL) && (k == 3 || k == 4)) {
+        if (g.screen == TITLE)
+            act(1);
+        if (k == 3) {
+            openDeck();
+            return;
+        }
+        if (g.screen != SAIL) {
+            launchSea(1);
+            steering = 0;
+        }
+        return;
+    }
+    if (roam || g.screen == SAIL) {
+        if (k == 1 || k == 8) {
+            if (roam)
+                roam = 0;
+            else
                 act(1);
+            controls = 0;
+        } else if (k == 2 && roam) {
+            savedVoyage = g;
+            checkpoint = used;
+            training = 1;
+            roam = controls = 0;
+            g.screen = FIGHT;
+            g.rival = g.spell != 0;
+            g.hp = 18;
+            g.charge = 0;
+            g.foe = enemyMax();
+            beginDuel();
+        } else if (k == 2 && !roam) {
+            autoPilot = !autoPilot;
+            steering = 0;
         }
         return;
     }
-    if (fx) {
-        if (k == 8) {
-            changed();
-            fx = 0;
+    if (k >= 1 && k <= 2 && legal(k)) {
+        act(k);
+        if (g.screen == SAIL) {
+            launchSea(0);
+            steering = 0;
         }
+    }
+}
+static void clickAt(int x, int y) {
+    int k = pick(x, y);
+    if (k >= 10 && k <= 13 && !pointerKey) {
+        pointerKey = 1 << (k - 10);
+        held(controls | pointerKey);
         return;
     }
-    if (k == 8 && g.screen == SAIL)
-        k = 1;
-    if (!legal(k))
+    if (k) {
+        input(k);
         return;
-    changed();
-    before = g;
-    act(k);
-    phase = 0;
-    if (before.screen == FIGHT && motion)
-        fx = 1;
-    if (g.screen == SAIL && !motion)
-        act(1);
+    }
+    if (deck && !talk) {
+        walkingTo = (Vec){limit(x, 95, 1176), limit(y, 403, 589)};
+        walking = 1;
+        approach = 0;
+    } else if (!deck && (roam || g.screen == SAIL)) {
+        autoPilot = 0;
+        steering = 1;
+        freeAim = add(skipper.pos, mul(unit((Vec){x - 640, (y - 513) * 1.9}), 1100));
+    }
 }
 static void tick(D delta) {
-    if (!motion)
+    if (paused)
         return;
-    timeSea += delta;
-    phase += delta * (fx ? 1.38 : .7);
-    if (phase >= 1 && (fx || g.screen == SAIL)) {
-        changed();
-        fx = 0;
-        if (g.screen == SAIL)
-            act(1);
+    if (motion)
+        timeSea += delta;
+    accumulator += delta;
+    while (accumulator >= 1. / 60) {
+        accumulator -= 1. / 60;
+        if (deck)
+            walkTick();
+        else if (roam || g.screen == SAIL)
+            travelTick();
+        else if (g.screen == FIGHT) {
+            liveFrame();
+            if (g.screen != FIGHT) {
+                controls = 0;
+                if (training)
+                    finishPractice();
+            }
+        }
     }
 }

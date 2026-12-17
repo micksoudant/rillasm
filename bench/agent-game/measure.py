@@ -23,7 +23,7 @@ def run(*args):
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
     for name in ("rules.rk", "voyage.h"):
-        shutil.copy(game/name, out)
+        shutil.copy((here if name=="voyage.h" else game)/name, out)
     shutil.copy(here/"replay.c", out)
     shutil.copy(here/"oracle.c", out)
     shutil.copy(here/"routes.c", out)

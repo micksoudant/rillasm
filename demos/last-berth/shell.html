@@ -5,11 +5,11 @@
 *{margin:0}body{display:grid;place-items:center;height:100dvh;background:#050b19;color:#ffdd9b}
 canvas{width:min(100vw,177.7777778dvh);height:auto;touch-action:manipulation;user-select:none;outline:0}
 </style>
-<canvas width="1280" height="720" tabindex="0" aria-label="The Last Berth. Press numbers one to four to choose, Space to skip, M for motion."></canvas>
+<canvas width="1280" height="720" tabindex="0" aria-label="The Last Berth. Press numbers one to four to choose, WASD to move, Space to shoot, P to pause, M for motion."></canvas>
 <script>
 "use strict"
 let game
-const canvas=document.querySelector('canvas'), screenCtx=canvas.getContext('2d',{alpha:false})
+const canvas=document.querySelector('canvas'), screenCtx=canvas.getContext('2d',{alpha:false,willReadFrequently:true})
 const back=document.createElement('canvas')
 back.width=1280
 back.height=720
@@ -43,6 +43,7 @@ const env={
  ctx.fillStyle=color(c)
  ctx.fillText(read(p),x,y)
  },
+ liftPaint:p=>new Uint8Array(game.memory.buffer,p,1280*720*4).set(ctx.getImageData(0,0,1280,720).data),
  pixels:p=>{
  let data=new Uint32Array(game.memory.buffer,p,1280*720)
  for(let i=0;i<data.length;i++){
@@ -61,7 +62,7 @@ function boot(bytes){
  last=t
  }
  function loop(t){
- if(t-then>30&&game.moving()){paint(t);then=t}
+ if(t-then>12&&game.moving()){paint(t);then=t}
  requestAnimationFrame(loop)
  }
  function pointer(e,click){
@@ -69,21 +70,18 @@ function boot(bytes){
  let k=game.point((e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height,click)
  canvas.style.cursor=k?'pointer':'default'
  if(click||!game.moving())paint(performance.now())
- return k
  }
  canvas.onpointermove=e=>pointer(e,0)
- let pressed
- canvas.onpointerdown=e=>{
-   if(e.isPrimary&&e.button===0)pressed={id:game.frameId(),key:pointer(e,0)}
- }
- canvas.onpointercancel=()=>{pressed=null}
- canvas.onclick=e=>{
-   const down=pressed
-   pressed=null
-   if(e.detail<=1&&down&&down.id===game.frameId()&&down.key===pointer(e,0))pointer(e,1)
- }
+ canvas.onpointerdown=e=>{if(e.isPrimary&&!e.button){canvas.setPointerCapture(e.pointerId);pointer(e,1)}}
+ canvas.onpointerup=canvas.onpointercancel=e=>{if(e.isPrimary)game.lift()}
+ window.onblur=()=>{game.blurGame();paint(performance.now())}
+ const bits={a:1,d:2,w:4,s:8,arrowleft:1,arrowright:2,arrowup:4,arrowdown:8}
+ window.onkeyup=e=>{let b=bits[e.key.toLowerCase()];if(b)game.press(b,0)}
  window.onkeydown=e=>{
- let k=e.code==='Space'?8:e.key.toLowerCase()==='m'?9:/^[1-4]$/.test(e.key)?+e.key:0
+ let key=e.key.toLowerCase(),b=bits[key]
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(b){e.preventDefault();if(!e.repeat)game.press(b,1);return}
+ let k=e.code==='Space'?8:key==='p'?14:key==='e'?15:key==='m'?9:/^[1-5]$/.test(e.key)?+e.key:0
  if(k&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
  e.preventDefault();game.key(k);paint(performance.now())
  }

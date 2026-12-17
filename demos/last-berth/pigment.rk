@@ -1,0 +1,1 @@
+pigment(a,b,c,d,$mask):u32=(((a&mask)*7+(b&mask)*3+(c&mask)*2+(d&mask)*4)>>4)&mask

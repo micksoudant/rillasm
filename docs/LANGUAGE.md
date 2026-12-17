@@ -1,5 +1,7 @@
 # RillASM 2.0 development grammar
 
+For mutable state, functions and host calls, see [applications](APPLICATIONS.md). This page describes the kernel grammar.
+
 Use the [checkout skill](../skills/rillasm/SKILL.md) and `./rill check FILE.rk --json`. In the skill, the first three examples are library declarations. Each of the last two is a separate program. The command list names alternatives for `./rill`.
 
 ```text

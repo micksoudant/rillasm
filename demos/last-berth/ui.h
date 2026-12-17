@@ -1,6 +1,6 @@
-#include <stdarg.h>
 #include "voyage.h"
 #include "art.h"
+#include "format.h"
 static int motion = 1, hot;
 static D phase;
 
@@ -18,37 +18,6 @@ static int pick(int x, int y) {
     return 0;
 }
 static void area(int key, int x, int y, int w, int h) { buttons[nb++] = (Hit){x, y, w, h, key}; }
-static Str fmt(Str s, ...) {
-    static char pool[32][256];
-    static unsigned n;
-    char *out = pool[n++ & 31], *p = out, *end = out + sizeof pool[0] - 1;
-    va_list v;
-    va_start(v, s);
-    for (; *s && p < end; s++) {
-        if (*s == '%') {
-            s++;
-            if (*s == 's') {
-                Str t = va_arg(v, Str);
-                while (*t && p < end)
-                    *p++ = *t++;
-            } else {
-                unsigned a = va_arg(v, unsigned);
-                char tmp[11];
-                int i = 0;
-                do {
-                    tmp[i++] = a % 10 + '0';
-                    a /= 10;
-                } while (a);
-                while (i && p < end)
-                    *p++ = tmp[--i];
-            }
-        } else
-            *p++ = *s;
-    }
-    va_end(v);
-    *p = 0;
-    return out;
-}
 static void txt(Str s, D x, D y, D size, U c) { label(s, x, y, size, c, 0, 0); }
 static void cap(Str s, D x, D y, D size, U c) { label(s, x, y, size, c, 1, 0); }
 static void title(Str s, D x, D y, D size, U c) { label(s, x, y, size, c, 2, 0); }

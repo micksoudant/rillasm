@@ -1,0 +1,24 @@
+rec Ship{i32 hp,x,velocity;}
+Ship fleet[3];
+
+damage(i32 i,amount){
+    fleet[i].hp-=amount;
+    if(fleet[i].hp<0) fleet[i].hp=0;
+}
+
+pub main():i32{
+    for i:3{fleet[i]=Ship{18,0,i+1};}
+    for tick:5 {
+        for i:3{fleet[i].x+=fleet[i].velocity;}
+        damage(0,5);
+        damage(1,0);
+        damage(2,2);
+    }
+    i32 position=0,standing=0,hp=0;
+    for i:3 {
+        position+=fleet[i].x;
+        standing+=fleet[i].hp>0;
+        hp+=fleet[i].hp;
+    }
+    return position!=30 || standing!=2 || hp!=26;
+}

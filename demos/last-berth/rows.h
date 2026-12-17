@@ -2,7 +2,7 @@
 typedef void (*RowPass)(int first, int end, int kind);
 
 #ifdef __wasm__
-static void runRows(RowPass pass, int kind) { pass(0, 720, kind); }
+void runRows(RowPass pass, int kind) { pass(0, 720, kind); }
 #else
 typedef struct {
     SDL_Thread *thread;
@@ -65,7 +65,7 @@ static void startPainters(void) {
     }
 }
 
-static void runRows(RowPass pass, int kind) {
+void runRows(RowPass pass, int kind) {
     // All supported worker counts divide 720. Read neighbours from a frozen
     // input frame, and join every band before presenting or reusing storage.
     int rows = 720 / (helpers + 1);

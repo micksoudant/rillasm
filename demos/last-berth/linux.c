@@ -3,7 +3,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#ifdef BERTH_APP
+#include "game.h"
+#include "format.h"
+#include "rows.h"
+int rgba(void) { return 0; }
+#else
 #include "ui.h"
+#endif
 static cairo_t *cr, *maincr;
 static cairo_surface_t *buf, *bg;
 void save(void) { cairo_save(cr); }

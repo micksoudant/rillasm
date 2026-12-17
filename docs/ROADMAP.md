@@ -51,3 +51,7 @@ Verify behavior, including error cases, before timing. A wrong-code finding bloc
 2. For #47, preserve direct vector output while reducing compiler startup. The sub-millisecond prototype supports a single stream. Compare generated code size and short and long inputs before selecting unrolling or overlapping tails. Include the baseline x86-64 clamp where Rust led.
 3. For #46 and #48, freeze unseen briefs before running fresh agents. Test mixed stream and library files, the `k` scalar convention, interface preservation and expression-only handoffs. Charge the guide, commands, replies, failed edits and any state recovery. The scripted replay saved only 42 o200k_base tokens beyond terser prompts.
 4. For #51, replicate the peer results independently on another machine and add a stateful workload. Keep startup, I/O, arithmetic and agent accuracy separate.
+
+## Application milestone and Archipolia
+
+[Alpha 3](adr/0076-applications.md) ports the current game. Investigate the measured build and replay losses without weakening checks. Then give an independent builder the frozen compiler and skill, [Archipolia brief](demos/ARCHIPOLIA.md) and approved art studies. Preserve the existing game. Require independent gameplay, graphics and language review before integrating the new one. Record remaining C, tool failures, verification and timings in the ledger.

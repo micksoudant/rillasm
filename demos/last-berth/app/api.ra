@@ -1,0 +1,60 @@
+pub launch(U seed,I still){
+reset(seed);
+motion=!still;
+timeSea=phase=accumulator=pending=deck=roam=training=talk=controls=paused=0;
+}
+pub paint(D seconds){
+tick(seconds);
+render();
+}
+pub point(I x,y,click):I{
+I k=pick(x,y);
+hot=k;
+if(click)
+clickAt(x,y);
+return k;
+}
+pub key(I k){input(k);}
+pub summary():U=digest();
+pub press(I bit,down){held(down?controls|bit:controls&~bit);}
+pub lift(){
+if(pointerKey){
+held(controls&~pointerKey);
+pointerKey=0;
+}
+}
+pub blurGame(){
+releaseAll();
+if(g.screen==FIGHT)
+paused=1;
+}
+char command[131072];
+pub payload():char*{return command;}
+pub runLog():I=replay(command);
+pub status():I=g.screen+10*deck+20*!!talk+40*roam+80*paused;
+pub ready(I n):I=g.screen==FIGHT&&available(n);
+pub steps(I frames){
+while(frames-->0)
+tick(1./60);
+}
+pub moving():I=motion||active();
+pub historyText():Str{
+flushFrames();
+return logbook;
+}
+pub loadTest(I n):U{
+U total=0;
+for i:n{
+total+=fare(i%3,i%8)+strike(18,i%14,i%8)+mend(i%19,8);}
+return total;
+}
+pub replays(I n):U{
+U total=0;
+for i:n{
+reset(i);
+if(!replay(command))
+return 0;
+total+=digest();
+}
+return total;
+}

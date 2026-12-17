@@ -1,4 +1,11 @@
+#ifdef BERTH_APP
+#include "game.h"
+#include "format.h"
+#include "rows.h"
+int rgba(void) { return 1; }
+#else
 #include "ui.h"
+#endif
 #include "oracle.h"
 void *memcpy(void *to, const void *from, unsigned n) {
     unsigned char *p = to;
@@ -13,6 +20,7 @@ void *memset(void *to, int a, unsigned n) {
         *p++ = a;
     return to;
 }
+#ifndef BERTH_APP
 void launch(U seed, int still) {
     reset(seed);
     motion = !still;
@@ -74,3 +82,4 @@ U replays(int n) {
     }
     return total;
 }
+#endif

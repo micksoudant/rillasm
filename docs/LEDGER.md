@@ -512,3 +512,55 @@ The [native renderer](../demos/last-berth/rows.h) splits sky, paper and wash pas
 The tuned default rendered the first battle frame 2.27× and warm frames 1.40× as fast as the previous build. Both non-rendering medians rose slightly with overlapping ranges. All 18 processes returned checksums 31557651 and 2763998053. The host ran other work without CPU pinning. One-minute load averages at the start and end were 3.74 and 5.70. Frame timers exclude worker creation and SDL presentation. These results establish neither displayed frame rate nor browser performance.
 
 At 1280 × 720 and 960 × 540, all three modes produced identical PNGs and decoded RGB pixels for seven seed 7 views covering the title, chart, sea, deck, combat, full-hull conversation and return to the chart. Each of the 42 captured states matched its replay. Some visual changes leave the simulation hash unchanged, so the pixel comparison checks additional behavior. The snapshots sample particular frames and cannot exclude every timing-dependent defect.
+
+## 2026-12-18 · ADR-0076 application syntax and the live game port
+
+### Two blind missions
+
+Two agents used the draft application guide. The ship simulation passed on the first attempt. The brush program needed one correction to its `.rk` declaration. The [revised guide](../skills/rillasm/APP.md) includes a complete kernel example and requires braces around range bodies. Its cost rose from 289/288 to 308/306 and then 325/323 tokens on o200k_base/cl100k_base. No fresh trial has measured whether that extra guidance reduces retries.
+
+The current checker rejects the original unbraced loops in both submissions. The [updated samples](../bench/application/trials/) passed `rill app` after adding braces. Ship source grew from 178/178 to 181/181 tokens. Brush source including its corrected 14/14-token kernel grew from 106/105 to 107/106. These are final source counts. They exclude prompts, failed attempts, tool traffic and testing. Neither agent independently ported the entire game.
+
+### What changed the token count?
+
+The [source counter](../bench/application/tokens.cjs) uses js-tiktoken 1.0.21 per file. It compares game logic, rendering and the browser-facing API with the [four application files](../demos/last-berth/app/). Both columns include the same 101/101 tokens of `.rk` rules and pigment code. Compact removes comments and optional spaces while preserving nonempty lines. Joined also removes eligible line breaks. These lexical controls check token boundaries, without compiling each reformatted variant.
+
+| Form | C control, o200k / cl100k | Application, o200k / cl100k | Token reduction |
+|---|---:|---:|---:|
+| As authored | 38,718 / 38,832 | 27,775 / 27,688 | 28.26% / 28.70% |
+| Compact | 28,693 / 28,602 | 27,775 / 27,688 | 3.20% / 3.20% |
+| Joined | 28,301 / 28,195 | 27,381 / 27,271 | 3.25% / 3.28% |
+
+Formatting explains most of the gap. The shared C host inventory adds 4,157/4,138 tokens across `linux.c`, `format.h`, `rows.h` and the prefix of `sea.c`. The table excludes that inventory, browser shell, build scripts, tests and generated code.
+
+### Linux performance and parity before final review
+
+The [runner](../bench/application/measure.py) alternated the order of six build pairs. The [samples](../bench/application/result.json) show median [minimum–maximum] in ms except for text size. The control builds C with inline RillASM headers. The port uses `rill app` to emit C, compiles with `-fwrapv`, writes assembly and links in a separate step. Both builds include the native host. These timings combine frontend, compiler, host and linkage costs.
+
+| Workload | C with inline kernels | RillASM application |
+|---|---:|---:|
+| Full Linux build | 3,150.72 [2,873.23–3,358.63] | 3,388.46 [3,047.01–3,637.76] |
+| One million scalar rule triples | 3.021 [2.948–3.114] | 2.509 [2.458–2.700] |
+| 1,000 live replays and hashes | 64.93 [63.07–72.75] | 63.93 [62.04–66.22] |
+| First battle frame | 78.34 [74.37–80.59] | 74.56 [71.00–78.66] |
+| Warm battle frame, 100 per sample | 13.08 [11.96–13.43] | 13.41 [11.69–13.93] |
+| GNU size text bytes, constant | 198,484 | 203,020 |
+
+The application ran the scalar loop 1.20× as fast, winning all six pairs. Median build time grew 7.55% and text size grew 2.29%. Replay and frame ranges overlap. The application won three replay pairs and two warm frame pairs. All twelve runs matched checksums 31557651 and 2763998053. The first pair produced matching native test logs and 16 byte-identical PNGs. This checks selected Linux scenarios and excludes display presentation. Browser timings, peer language comparisons and total agent effort remain unmeasured here.
+
+### Alpha 3 after final review
+
+On Linux x86-64, Ryzen 9 7940HS and GCC 16.2.1, the [repeat](../bench/application/result-final.json) includes the external-call guard and range fixes. Same units and protocol as above. CPU scheduling was uncontrolled.
+
+| Workload | Inline C | Application |
+|---|---:|---:|
+| Build | 2556.98 [2532.33–2633.00] | 2865.37 [2831.96–2916.34] |
+| Scalar rules | 2.927 [2.914–3.033] | 2.423 [2.385–2.785] |
+| Replays | 62.60 [61.47–63.52] | 70.23 [62.18–71.10] |
+| First render | 68.43 [67.18–73.74] | 68.17 [67.14–71.61] |
+| Warm render | 11.02 [10.96–12.05] | 11.37 [11.14–12.83] |
+| Text bytes | 198,484 | 201,246 |
+
+Scalar throughput rose 1.21×. Median build, replay and warm render times rose 12.1%, 12.2% and 3.2%. All six pairs favored the control on build and warm render. Five favored it on replay. The first pair reproduced all 16 PNGs and native logs. The replay slowdown warrants investigation. Treat none of these numbers as a whole-language speedup.
+
+88 tests passed. GCC address, undefined behavior and float conversion sanitizers passed the native self-test and a seed 17 ending with leak detection disabled. Offline Chromium matched 35 native states. The independent combat comparison matched 55,468 checkpoints over 1,536 duels with Clang 22.1.8 on the WebAssembly side. No Archipolia performance claims yet.

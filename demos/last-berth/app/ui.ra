@@ -1,0 +1,1355 @@
+I motion=1,hot;
+D phase;
+rec Hit{
+I x,y,w,h,key;
+}
+Hit buttons[24];
+I nb;
+pick(I x,y):I{
+for(I i=nb-1;i>=0;i--){
+Hit h=buttons[i];
+if(x>=h.x&&y>=h.y&&x<h.x+h.w&&y<h.y+h.h)
+return h.key;
+}
+return 0;
+}
+area(I key,x,y,w,h){buttons[nb++]=Hit{x,y,w,h,key};}
+txt(Str s,D x,y,size,U c){label(s,x,y,size,c,0,0);}
+cap(Str s,D x,y,size,U c){label(s,x,y,size,c,1,0);}
+title(Str s,D x,y,size,U c){label(s,x,y,size,c,2,0);}
+center(Str s,D x,y,size,U c,I face){label(s,x,y,size,c,face,1);}
+frame(D x,y,w,h,U c){
+box(x,y,w,h);
+stroke(c,1);
+}
+U muted=0xb6c5d5,red=0xff9080;
+btn(I key,x,y,w,Str action,sub,I main){
+I on=legal(key),h=sub?80:56;
+I over=on&&key==hot;
+I light=on&&(main||over);
+U color=light?ink:on?paper:0x8995ab;
+fade(x,y,w,h,light?over?0xffebad:0xffdd9b:0x223653,light?0xeca96e:0x101b32,1);
+frame(x,y,w,h,light?paper:on?0x998467:0x3e4a61);
+rect(x+15,y+15,26,26,light?ink:0x364868);
+center(fmt("%d",key),x+28,y+34,16,light?gold:paper,1);
+cap(action,x+53,y+35,21,color);
+if(sub)
+txt(sub,x+17,y+64,17,light?0x30243b:on?muted:0x93a4b9);
+if(on)
+area(key,x,y,w,h);
+}
+toggle(){
+I x=1084,y=17;
+rect(x,y,172,38,alpha(ink,.83));
+frame(x,y,172,38,hot==9?gold:0x67637a);
+center(motion?"M    Motion on":"M    Motion off",x+86,y+25,16,paper,1);
+area(9,x,y,172,38);
+}
+masthead(){
+fade(0,0,1280,120,0xf00a1127,alpha(ink,0),1);
+title("Nightjar",33,48,33,paper);
+cap(fmt("HULL   %d / 18",g.hp),179,43,16,g.hp<6?red:sea);
+cap(fmt("CREW   %d / 2",g.count),336,43,16,paper);
+cap(fmt("%d  WATCH%s LEFT",left(),left()==1?"":"ES"),780,43,17,gold);
+for j:8{
+diamond(533+27*j,37,10,j<g.spent?0x445470:gold);
+if(j<g.spent)
+diamond(533+27*j,37,7,ink);
+}
+}
+State savedVoyage;
+I checkpoint;
+I deck,roam,paused,controls,pointerKey,autoPilot;
+D accumulator;
+Vessel skipper;
+Vec destination;
+I ticks;
+Vec camera;
+D zoom,cy;
+depth(Vec a):D=zoom/limit(1-(a.y-camera.y)*zoom*.00148,.39,9);
+project(Vec a):Vec{
+D z=depth(a);
+return Vec{640+(a.x-camera.x)*z,cy+(a.y-camera.y)*z*.53};
+}
+panel(I k,x,y,w,h,Str text,I lit){
+rect(x,y,w,h,lit?0xffd697:0xe60b1831);
+frame(x,y,w,h,hot==k?sea:lit?paper:0x9a927f);
+center(text,x+w*.5,y+h*.5+6,17,lit?ink:paper,1);
+area(k,x,y,w,h);
+}
+pathPoint(Vec v,I start){
+if(start)
+M(v.x,v.y);
+else
+L(v.x,v.y);
+}
+joinVec(Vec a,b,U c,D w){line(a.x,a.y,b.x,b.y,c,w);}
+orient(D angle,fore,across,height):Vec{
+return Vec{cos(angle)*fore-sin(angle)*across,
+(sin(angle)*fore+cos(angle)*across)*.53-height};
+}
+wake(Vessel*v){
+Vec last={0};
+for i=1:63{
+Vec p=v->trail[(v->tail+i)%64],b=v->trail[(v->tail+i-1)%64];
+D z=depth(p);
+Vec rel=unit(sub(b,p)),side=Vec{rel.y,-rel.x};
+Vec a=project(p);
+if(i>1)
+joinVec(last,a,alpha(0x74f4e3,(64-i)*.005),z*31);
+last=a;
+for(I k=-1;k<=1;k+=2){
+Vec q=project(add(p,mul(side,k*(13+i*1.12+randf()*8))));
+dot(q.x,q.y,(6+randf()*10)*z,(1+randf()*3)*z,
+alpha(0xdbfffc,(64-i)*.011));
+}
+}
+}
+sailingShip(Vessel*v,I enemy,D life){
+Vec screen=project(v->pos);
+D z=depth(v->pos),a=v->angle;
+U edge=enemy?0xee8973:0xffc475,wood=0x251d35,cloth=enemy?0x842240:0xca3540;
+save();
+shift(screen.x,screen.y);
+scale(z,z);
+rng=413;
+for i:60{
+D q=randf()*107;
+dot(randf()*80-40,q,randf()*46,randf()*3,
+alpha(i%3?ink:edge,.41*(1-q/108)));
+}
+dot(0,0,absd(cos(a))*62+36,absd(sin(a))*29+17,alpha(ink,.55));
+shift(0,2.4*sin(timeSea*2.35+enemy));
+rotate(.022*sin(timeSea*1.82)+v->rudder*.04);
+for band:9{
+D f=band/8.,r=.84+f*.16;
+begin();
+for i:48{
+D t=i*TAU/48;
+pathPoint(
+orient(a,r*cos(t)*98,r*sin(t)*(32-cos(t)*11),f*(25+9*cos(t)*cos(t))),
+!i);
+}
+fill(band==8?0xb8674a:band==4||band==7?edge:band<4?wood:0x543044);
+}
+for i=-4:5{
+joinVec(orient(a,-68,5*i,33),orient(a,69,3*i,32),0x6f3a38,1.3);}
+for(I j=-1;j<2;j+=2){
+for i=-3:4{
+D b=31-i*2;
+Vec tip=orient(a,i*18,j*(b+5),32);
+joinVec(orient(a,i*18,j*(b-10),30),tip,wood,5);
+dot(tip.x,tip.y,2.6,2.2,edge);
+}
+}
+joinVec(orient(a,73,0,28),orient(a,129,0,56),wood,4);
+joinVec(orient(a,-12,0,20),orient(a,-12,0,197),wood,5);
+joinVec(orient(a,-12,0,194),orient(a,126,0,54),wood,1.2);
+for(I j=-1;j<2;j+=2)
+joinVec(orient(a,-12,0,187),orient(a,-84,j*19,34),wood,1.1);
+if(enemy)
+joinVec(orient(a,-71,0,33),orient(a,-71,0,147),wood,4);
+D breeze=sin(timeSea*3.1+v->angle);
+for j:2{
+D h=j?168:184,l=j?111:-88;
+D billow=j?14:35;
+D across=j?-sin(a)*20:52*sin(a)+v->rudder*8;
+for i:11{
+D f=i/11.,t=(i+1)/11.;
+Vec A=orient(a,-12+l*f,across*f,h-(h-64)*f),
+B=orient(a,-12+l*t,across*t,h-(h-64)*t);
+Vec u=orient(a,-12+l*t,across*t,49+15*t-5*sin(t*3.14)),
+w=orient(a,-12+l*f,across*f,49+15*f-5*sin(f*3.14));
+D f1=(billow+breeze*5)*(1-t),f2=(billow+breeze*5)*(1-f);
+begin();
+pathPoint(A,1);
+pathPoint(B,0);
+C(B.x+f1,B.y+8,u.x+f1,u.y-9,u.x,u.y);
+pathPoint(w,0);
+C(w.x+f2,w.y-9,A.x+f2,A.y+8,A.x,A.y);
+gradient(i==0?cloth
+:enemy?0xb63752
+:0xffedb5,
+i==0?cloth
+:enemy?0x491937
+:0xe28a59,
+A.x,A.y,w.x,w.y);
+begin();
+pathPoint(B,1);
+C(B.x+f1,B.y+8,u.x+f1,u.y-9,u.x,u.y);
+stroke(alpha(wood,.26),.8);
+joinVec(u,w,cloth,5);
+}
+}
+Vec mast=orient(a,-12,0,196);
+pennant(mast.x,mast.y,74,cloth);
+if(enemy){
+Vec tip=orient(a,-71,0,144);
+pennant(tip.x,tip.y,58,edge);
+}
+Vec stern=orient(a,-89,0,43);
+glow(stern.x,stern.y,19,0xf77226);
+dot(stern.x,stern.y,3,5,gold);
+for i:85{
+D f=randf(),d=(i%2?1:-1)*randf()*33;
+Vec b=orient(a,103-206*f,d,randf()*4);
+dot(b.x,b.y,randf()*9,randf()*2.2,alpha(0xc9fffa,.28+randf()*.51));
+if(i%3==0){
+b=orient(a,86+randf()*24,d,randf()*21*clamp(v->speed/110));
+dot(b.x,b.y,1.5,1.7,paper);
+}
+}
+if(life<.52){
+for i:19{
+D b=randf()*75;
+dot(stern.x-b*.5,stern.y-b,5+b*.14,8,alpha(ink,.52-b*.006));
+if(life<.26)
+dot(stern.x+randf()*18,stern.y-b*.26,5,9,0xff682f);
+}
+}
+restore();
+}
+seaSurface(I night){
+horizon(night?5:4);
+rng=181;
+D gx=floor(camera.x/128)*128,gy=floor(camera.y/84)*84;
+for i=-22:10{
+for j=-13:14{
+Vec v={gx+j*128,gy+i*84};
+D n=noise(v.x/128,v.y/84);
+v.x+=n*128+11*sin(timeSea+n*102);
+v.y+=n*67;
+Vec p=project(v);
+if(p.x<-113||p.x>1380||p.y<248||p.y>725)
+continue;
+D z=depth(v),w=z*(23+n*44);
+begin();
+M(p.x,p.y);
+C(p.x+w*.4,p.y+5*z,p.x+w*.55,p.y-7*z,p.x+w,p.y);
+stroke(alpha(night?0x9adaff:0x99fbe9,.11+.11*sin(n*72+timeSea*2)),
+1.6*z);
+}}
+}
+outcrop(Vec point,U seed,I harbor){
+D z=depth(point);
+Vec a=project(point);
+if(a.x<-290||a.x>1570||a.y>850||a.y<224)
+return;
+save();
+shift(a.x,a.y);
+scale(z,z);
+rng=seed;
+dot(0,1,152,42,alpha(0x5afde4,.38));
+dot(0,0,124,31,0xb5e1c4);
+for i:32{
+D x=randf()*209-102,y=randf()*22-15;
+D high=randf()*(1-absd(x)/155)*(harbor?92:69);
+poly(0x293456,8,D[]{x-20,y,x-9,y-high,x+12,y-high*.79,x+24,y});
+poly(0x6a5873,8,D[]{x-19,y,x-10,y-high,x+3,y-high*.91,x-8,y});
+if(i%2)
+pine(x,y-high*.54,.5+randf()*.65,0x184558);
+}
+if(harbor){
+tower(0,-29,1,ink);
+tower(53,-15,.57,ink);
+}
+for i:27{
+dot(randf()*240-120,randf()*22+13,randf()*22,2,alpha(0xd0ffff,.78));}
+restore();
+}
+launchSea(I freeMode){
+roam=freeMode;
+ticks=controls=0;
+autoPilot=!roam;
+spawnBoat(&skipper,Vec{0,0},-.57,74);
+destination=Vec{1410+200*g.paid,-852};
+}
+Vec freeAim;
+I steering;
+travelTick(){
+ticks++;
+D turn=!!(controls&2)-!!(controls&1);
+if(autoPilot)
+turn=steer(&skipper,destination);
+else if(steering){
+turn=steer(&skipper,freeAim);
+if(length(sub(freeAim,skipper.pos))<80)
+steering=0;
+}
+D speed=(controls&4?183:controls&8?0:106)*(1+.26*cos(skipper.angle+.67));
+sailStep(&skipper,turn,speed,ticks);
+D x=floor(skipper.pos.x/1250),y=floor(skipper.pos.y/1000);
+for i=-1:2{
+for j=-1:2{
+D n=noise(x+j+4,y+i+2);
+Vec p={(x+j)*1250+149+n*745,(y+i)*1000+160+n*623};
+Vec gap=sub(skipper.pos,p);
+if((roam||mag(p.y+p.x*.47)>368)&&length(p)>300&&length(gap)<187){
+skipper.pos=add(p,mul(unit(gap),188));
+skipper.speed*=.65;
+skipper.angle+=.018;
+}
+}}
+if(!roam&&length(sub(destination,skipper.pos))<199){
+act(1);
+controls=0;
+}
+}
+helmPads(){
+panel(10,24,629,75,60,"A   ‹",controls&1);
+panel(11,107,629,75,60,"D   ›",controls&2);
+panel(12,191,629,105,60,"W   Full",controls&4);
+panel(13,305,629,106,60,"S   Reef",controls&8);
+}
+passage(){
+camera=skipper.pos;
+cy=513;
+zoom=1.28;
+seaSurface(!roam&&!g.target);
+D x=floor(camera.x/1250),y=floor(camera.y/1000);
+for i=-4:2{
+for j=-3:4{
+D n=noise(x+j+4,y+i+2);
+Vec p={(x+j)*1250+149+n*745,(y+i)*1000+160+n*623};
+if((roam||mag(p.y+p.x*.47)>368)&&length(p)>300)
+outcrop(p,n*43254,0);
+}}
+if(!roam)
+outcrop(destination,844,1);
+wake(&skipper);
+sailingShip(&skipper,0,g.hp/18.);
+paintWash();
+fade(0,0,1280,146,0xf30a1326,alpha(ink,0),1);
+title(roam?"Free sailing":place[g.target],32,55,36,paper);
+cap(fmt("%d knots    /    %s",I(skipper.speed/11),
+autoPilot?"Following course":"Manual helm"),
+34,90,18,sea);
+if(!roam){
+Vec v=sub(destination,skipper.pos),d=unit(v);
+center(fmt("%d m to port",I(length(v))),638,49,21,gold,1);
+save();
+shift(642,86);
+rotate(0);
+poly(gold,8,D[]{21*d.x,21*d.y,-10*d.x-10*d.y,-10*d.y+10*d.x,-5*d.x,-5*d.y,
+-10*d.x+10*d.y,-10*d.y-10*d.x});
+restore();
+}
+fade(0,544,1280,176,alpha(ink,0),0xf2071129,1);
+helmPads();
+txt("Steer with A / D or click the water. Wind blows northeast.",26,605,18,paper);
+panel(3,817,629,180,60,"3    Walk deck",0);
+panel(1,1009,629,248,60,roam?"1    Return to chart":"1    Skip passage",1);
+if(roam)
+panel(2,572,629,230,60,"2    Practice battle",0);
+else
+panel(2,572,629,230,60,autoPilot?"2    Take the helm":"2    Resume course",0);
+}
+combat(){
+Duel*f=&fight;
+Vessel*p=&f->boat,e=&f->enemy;
+Vec d=sub(e->pos,p->pos);
+camera=mul(add(e->pos,p->pos),.5);
+cy=431;
+zoom=limit(625/(length(d)+110),.12,.99);
+zoom=limit(383/(mag(d.y)+1),.06,zoom);
+cy=405;
+seaSurface(g.rival);
+for(I j=-1;j<2;j+=2){
+Vec a=project(p->pos);
+begin();
+M(a.x,a.y);
+for i=-18:19{
+Vec b=project(add(p->pos,mul(direction(p->angle+j*1.571+i*.05),560)));
+L(b.x,b.y);
+}
+L(a.x,a.y);
+fill(alpha(inArc()?sea:gold,.115));
+for(I i=-1;i<2;i+=2){
+Vec b=project(add(p->pos,mul(direction(p->angle+j*1.571+i*.9),560)));
+joinVec(a,b,alpha(ink,.86),6.5);
+joinVec(a,b,inArc()?sea:gold,3.2);
+}
+}
+Vec you=project(p->pos),foe=project(e->pos),aim=project(f->aim);
+wake(p);
+wake(e);
+for i:2{
+I id=(p->pos.y<e->pos.y)==i;
+sailingShip(id?e:p,id,id?D(g.foe)/enemyMax():g.hp/18.);
+}
+if(f->warning&&g.rival&&f->salvo%2){
+for(I i=-1;i<=1;i+=2){
+Vec v=project(add(f->aim,mul(f->spread,i)));
+oval(v.x,v.y,81*zoom,44*zoom);
+fill(alpha(red,.38));
+oval(v.x,v.y,81*zoom,44*zoom);
+stroke(red,2);
+}
+}
+if(f->warning){
+D r=depth(f->aim)*82;
+oval(aim.x,aim.y,r,r*.53);
+fill(alpha(0xff372a,.36));
+oval(aim.x,aim.y,r,r*.53);
+stroke(red,3);
+joinVec(foe,aim,alpha(red,.76),2);
+}
+if(f->ward){
+D r=depth(p->pos)*111;
+oval(you.x,you.y-51,r,r*.92);
+fill(alpha(sea,.17));
+oval(you.x,you.y-51,r,r*.92);
+stroke(sea,3);
+if(f->tideFx)
+for j:4{
+oval(you.x,you.y-j*35,r-j*9,r*.21);
+stroke(alpha(sea,.68),5);
+}
+}
+if(f->stormFx){
+rng=f->stormFx/7;
+begin();
+M(foe.x-39,90);
+for i=1:14{
+L(foe.x+randf()*63-31,90+(foe.y-105)*i/13);}
+stroke(0xc9faff,6);
+glow(foe.x,foe.y-29,112,sea);
+}
+for i:12{
+Shot s=f->shots[i];
+if(!s.life||s.kind==4)
+continue;
+D t=D(s.age)/s.life;
+Vec a=project(add(s.from,mul(sub(s.to,s.from),t)));
+a.y-=34+88*sin(t*3.14159);
+if(!s.kind){
+Vec impact=project(s.to);
+D r=depth(s.to)*82;
+oval(impact.x,impact.y,r,r*.53);
+stroke(red,4);
+}
+I n=s.kind==3?1:3;
+for k:n{
+D x=a.x+k*13,y=a.y-12*k;
+glow(x,y,23,s.kind==3?sea:0xff7629);
+dot(x,y,6,6,s.kind==3?sea:paper);
+}
+}
+if(f->damageFx||f->hitFx){
+Vec v=f->damageFx?you:foe;
+glow(v.x,v.y-42,82,0xff783a);
+for j:31{
+dot(v.x+randf()*98-49,v.y-randf()*102,2,4,gold);}
+}
+paintWash();
+fade(0,0,1280,145,0xf0081226,alpha(ink,0),1);
+meter(29,g.hp,18,"Nightjar",sea);
+meter(839,g.foe,enemyMax(),g.rival?"The Widow":"Reef Raider",red);
+rect(393,15,402,76,0xe90a1731);
+center(f->warning?(f->ward>=f->fire+39?"Guard up":!available(2)?"Turn to dodge incoming fire"
+:g.rival&&f->salvo%2?"Scatter volley! Brace now"
+:"Incoming fire! Turn or brace")
+:f->slow?"Enemy rigging tangled"
+:inArc()?"Broadside lined up"
+:"Turn your side to the enemy",
+594,46,22,f->warning?red:paper,1);
+center(fmt("%d m     /     %s",I(length(d)),
+f->warning?(available(3)?"Chain shot interrupts":"Change course to evade")
+:inArc()?(available(1)?"Fire cannons now":"Cannons reloading")
+:"Align the gold arcs"),
+594,74,16,gold,0);
+fade(0,501,1280,219,alpha(ink,0),0xff071125,1);
+rect(0,606,1280,114,0xf7091328);
+if(f->notice){
+Str msg[]={"",
+"Braced against fire",
+"Tide restored hull",
+"Shot evaded",
+"Blocked!",
+"Hull struck",
+"Shot fell wide",
+"Volley interrupted",
+"Rigging tangled",
+"Storm strike",
+"Direct hit",
+"Turn broadside to fire",
+"Weapon unavailable"};
+rect(468,507,344,39,0xde0d192e);
+center(msg[f->note],640,534,20,paper,1);
+}
+cap("STEER     /     HOLD TO TURN",26,597,16,gold);
+helmPads();
+for i=1:5{
+I x=430+(i-1)*207;
+Str action=i==1?"Cannons"
+:i==2?"Brace"
+:i==3?"Chain shot"
+:g.spell?magic[g.spell]
+:"Sea magic";
+panel(i,x,625,198,45,fmt("%d   %s",i,action),available(i)&&i!=2);
+Str detail=f->cd[i-1]?fmt("Reload   %d s",(f->cd[i-1]+59)/60)
+:i==1?(inArc()?"6 damage   /   Space":"Outside firing arc")
+:i==2?"Ward for 2.1 s"
+:i==3?"Swivel   /   Slow"
+:!g.spell?"Win to learn"
+:fmt("%d / 3 charge",g.charge);
+center(detail,x+99,698,16,muted,0);
+}
+cap(g.spell?"Hits and blocks charge magic.":"Sail past her. Fire when the arcs turn green.",
+432,597,17,paper);
+if(training){
+cap("5   Exit drill",989,597,16,gold);
+area(5,970,553,145,60);
+}
+cap("P    Pause",1141,597,16,gold);
+area(14,1110,552,160,63);
+if(paused){
+rect(0,0,1280,720,0xcd06122a);
+nb=0;
+center("Hold fire",640,213,62,paper,2);
+center("Turn with A and D. W sets full sail. S reefs it for a tighter pass.",640,296,22,
+paper,0);
+center("Keep your target between the green lines. Fire with Space or 1.",640,341,22,
+paper,0);
+center("Dodge red circles, brace with 2 or use 3 to cut their rigging.",640,386,22,
+paper,0);
+center("Use 4 to cast a learned spell after three hits or blocks.",640,431,22,paper,0);
+panel(14,493,503,294,57,"P    Resume battle",1);
+}
+}
+Vec captain,walkingTo;
+I walking,approach,talk,topic,faceRight;
+D stride;
+station(I j):Vec{
+return j==1?Vec{329,475}:j==2?Vec{936,504}:Vec{642,412};
+}
+openDeck(){
+deck=1;
+walking=approach=talk=topic=controls=0;
+captain=Vec{618,560};
+}
+visit(I j){
+walkingTo=station(j);
+walkingTo.x+=j==1?126:-118;
+walkingTo.y+=19;
+approach=j;
+walking=1;
+}
+walkTick(){
+if(talk)
+return;
+Vec v={!!(controls&2)-!!(controls&1),!!(controls&8)-!!(controls&4)};
+if(controls)
+walking=approach=0;
+if(walking){
+v=sub(walkingTo,captain);
+if(length(v)<7){
+walking=0;
+talk=approach;
+topic=0;
+approach=0;
+if(talk==3)
+deck=talk=0;
+return;
+}
+}
+if(length(v)){
+faceRight=v.x>=0;
+stride+=.205;
+v=unit(v);
+captain.x=limit(captain.x+v.x*4.8,94,1177);
+captain.y=limit(captain.y+v.y*3,402,590);
+}
+}
+sailor(Vec p,I id,D swing){
+I crew=id!=0;
+Person m=g.people[crew?g.crew[id-1]:0];
+if(!crew)
+m=Person{.origin=4,.face=33813};
+U coat=!crew?0x206680:id==1?0x8c374f:0x366866;
+U boots=0x14182f,belt=0x633440;
+D s=.83+(p.y-399)*.00145;
+save();
+shift(p.x,p.y);
+scale((crew?id==1:faceRight)?s:-s,s);
+dot(-4,1,55,9,alpha(ink,.52));
+for(I i=-1;i<=1;i+=2){
+D k=i*swing,dx=14*i+21*k,dy=-11*clamp(k);
+line(i*9,-71,dx*.76+6,-39+dy,boots,18);
+line(dx*.76+6,-39+dy,dx,-8+dy,0x2d2336,15);
+line(dx,-6+dy,dx+13,-5+dy,boots,10);
+line(dx-8,-27+dy,dx+7,-25+dy,gold,2);
+}
+shift(0,-3*mag(swing)+1.4*sin(timeSea*2+id));
+poly(coat,10,D[]{-20,-128,18,-128,33,-40,1,-65,-43,-29});
+poly(0x121931,10,D[]{-19,-116,1,-98,21,-118,20,-79,-21,-79});
+rect(-22,-86,45,11,belt);
+diamond(4,-81,7,gold);
+for(I i=-1;i<=1;i+=2){
+D a=i*(31-15*swing);
+line(23*i,-119,a,-78,coat,16);
+line(a-6,-81,a+6,-81,gold,3);
+dot(a,-71,6,9,world[m.origin].skin);
+}
+save();
+oval(0,-139,38,49);
+clip();
+portrait(m,0,-148,.308,crew&&g.crew[id-1]==3);
+restore();
+if(!crew){
+poly(boots,14,D[]{-49,-171,-23,-200,0,-191,27,-200,49,-174,16,-168,-17,-168});
+line(-47,-172,0,-166,gold,3);
+line(0,-166,48,-174,gold,3);
+diamond(0,-184,7,gold);
+begin();
+M(-15,-121);
+C(-31,-102,-69,-141,-90,-110+swing*13);
+C(-57,-119,-27,-91,-15,-121);
+fill(0xc73541);
+}
+restore();
+}
+Str memories[]={"They nest above my window. One knows my whistle.",
+"The last storm left her sleeping under sailcloth.",
+"There's a hiss when deep water meets coral.",
+"She keeps a yellow lamp in the upstairs window.",
+"I still woke for the midnight watch every night.",
+"My father taught me their songs on a tin flute.",
+"He draws islands on every scrap I send home.",
+"My first captain made us sing in heavy weather.",
+"His last letter smelled of cedar and black tea.",
+"I nearly won. Then the owner caught up with me.",
+"It was bronze, with a swallow on the rim.",
+"A stranger paid my passage when I had nothing."};
+Str replies[]={"Teach me that whistle.","We'll find some good timber.",
+"Show me how to listen.","We'll look for yellow.",
+"Take first watch with me.","Play something at sunset.",
+"Let's draw this voyage together.","Sing us through the next squall.",
+"Where will you look next?","Did you give it back?",
+"We'll keep an ear out.","How will you repay them?"};
+Str answers[]={"Two low notes, one high. Try it at dawn.",
+"Cedar, if we can. She loves the smell.",
+"Close your eyes. Listen past the wind.",
+"Thank you. I want her to see me wave.",
+"I was hoping you'd ask, Captain.",
+"Only if you promise to sing along.",
+"I'll put your name beside the compass rose.",
+"I'll need you on the chorus.",
+"The tea market at Lantern. Someone will know.",
+"I gave it back with a better sail.",
+"Two pairs of ears. Twice the luck.",
+"I'll buy a berth for someone else."};
+conversation(){
+Person p=g.people[g.crew[talk-1]];
+horizon(g.rival);
+vellum(p,296,373);
+portrait(p,296,373,1.42,g.crew[talk-1]==3);
+paintWash();
+fade(417,0,274,720,alpha(ink,0),ink,0);
+rect(691,0,589,720,ink);
+fade(0,630,1280,90,alpha(ink,0),ink,1);
+title(name(p),614,138,61,paper);
+cap(fmt("%s   /   %s",world[p.origin].port,skill[p.talent]),618,180,21,gold);
+Str l1=lines[p.line],l2="What is it, Captain?";
+if(topic==1){
+l2=memories[p.line];
+}
+if(topic==2){
+l1=answers[p.line];
+l2=legal(6+talk)?"Come on. Help me patch the planking."
+:g.hp==MAXHP?"She’s sound. Let’s keep her that way."
+:"Those patches we set are holding firm.";
+}
+if(topic==3){
+l1=Str[]{"I steer by the northern stars.",
+"I'll set the topsail before the breeze turns.",
+"I know how to ride the current home."}[p.talent];
+l2=fmt("We save a watch on %s.",lane[p.talent]);
+}
+if(topic==4){
+l1="There's still salt on my hands.";
+l2="But the hull should hold a little longer.";
+}
+txt(l1,619,252,22,paper);
+txt(l2,619,290,22,paper);
+I repair=legal(6+talk);
+if(!topic||topic>=3){
+panel(1,615,362,607,58,"1     What brought you to sea?",1);
+panel(2,615,433,607,58,"2     How can you help us get home?",0);
+}else{
+panel(1,615,362,607,58,
+topic==1?fmt("1     %s",replies[p.line])
+:repair?"1     Work together    /    Restore 2 hull"
+:g.hp==MAXHP?"1     The hull is sound. Let’s talk."
+:"1     We already patched it. Let's talk.",
+1);
+panel(2,615,433,607,58,
+topic==1?"2     Let's talk about the voyage.":"2     Another time.",0);
+}
+panel(3,615,504,607,58,"3     Back to the deck",0);
+cap(fmt("HULL   %d / 18     •     %s",g.hp,
+repair?"Repair together once":g.hp==MAXHP?"Full hull":"Repairs complete"),
+618,626,18,sea);
+}
+deckView(){
+if(talk){
+conversation();
+return;
+}
+horizon(g.rival);
+rng=135;
+for(I i=-1;i<=1;i+=2){
+save();
+shift(640,0);
+scale(i,1);
+for j:5{
+line(512+j*29,405,239+j*12,-17,0x271e36,4);}
+for j:17{
+line(240+17*j,26*j,305+19*j,26*j+6,0x20182a,3);}
+begin();
+M(7,0);
+C(126,21,266,132,509,0);
+L(564,-43);
+L(7,-41);
+gradient(0xffcd86,0xb1424b,0,0,200,92);
+line(397,56,397,213,ink,3);
+rect(383,203,28,48,ink);
+rect(388,209,18,35,0xffb556);
+glow(396,224,79,0xff912e);
+restore();
+}
+rect(0,372,1280,350,0x391f36);
+for j=-18:18{
+D x=640+j*39,y=640+j*77;
+begin();
+M(x,375);
+L(x+38,375);
+L(y+74,720);
+L(y,720);
+gradient(mix(0xb05943,0xffb86e,randf()*.65),mix(0x351e32,0xad5944,randf()*.51),0,
+375,0,720);
+for i:6{
+D q=randf(),t=randf()*.79;
+line(lerp(x+q*39,y+q*77,t),375+t*345,
+lerp(x+q*39,y+q*77,t+.2),444+t*345,alpha(ink,.21),1.2);
+}
+}
+for j:22{
+rect(61*j,319,11,67,0x382137);
+rect(61*j,337,11,6,gold);
+}
+rect(0,313,1280,16,0x341e32);
+rect(0,313,1280,4,gold);
+rect(0,376,1280,12,0x3e2235);
+rect(610,0,54,386,0x47273a);
+fade(609,0,52,385,0xb55c3b,0x39182d,0);
+for i:7{
+line(600,214+i*6,668,219+i*6,0xd99051,5);}
+save();
+shift(638,345);
+for j:8{
+rotate(TAU/8);
+line(0,0,0,-61,ink,7);
+dot(0,-59,4,10,gold);
+}
+oval(0,0,42,42);
+stroke(ink,10);
+oval(0,0,44,44);
+stroke(gold,2);
+dot(0,0,11,11,gold);
+restore();
+if(walking){
+oval(walkingTo.x,walkingTo.y,24,9);
+stroke(sea,2);
+}
+I did=0;
+for i=1:g.count+1{
+Vec v=station(i);
+if(!did&&captain.y<v.y){
+sailor(captain,0,sin(stride));
+did=1;
+}
+sailor(v,i,0);
+}
+if(!did)
+sailor(captain,0,sin(stride));
+paintWash();
+for i=1:g.count+1{
+Vec v=station(i);
+panel(20+i,v.x-97,v.y-256,194,41,
+fmt("%d    %s",i,name(g.people[g.crew[i-1]])),0);
+area(20+i,v.x-58,v.y-208,116,227);
+}
+panel(23,558,147,157,42,"E    Helm",0);
+area(23,577,270,120,128);
+fade(0,0,1280,130,0xef07172d,alpha(ink,0),1);
+title("Nightjar",33,57,38,paper);
+cap(fmt("ON DECK   /   %d CREW   /   %d HULL",g.count,g.hp),210,51,17,gold);
+fade(0,568,1280,152,alpha(ink,0),0xff081225,1);
+panel(10,24,629,75,60,"A   ‹",controls&1);
+panel(11,107,629,75,60,"D   ›",controls&2);
+panel(12,191,629,105,60,"W   Up",controls&4);
+panel(13,305,629,106,60,"S   Down",controls&8);
+txt(g.count?"Click a sailor to talk, or walk close and press E."
+:"Recruit sailors at a pier to talk with them here.",
+447,661,18,paper);
+panel(3,1063,626,192,60,g.screen==SAIL||roam?"3    Resume":"3    Chart",1);
+}
+start(){
+horizon(3);
+ship(909,554,1.22,0,1);
+paintWash();
+fade(0,0,760,720,0xfa081329,alpha(ink,0),0);
+fade(0,530,1280,190,alpha(ink,0),0xea07132a,1);
+cap("A   P I R A T E   V O Y A G E",83,140,17,gold);
+line(83,165,492,165,alpha(gold,.6),1);
+diamond(495,165,5,gold);
+title("The Last",77,269,114,paper);
+title("Berth",74,390,147,paper);
+txt("Two empty berths. Eight watches.",84,448,23,paper);
+txt("Bring a crew home before the lights go out.",84,483,22,paper);
+btn(1,84,539,269,"Plot a voyage",0,1);
+btn(2,368,539,232,"New seed",0,0);
+panel(3,84,612,269,52,"3    Walk the deck",0);
+panel(4,368,612,232,52,"4    Free sailing",0);
+cap(fmt("SEED   %d",g.seed),85,699,16,muted);
+txt("Click a choice or press its number",867,673,19,paper);
+}
+island(I id,x,y){
+save();
+shift(x,y);
+rng=id*483+20;
+for i:50{
+D a=randf()*TAU,d=111+randf()*16;
+dot(cos(a)*d,sin(a)*d*.52,randf()*9,randf()*1.7,alpha(0xa6fff6,.57));
+}
+for k:4{
+D a=1-k*.13;
+begin();
+for j:100{
+D t=j*TAU/100,r=(90+30*clouds(5+3*cos(t),5+3*sin(t)))*a;
+D u=r*cos(t),v=.52*r*sin(t)-k*7;
+if(j)
+L(u,v);
+else
+M(u,v);
+}
+fill(U[]{0x93ead2,0xecc684,0x64465c,0x236266}[k]);
+}
+for j:34{
+D a=randf()*154-77,b=randf()*33-26;
+pine(a,b,.41+randf()*.5,j%3?0x144554:0x41846c);
+}
+for j:18{
+D a=randf()*131-65,b=randf()*23+3;
+dot(a,b,randf()*10,4,0x30414d);
+line(a-1,b-4,a+4,b-4,0xca9558,1.3);
+}
+if(id==1){
+line(0,0,0,-80,ink,3);
+pennant(0,-80,61,0xe63942);
+for i=-1:2{
+D a=i*29;
+rect(a-10,-24,24,24,ink);
+poly(0xd16946,6,D[]{a-17,-21,a,-46,a+17,-21});
+rect(a-3,-19,8,10,gold);
+}
+}else
+tower(0,-8,id==0?.79:.73,ink);
+if(!id){
+tower(-41,9,.42,ink);
+tower(44,13,.4,ink);
+}
+rotate(-.21);
+rect(21,8,12,53,0x753f38);
+for j:10{
+line(20,10+j*5,34,10+j*5,0xd39861,3);}
+restore();
+}
+map(){
+horizon(2);
+save();
+shift(715,550);
+for j:8{
+rotate(TAU/8);
+D r=j%2?54:31;
+line(0,0,0,-790,alpha(gold,.10),1);
+poly(alpha(gold,.75),6,D[]{0,0,0,-r,8,-10});
+poly(alpha(gold,.34),6,D[]{0,0,0,-r,-8,-10});
+}
+oval(0,0,39,39);
+stroke(alpha(gold,.54),1);
+dot(0,0,4,4,gold);
+center("N",0,-64,19,paper,2);
+restore();
+I x[]={364,162,650},y[]={518,174,221};
+for j:3{
+island(j,x[j],y[j]);}
+paintWash();
+for a:3{
+for b=a+1:3{
+for j=1:26{
+D f=j/26.;
+dot(lerp(x[a],x[b],f),lerp(y[a],y[b],f),3,3,
+g.screen!=MAP&&a!=3-g.target-g.port&&b!=3-g.target-g.port
+?gold
+:0xabe7d9);
+}}}
+for i:3{
+rect(x[i]-103,y[i]+60,206,35,alpha(ink,.94));
+center(place[i],x[i],y[i]+85,22,i==g.port?gold:paper,2);
+if(i!=g.port&&g.screen==MAP)
+area(i==dest(1)?1:2,x[i]-107,y[i]-86,214,178);
+}
+if(!g.met){
+save();
+shift(410,197+3*sin(timeSea*2));
+rotate(-.27);
+rect(-32,0,64,9,0x492c33);
+line(-28,0,30,0,gold,2);
+dot(6,-13,6,6,ink);
+rect(1,-8,10,10,ink);
+line(7,1,17,-29,ink,4);
+pennant(17,-32,45,0xfb3c49);
+restore();
+center("Red scarf   +1",410,240,17,paper,1);
+}
+for i:3{
+I a=I[]{172,395,620}[i],b=I[]{374,114,405}[i];
+rect(a-85,b-17,170,34,alpha(ink,.85));
+center(fmt("%s   %d",skill[i],fare(i,g.mask)),a,b+6,17,
+g.mask&(1<<i)?sea:paper,1);
+}
+I a=g.port,b=g.screen==SAIL?g.target:a;
+D t=g.screen==SAIL?clamp(phase):0,u=lerp(x[a],x[b],t)+78,
+v=lerp(y[a],y[b],t)+27;
+for j=1:14{
+line(u-5*j,v+2+j,u-5*j,v+2-j,alpha(paper,.63-j*.044),3);}
+ship(u,v,.19,0,g.hp/18.);
+fade(0,630,828,90,alpha(ink,0),0xd0091527,1);
+cap(fmt("SEED  %d",g.seed),30,691,15,muted);
+txt(g.guest?"Your passenger left safely at the pier."
+:g.delivery==1&&g.port==2?"Return to Bell Island to try the delivery again."
+:!g.delivery&&g.port==1?"Return to Kite Cay to collect the chart."
+:g.delivery==1?"Sealed chart aboard   /   Deliver at Bell Island"
+:g.delivery?"Chart delivered   /   Bell Island"
+:"Sealed chart available at Kite Cay",
+228,691,18,paper);
+rect(822,0,458,720,0x101c34);
+line(822,74,822,720,0xdfb07b,2);
+masthead();
+I l=route(g.port,g.target),w=388;
+if(g.screen==MAP){
+cap("MOORED AT",858,121,16,gold);
+title(place[g.port],856,173,43,paper);
+txt("Return to Lantern Harbor with two crew.",858,214,19,muted);
+for i=1:3{
+I d=dest(i),f=cost(d);
+btn(i,858,248+(i-1)*94,w,place[d],
+fmt("%d watch%s   /   %s",f,f==1?"":"es",
+f>left()?"Out of reach"
+:d==0&&!g.rival?"Rival at the gate"
+:!g.spell?"Raider off the coast"
+:d&&g.port&&!g.met?"Survivor sighted"
+:"Clear passage"),
+i==1&&f<=left());
+}
+cap("SHIP'S COMPANY",858,471,16,gold);
+for i:2{
+I yy=514+i*57;
+if(i<g.count){
+Person p=g.people[g.crew[i]];
+cap(name(p),859,yy,21,paper);
+txt(skill[p.talent],1086,yy,19,sea);
+}else
+txt("Empty berth",858,yy,19,muted);
+line(858,yy+15,1246,yy+15,0x35435e,1);
+}
+panel(3,858,605,190,49,"3    Walk deck",0);
+panel(4,1059,605,187,49,"4    Free sail",0);
+txt(fmt("Magic   /   %s",magic[g.spell]),858,688,18,muted);
+}else{
+cap(g.screen==PLAN?"PASSAGE TO":"UNDER WAY",858,120,17,gold);
+title(place[g.target],855,174,44,paper);
+txt(fmt("From %s",place[g.port]),858,213,20,muted);
+line(858,243,1246,243,0x465269,1);
+txt(fmt("Base crossing      %d watches",base(l)),858,289,21,paper);
+Str discount="No discount";
+for i:g.count{
+Person p=g.people[g.crew[i]];
+if(p.talent==l){
+discount=fmt("−1 with %s",name(p));
+break;
+}
+}
+txt(fmt("%s      %s",skill[l],discount),858,329,21,sea);
+txt(drift()?"Rescue      +1 only if you stop":"Rescue      No delay",858,369,20,
+paper);
+line(858,401,1246,401,0x465269,1);
+cap(fmt("PASSAGE   /   %d WATCH%s",cost(g.target),cost(g.target)==1?"":"ES"),858,
+445,20,gold);
+if(g.screen==PLAN){
+txt(cost(g.target)>left()
+?"Too late for this crossing."
+:fmt("%d left on arrival without delays",left()-cost(g.target)),
+858,485,19,muted);
+btn(1,858,533,w,"Set sail",0,1);
+btn(2,858,602,w,"Back to chart",0,0);
+}else
+btn(1,858,543,w,"Skip crossing",0,1);
+}
+}
+meeting(){
+horizon(0);
+I id=g.screen==RESCUE?3:g.who;
+if(g.screen==PARCEL){
+ship(456,497,.56,0,1);
+tower(257,573,3.15,0x151932);
+poly(0x151932,14,D[]{0,588,117,530,215,536,302,531,385,586,465,623,0,638});
+for j:20{
+pine(55+randf()*147,564,randf()*1.8,0x151932);}
+for j:35{
+line(0,626+randf()*61,randf()*420,630+randf()*58,alpha(ink,.55),7);}
+}else{
+vellum(g.people[id],330,363);
+portrait(g.people[id],340,370,1.53,id==3);
+}
+paintWash();
+fade(0,585,1280,135,alpha(ink,0),0xff071024,1);
+fade(479,0,277,720,alpha(ink,0),0xfd0b162c,0);
+rect(756,0,524,720,ink);
+masthead();
+I x=698;
+if(g.screen==PARCEL){
+I k=g.port==1;
+cap(k?"KITE CAY    /    A FAVOR":"BELL ISLAND    /    THE KEEPER",x,165,18,gold);
+title(k?"A sealed chart":"The bell rings",x,244,56,paper);
+txt(k?"“The old route is gone. Take this to the keeper"
+:"“I know that seal. Hand me the chart and I'll",
+x,319,22,paper);
+txt(k?"on Bell Island before the reef claims another.”"
+:"send my best apprentice to meet you.”",
+x,355,22,paper);
+txt(k?"A delivery could earn you a new crewmate."
+:"Meet the apprentice before the pier volunteer.",
+x,428,20,sea);
+btn(1,x,498,506,k?"Take the chart":"Deliver the chart",0,1);
+btn(2,x,570,506,"Maybe next visit",0,0);
+}else if(g.screen==RESCUE){
+cap("BETWEEN THE ISLANDS    /    DISTRESS",x,162,17,gold);
+title("A flash of red",x,235,59,paper);
+txt("She waves a red scarf from a broken spar.",x,296,22,paper);
+txt("One watch to turn back and haul her aboard.",x,330,22,paper);
+if(g.count==1&&!(g.done&(1<<(g.target-1))))
+txt(fmt("Pier offer: %s. Home route: %s.",skill[g.people[g.target-1].talent],
+skill[g.target==2?2:0]),x,364,20,paper);
+else
+txt("She can travel to the next pier as a passenger.",x,364,21,paper);
+txt(left()?fmt("After rescue   /   %d left. Home costs %d now.",left()-1,
+fare(g.target==2?2:0,g.mask))
+:"No watches left to turn back.",
+x,418,21,left()?sea:red);
+btn(1,x,482,504,"Rescue her",
+g.count==2?"Full crew   /   Passenger only"
+:"Invite her or take her ashore as a passenger",
+1);
+btn(2,x,580,504,"Hold course",0,0);
+}else{
+Person p=g.people[id];
+cap(fmt("%s    /    %s",via[id],world[p.origin].port),x,156,20,gold);
+title(name(p),x-3,236,71,paper);
+txt(fmt("“%s”",lines[p.line]),x,294,21,paper);
+line(x,335,1207,335,0x525269,1);
+oval(x+23,381,16,16);
+stroke(gold,3);
+oval(x+34,369,13,13);
+stroke(sea,3);
+cap(skill[p.talent],x+68,386,26,sea);
+I duplicate=!!(g.mask&(1<<p.talent));
+txt(fmt("%s   /   %s",duplicate?"Already aboard":"Save 1 watch",lane[p.talent]),
+x,426,20,paper);
+I home=g.target==2?2:0;
+I now=fare(home,g.mask);
+I next=fare(home,g.mask|(1<<p.talent));
+txt(g.count==2?"Full crew. Your two sailors keep their berths."
+:fmt("Trip home   /   %d now, %d with %s",now,next,name(p)),
+x,460,18,next<now&&g.count<2?sea:muted);
+btn(1,x,492,506,g.count==2?"Both berths filled":fmt("Invite %s",name(p)),0,1);
+btn(2,x,565,506,id==3?"Take ashore as a passenger":"Pass on this offer",0,0);
+txt("Passed offers expire. Invitations cost no time.",x,669,18,muted);
+}
+}
+meter(I x,value,max,Str title,U c){
+cap(title,x,54,23,paper);
+cap(fmt("%d / %d",value,max),x+238,54,19,c);
+rect(x,69,316,12,0x445470);
+rect(x,69,316.*value/max,12,c);
+}
+learn(){
+horizon(0);
+ship(630,439,.8,0,g.hp/18.);
+paintWash();
+fade(0,0,1280,198,0xdd091127,alpha(ink,0),1);
+center("The raider falls",640,85,58,paper,2);
+center(fmt("Hull   %d / 18     •     A drowned voice offers one spell for the return.",g.hp),
+640,134,22,paper,0);
+fade(0,419,1280,301,alpha(ink,0),0xff0a162b,1);
+btn(1,175,513,448,"Stormcall","Call lightning for 12 damage.",0);
+btn(2,657,513,448,"Sheltering Tide","Restore up to 8 hull and block all fire.",0);
+center("Cast at 3 charge. Earn 1 per hit or successful block.",640,658,21,paper,0);
+}
+ending(){
+horizon(1);
+if(g.result==SUNK){
+save();
+box(0,0,1280,492);
+clip();
+shift(891,571);
+rotate(.28);
+ship(0,0,.91,0,0);
+restore();
+fade(0,455,1280,42,alpha(0x062242,0),alpha(0x122547,.88),1);
+}else
+ship(906,475,.89,0,g.hp/18.);
+paintWash();
+fade(0,0,880,720,0xfa081329,alpha(ink,0),0);
+fade(0,483,1280,237,alpha(ink,0),0xf9081329,1);
+cap(fmt("NIGHTJAR     /     WATCH  %d OF 8",g.spent),68,100,18,gold);
+title(Str[]{"Home by moonrise","Lost at sea","The lights go out",
+"Against the tide"}[g.result],
+63,185,63,paper);
+txt(Str[]{"Two hands on deck as the harbor chain rises.",
+"Your hull gave way under enemy fire.",
+"The last watch passed before you made it.",
+"Too little time left for another crossing."}[g.result],
+68,238,22,paper);
+for i:g.count{
+I id=g.crew[i],y=330+138*i;
+Person p=g.people[id];
+save();
+oval(118,y,54,54);
+clip();
+rect(60,y-56,125,124,0x465269);
+portrait(p,118,y,.39,id==3);
+restore();
+oval(118,y,54,54);
+stroke(gold,2);
+title(fmt("%s   /   %s",name(p),world[p.origin].port),197,y-4,32,paper);
+txt(fmt("%s   •   %s",skill[p.talent],via[id]),198,y+32,20,sea);
+}
+btn(1,68,565,282,"Same seed",0,1);
+btn(2,366,565,282,"New voyage",0,0);
+cap(fmt("SEED   %d",g.seed),70,676,17,gold);
+txt(fmt("Log   %s%s",used>78?"…":"",logbook+high(0,used-78)),340,676,17,muted);
+}
+finishPractice(){
+g=savedVoyage;
+used=checkpoint;
+logbook[used]=0;
+pending=0;
+training=paused=controls=0;
+roam=1;
+}
+active():I=g.screen==FIGHT||g.screen==SAIL||roam||deck;
+render(){
+nb=0;
+if(deck)
+deckView();
+else if(roam||g.screen==SAIL)
+passage();
+else
+switch(g.screen){
+case TITLE:
+start();
+break;
+case MAP:
+case PLAN:
+map();
+break;
+case OFFER:
+case RESCUE:
+case PARCEL:
+meeting();
+break;
+case FIGHT:
+combat();
+break;
+case LEARN:
+learn();
+break;
+case END:
+ending();
+break;
+}
+if(g.screen!=FIGHT)
+toggle();
+else
+panel(9,1171,27,83,47,motion?"M  on":"M  off",0);
+}
+held(I bits){
+controls=bits;
+if(deck)
+return;
+if(g.screen==FIGHT){
+if(!paused)
+helm(bits);
+}else if(bits&&(roam||g.screen==SAIL)){
+autoPilot=steering=0;
+}
+}
+releaseAll(){
+pointerKey=0;
+held(0);
+}
+input(I k){
+hot=0;
+if(k==9){
+motion=!motion;
+return;
+}
+if(deck){
+if(talk){
+if(k==3)
+talk=0;
+else if(k==2)
+topic=topic==2?0:3;
+else if(k==1){
+if(topic==1)
+topic=2;
+else if(topic==2){
+topic=act(6+talk)?4:0;
+}else
+topic=1;
+}
+return;
+}
+if(k==3){
+deck=0;
+releaseAll();
+}else if(k==15){
+for i=1:g.count+1{
+if(length(sub(station(i),captain))<161){
+talk=i;
+topic=walking=0;
+return;
+}}
+visit(3);
+}else if(k==23)
+visit(3);
+else if(k>=21&&k<=20+g.count)
+visit(k-20);
+else if(k>=1&&k<=g.count)
+visit(k);
+return;
+}
+if(g.screen==FIGHT){
+if(k==5&&training){
+finishPractice();
+return;
+}
+if(k==14){
+releaseAll();
+paused=!paused;
+return;
+}
+if(paused)
+return;
+if(k==8)
+k=1;
+if(k>=1&&k<=4){
+if(available(k)){
+flushFrames();
+act(k);
+}else
+message(k==1&&!inArc()?11:12);
+}
+return;
+}
+if((g.screen==MAP||g.screen==TITLE||g.screen==SAIL)&&(k==3||k==4)){
+if(g.screen==TITLE)
+act(1);
+if(k==3){
+openDeck();
+return;
+}
+if(g.screen!=SAIL){
+launchSea(1);
+steering=0;
+}
+return;
+}
+if(roam||g.screen==SAIL){
+if(k==1||k==8){
+if(roam)
+roam=0;
+else
+act(1);
+controls=0;
+}else if(k==2&&roam){
+savedVoyage=g;
+checkpoint=used;
+training=1;
+roam=controls=0;
+g.screen=FIGHT;
+g.rival=g.spell!=0;
+g.hp=18;
+g.charge=0;
+g.foe=enemyMax();
+beginDuel();
+}else if(k==2&&!roam){
+autoPilot=!autoPilot;
+steering=0;
+}
+return;
+}
+if(k>=1&&k<=2&&legal(k)){
+act(k);
+if(g.screen==SAIL){
+launchSea(0);
+steering=0;
+}
+}
+}
+clickAt(I x,y){
+I k=pick(x,y);
+if(k>=10&&k<=13&&!pointerKey){
+pointerKey=1<<(k-10);
+held(controls|pointerKey);
+return;
+}
+if(k){
+input(k);
+return;
+}
+if(deck&&!talk){
+walkingTo=Vec{limit(x,95,1176),limit(y,403,589)};
+walking=1;
+approach=0;
+}else if(!deck&&(roam||g.screen==SAIL)){
+autoPilot=0;
+steering=1;
+freeAim=add(skipper.pos,mul(unit(Vec{x-640,(y-513)*1.9}),1100));
+}
+}
+tick(D delta){
+if(paused)
+return;
+if(motion)
+timeSea+=delta;
+accumulator+=delta;
+while(accumulator>=1./60){
+accumulator-=1./60;
+if(deck)
+walkTick();
+else if(roam||g.screen==SAIL)
+travelTick();
+else if(g.screen==FIGHT){
+liveFrame();
+if(g.screen!=FIGHT){
+controls=0;
+if(training)
+finishPractice();
+}
+}
+}
+}

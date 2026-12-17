@@ -30,3 +30,5 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0073](0073-first-voyage.md) | Publish the independent first voyage and preserve the turn-based control | Accepted |
 | [ADR-0074](0074-live-helm.md) | Ship live sailing and test the watercolor mixer | Accepted |
 | [ADR-0075](0075-row-workers.md) | Parallelize native sky and paper rendering | Accepted |
+| [ADR-0076](0076-applications.md) | Compile stateful applications alongside kernels | Accepted |
+| [ADR-0077](0077-archipolia.md) | Make landfall at the heart of Archipolia | Accepted |

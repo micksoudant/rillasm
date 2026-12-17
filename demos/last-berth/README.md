@@ -51,3 +51,7 @@ Quit on Linux to print the log or use `read(game.historyText())` in the browser 
 An independent builder wrote the [travel, damage and healing rules](rules.rk). Integration added the [watercolor mixer](pigment.rk) that combines four samples twice per pixel. The C host owns [voyage state](voyage.h), [ship physics](live.h), [procedural art](art.h), [dialogue](deck.h) and input. Linux uses SDL2 and Cairo. The browser uses embedded WebAssembly and Canvas. See the [experiment and controls](../../bench/helm/README.md) for what was measured.
 
 On Linux the renderer divides the sky, paper preparation and wash into bands on up to four CPU threads. Run `BERTH_SERIAL=1 bin/last-berth/berth --bench` for the single-thread control. The workers sleep between passes and never call Cairo or change the simulation.
+
+## Application experiment
+
+From the checkout root run `demos/last-berth/build linux app` and `demos/last-berth/build web app`. These replace the local build outputs. The native build leaves inspectable assembly at `bin/last-berth/linux-app/berth.s`. The [application files](app/) share simulation and artwork across targets. SDL2, Cairo, threads, formatting, platform events and Canvas bindings remain host work. Omit `app` to rebuild the original inline control. See the [experiment](../../bench/application/README.md).

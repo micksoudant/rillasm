@@ -4,7 +4,7 @@ import sys
 from core import Error, parse
 import emit
 
-VERSION = "RillASM 2.0.0-alpha.2"
+VERSION = "RillASM 2.0.0-alpha.3"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
   rill header FILE.rk --inline       static inline C11 definitions
@@ -13,6 +13,8 @@ HELP = VERSION + """
             [--only NAME]             one expression for the named target
   rill obj FILE.rk -o OBJECT          native or --target wasm32
   rill wasm FILE.rk -o MODULE         WebAssembly library with memory
+  rill app FILE.ra ... [FILE.rk ...] [--emit check|c|asm|obj|exe] [-o FILE]
+           [--target portable|x86-64|avx2|aarch64|wasm32] [--json]
   rill build FILE.rk -o EXECUTABLE
   rill run FILE.rk
   asm/obj/build/run: --target portable|x86-64|avx2|aarch64
@@ -93,18 +95,18 @@ def check_interface(funcs, baseline):
         raise Error("E_ABI","Missing declaration for "+next(iter(old))+".")
 
 
-def protect(a):
-    if not a.output:
+def protect(output,sources):
+    if not output:
         return
     import stat
-    for src in (a.file,a.against,a.patch):
-        if src and src!="-" and os.path.realpath(src)==os.path.realpath(a.output):
+    for src in sources:
+        if src and src!="-" and os.path.realpath(src)==os.path.realpath(output):
             raise Error("E_PATH","Refusing to overwrite an input.")
-    if os.path.lexists(a.output):
-        dest = os.lstat(a.output)
+    if os.path.lexists(output):
+        dest = os.lstat(output)
         if not stat.S_ISREG(dest.st_mode):
             raise Error("E_PATH","Output must be a regular file.")
-        for src in (a.file,a.against,a.patch):
+        for src in sources:
             if not src:
                 continue
             info = os.fstat(0) if src=="-" else os.stat(src)
@@ -215,7 +217,7 @@ def batch():
 def main(argv,job=False):
     if not job and argv==["batch"]:
         return batch()
-    if job and (not argv or argv[0] not in COMMANDS or argv[0]=="run"):
+    if job and (not argv or argv[0] not in COMMANDS+("app",) or argv[0]=="run"):
         return dict(ok=False,error=dict(code="E_USAGE",message="Expected a check or file emission command."))
     if not argv or argv in (["--help"],["-h"]):
         sys.stdout.write(HELP)
@@ -225,11 +227,14 @@ def main(argv,job=False):
         return 0
     path = "<cli>"
     try:
+        if argv[0]=="app":
+            import app_cli
+            return app_cli.run(argv[1:],job)
         a = arguments(argv)
         path = a.file
         if job and (a.file=="-" or a.patch=="-" or (a.command!="check" and not a.output)):
             raise Error("E_USAGE","Batch requires paths for source and emitted files.")
-        protect(a)
+        protect(a.output,(a.file,a.against,a.patch))
         text = source(path)
         funcs = parse(text)
         if a.against:
@@ -284,6 +289,7 @@ def main(argv,job=False):
         return dict(ok=True) if job else 0
     except (Error,OSError,ValueError,RecursionError) as exc:
         e = exc if isinstance(exc,Error) else Error("E_INPUT",str(exc))
+        path = getattr(e,"file",path)
         if "--json" in argv or job:
             import json
             reply = dict(ok=False,error=dict(file=path,line=e.line,column=e.column,

@@ -1,0 +1,568 @@
+type U=u32;
+type D=f64;
+type I=i32;
+type Str=str;
+host sin(D x):D;
+host cos(D x):D;
+host sqrt(D x):D;
+host floor(D x):D;
+host exp(D x):D;
+host pow(D x,y):D;
+low(I a,b):I=a<b?a:b;
+high(I a,b):I=a>b?a:b;
+hash(U x):U{
+x^=x>>16;
+x*=0x7feb352d;
+x^=x>>15;
+x*=0x846ca68b;
+return x^(x>>16);
+}
+rec Origin{
+Str port,a,b;
+U skin;
+}
+Origin world[]={
+{"Porto","Inês","Leonor",0xe99d77},{"Zanzibar","Asha","Neema",0x914b38},
+{"Nagasaki","Rin","Kaede",0xf4af89},{"Cartagena","Alba","Marisol",0xb76746},
+{"Muscat","Salma","Maha",0xd98b5f},{"Kochi","Anjali","Meera",0xb56442},
+{"Marseille","Maëlle","Jeanne",0xffbd9d},{"Dakar","Aminata","Fatou",0x814233},
+{"Surabaya","Wulan","Indah",0xd88659},{"Busan","Jinju","Nari",0xffbb95},
+{"Valparaíso","Lucía","Isabel",0xe5966e},{"Alexandria","Laila","Nadia",0xc57a52}};
+Str lines[]={
+"I follow the swallows. They always find land.","I owe my mother a roof before the rains.",
+"I can hear a reef before I can see it.","My wife is waiting under the harbor lights.",
+"I've spent ten years ashore. That's enough.","Take me where the whales sing at dusk.",
+"I want to draw a map my son can sail by.","I know a song for every knot in a rope.",
+"My brother sailed west. I mean to follow.","I once raced the tide in a stolen skiff.",
+"My village lost a bell. I hear it out here.","I have one last debt to pay at Lantern."};
+Str place[]={"Lantern Harbor","Kite Cay","Bell Island"};
+Str skill[]={"Navigator","Rigger","Helmsman"};
+Str lane[]={"Lantern Harbor  /  Kite Cay","Kite Cay  /  Bell Island",
+"Bell Island  /  Lantern Harbor"};
+Str via[]={"Kite pier","Bell pier","Chart delivery","Sea rescue"};
+Str magic[]={"Unlearned","Stormcall","Sheltering Tide"};
+rec Person{
+I origin,talent,line;
+U face;
+}
+name(Person p):Str=p.face&1?world[p.origin].a:world[p.origin].b;
+enum{TITLE,MAP,PLAN,SAIL,FIGHT,LEARN,RESCUE,OFFER,PARCEL,END}
+enum{HOME,SUNK,LATE,STRANDED}
+enum{MAXHP=18}
+rec State{
+U seed;
+Person people[4];
+I screen,port,target,spent,paid,delay,done,delivery,met,guest,who,count,crew[2],
+mask;
+I hp,foe,rival,charge,spell,result;
+}
+State g;
+char logbook[131072];
+I used,pending,training;
+reset(U seed){
+g=State{.seed=seed,.hp=MAXHP};
+used=pending=training=0;
+logbook[0]=0;
+U pool[12];
+for i:12{
+pool[i]=i;}
+for(U i=0;i<4;i++){
+U k=hash(seed+0x9e3779b9u*(i+1)),j=hash(k^92)%(12-i);
+g.people[i]=
+Person{pool[j],hash(k^184)%3,(hash(seed^75)+i*5)%12,hash(k^257)};
+pool[j]=pool[11-i];
+}
+}
+route(I a,b):I=a+b==1?0:a+b==3?1:2;
+base(I l):I=l?3:2;
+fare(I l,U mask):I=one_fare(base(l),mask,1u<<l);
+strike(U hp,power,guard):I=one_strike(hp,power,guard);
+mend(U hp,gain):I=one_mend(hp,gain,MAXHP);
+left():I=8-g.spent;
+cost(I port):I=fare(route(g.port,port),g.mask);
+drift():I=g.port&&g.target&&!g.met;
+dest(I slot):I=(g.port+slot)%3;
+end(I result){
+g.screen=END;
+g.result=result;
+}
+chart(){
+g.target=g.port;
+if(!g.port&&g.count==2)
+end(HOME);
+else if(!left())
+end(LATE);
+else if(cost(dest(1))>left()&&cost(dest(2))>left())
+end(STRANDED);
+else
+g.screen=MAP;
+}
+offer(I i){
+g.who=i;
+g.done|=1<<i;
+g.screen=OFFER;
+}
+dock(){
+g.port=g.target;
+if(!g.port&&g.count==2){
+end(HOME);
+return;
+}
+if(!left()){
+end(LATE);
+return;
+}
+if((g.port==1&&!g.delivery)||(g.port==2&&g.delivery==1)){
+g.screen=PARCEL;
+return;
+}
+if(g.port&&!(g.done&(1<<(g.port-1))))
+offer(g.port-1);
+else
+chart();
+}
+land(){
+if(drift()){
+g.met=1;
+g.screen=RESCUE;
+}else
+dock();
+}
+enemyMax():I=g.rival?30:16;
+rec Vec{
+D x,y;
+}
+add(Vec a,b):Vec{return Vec{a.x+b.x,a.y+b.y};}
+mul(Vec a,D s):Vec{return Vec{a.x*s,a.y*s};}
+sub(Vec a,b):Vec=add(a,mul(b,-1));
+length(Vec a):D=sqrt(a.x*a.x+a.y*a.y);
+dotv(Vec a,b):D=a.x*b.x+a.y*b.y;
+direction(D a):Vec{return Vec{cos(a),sin(a)};}
+limit(D x,a,b):D=x<a?a:x>b?b:x;
+mag(D a):D=a<0?-a:a;
+unit(Vec a):Vec{
+D l=length(a);
+return mul(a,1/(l>.001?l:1));
+}
+rec Vessel{
+Vec pos;
+D angle,speed,rudder;
+Vec trail[64];
+I tail;
+}
+rec Shot{
+Vec from,to;
+I age,life,kind,power;
+}
+rec Duel{
+Vessel boat,enemy;
+Shot shots[12];
+I frames,keys,cd[4],ward,slow,fire,salvo,warning,damageFx,hitFx,stormFx,tideFx;
+I note,notice;
+Vec aim,spread;
+}
+Duel fight;
+velocity(Vessel v):Vec=mul(direction(v.angle),v.speed);
+spawnBoat(Vessel*v,Vec p,D heading,speed){
+*v=Vessel{.pos=p,.angle=heading,.speed=speed};
+for i:64{
+v->trail[i]=sub(p,mul(velocity(*v),i/20.));}
+}
+sailStep(Vessel*v,D rudder,speed,I frame){
+v->rudder+=.09*(rudder-v->rudder);
+v->angle+=v->rudder*.023;
+v->speed+=(speed-v->speed)*.021;
+v->pos=add(v->pos,mul(velocity(*v),1./60));
+if(!(frame%3)){
+v->tail=(v->tail+63)%64;
+v->trail[v->tail]=v->pos;
+}
+}
+steer(Vessel*v,Vec target):D{
+Vec f=direction(v->angle),d=unit(sub(target,v->pos));
+D cross=f.x*d.y-f.y*d.x;
+return dotv(f,d)<0?(cross<0?-1:1):limit(cross*3,-1,1);
+}
+beginDuel(){
+fight=Duel{.fire=300};
+spawnBoat(&fight.boat,Vec{-315,152},0,73);
+spawnBoat(&fight.enemy,Vec{315,-152},3.14159265,66);
+}
+inArc():I{
+Vec d=sub(fight.enemy.pos,fight.boat.pos);
+return length(d)<690&&mag(dotv(unit(d),direction(fight.boat.angle)))<.79;
+}
+available(I k):I{
+if(k<1||k>4||fight.cd[k-1])
+return 0;
+if(k==1)
+return inArc();
+if(k==3)
+return length(sub(fight.enemy.pos,fight.boat.pos))<870;
+return k!=4||(g.spell&&g.charge>=3);
+}
+message(I n){
+fight.note=n;
+fight.notice=89;
+}
+projectile(Vec start,end,I flight,kind,power){
+for i:12{
+if(!fight.shots[i].life){
+fight.shots[i]=Shot{start,end,0,flight,kind,power};
+break;
+}}
+}
+shoot(I k){
+Duel*f=&fight;
+if(!available(k))
+return;
+f->cd[k-1]=I[]{164,382,334,360}[k-1];
+if(k==2){
+f->ward=high(f->ward,127);
+message(1);
+return;
+}
+if(k==4){
+g.charge=0;
+if(g.spell==2){
+g.hp=mend(g.hp,8);
+f->ward=226;
+f->tideFx=100;
+message(2);
+}else{
+f->stormFx=60;
+projectile(f->boat.pos,f->enemy.pos,15,4,12);
+}
+return;
+}
+I flight=14+I(length(sub(f->boat.pos,f->enemy.pos))*.047);
+Vec predicted=add(f->enemy.pos,mul(velocity(f->enemy),flight/60.));
+projectile(f->boat.pos,predicted,flight,k,k==1?6:3);
+}
+duelTick(){
+Duel*f=&fight;
+Vessel*p=&f->boat,e=&f->enemy;
+f->frames++;
+for i:4{
+if(f->cd[i])
+f->cd[i]--;}
+if(f->notice)
+f->notice--;
+if(f->ward)
+f->ward--;
+if(f->slow)
+f->slow--;
+if(f->damageFx)
+f->damageFx--;
+if(f->hitFx)
+f->hitFx--;
+if(f->stormFx)
+f->stormFx--;
+if(f->tideFx)
+f->tideFx--;
+I keys=f->keys;
+D speed=(keys&8?24:keys&4?134:77)*(1+.17*cos(p->angle+.68));
+sailStep(p,!!(keys&2)-!!(keys&1),speed,f->frames);
+Vec d=sub(p->pos,e->pos);
+D range=length(d);
+Vec chase=add(p->pos,mul(Vec{-d.y,d.x},range>554?.25:range>310?1.35:4.));
+D turn=steer(e,chase);
+if(range<297)
+turn=-.8;
+if(f->frames<230)
+turn=0;
+sailStep(e,f->slow?turn*.35:turn,
+f->slow?20
+:range>588?183
+:g.rival?102
+:79,
+f->frames);
+if(range<155){
+Vec shove=mul(unit(d),(155-range)*.52);
+p->pos=add(p->pos,shove);
+e->pos=sub(e->pos,shove);
+}
+if(--f->fire==82){
+f->aim=add(p->pos,mul(velocity(*p),2.02));
+f->warning=1;
+f->spread=mul(direction(p->angle+1.57),119);
+}
+if(!f->fire){
+projectile(e->pos,f->aim,39,0,(g.rival?7:5)+(f->frames>3600?3:0));
+if(g.rival&&f->salvo%2){
+Vec offset=f->spread;
+projectile(e->pos,add(f->aim,offset),39,0,4);
+projectile(e->pos,sub(f->aim,offset),39,0,4);
+}
+f->salvo++;
+f->warning=0;
+f->fire=(g.rival?198:296);
+}
+I incoming=0;
+for i:12{
+Shot*s=&f->shots[i];
+if(!s->life||++s->age<s->life)
+continue;
+s->life=0;
+if(s->kind==0){
+if(length(sub(p->pos,s->to))>82){
+incoming=high(incoming,3);
+continue;
+}
+I guard=f->ward?10:0;
+g.hp=strike(g.hp,s->power,guard);
+if(guard){
+incoming=high(incoming,4);
+if(g.spell)
+g.charge=low(3,g.charge+1);
+}else{
+f->damageFx=48;
+incoming=high(incoming,5);
+}
+}else{
+if(s->kind!=4&&length(sub(e->pos,s->to))>94){
+message(6);
+continue;
+}
+g.foe=strike(g.foe,s->power,0);
+f->hitFx=41;
+if(s->kind==3){
+f->slow=199;
+if(f->warning){
+f->fire=190;
+f->warning=0;
+message(7);
+}else
+message(8);
+}else
+message(s->kind==4?9:10);
+if(g.spell&&s->kind!=4)
+g.charge=low(3,g.charge+1);
+}
+if(!g.hp){
+end(SUNK);
+return;
+}
+if(!g.foe){
+if(g.rival)
+land();
+else
+g.screen=LEARN;
+return;
+}
+}
+if(incoming)
+message(incoming);
+}
+crossing(){
+if(!g.spell||(!g.target&&!g.rival)){
+g.rival=!g.target;
+g.foe=enemyMax();
+g.charge=0;
+beginDuel();
+g.screen=FIGHT;
+}else
+land();
+}
+legal(I m):I{
+if((g.screen==MAP||g.screen==SAIL)&&m>=7&&m<=8)
+return g.hp<MAXHP&&g.count>m-7&&!(g.done&(1<<m));
+if(m<1||m>4)
+return 0;
+switch(g.screen){
+case TITLE:
+case END:
+return m<=2;
+case MAP:
+return m<=2;
+case PLAN:
+return m==2||(m==1&&cost(g.target)<=left());
+case SAIL:
+return m==1;
+case FIGHT:
+return available(m);
+case LEARN:
+return m<=2;
+case RESCUE:
+return m==2||(m==1&&left());
+case OFFER:
+return m==2||(m==1&&g.count<2);
+case PARCEL:
+return m<=2;
+}
+return 0;
+}
+act(I m):I{
+if(!legal(m))
+return 0;
+if(m>=7){
+g.done|=1<<m;
+g.hp=mend(g.hp,2);
+}else if(g.screen==END||g.screen==TITLE){
+reset(m==1?g.seed:hash(g.seed+1));
+g.screen=MAP;
+}else
+switch(g.screen){
+case MAP:
+g.target=dest(m);
+g.screen=PLAN;
+break;
+case PLAN:
+if(m==2){
+chart();
+if(used>0)
+logbook[--used]=0;
+return 1;
+}else{
+g.paid=cost(g.target);
+g.delay=g.guest=0;
+g.spent+=g.paid;
+g.screen=SAIL;
+}
+break;
+case SAIL:
+crossing();
+break;
+case FIGHT:
+shoot(m);
+break;
+case LEARN:
+g.spell=m;
+land();
+break;
+case RESCUE:
+if(m==1){
+g.delay=1;
+g.spent++;
+offer(3);
+}else
+dock();
+break;
+case PARCEL:
+if(m==1){
+if(g.port==1)
+g.delivery=1;
+else{
+g.delivery=2;
+offer(2);
+break;
+}
+}
+if(!(g.done&(1<<(g.port-1))))
+offer(g.port-1);
+else
+chart();
+break;
+case OFFER:
+if(m==1){
+g.crew[g.count++]=g.who;
+g.mask|=1<<g.people[g.who].talent;
+}else if(g.who==3)
+g.guest=1;
+if(g.who==3)
+dock();
+else if(g.who==2&&!(g.done&2))
+offer(1);
+else
+chart();
+break;
+}
+if(!training&&used<131040){
+logbook[used]='0'+(!used?1:m);
+used++;
+logbook[used]=0;
+}
+return 1;
+}
+fold(U n,x):U=(n^x)*16777619u;
+realHash(U n,D x):U=fold(n,U(i64(x*1000+(x<0?-.5:.5))));
+posHash(U n,Vec v):U=realHash(realHash(n,v.x),v.y);
+digest():U{
+u8*p=u8*(&g);
+U n=2166136261u;
+for(U i=0;i<sizeof g;i++)
+n=(n^p[i])*16777619u;
+if(g.screen==FIGHT){
+Duel*f=&fight;
+n=fold(n,f->frames);n=fold(n,f->keys);n=fold(n,f->ward);n=fold(n,f->slow);
+n=fold(n,f->fire);n=fold(n,f->warning);n=fold(n,f->salvo);
+n=posHash(n,f->aim);n=posHash(n,f->spread);
+for i:4{n=fold(n,f->cd[i]);}
+for i:2{
+Vessel*v=i?&f->enemy:&f->boat;
+n=posHash(n,v->pos);n=realHash(n,v->speed);n=realHash(n,v->angle);n=realHash(n,v->rudder);
+}
+for i:12{
+Shot*s=&f->shots[i];
+n=fold(n,s->life);
+if(s->life){n=fold(n,s->kind);n=fold(n,s->power);n=fold(n,s->age);n=posHash(n,s->to);}
+}
+}
+return n;
+}
+recordChar(char c){
+if(!training&&used<131040){
+logbook[used++]=c;
+logbook[used]=0;
+}
+}
+flushFrames(){
+if(!pending)
+return;
+recordChar('.');
+char d[12];
+I n=0;
+while(pending){
+d[n++]=pending%10+48;
+pending/=10;
+}
+while(n)
+recordChar(d[--n]);
+recordChar(';');
+}
+liveFrame(){
+if(g.screen!=FIGHT)
+return;
+duelTick();
+pending++;
+if(g.screen!=FIGHT||pending==60000)
+flushFrames();
+}
+helm(I bits){
+if(g.screen!=FIGHT||fight.keys==bits)
+return;
+flushFrames();
+fight.keys=bits;
+recordChar('a'+bits);
+}
+replay(Str s):I{
+while(*s){
+if(*s=='.'){
+I n=0;
+s++;
+if(*s<'0'||*s>'9')return 0;
+while(*s>='0'&&*s<='9'){
+n=n*10+*s++-48;
+if(n>60000)
+return 0;
+}
+if(*s++!=';')
+return 0;
+while(n--){
+if(g.screen!=FIGHT)
+return 0;
+liveFrame();
+}
+}else if(*s>='a'&&*s<='p'){
+if(g.screen!=FIGHT)
+return 0;
+helm(*s++-'a');
+}else{
+flushFrames();
+if(!act(*s++-48))
+return 0;
+}
+}
+flushFrames();
+return 1;
+}

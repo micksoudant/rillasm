@@ -27,7 +27,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.2`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.3`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -72,7 +72,20 @@ One line of RillASM decides whether a sailor can save you a watch.
 fare(base,mask,skill):u32=base-((mask&skill)>0)
 ```
 
-An independent agent wrote the [three voyage rules](demos/last-berth/rules.rk) on its first attempt with the alpha 2 skill. A fourth [41-token rule](demos/last-berth/pigment.rk) now mixes watercolor samples across the frame. The C host handles physics, drawing and input. Linux and WebAssembly agreed on state and available weapons at [55,468 combat checkpoints](bench/helm/README.md).
+An independent agent wrote the [three voyage rules](demos/last-berth/rules.rk) on its first attempt with the alpha 2 skill. A fourth [41-token rule](demos/last-berth/pigment.rk) now mixes watercolor samples across the frame. The released game uses C for physics, drawing and input. Linux and WebAssembly agreed on state and available weapons at [55,468 combat checkpoints](bench/helm/README.md).
+
+## From one pixel to a playable game
+
+The [application language](docs/APPLICATIONS.md) lets an agent write the voyage, combat, animation, watercolor drawing and interface in RillASM. Here is a complete fleet check.
+
+```text
+rec Ship{i32 hp;f64 x,y;}
+Ship fleet[8];
+alive(i32 i):i32=fleet[i].hp>0;
+pub main():i32{fleet[0]=Ship{18,0,0};i32 n=0;for i:8{n+=alive(i);}return n!=1;}
+```
+
+Save as `game.ra` and run `./rill app game.ra --emit exe -o game`. Use `--emit asm` to inspect native output. The [four-file port](demos/last-berth/app/) still uses a C host for platform services. It used **3.20% fewer source tokens than compact C** on both tested tokenizers. See [controls, timing and tradeoffs](bench/application/README.md).
 
 In the earlier [turn-based control](bench/agent-game/README.md), inline rules reduced median simulation time from **163 to 120 ns per voyage**. That comparison excludes rendering and real-time combat.
 
@@ -170,7 +183,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.2 is a prerelease.** Today it supports native map and sum kernels, byte filters and widening stream sums. Calls between kernels, general control flow, user-defined mutable state and modules are open design questions. The syntax can change.
+**2.0.0-alpha.3 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

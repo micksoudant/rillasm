@@ -1,5 +1,7 @@
 # The Last Berth
 
+**Next independent build.** [Archipolia](ARCHIPOLIA.md) supersedes the first voyage’s map, finish, art direction and host boundary for the new game. Keep the existing voyage as a reproducible control.
+
 **Original graphical demo · Living requirements and acceptance plan · 2026-12-17**
 
 The owner requested this demo after the next language version. [RillASM 2.0.0-alpha.1](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0-alpha.1) shipped first. [ADR-0066](../adr/0066-pirate-crew.md) established the voyage and [ADR-0068](../adr/0068-playable-voyage.md) brings combat, learnable sea magic and game-driven language optimization into the first playable build. This file is the requirements reference across sessions.

@@ -1,4 +1,6 @@
+#ifndef BERTH_APP
 #include "pigment.h"
+#endif
 // Exercise the linked kernels in both editions. Do not reuse the Rill expressions.
 int verifyRules(void) {
     int count = 0;

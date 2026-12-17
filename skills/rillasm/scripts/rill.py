@@ -2,10 +2,6 @@
 """Command-line API. Successful text outputs go to stdout unless -o is set."""
 import sys
 sys.dont_write_bytecode = True
-import argparse
-import json
-import subprocess
-import tempfile
 from pathlib import Path
 from language import Error, parse
 import build
@@ -15,6 +11,7 @@ def failure(error, path, structured):
     info = error.info
     info.setdefault("file", path)
     if structured:
+        import json
         print(json.dumps(dict(schema=1, ok=False, error=info)), file=sys.stderr)
     else:
         print(f"{info['file']}:{info['line']}:{info['column']} {info['code']} {info['message']}", file=sys.stderr)
@@ -23,16 +20,8 @@ def failure(error, path, structured):
     return 1
 
 
-class Parser(argparse.ArgumentParser):
-    def error(self, message):
-        args = sys.argv[1:]
-        if "--json" in args[:args.index("--args") if "--args" in args else None]:
-            failure(Error(None,"E_USAGE",message,"See rill --help."), "<cli>", True)
-            self.exit(2)
-        super().error(message)
-
-
 def protect(inputs, outputs):
+    if not any(outputs): return
     seen = [Path(p).resolve() for p in inputs]
     for path in outputs:
         if path:
@@ -42,25 +31,74 @@ def protect(inputs, outputs):
             seen.append(out)
 
 
-def main():
+COMMANDS=("symbols","fmt","test","compact","expand","check","asm","header","c","build","run","tune")
+BACKENDS=("auto","gcc","direct")
+UNROLL=(1,2,4,8)
+
+
+def arguments(argv):
+    """Common command-first calls. Send unusual forms and all usage errors to argparse."""
+    if not argv or argv[0] not in COMMANDS:
+        return full_args(argv)
+    from types import SimpleNamespace
+    a=SimpleNamespace(command=argv[0],file=".",cache=None,name=None,output=None,target=build.DEFAULT,
+                      backend="auto",unroll=4,json=False,sizes="31,4096,262144",emit_best=None,brief=False,args=[])
+    i=1
+    if i<len(argv) and (argv[i]=="-" or not argv[i].startswith("-")):
+        a.file=argv[i]
+        i+=1
+    while i<len(argv):
+        flag=argv[i]
+        i+=1
+        if flag=="--json":
+            a.json=True
+            continue
+        if i==len(argv) or argv[i].startswith("-"):
+            return full_args(argv)
+        val=argv[i]
+        i+=1
+        if flag in ("-o","--output"): a.output=val
+        elif flag=="--target" and val in build.TARGET: a.target=val
+        elif flag=="--backend" and val in BACKENDS: a.backend=val
+        elif flag=="--unroll" and val in tuple(map(str,UNROLL)): a.unroll=int(val)
+        elif flag=="--cache": a.cache=val
+        elif flag=="--name": a.name=val
+        else: return full_args(argv)
+    return a
+
+
+def full_args(argv):
+    import argparse
+    class Parser(argparse.ArgumentParser):
+        def error(self, message):
+            if "--json" in argv[:argv.index("--args") if "--args" in argv else None]:
+                failure(Error(None,"E_USAGE",message,"See rill --help."), "<cli>", True)
+                self.exit(2)
+            super().error(message)
     parser = Parser(allow_abbrev=False, description="RillASM 0.4.0 | Linux x86-64 and AArch64")
-    parser.add_argument("command", choices=["symbols", "fmt", "test", "compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
+    parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("--cache", help="trusted private cache directory for generated assembly")
     parser.add_argument("--name", help="filter symbols by local or qualified name")
     parser.add_argument("file", nargs="?", default=".", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
     parser.add_argument("--target", choices=build.TARGET, default=build.DEFAULT)
-    parser.add_argument("--backend", choices=["auto", "gcc", "direct"], default="auto")
-    parser.add_argument("--unroll", type=int, choices=[1, 2, 4, 8], default=4)
+    parser.add_argument("--backend", choices=BACKENDS, default="auto")
+    parser.add_argument("--unroll", type=int, choices=UNROLL, default=4)
     parser.add_argument("--json", action="store_true", help="structured checks and diagnostics")
     parser.add_argument("--sizes", default="31,4096,262144", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
     parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
     parser.add_argument("--version", action="version", version="RillASM 0.4.0")
     parser.add_argument("--args", nargs=argparse.REMAINDER, default=[], help="pass remaining arguments to run")
-    a = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main():
+    a = arguments(sys.argv[1:])
     try:
         cmd = a.command
+        if a.json or cmd in ("symbols","tune"):
+            import json
         cache={"dir":a.cache,"status":"bypass"} if a.cache else None
         if cache and cmd not in ("asm","build","run","test"):
             raise Error(None,"E_USAGE","--cache requires asm, build, run or test.")
@@ -96,10 +134,12 @@ def main():
             from workspace import format_source
             result=format_source(source,a.file)
         elif cmd == "check":
-            signatures = {k: {"abi": None if f.internal else f.proto(), "kernel": f.kernel,
-                              "visibility": "internal" if f.internal else "public"} for k, f in funcs.items()}
-            result = (json.dumps(dict(schema=1, ok=True, target=a.target, files=funcs.files, functions=signatures)) + "\n" if a.json else
-                      f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n")
+            if a.json:
+                signatures = {k: {"abi": None if f.internal else f.proto(), "kernel": f.kernel,
+                                  "visibility": "internal" if f.internal else "public"} for k, f in funcs.items()}
+                result = json.dumps(dict(schema=1, ok=True, target=a.target, files=funcs.files, functions=signatures)) + "\n"
+            else:
+                result = f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n"
         elif cmd in ("compact","expand"):
             if funcs.project and (len(funcs.files)>1 or any(f.export for f in funcs.values())
                                   or any(r.export for r in funcs.layouts.values())):
@@ -134,7 +174,13 @@ def main():
                 runner = build.runner(a.target) if cmd in ("run","test") else []
                 if cmd == "run" and a.output:
                     raise Error(None, "E_PATH", "Use build -o to keep a binary.")
-                with tempfile.TemporaryDirectory() as d:
+                if cmd=="build":
+                    from contextlib import nullcontext
+                    folder=nullcontext()
+                else:
+                    import tempfile
+                    folder=tempfile.TemporaryDirectory()
+                with folder as d:
                     exe = (a.output or "a.out") if cmd == "build" else d + "/run"
                     if a.file != "-" and Path(exe).resolve() == Path(a.file).resolve():
                         raise Error(None, "E_PATH", "Output would overwrite source.")
@@ -150,6 +196,7 @@ def main():
                         print(json.dumps(dict(schema=1,ok=True,passed=passed)) if a.json else f"OK: {passed} tests")
                         return 0
                     if cmd == "run":
+                        import subprocess
                         rc = subprocess.run([*runner,exe,*a.args]).returncode
                         return rc if rc >= 0 else 128 - rc
                     if a.json:

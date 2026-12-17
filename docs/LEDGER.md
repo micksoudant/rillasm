@@ -457,3 +457,11 @@ ASCII used 32.0% fewer source tokens than Rust and 24.7% fewer than Go. Includin
 On the seven tasks supported by 0.2.1, all 21 historical submissions passed. Current plain used 1,097 source tokens versus 1,110 previously. Its packet included three additional tasks. The historical/current geometric ratios were 0.959 for builds and 1.000 for runtime. Task 4 build time rose 5.4% and task 7 runtime rose 7.0%. Different submitted programs and one timing session prevent attributing those changes to the compiler alone.
 
 The [identical-source rerun](../bench/ten/repeat.json) matched all 21 linked .text hashes across the two compilers. Grayscale runtime changed by −0.6% and all task medians stayed within 4%. Clean builds took 3.7–5.005% longer on current, with the largest cost on task 4. Carry this measured compiler overhead forward.
+
+## 2026-12-17 — #25 compiler startup (ADR-0020)
+
+The [paired build run](../bench/startup/build.json) reused the [ten-task submissions](../bench/ten/answers.json) on Linux x86-64 CPU 6. Geometric means of task medians were **92.21 ms** for plain RillASM, 110.46 ms for `16b0eba` (1.198×), 107.62 ms for optimized Rust (1.167×) and 121.41 ms for Go (1.317×). RillASM led on all ten medians. Under the ledger’s 5% band it won eight against Rust and tied on 6 and 8. The [earlier trial](../bench/ten/timing.json) measured 0.959× and 1.084× against Rust and Go in a separate session.
+
+[Four timed rounds after warm-up](../bench/startup/run.py) yielded 480 shuffled builds across three authors per group, including source staging with warm dependencies and possible Go cache reuse. All 600 executables passed the large cases. All 30 RillASM pairs matched byte for byte. This measures a 16.5% build-time reduction against the paired control. Source costs stayed fixed and application runtime was unmeasured.
+
+[Single-shot CLI medians](../bench/startup/check.json) on CPU 2 fell from 52.66 to 31.45 ms for the streaming check, 52.64 to 32.91 ms for invalid input, 56.15 to 35.33 ms for records and 98.53 to 79.38 ms for the streaming build (historical 94.37 ms). The [harness](../bench/startup/check.py) checked diagnostics and binaries across 15 timed processes per variant after warm-up.

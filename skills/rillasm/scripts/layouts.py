@@ -1,19 +1,10 @@
 """Scalar-only value layouts and typed, block-scoped record storage."""
 import ast as A
-from dataclasses import dataclass
+from collections import namedtuple
 
 
-@dataclass
-class Layout:
-    tag: str
-    fields: dict
-    offsets: dict
-    stride: int
-    name: str
-    key: str
-    file: str
-    line: int
-    export: bool
+class Layout(namedtuple("Layout","tag fields offsets stride name key file line export")):
+    __slots__=()
 
     def definition(self):
         from language import CTYPE

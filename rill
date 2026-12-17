@@ -1,2 +1,3 @@
 #!/bin/sh
-exec python3 -S -B "$(dirname "$0")/skills/rillasm/scripts/rill.py" "$@"
+case $0 in */*) root=${0%/*} ;; *) root=. ;; esac
+exec python3 -S -B "$root/skills/rillasm/scripts/rill.py" "$@"

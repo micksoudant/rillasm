@@ -1,14 +1,8 @@
 """Checked lane expressions shared by the C and direct vector emitters."""
 import ast as A
-from dataclasses import dataclass
+from collections import namedtuple
 
-
-@dataclass(frozen=True)
-class Lane:
-    kind: str
-    width: str
-    args: tuple = ()
-    value: object = None
+Lane=namedtuple("Lane","kind width args value",defaults=((),None))
 
 
 def checked(x,fn,t):

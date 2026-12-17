@@ -1,10 +1,8 @@
 """RillASM 0.4. The Python parser supplies syntax only. Never execute source."""
 import ast as A
-import difflib
 import re
 import warnings
 import primitives as prim
-from dataclasses import dataclass, field
 
 INT = {"u8": 8, "u16": 16, "i32": 32, "i64": 64, "u32": 32, "u64": 64}
 FLOAT = {"f32", "f64"}
@@ -127,19 +125,13 @@ def binary(node, t, left, right, kernel=False):
     return f"(({CTYPE[t]})(({left}) {op} ({right})))"
 
 
-@dataclass
 class Function:
-    node: A.FunctionDef
-    args: dict
-    ret: str
-    kernel: bool
-    module: str = ""
-    export: bool = False
-    tree: object = None
-    lane: object = None
-    output: str = ""
-    body: str = ""
-    inferred: dict = field(default_factory=dict)
+    def __init__(self,node,args,ret,kernel):
+        self.node,self.args,self.ret,self.kernel=node,args,ret,kernel
+        self.module=self.output=self.body=""
+        self.export=False
+        self.tree=self.lane=None
+        self.inferred={}
 
     @property
     def arrays(self):
@@ -273,6 +265,7 @@ class Lower(Records):
     def lookup(self, x):
         k = name(x)
         if k not in self.env:
+            import difflib
             near = difflib.get_close_matches(k, self.env, n=1)
             raise Error(x, "E_UNKNOWN", f"Unknown variable {k!r}",
                         f"Did you mean {near[0]}?" if near else "Declare a typed local before use.")

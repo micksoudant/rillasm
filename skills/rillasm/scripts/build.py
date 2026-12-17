@@ -1,11 +1,8 @@
 """Backend selection, C ABI and reproducible compiler flags."""
 import platform
-import shutil
 import re
-import subprocess
 from pathlib import Path
 from language import Error, CTYPE, INT
-import avx
 
 HOST = platform.machine()
 DEFAULT = {"x86_64":"x86-64","aarch64":"aarch64"}.get(HOST,"portable")
@@ -29,6 +26,7 @@ def compiler(target):
 
 def runner(target):
     if target=="aarch64" and HOST!="aarch64":
+        import shutil
         exe=shutil.which("qemu-aarch64-static") or shutil.which("qemu-aarch64")
         if not exe:
             raise Error(None,"E_CPU","Install qemu-aarch64 for cross execution or use build.")
@@ -40,9 +38,11 @@ def runner(target):
 
 def gcc(args, source, target="portable"):
     cc=compiler(target)
-    if not shutil.which(cc):
-        raise Error(None,"E_TOOLCHAIN",f"Missing {cc}.","Install the target toolchain or use --target portable.")
-    p = subprocess.run([cc, *args], input=source, text=True, capture_output=True)
+    import subprocess
+    try:
+        p = subprocess.run([cc, *args], input=source, text=True, capture_output=True)
+    except (FileNotFoundError,PermissionError):
+        raise Error(None,"E_TOOLCHAIN",f"Missing {cc}.","Install the target toolchain or use --target portable.") from None
     if p.returncode:
         raise Error(None, "E_GCC", p.stderr.strip())
     return p.stdout
@@ -167,6 +167,7 @@ def assemble(funcs, backend, target, unroll, choices=None, cache=None):
             try:
                 if not fast:
                     raise Error(f.node, "E_TARGET", "Direct code requires --target avx2 or native with AVX2.")
+                import avx
                 direct[k] = avx.emit(f, width)
             except Error as error:
                 if route == "direct" or error.info["code"]=="E_UNROLL":

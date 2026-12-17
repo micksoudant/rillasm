@@ -84,7 +84,27 @@ def verify_ten():
                     and v["peak_kib"]==median(row["peak_kib"][k] for k in keys),(t,m,"summary"))
 
 
+def verify_startup():
+    builds=read("startup/build")
+    ten=read("ten/timing")
+    require(len(builds["results"])==10 and builds["control"]=="16b0eba","build comparison")
+    for a,b in zip(builds["results"],ten["results"],strict=True):
+        t=a["task"]
+        require(t==b["task"] and a["input"]==b["input"] and a["output"]==b["output"],(t,"build input"))
+        require(set(a["elf"])==set("123") and all(len(h)==64 for h in a["elf"].values()),(t,"build identity"))
+        for mode,group in [("before","plain/a"),("plain","plain/a"),("go","go/e"),("rust","rust/d")]:
+            for n in "123":
+                key=mode+n
+                require(a["sources"][key]==b["sources"][group[:-1]+n+group[-1]]
+                        and len(a["samples_ms"][key])==4,(t,key,"matched draft"))
+            require(a["by_mode"][mode]==median(a["median_ms"][mode+n] for n in "123"),(t,mode,"build summary"))
+    probe=read("startup/check")
+    require([r["name"] for r in probe["results"]]==["check","failure","records","build"],"startup probes")
+    require(all(len(s)==15 for r in probe["results"] for s in r["samples_ms"].values()),"startup repetitions")
+
+
 def verify():
+    verify_startup()
     verify_ten()
     sources=read("ledger")["apps"]
     jpeg=read("jpeg/tokens")
@@ -150,7 +170,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

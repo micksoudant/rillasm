@@ -35,3 +35,7 @@ Queue review recommended pinning the matrix link to the release tag. The impleme
 ### 2026-12-17 — #38 acceptance
 
 The final packaged ten-task rerun matched all speed fixtures. Plain built in less time on all ten tasks. Runtime was effectively tied with Rust and ahead of Go overall. The two maintenance sessions confirmed the changed-build advantage and unchanged-build loss to Go. The userspace bitmap scan matched its prior guarded tests and machine-code bytes. Keep the [systems experiment](../FUTURE.md) separate. The independent evidence review, offline checks, schemas, skill validation and archive verification passed. No unresolved release blocker surfaced. Verified private visibility, user ownership, main as default and no conflicting release tag. Approve an annotated v1.0.0 tag on the tested source, with only the tar and SHA256SUMS attached to the private release. Require remote asset and tag verification before closing the issue.
+
+### 2026-12-17 — #38 published
+
+Pushed and verified evidence commit 5b3a1bd on main. The remote annotated tag v1.0.0 resolves to 097c1862f249a22bdb49019d3481ac073d72ed42. Published the [private stable release](https://github.com/micksoudant/rillasm/releases/tag/v1.0.0) under the existing micksoudant user namespace. Both downloaded assets matched local files byte for byte. The checksum passed and `python3 -B tools/release.py verify v1.0.0` with the download directory reproduced the recorded archive digest and 67-file manifest. Keep later evidence commits on main. Reproduce the release from the tag.

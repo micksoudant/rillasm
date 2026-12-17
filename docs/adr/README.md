@@ -49,3 +49,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0043](0043-release-1-1.md) | Publish the verified 1.1 agent tools | Accepted |
 | [ADR-0044](0044-research-plan.md) | Prioritize agent cost and checked native optimizations for 1.2 research | Accepted |
 | [ADR-0045](0045-notation.md) | Compare alternative syntax before API and tooling decisions | Accepted |
+| [ADR-0046](0046-syntax-trials.md) | Freeze the agent syntax pilots before authorship | Accepted |

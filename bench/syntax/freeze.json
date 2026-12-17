@@ -1,0 +1,312 @@
+{
+  "assignment": {
+    "01": {
+      "model": "sol",
+      "mode": "grouped",
+      "block": 2
+    },
+    "02": {
+      "model": "sol",
+      "mode": "ordinary",
+      "block": 0
+    },
+    "03": {
+      "model": "sol",
+      "mode": "postfix",
+      "block": 1
+    },
+    "04": {
+      "model": "sol",
+      "mode": "postfix",
+      "block": 2
+    },
+    "05": {
+      "model": "astra",
+      "mode": "grouped",
+      "block": 0
+    },
+    "06": {
+      "model": "astra",
+      "mode": "ternary",
+      "block": 0
+    },
+    "07": {
+      "model": "astra",
+      "mode": "ordinary",
+      "block": 1
+    },
+    "08": {
+      "model": "astra",
+      "mode": "formula",
+      "block": 1
+    },
+    "09": {
+      "model": "astra",
+      "mode": "ordinary",
+      "block": 0
+    },
+    "10": {
+      "model": "sol",
+      "mode": "grouped",
+      "block": 1
+    },
+    "11": {
+      "model": "sol",
+      "mode": "ternary",
+      "block": 0
+    },
+    "12": {
+      "model": "sol",
+      "mode": "ternary",
+      "block": 1
+    },
+    "13": {
+      "model": "sol",
+      "mode": "prefix",
+      "block": 0
+    },
+    "14": {
+      "model": "sol",
+      "mode": "ternary",
+      "block": 2
+    },
+    "15": {
+      "model": "astra",
+      "mode": "braces",
+      "block": 2
+    },
+    "16": {
+      "model": "sol",
+      "mode": "ordinary",
+      "block": 2
+    },
+    "17": {
+      "model": "sol",
+      "mode": "formula",
+      "block": 0
+    },
+    "18": {
+      "model": "sol",
+      "mode": "braces",
+      "block": 0
+    },
+    "19": {
+      "model": "sol",
+      "mode": "postfix",
+      "block": 0
+    },
+    "20": {
+      "model": "astra",
+      "mode": "ternary",
+      "block": 1
+    },
+    "21": {
+      "model": "astra",
+      "mode": "formula",
+      "block": 2
+    },
+    "22": {
+      "model": "astra",
+      "mode": "postfix",
+      "block": 1
+    },
+    "23": {
+      "model": "astra",
+      "mode": "grouped",
+      "block": 1
+    },
+    "24": {
+      "model": "astra",
+      "mode": "formula",
+      "block": 0
+    },
+    "25": {
+      "model": "sol",
+      "mode": "grouped",
+      "block": 0
+    },
+    "26": {
+      "model": "sol",
+      "mode": "ordinary",
+      "block": 1
+    },
+    "27": {
+      "model": "sol",
+      "mode": "formula",
+      "block": 1
+    },
+    "28": {
+      "model": "astra",
+      "mode": "prefix",
+      "block": 2
+    },
+    "29": {
+      "model": "sol",
+      "mode": "braces",
+      "block": 2
+    },
+    "30": {
+      "model": "astra",
+      "mode": "ordinary",
+      "block": 2
+    },
+    "31": {
+      "model": "astra",
+      "mode": "braces",
+      "block": 1
+    },
+    "32": {
+      "model": "sol",
+      "mode": "prefix",
+      "block": 2
+    },
+    "33": {
+      "model": "sol",
+      "mode": "formula",
+      "block": 2
+    },
+    "34": {
+      "model": "astra",
+      "mode": "grouped",
+      "block": 2
+    },
+    "35": {
+      "model": "astra",
+      "mode": "postfix",
+      "block": 2
+    },
+    "36": {
+      "model": "astra",
+      "mode": "ternary",
+      "block": 2
+    },
+    "37": {
+      "model": "astra",
+      "mode": "prefix",
+      "block": 0
+    },
+    "38": {
+      "model": "astra",
+      "mode": "prefix",
+      "block": 1
+    },
+    "39": {
+      "model": "astra",
+      "mode": "braces",
+      "block": 0
+    },
+    "40": {
+      "model": "sol",
+      "mode": "braces",
+      "block": 1
+    },
+    "41": {
+      "model": "sol",
+      "mode": "prefix",
+      "block": 1
+    },
+    "42": {
+      "model": "astra",
+      "mode": "postfix",
+      "block": 0
+    }
+  },
+  "packets": {
+    "01": "792081b44acf4a27e95e10113d5a6c9bfcca8f1f2310c91c4a6d96ce0fa97bd8",
+    "02": "5fdfb439ccb821f4604796a1e80771ea35c0e16c62bc03ab22bae1855c5104b6",
+    "03": "c59223947e365349171914f98cb9724411e3fea33956984116dc0c73c276f8ff",
+    "04": "817b1305be23442de4a94adc9d9250e158f1669ae40d1574b45fd4a777de854c",
+    "05": "d4c2e9633c6958dab4a0df5b1fa21e8037793cea5331a928d87ffe9830d192ef",
+    "06": "692b42448427da2bd855fa1d38fabba9b48548dce395ca56dbbbccc94a52fe1f",
+    "07": "55628e3cd38e39b31740b64ba766bb5d633b508ad6bfdd0e096771c0fd23d1cf",
+    "08": "104e7f0f46e77336b0ba50c732d6930e72418343a957fefcee43e9a89a95372f",
+    "09": "5fdfb439ccb821f4604796a1e80771ea35c0e16c62bc03ab22bae1855c5104b6",
+    "10": "20b7ceb3ee241337d2a522ae2b1caf6411ebddcb57f5166500d8431ac5cbce92",
+    "11": "692b42448427da2bd855fa1d38fabba9b48548dce395ca56dbbbccc94a52fe1f",
+    "12": "41e40947e16bd576ec94cb63bc4801da5970a8560c7257044e8170b0b9190437",
+    "13": "c3debdd7f471db65a4566e9c4a8649b9755ad0ee800ef4f4c4cde526ceeffd79",
+    "14": "9ae011726cbde36ec809dd2243b2eeb9c29d6e1c52e32f9b40e86710d03b078b",
+    "15": "1d4c25f87a3c38ef0544587907190c24978af54aa923fd57498e20d319d4efd5",
+    "16": "694c50657e258c4f462bb7ccded4ffdecb9c17a3b73ffe52464cfbe004c1d81d",
+    "17": "7f2b70dbb4baa4976f4645fc5ba729f6c5b4d21c5ffba1969157134453075f49",
+    "18": "5cdb3d42a4bdd56de57ecb5ff0a6cc9f301f84feb75584c69ce16e4c4fc1ab02",
+    "19": "1178d06a9ffb892aa8c99483cf854f1ef9f9a00a1c6c1f9c20ecec9f7450bfb5",
+    "20": "41e40947e16bd576ec94cb63bc4801da5970a8560c7257044e8170b0b9190437",
+    "21": "62fabcffc768141eee54c13f1edf0c766f9613e859b0777124c8d63f436fb6a2",
+    "22": "c59223947e365349171914f98cb9724411e3fea33956984116dc0c73c276f8ff",
+    "23": "20b7ceb3ee241337d2a522ae2b1caf6411ebddcb57f5166500d8431ac5cbce92",
+    "24": "7f2b70dbb4baa4976f4645fc5ba729f6c5b4d21c5ffba1969157134453075f49",
+    "25": "d4c2e9633c6958dab4a0df5b1fa21e8037793cea5331a928d87ffe9830d192ef",
+    "26": "55628e3cd38e39b31740b64ba766bb5d633b508ad6bfdd0e096771c0fd23d1cf",
+    "27": "104e7f0f46e77336b0ba50c732d6930e72418343a957fefcee43e9a89a95372f",
+    "28": "911927df9ad43891ad8eb38875dcedc59f9961338cfb7b1e5e495b0b780289aa",
+    "29": "1d4c25f87a3c38ef0544587907190c24978af54aa923fd57498e20d319d4efd5",
+    "30": "694c50657e258c4f462bb7ccded4ffdecb9c17a3b73ffe52464cfbe004c1d81d",
+    "31": "ee2f0e273fc0a38663ef2af34e02c9acd863e48946b33ad3549c8e4eb8021b62",
+    "32": "911927df9ad43891ad8eb38875dcedc59f9961338cfb7b1e5e495b0b780289aa",
+    "33": "62fabcffc768141eee54c13f1edf0c766f9613e859b0777124c8d63f436fb6a2",
+    "34": "792081b44acf4a27e95e10113d5a6c9bfcca8f1f2310c91c4a6d96ce0fa97bd8",
+    "35": "817b1305be23442de4a94adc9d9250e158f1669ae40d1574b45fd4a777de854c",
+    "36": "9ae011726cbde36ec809dd2243b2eeb9c29d6e1c52e32f9b40e86710d03b078b",
+    "37": "c3debdd7f471db65a4566e9c4a8649b9755ad0ee800ef4f4c4cde526ceeffd79",
+    "38": "432e6226eceb382d10421a9fc05df31745aacc002eebdd5391e415ff3245a202",
+    "39": "5cdb3d42a4bdd56de57ecb5ff0a6cc9f301f84feb75584c69ce16e4c4fc1ab02",
+    "40": "ee2f0e273fc0a38663ef2af34e02c9acd863e48946b33ad3549c8e4eb8021b62",
+    "41": "432e6226eceb382d10421a9fc05df31745aacc002eebdd5391e415ff3245a202",
+    "42": "1178d06a9ffb892aa8c99483cf854f1ef9f9a00a1c6c1f9c20ecec9f7450bfb5"
+  },
+  "controls": {
+    "A": {
+      "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+      "routes": {
+        "x86": {
+          "asm": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+          "passed": "1111111"
+        },
+        "direct": {
+          "asm": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+          "passed": "1111111"
+        },
+        "arm": {
+          "asm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad",
+          "passed": "1111111"
+        }
+      }
+    },
+    "B": {
+      "header": "17a05927c4d5fbc38d557f34679110cf9e0df9bee01151a68b0354a9bc9bd5c8",
+      "routes": {
+        "x86": {
+          "asm": "91ad317684c051a4677250c004ad1a791be9a6697247056c742e3b4ca975f61a",
+          "passed": "1111111"
+        },
+        "direct": {
+          "asm": "54aa78f8e6067b3995cf330b234b3af104eb6b16b009d25c622148d1c8ccae10",
+          "passed": "1111111"
+        },
+        "arm": {
+          "asm": "5e3a37b6046229b8acfd035792996403174d0a02c7939f603c2f27a2160949ea",
+          "passed": "1111111"
+        }
+      }
+    },
+    "x-3*y": "1 lane x/u=1 y/v=3 k=2 got 4294967288 need 0\n",
+    "(x^y)<=k": "3 lane x/u=1 y/v=3 k=2 got 1 need 0\n",
+    "(u+v)<=v": "ok\n",
+    "(u<<16)|(v>>16)": "6 lane x/u=1 y/v=3 k=2 got 65536 need 196608\n"
+  },
+  "oracles": {
+    "A0": "a373a4b054612973038d7e786eb9856d8e86fd54a52899674126cf9a6e374fc9",
+    "A1": "28e32a887dfdf9bdeafa26d6e447dc4bed674e0b3492f5ccb3c0d404b48a4ec9",
+    "A2": "b052eb0af2076973a9be919b1257131055b3397f7b7126b3f445d28791f1c6d8",
+    "B0": "c897089b1ffaccf26f06ce944207b00f238b11a9f85f36b4cfd0277b849f7450",
+    "B1": "8088f5e97025082cb51f96947b68f2de85208c9d8031293ce77f6c753d6ec13a",
+    "B2": "e30f5d55d2d087f2f6d624b9eaec67fd5933de6da000fda72327a2d0420c2c7d"
+  },
+  "hashes": {
+    "trial.py": "d600c8888753c3a1c7d2489e67ece32d70631ba9b547d591e2023f69dd312f01",
+    "kernels.py": "7cc82540029f4fb19b0a851f71dcf38c7bac851f52e09d2513d842cf207de49f",
+    "native.py": "9cf8b1fce91a83bf5a9c9062d9cf2e4b3d28c07c6079c857f53aa138ff741915",
+    "../notation/probe.py": "2bcecd067a48ba217c8a583a6a3aa1228cdb059f12cec504399dfbfca843c639"
+  }
+}

@@ -122,7 +122,81 @@ def verify_storage():
                 all(len(v)==15 for v in b["samples_ms"].values()),"storage CLI")
 
 
+def verify_rebuild():
+    root=BENCH/"rebuild"
+    freeze=read("rebuild/freeze")
+    answers=read("rebuild/answers")
+    outcomes=read("rebuild/results")
+    controls=read("rebuild/controls")
+    oracle=read("rebuild/oracle")
+    cost=read("rebuild/metrics")
+    timing=read("rebuild/timing")
+    def fingerprint(text):
+        return hashlib.sha256(text.encode()).hexdigest()
+    for path,h in freeze["protocol"].items():
+        if not path.startswith("../../"):
+            require(digest(root/path)==h,("game protocol",path))
+    original=freeze["protocol"]["../../apps/skylark.rill"]
+    ref=controls["reference"]["checks"]
+    require(ref["video"]["sha256"]==oracle["video"] and ref["trace"]["bench"]["sha256"]==oracle["bench"]
+            and ref["trace"]["scenes"]==oracle["scenes"] and ref["trace"]["sky"]==oracle["sky"],"game oracle")
+    require(ref["native"]==ref["arm"]==[dict(frames=r["frames"],sha256=r["sha256"]) for r in oracle["runs"]]
+            and sum(r["frames"] for r in ref["arm"])==1008,"gameplay")
+    require(set(freeze["authors"])==set(answers)==set(outcomes)==set(cost["authors"]),"game assignments")
+    sources={"original":original}
+    for author,events in answers.items():
+        tries=outcomes[author]
+        require(events[0]["cmd"]=="open" and len(tries)<=freeze["limit"],author)
+        index=0
+        src=""
+        for event in events:
+            cmd=event["cmd"]
+            text=event["answer"]
+            if cmd=="open":
+                prefix=(root/"brief.txt").read_text()+"\n"
+                require(text.startswith(prefix) and fingerprint(text[len(prefix):])==
+                        freeze["package"]["skills/rillasm/SKILL.md"],"game packet")
+            elif cmd.startswith("ref "):
+                key=cmd.split()[1]
+                require(fingerprint(text)==freeze["package"]["skills/rillasm/references/"+key+".md"],cmd)
+            elif cmd=="show":
+                require(src==text,"shown draft")
+            else:
+                row=tries[index]
+                index+=1
+                if cmd=="submit":
+                    src=event["payload"]
+                elif cmd=="edit" and row["feedback"]!="invalid edit, previous source retained":
+                    for old,new in json.loads(event["payload"]):
+                        require(src.count(old)==1,"edit")
+                        src=src.replace(old,new)
+                require(event["source"]==src and row["source"]==fingerprint(src) and
+                        row["feedback"]+"\n"==text and event["compiled"]==row["compiled"]
+                        and event["public"]==row["public"],(author,index))
+                require(row["passed"]==(row["public"] and row.get("checks")==ref),(author,index,"score"))
+        summary=cost["authors"][author]
+        require(index==len(tries)==summary["attempts"] and summary["first"]==bool(tries and tries[0]["passed"])
+                and summary["final"]==bool(tries and tries[-1]["passed"]),(author,"attempts"))
+        if summary["final"]: sources[author]=fingerprint(src)
+    require(cost["correct"]==len(sources)-1 and timing["sources"]==sources,"game finalists")
+    for enc in ("cl100k_base","o200k_base"):
+        info=cost["proxy"][enc]
+        require(set(info["authors"])==set(answers) and
+                all(sum(v["parts"].values())==v["total"] for v in info["authors"].values()) and
+                sum(v["total"] for v in info["authors"].values())==info["total"] and
+                info["per_correct"]==(info["total"]/cost["correct"] if cost["correct"] else None),enc)
+    for k in sources:
+        require(timing["linked_text"][k]>0 and len(timing["elf"][k])==64 and
+                set(timing["timing"][k])=={"build_ms","snapshot_ms","wall_ms","mean_ns","p50_ns",
+                                           "p95_ns","p99_ns","rss_kib"},k)
+        for key,v in timing["timing"][k].items():
+            data=v["samples"]
+            require(len(data)=={"build_ms":7,"rss_kib":3}.get(key,15) and min(data)>0 and
+                    median(data)==v["median"] and median(abs(x-v["median"]) for x in data)==v["mad"],(k,key))
+
+
 def verify():
+    verify_rebuild()
     streams=read("streams/results")
     require(streams["source"]==digest(BENCH/"streams/sum.rill") and streams["control"]=="93d63a9",
             "stream comparison")

@@ -32,3 +32,18 @@ python3 -B bench/rebuild/study.py "$pkg" collect "$scratch/trial" > "$scratch/an
 python3 -B bench/rebuild/study.py "$pkg" replay "$scratch/answers.json" > "$scratch/results.json"
 python3 -B bench/rebuild/metrics.py "$scratch/answers.json" "$scratch/results.json"
 ```
+
+## Results
+
+The pre-authoring commit was 807748c. Both fresh contexts loaded all three references and submitted one complete program. The [transcripts](answers.json), [replay](results.json), [token proxy](metrics.json) and [timing](timing.json) preserve the full comparison. Shell commands used relative to the assigned directory were logged by the wrapper. An independent source review checked keyboard handling, presentation, deadline arithmetic and benchmark scope. Both implementations treat an explicit empty first argument as an unknown flag. The original starts interactive mode for this case. The brief specified omitted arguments and recognized flags and left the explicit empty string unspecified.
+
+```sh
+python3 -B bench/rebuild/study.py "$pkg" replay bench/rebuild/answers.json > "$scratch/actual.json"
+cmp "$scratch/actual.json" bench/rebuild/results.json
+python3 -B bench/rebuild/metrics.py bench/rebuild/answers.json "$scratch/actual.json" > "$scratch/cost.json"
+cmp "$scratch/cost.json" bench/rebuild/metrics.json
+taskset -c 6 python3 -B bench/rebuild/timing.py "$pkg" bench/rebuild/answers.json "$scratch/actual.json"
+python3 -B tools/check_evidence.py
+```
+
+Each build uses a different output path and the same staged source. All eight ELF hashes per implementation must match. Every build and timed snapshot checks the expected digest. Three extra processes measure peak RSS using the small C launcher. Frame percentiles use nearest ranks within each process, then take the median across 15 timed processes. See the [ledger](../../docs/LEDGER.md) for the differences between the implementations.

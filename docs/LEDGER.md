@@ -483,3 +483,20 @@ The [replay](../bench/streams/replay.py) timed 15 shuffled fresh processes per v
 ## 2026-12-17 — #28 optional graphics dependencies (ADR-0023)
 
 Ordinary functions named foo_rl_window and foo_SDL_bar previously failed ARM builds with different diagnostics. The [regression program](../tests/test_dependencies.py) now prints the expected bytes on native x86-64 and emulated ARM. The [Skylark replay](../bench/sky/check.json) matched all 622,080,000 benchmark raster bytes by digest on x86-64. Headless gameplay matched 672 frames on each Linux CPU. SDL dummy mode also passed on x86-64. All 125 current and archived assembly comparisons and the ten-task results matched. No application source changes, new authoring costs or timing claims.
+
+## 2026-12-17 — #29 blind Skylark reconstruction (ADR-0024)
+
+Both fresh contexts [submitted once](../bench/rebuild/answers.json) and [passed](../bench/rebuild/results.json) with the eb2777f package under [protocol 807748c](../bench/rebuild/README.md). Each matched the snapshot, SDL dummy run, 360 video frames, 1,200 benchmark frames, C interface and 64 extra scenes. The simulated display matched 1,008 interactive frames per author on each of native x86-64 and emulated AArch64. Physical display latency and repair cost remain untested.
+
+| [Measurements](../bench/rebuild/timing.json) | Shipped game | Author one | Author two |
+|---|---:|---:|---:|
+| Source tokens, o200k_base | 3,395 | 3,016 | 2,978 |
+| Clean build, ms | 465.27 | 494.49 | 498.77 |
+| Linked .text, bytes | 15,075 | 14,835 | 14,499 |
+| Process time for 1,200 frames, ms (MAD) | 52.69 (0.26) | 69.61 (0.59) | 62.97 (0.32) |
+| Mean frame time, µs | 34.39 | 47.88 | 42.36 |
+| Frame p95 / p99, µs | 39.04 / 46.26 | 53.27 / 60.32 | 48.57 / 55.92 |
+
+Medians on Ryzen 9 7940HS CPU 6 with GCC 16.2.1, seven shuffled builds and 15 timed runs after warm-up. Median peak RSS was 4,104 KiB for all three over three launches each. The two drafts used 11.2% and 12.3% fewer source tokens but took 6.3% and 7.2% longer to build, 32.1% and 19.5% longer per process and 39.2% and 23.2% longer per mean frame. Keep the shipped renderer.
+
+The [visible proxy](../bench/rebuild/metrics.json) averaged 11,374 o200k_base tokens per correct game and 11,371.5 on cl100k_base. Both loaded all three references, costing 5,641 o200k_base tokens each beyond the 2,510-token brief and entry skill. Try shorter task-specific guidance. The proxy excludes private work, orchestration, caching and billing telemetry. Two contexts in one model family with a detailed specification cannot establish general transfer or savings over the original authoring session. No Rust or Go comparison was run here.

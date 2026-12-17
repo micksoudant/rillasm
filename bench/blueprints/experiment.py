@@ -21,8 +21,12 @@ import timing
 from study import digest,package,patch
 from agent.blueprint import expand,Error
 
+FOLLOWUP=len(sys.argv)>1 and sys.argv[1]=="--followup"
 MODES=("base","short","rust","go","method")
 ASSIGN={f"{i}{j}":m for i in "123" for j,m in zip("abcde",MODES)}
+if FOLLOWUP:
+    MODES=("short","method")
+    ASSIGN={k:m for k,m in ASSIGN.items() if m in MODES}
 RILL=("base","short","method")
 BRIEFS=[
     "Fix. Sum 3*x+5*y+7*z over consecutive stdin byte triples (x,y,z). Ignore incomplete tail.",
@@ -156,12 +160,13 @@ def event(mode,prior,cmd,arg="",raw=""):
 def prepare(root):
     names=("TMPDIR","PATH","LD_LIBRARY_PATH","GOAMD64","GOPROXY","GOTELEMETRY","GOTOOLCHAIN","GOCACHE","PKG","SHORT")
     env="".join(f"export {k}={shlex.quote(os.environ[k])}\n" for k in names if k in os.environ)
+    option=" --followup" if FOLLOWUP else ""
     for key in ASSIGN:
         folder=root/key
         folder.mkdir(parents=True)
         for cmd in ("open","put","ref"):
             f=folder/cmd
-            f.write_text("#!/bin/sh\n"+env+"exec python3 -B "+shlex.quote(str(HERE/"experiment.py"))+f' {cmd} {key} "$@"\n')
+            f.write_text("#!/bin/sh\n"+env+"exec python3 -B "+shlex.quote(str(HERE/"experiment.py"))+f'{option} {cmd} {key} "$@"\n')
             f.chmod(0o700)
 
 
@@ -251,13 +256,13 @@ def freeze():
 def costs(rows,scores):
     # Retain the interruption and its entire extra author-facing instruction.
     paused=json.loads((HERE/"interruption.json").read_bytes())
-    match=digest(json.dumps(rows["1d"],sort_keys=True))==paused["row_sha256"]
+    match="1d" in rows and digest(json.dumps(rows["1d"],sort_keys=True))==paused["row_sha256"]
     extras={"1d":[paused["message"]]} if match else None
     return metrics.metrics(rows,scores,extras=extras,ASSIGN=ASSIGN,MODES=MODES,HERE=HERE,BRIEFS=BRIEFS)
 
 
 if __name__=="__main__":
-    cmd,*args=sys.argv[1:]
+    cmd,*args=sys.argv[2 if FOLLOWUP else 1:]
     if cmd=="prepare":
         prepare(Path(args[0]))
     elif cmd in ("open","ref","put"):

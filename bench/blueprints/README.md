@@ -52,3 +52,9 @@ for m in astra sol; do
 done
 taskset -c 6 python3 -B bench/blueprints/controls.py
 ```
+
+## Preregistered repair guidance follow-up
+
+Retest the two RillASM candidates with a revised repair reminder and min/max idiom lookup. The [new freeze](followup/freeze.json) uses the same sources, faults, stage order, test cases, feedback, limits, measures and reference controls. Use the revised compiler as SHORT. Insert `--followup` before each subcommand of experiment.py. Assign only b and e for each of three blocks per model. The same instruction goes to 12 new contexts. Measure both stage and chain correctness, instruction and reference costs, retries, elapsed time and whole-author uncertainty as before. Preserve the costs of every attempt. Compare with the first study separately. A reduction in retries on known tasks cannot establish general transfer or replace the original comparison against Rust and Go.
+
+Accept the revised reminder for this optional workflow only if first and final correctness for ordinary repair are at least as high on each model, and the pooled visible cost per correct ordinary repair falls. Keep the 1.0 skill default. Diagnose any remaining misses. Do not select a new grammar from this check.

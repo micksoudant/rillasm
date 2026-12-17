@@ -73,6 +73,7 @@ def main():
             while True:
                 j=u64(load32(idx,slot))
                 if not j:
+                    if find(b,start,start+size,10)!=start+size: fail("bad station")
                     if count==LIMIT: fail("too many stations")
                     j=count+1
                     off=j*STRIDE

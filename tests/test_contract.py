@@ -52,3 +52,19 @@ class Contract(unittest.TestCase):
             for args in (("build","a.rill"),("asm","a.rill","-o","a.out")):
                 self.assertIn("E_PATH",cli(*args,cwd=d).stderr)
                 self.assertEqual(path.read_text(),src)
+
+    def test_cross_target(self):
+        import shutil
+        import platform
+        src="def main(): b=buffer(65); print(match(get(b,1),0)); return 0"
+        p=cli("c","-","--target","aarch64",src=src)
+        self.assertEqual(p.returncode,0,p.stderr)
+        self.assertNotIn("immintrin",p.stdout)
+        self.assertNotIn("#define RL_SIMD",p.stdout)
+        if platform.machine()=="aarch64" or (shutil.which("aarch64-linux-gnu-gcc") and
+                (shutil.which("qemu-aarch64-static") or shutil.which("qemu-aarch64"))):
+            p=cli("run","-","--target","aarch64",src=src)
+            self.assertEqual(p.stdout,"18446744073709551615\n",p.stderr)
+        elif not shutil.which("aarch64-linux-gnu-gcc"):
+            p=cli("asm","-","--target","aarch64",src=src)
+            self.assertIn("E_TOOLCHAIN",p.stderr)

@@ -277,3 +277,7 @@ Arrows run from control to project. Source tokens include dependencies per build
 **Correctness.** Every warm-up and timed run exited 0 and matched the control output SHA-256. All ten [project](../tests/test_projects.py) and [record](../tests/test_records.py) tests passed, including comparisons with `pbmlife` and `pamflip -transpose` at four sizes each, expected weather output for rounding and Unicode ordering, and four malformed-row rejections.
 
 **Limits.** Weather repeats one 10,000-row block 100 times. Separate instrumented builds count program calls to `malloc`, `calloc` and `realloc`, excluding libc internals. Peak memory, build latency, total agent cost including retries, and peer or original runtimes remain unmeasured for these fixtures.
+
+## 2026-12-17 — 0.3.0 conformance
+
+The [Linux and macOS matrix](PLATFORMS.md) records 18 functional cases per route and an independent C caller. Linux x86-64, GCC portable on x86-64 and static AArch64 under QEMU all passed. macOS arm64 linked only. No timing claims follow from these checks. The weather source measured above is pinned at 5814824. The newer project version additionally rejects station names spanning line breaks. Its validation check runs only on insertion, after a failed key lookup. The archived control in apps/ continues to assume valid input.

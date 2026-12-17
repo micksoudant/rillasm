@@ -1,4 +1,4 @@
-# RillASM 0.2.1
+# RillASM 0.3.0
 
 Write a short expression. Check its meaning. Compile it into a native function. Measure different ways of executing it on the target machine.
 
@@ -11,6 +11,8 @@ This defines a dot product of two equal-length arrays of unsigned 32-bit integer
 [Application syntax](skills/rillasm/references/apps.md) · [Language and ABI](skills/rillasm/references/language.md) · [Examples](examples/) · [Assembly](examples/kernels.s) · [Measurements](MEASUREMENTS.md) · [Codex skill](skills/rillasm/SKILL.md)
 
 ## Project
+
+[Semantics, modules, records and diagnostics](skills/rillasm/references/contract.md) · [Project examples](examples/projects/) · [Target support and C caller](docs/PLATFORMS.md)
 
 [Experimental agent syntax](agent/README.md) · [Agent effectiveness governs language design](docs/adr/0011-agent-first.md). Human readability carries zero weight. Test correctness, assembly quality and the agent cost of writing and repairing programs.
 
@@ -69,7 +71,7 @@ The tuner checks candidate outputs on 78 lengths and times five implementations 
 - A restricted Python syntax tree gives the agent familiar expressions, indentation and precedence. The compiler enforces its own types and semantics. There is no Python interpreter in the compiled program.
 - General functions support typed scalar arithmetic, conditions, loops, recursion, local arrays, explicit casts, standard input and numeric output. The general backend emits C11 and uses GCC -O3 to produce assembly. Use `./rill c file.rill` to inspect the lowering.
 - On AVX2 the direct backend handles u32 array maps and reductions with up to five source parameters and enough vector registers. It generates Intel-syntax GNU assembly directly, including independent accumulators, broadcast invariants, folded memory operands, four-wide and single-element tails. A repeated square evaluates its shared operand once. A constant factor can move outside a wrapping sum.
-- The default target is baseline x86-64. With `--target avx2` or compatible `--target native`, auto mode uses direct lowering when available. `--backend gcc` forces the reference path. `--backend direct` reports unsupported kernels. Ordinary functions always use GCC.
+- The default is the host baseline on Linux x86-64 and AArch64. With `--target avx2` or compatible `--target native`, auto mode uses direct lowering when available. `--backend gcc` forces the reference path. `--backend direct` reports unsupported kernels. Ordinary functions always use GCC.
 - The generated arithmetic kernels have no language runtime dependency. Executables use the system C startup and libc for I/O. Only run trusted programs. The command line provides no isolation.
 
 ## Teach a new agent
@@ -93,4 +95,4 @@ The benchmark needs AVX2. The tests skip native AVX2 execution if unavailable. T
 
 ## Scope
 
-Linux x86-64 is the verified platform. The portable GCC lowering is experimental. The application preview adds signed integers, byte buffers, slices, text, block I/O, options, byte-vector operations and optional SDL3 graphics. The original microbenchmarks cover the 0.1 subset. See the [application report](docs/APPS.md) for 0.2. Records, modules, broad platform support and concurrency remain future work.
+Linux x86-64 runs natively. Linux AArch64 passed the portable application and C ABI checks under emulation. macOS arm64 is cross-link only. See the [matrix](docs/PLATFORMS.md). The original microbenchmarks cover the 0.1 subset. See the [application report](docs/APPS.md) for 0.2 and [migration data](docs/LEDGER.md) for 0.3. Concurrency and wider platform support remain future work.

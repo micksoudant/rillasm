@@ -86,5 +86,5 @@ def main():
             exe=Path(d)/"weather"
             sp.run([RILL,"build",ROOT/"examples/projects/weather.rill","-o",exe],check=True)
             self.assertEqual(sp.check_output([exe],input=data.encode()),expected.encode())
-            for s in [b"X;1.x",b";1.0",b"X;100.0",b"a"*101+b";0.0"]:
+            for s in [b"Missing\nB;1.0\n",b"X;1.x",b";1.0",b"X;100.0",b"a"*101+b";0.0"]:
                 self.assertNotEqual(sp.run([exe],input=s,capture_output=True).returncode,0)

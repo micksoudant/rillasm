@@ -1,6 +1,6 @@
-# RillASM 0.2.1 applications
+# RillASM 0.3 applications
 
-The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. The compiler accepts one module, compiled with GCC. Linux x86-64 is the tested system.
+The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. See [the contract](contract.md) for project files, lifetime rules and the Linux C ABI.
 
 ## Syntax and control
 

@@ -1,12 +1,15 @@
 """Backend selection, C ABI and reproducible compiler flags."""
 import platform
+import shutil
 import re
 import subprocess
 from pathlib import Path
 from language import Error, CTYPE, INT
 import avx
 
-TARGET = {"portable": [], "dispatch": ["-march=x86-64"], "x86-64": ["-march=x86-64"], "avx2": ["-march=x86-64", "-mavx2"],
+HOST = platform.machine()
+DEFAULT = {"x86_64":"x86-64","aarch64":"aarch64"}.get(HOST,"portable")
+TARGET = {"portable": [], "aarch64": ["-march=armv8-a"], "dispatch": ["-march=x86-64"], "x86-64": ["-march=x86-64"], "avx2": ["-march=x86-64", "-mavx2"],
           "native": ["-march=native"]}
 FLAGS = ["-O3", "-std=c11", "-ffp-contract=off", "-fno-semantic-interposition",
          "-fno-asynchronous-unwind-tables"]
@@ -16,8 +19,30 @@ def cpu_avx2():
     return platform.machine() == "x86_64" and " avx2 " in Path("/proc/cpuinfo").read_text()
 
 
-def gcc(args, source):
-    p = subprocess.run(["gcc", *args], input=source, text=True, capture_output=True)
+def compiler(target):
+    if target=="aarch64" and HOST!="aarch64":
+        return "aarch64-linux-gnu-gcc"
+    if target in {"avx2","x86-64","dispatch"} and HOST!="x86_64":
+        raise Error(None,"E_TARGET","Use portable or aarch64 on this compiler host.")
+    return "gcc"
+
+
+def runner(target):
+    if target=="aarch64" and HOST!="aarch64":
+        exe=shutil.which("qemu-aarch64-static") or shutil.which("qemu-aarch64")
+        if not exe:
+            raise Error(None,"E_CPU","Install qemu-aarch64 for cross execution or use build.")
+        return [exe]
+    if target=="avx2" and not cpu_avx2():
+        raise Error(None,"E_CPU","AVX2 unavailable on this host.")
+    return []
+
+
+def gcc(args, source, target="portable"):
+    cc=compiler(target)
+    if not shutil.which(cc):
+        raise Error(None,"E_TOOLCHAIN",f"Missing {cc}.","Install the target toolchain or use --target portable.")
+    p = subprocess.run([cc, *args], input=source, text=True, capture_output=True)
     if p.returncode:
         raise Error(None, "E_GCC", p.stderr.strip())
     return p.stdout
@@ -50,6 +75,7 @@ def definitions(funcs,skip):
 
 
 def c_source(funcs, skip=(), target="portable"):
+    compiler(target)
     code = """#include <stdint.h>
 #include <stdio.h>
 static inline uint64_t rill_priv_pick(const uint64_t *a,uint64_t n,uint64_t i) {
@@ -76,7 +102,7 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
         code += (ROOT/"display.h").read_text()
     dispatch = vector and target=="dispatch" and "main" in funcs
     native = vector and target=="native" and cpu_vbmi()
-    if vector and target!="portable" and platform.machine()=="x86_64":
+    if vector and target not in ("portable","aarch64") and HOST=="x86_64":
         if target=="x86-64":
             code += "#include <emmintrin.h>\n"
         elif dispatch or native:
@@ -119,6 +145,7 @@ def cpu_vbmi():
 
 
 def assemble(funcs, backend, target, unroll, choices=None):
+    intel = target not in ("portable","aarch64") and HOST=="x86_64"
     fast = target == "avx2" or (target == "native" and cpu_avx2())
     direct, routes = {}, {}
     for k, f in funcs.items():
@@ -138,9 +165,9 @@ def assemble(funcs, backend, target, unroll, choices=None):
         raise Error(None, "E_DIRECT", "This module has no kernels.")
     asm = ""
     if len(direct) != len(funcs):
-        asm = gcc([*FLAGS, *TARGET[target], *(["-ffunction-sections","-fdata-sections"] if "main" in funcs else []), "-S", *(["-masm=intel"] if target!="portable" else []), "-x", "c", "-", "-o", "-"],
-                  c_source(funcs, direct, target))
+        asm = gcc([*FLAGS, *TARGET[target], *(["-ffunction-sections","-fdata-sections"] if "main" in funcs else []), "-S", *(["-masm=intel"] if intel else []), "-x", "c", "-", "-o", "-"],
+                  c_source(funcs, direct, target), target)
     asm += "".join(direct.values())
-    if target!="portable" and ".note.GNU-stack" not in asm:
+    if intel and ".note.GNU-stack" not in asm:
         asm += '.section .note.GNU-stack,"",@progbits\n'
     return asm, routes

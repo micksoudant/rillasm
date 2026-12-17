@@ -43,18 +43,18 @@ def protect(inputs, outputs):
 
 
 def main():
-    parser = Parser(allow_abbrev=False, description="RillASM 0.2.1 | Linux x86-64")
+    parser = Parser(allow_abbrev=False, description="RillASM 0.3.0 | Linux x86-64 and AArch64")
     parser.add_argument("command", choices=["compact", "expand", "check", "asm", "header", "c", "build", "run", "tune"])
     parser.add_argument("file", help="source file, or - for stdin")
     parser.add_argument("-o", "--output")
-    parser.add_argument("--target", choices=build.TARGET, default="x86-64")
+    parser.add_argument("--target", choices=build.TARGET, default=build.DEFAULT)
     parser.add_argument("--backend", choices=["auto", "gcc", "direct"], default="auto")
     parser.add_argument("--unroll", type=int, choices=[1, 2, 4, 8], default=4)
     parser.add_argument("--json", action="store_true", help="structured checks and diagnostics")
     parser.add_argument("--sizes", default="31,4096,262144", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
     parser.add_argument("--brief", action="store_true", help="omit raw timing samples")
-    parser.add_argument("--version", action="version", version="RillASM 0.2.1")
+    parser.add_argument("--version", action="version", version="RillASM 0.3.0")
     parser.add_argument("--args", nargs=argparse.REMAINDER, default=[], help="pass remaining arguments to run")
     a = parser.parse_args()
     try:
@@ -101,8 +101,7 @@ def main():
             else:
                 if "main" not in funcs:
                     raise Error(None, "E_MAIN", "An executable requires def main() -> u32:", "Use asm for libraries.")
-                if cmd == "run" and a.target == "avx2" and not build.cpu_avx2():
-                    raise Error(None, "E_CPU", "AVX2 unavailable on this host.")
+                runner = build.runner(a.target) if cmd=="run" else []
                 if cmd == "run" and a.output:
                     raise Error(None, "E_PATH", "Use build -o to keep a binary.")
                 with tempfile.TemporaryDirectory() as d:
@@ -110,9 +109,13 @@ def main():
                     if a.file != "-" and Path(exe).resolve() == Path(a.file).resolve():
                         raise Error(None, "E_PATH", "Output would overwrite source.")
                     libs = ["-lSDL3"] if "SDL_" in asm else []
-                    build.gcc(["-x", "assembler", "-", "-o", exe, "-Wl,--gc-sections", *libs], asm)
+                    if a.target=="aarch64" and build.HOST!="aarch64":
+                        if libs:
+                            raise Error(None,"E_TARGET","Cross builds do not bundle SDL3.")
+                        libs = ["-static"]
+                    build.gcc(["-x", "assembler", "-", "-o", exe, "-Wl,--gc-sections", *libs], asm, a.target)
                     if cmd == "run":
-                        rc = subprocess.run([exe,*a.args]).returncode
+                        rc = subprocess.run([*runner,exe,*a.args]).returncode
                         return rc if rc >= 0 else 128 - rc
                     if a.json:
                         print(json.dumps(dict(schema=1, ok=True, target=a.target, binary=exe, routes=routes)))

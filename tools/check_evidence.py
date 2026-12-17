@@ -23,16 +23,27 @@ def digest(file):
 
 def verify():
     sources=read("ledger")["apps"]
+    jpeg=read("jpeg/tokens")
+    require(sources["gray"]["current"]["sha256"]==digest(BENCH/"jpeg/baseline.rill")==jpeg["old"]["sha256"],"gray baseline")
+    timing=read("jpeg/timing")
+    for stage,h in timing["sources"].items():
+        require(h==jpeg[stage]["sha256"],"gray "+stage)
+        require(median(timing["build_ms"][stage])==timing["median_build_ms"][stage],"gray build "+stage)
+    require(jpeg["peek_old"]["assembly"]==jpeg["peek_endian"]["assembly"],"gray lookahead")
+    historical={r["name"][5:]:(r["input"],r["output"]) for r in read("more")["results"] if r["name"].startswith("gray/")}
+    actual={r["name"]:(r["input"],r["output"]) for r in timing["results"]}
+    require(len(historical)==6 and historical.items()<=actual.items(),"gray paired images")
     for folder in ("apps","examples"):
         for path in (ROOT/folder).glob("*.rill"):
             if folder=="examples" and path.stem not in sources: continue
-            require(sources[path.stem]["current"]["sha256"]==digest(path),path.name)
+            expected=jpeg["current"] if folder=="apps" and path.stem=="gray" else sources[path.stem]["current"]
+            require(expected["sha256"]==digest(path),path.name)
     trials=read("blind/results")
     for tag in "abc":
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

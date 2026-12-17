@@ -16,7 +16,7 @@ CTYPE.update(EXTRA)
 RESERVED = set(prim.RESULT) | set(CTYPE) | {"sum", "store", "kernel", "In", "Out", "Buf", "zeros",
                           "range", "len", "print", "read_byte", "chunks", "records"}
 # New library functions remain shadowable so that 0.2 source keeps compiling.
-RESERVED -= {"mulhi","pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
+RESERVED -= {"be16","be32","be64","mulhi","pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
              "find","filesize","mulmod","ctz","load16","load32","load64","save16","save32","save64"}
 OPS = {A.Add: "+", A.Sub: "-", A.Mult: "*", A.BitXor: "^", A.BitOr: "|",
        A.BitAnd: "&", A.Mod: "%", A.FloorDiv: "/", A.Div: "/",

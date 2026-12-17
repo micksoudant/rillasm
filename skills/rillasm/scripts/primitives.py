@@ -14,6 +14,7 @@ OPS = {
     "filesize": ("u64",), "find": ("u64","buf","u64","u64","u8"),
     "same": ("u64","buf","u64","text"), "compare": ("i64","buf","buf"),
     "repeat": ("void","buf","u64","u64","u64"),
+    **{f"be{w}":(f"u{w}","buf","u64") for w in (16,32,64)},
     **{f"load{w}":(f"u{w}","buf","u64") for w in (16,32,64)},
     **{f"save{w}":("void","buf","u64",f"u{w}") for w in (16,32,64)},
     "argc": ("u64",), "arg": ("text","u64"), "first": ("u64",), "argument": ("text",),
@@ -96,6 +97,9 @@ def emit(lower, x, key):
         if key in ("argc","first","argument"):
             return {"argc":"((uint64_t)rl_argc)", "first":"rl_first()",
                     "argument":"rl_argument()"}[key]
+        if key in ("be16","be32","be64"):
+            width=key[2:]
+            return f"__builtin_bswap{width}(rl_load{width}({values[0]},{values[1]}))"
         if key=="mulhi":
             return f"rill_priv_mulhi({values[0]},{values[1]})"
         if key == "pop":

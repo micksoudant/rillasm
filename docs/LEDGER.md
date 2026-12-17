@@ -371,3 +371,28 @@ Both o200k_base and cl100k_base counted 51 tokens for [RillASM](../bench/bitmap/
 Replacing a widened temporary and repeated indexing with `if h[x]<255:h[x]+=1` reduced [heatmap main](../examples/projects/heatmap/main.rill) from 55 to 46 tokens versus [submission 9, zero-based](../bench/heatmap/answers.json). Including the unchanged 56-token renderer, both o200k_base and cl100k_base fell from 111 to 102 tokens, down 8.1%. This was a manual edit to a known solution. Agent cost, build time, runtime and peer comparisons were not remeasured.
 
 Original and edited programs emitted identical assembly within each target. The x86-64 and AArch64 assembly hashes also matched the frozen study. The edited project passed the same 34 byte-exact inputs on x86-64, portable, dispatch, AVX2, native and emulated AArch64, 204 runs including repeated machine code.
+
+## 2026-12-17 — #21 checked big-endian reads and grayscale JPEG
+
+The [baseline profile](../bench/jpeg/profile.json) placed 362 of 1,527 textured-image samples on the generated AC symbol test. Sampling identifies a region and does not isolate a single instruction's cost. The [updated decoder](../apps/gray.rill) reads ahead in 64-bit windows and tries a 13-bit prefix table before the full lookup. It retains the public C header and adds marker and table checks.
+
+[Source counts](../bench/jpeg/tokens.json) in o200k_base / cl100k_base fell from 2,381 / 2,365 to 2,335 / 2,319 with just the endian read changes. Standalone peek fell from 91 to 52 on both with identical assembly on x86-64 and AArch64. The whole program's assembly changed. The complete optimized decoder grew to 2,600 / 2,584, up 219 tokens on each. Mechanical dense ASCII took 2,141 / 2,116 and Han took 2,177 / 2,159. No fresh author, full agent cost, Rust or Go measurement here.
+
+[Wall time](../bench/jpeg/timing.json) in ms, median ± MAD across 15 shuffled fresh processes per case on Linux x86-64, Ryzen 9 7940HS CPU 0, GCC 16.2.1. Warm file input and regular file output include startup and I/O. All 750 timed outputs matched djpeg 3.2.1, including six historical fixtures and four new cases.
+
+| Input | ed79f14 | Current | djpeg | Time change vs ed79f14 |
+|---|---:|---:|---:|---:|
+| Flat 50 | 2.998 ± 0.187 | 2.988 ± 0.097 | 2.706 ± 0.116 | −0.3% |
+| Flat 90 | 2.910 ± 0.087 | 3.004 ± 0.111 | 2.722 ± 0.075 | +3.2% |
+| Flat 98 | 2.988 ± 0.131 | 3.007 ± 0.118 | 2.765 ± 0.107 | +0.6% |
+| Texture 50 | 10.997 ± 0.399 | 8.334 ± 0.115 | 6.331 ± 0.144 | −24.2% |
+| Texture 90 | 11.992 ± 0.132 | 9.402 ± 0.147 | 7.566 ± 0.167 | −21.6% |
+| Texture 98 | 12.114 ± 0.192 | 11.109 ± 0.120 | 8.355 ± 0.059 | −8.3% |
+| Ramp | 5.902 ± 0.175 | 5.542 ± 0.131 | 3.533 ± 0.123 | −6.1% |
+| Mixed | 12.411 ± 0.120 | 9.942 ± 0.162 | 6.991 ± 0.102 | −19.9% |
+| Noise | 18.224 ± 0.165 | 13.363 ± 0.099 | 10.111 ± 0.113 | −26.7% |
+| Tiny | 1.687 ± 0.018 | 1.702 ± 0.019 | 1.693 ± 0.023 | +0.9% |
+
+The prefix table alone cut the noise median by 18.2% against the otherwise identical full lookup, but raised flat 90 by 5.8%. Noise p90 fell from 18.69 to 13.81 ms against ed79f14. Every current median still exceeded djpeg's, by 0.5% to 56.9%. Small differences and tails need replication. Median peak RSS on noise rose from 6,664 to 6,792 KiB versus 2,580 for djpeg, measured separately with piped output in three runs. Seven builds after warm-up rose from 415.57 ± 1.61 to 427.51 ± 6.10 ms (+2.9%). Linked .text grew from 8,826 to 9,396 bytes (+6.5%). No build or linked-size comparison with djpeg and no ARM hardware timings.
+
+[Cross-target checks](../bench/jpeg/check.json) passed 1,410 strict pixel comparisons and 414 truncation rejections per target. Native AddressSanitizer and UndefinedBehaviorSanitizer matched all 1,410 images first with leak checking disabled and again with default leak detection outside the sandbox. Four wire-read routes (native and emulated, each normal and forced byte-wise) checked 423,226 full values each. The 82-test suite passed, the previous 59 assembly samples were unchanged on their original inputs and the target matrix reproduced [the recorded result](../bench/lanes/conformance.json).

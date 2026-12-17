@@ -1,0 +1,168 @@
+{
+  "texture": {
+    "samples": 1527,
+    "functions": {
+      "rl_at": 93,
+      "rill_main": 946,
+      "rl_load32": 96,
+      "rill_transform": 197,
+      "??": 79,
+      "rl_load64": 24,
+      "rill_peek": 73,
+      "rill_amplitude": 6,
+      "rl_save64": 11,
+      "rl_fill32": 2
+    },
+    "top": [
+      {
+        "function": "rill_main",
+        "line": "519",
+        "code": "if ((((uint64_t)((v_sym) >> (((((uint64_t)16ULL)) & 63u)))) != 0)) {",
+        "hits": 362
+      },
+      {
+        "function": "rill_main",
+        "line": "588",
+        "code": "(*rl_at(v_pixels,((uint64_t)((((uint64_t)((((uint64_t)((((uint64_t)((v_top) + (v_row)))) * (v_w)))) + (v_left)))) + (v_x))),1)) = ((uint8_t)(((v_sample < ((int64_t)0ULL)) ? ((int64_t)0ULL) : ((v_sample > ((int64_t)255ULL)) ? ((int64_t)255ULL) : v_sample))));",
+        "hits": 128
+      },
+      {
+        "function": "rill_main",
+        "line": "527",
+        "code": "v_k = ((uint64_t)((v_k) + (((uint64_t)1ULL))));",
+        "hits": 111
+      },
+      {
+        "function": "rl_load32",
+        "line": "237",
+        "code": "RL_PACK(32,uint32_t)",
+        "hits": 96
+      },
+      {
+        "function": "rl_at",
+        "line": "97",
+        "code": "if (pos > b.n || len > b.n-pos) __builtin_trap();",
+        "hits": 93
+      },
+      {
+        "function": "rill_main",
+        "line": "526",
+        "code": "rl_save64(v_coeff,((uint64_t)((((uint64_t)((*rl_at(v_zig,v_k,1))))) * (((uint64_t)8ULL)))),((uint64_t)(((int64_t)(((uint64_t)(v_val)) * (((int64_t)((*rl_at(v_quants,((uint64_t)((v_qt) + (v_k))),1))))))))));",
+        "hits": 88
+      },
+      {
+        "function": "??",
+        "line": "0",
+        "code": "",
+        "hits": 79
+      },
+      {
+        "function": "rill_peek",
+        "line": "293",
+        "code": "return ((uint64_t)((((uint64_t)((((uint64_t)(v_swapped))) >> (((((uint64_t)((((uint64_t)16ULL)) - (((uint64_t)((v_p) & (((uint64_t)7ULL)))))))) & 63u))))) & (((uint64_t)65535ULL))));",
+        "hits": 65
+      },
+      {
+        "function": "rill_main",
+        "line": "521",
+        "code": "if ((v_k >= ((uint64_t)64ULL))) {",
+        "hits": 64
+      },
+      {
+        "function": "rill_main",
+        "line": "482",
+        "code": "(*rl_at(v_data,v_n,1)) = v_c;",
+        "hits": 45
+      },
+      {
+        "function": "rill_transform",
+        "line": "322",
+        "code": "int64_t v_a = ((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(v_x0)) + (v_x4))))) << (((((int64_t)13ULL)) & 63u)))))) + (v_bias)));",
+        "hits": 31
+      },
+      {
+        "function": "rill_main",
+        "line": "520",
+        "code": "v_k = ((uint64_t)((v_k) + (((uint64_t)((((uint64_t)((v_sym) >> (((((uint64_t)4ULL)) & 63u))))) & (((uint64_t)15ULL)))))));",
+        "hits": 31
+      },
+      {
+        "function": "rill_transform",
+        "line": "312",
+        "code": "if ((!(((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(((int64_t)(((uint64_t)(v_x1)) | (v_x2))))) | (v_x3))))) | (v_x4))))) | (v_x5))))) | (v_x6))))) | (v_x7))) != 0))) {",
+        "hits": 26
+      },
+      {
+        "function": "rill_main",
+        "line": "583",
+        "code": "for (uint64_t v_x = 0, end_v_x = ((uint64_t)8ULL); v_x < end_v_x; ++v_x) {",
+        "hits": 25
+      },
+      {
+        "function": "rl_load64",
+        "line": "238",
+        "code": "RL_PACK(64,uint64_t)",
+        "hits": 24
+      },
+      {
+        "function": "rill_main",
+        "line": "462",
+        "code": "if ((v_c == ((uint8_t)255ULL))) {",
+        "hits": 21
+      }
+    ]
+  },
+  "flat": {
+    "samples": 79,
+    "functions": {
+      "??": 53,
+      "rill_main": 6,
+      "rl_save64": 19,
+      "rl_at": 1
+    },
+    "top": [
+      {
+        "function": "??",
+        "line": "0",
+        "code": "",
+        "hits": 53
+      },
+      {
+        "function": "rl_save64",
+        "line": "238",
+        "code": "RL_PACK(64,uint64_t)",
+        "hits": 19
+      },
+      {
+        "function": "rill_main",
+        "line": "561",
+        "code": "for (uint64_t v_line=v_top, end_v_line=((uint64_t)((v_top) + (((uint64_t)8ULL)))), inc_v_line=rill_priv_nz_u64(1ULL); v_line<end_v_line; v_line=(end_v_line-v_line<=inc_v_line?end_v_line:v_line+inc_v_line)) {",
+        "hits": 3
+      },
+      {
+        "function": "rill_main",
+        "line": "509",
+        "code": "if (((!(v_code != 0)) || (v_size > ((uint64_t)11ULL)))) {",
+        "hits": 1
+      },
+      {
+        "function": "rl_at",
+        "line": "97",
+        "code": "if (pos > b.n || len > b.n-pos) __builtin_trap();",
+        "hits": 1
+      },
+      {
+        "function": "rill_main",
+        "line": "519",
+        "code": "if ((((uint64_t)((v_sym) >> (((((uint64_t)16ULL)) & 63u)))) != 0)) {",
+        "hits": 1
+      },
+      {
+        "function": "rill_main",
+        "line": "565",
+        "code": "if ((((uint64_t)((v_left) + (((uint64_t)8ULL)))) <= v_w)) {",
+        "hits": 1
+      }
+    ]
+  }
+}

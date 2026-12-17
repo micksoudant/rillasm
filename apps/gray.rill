@@ -1,13 +1,11 @@
 # Single-component baseline JPEG, Huffman coding, no restart interval.
 def be(s:buf,p) -> u64:
-    return u64(s[p])*256+u64(s[p+1])
+    return u64(be16(s,p))
 
 def peek(s:buf,p) -> u64:
     i=p>>3
     if i+4>len(s): fail("short scan")
-    word=load32(s,i)
-    swapped=((word&0xff)<<24)|((word&0xff00)<<8)|((word&0xff0000)>>8)|(word>>24)
-    return (u64(swapped)>>(16-(p&7)))&65535
+    return (u64(be32(s,i))>>(16-(p&7)))&65535
 
 def amplitude(v,n) -> i64:
     if n==0: return 0
@@ -81,6 +79,8 @@ def main():
             chan=u64(s[p+6])
             qt=u64(s[p+8])*64
             if not h or not w or qt>=256 or w*h>100000000: fail("invalid frame")
+        elif m==221:
+            if end-p!=2 or be(s,p): fail("restart interval")
         elif m==219:
             while p<end:
                 pos=u64(s[p])*64
@@ -99,7 +99,7 @@ def main():
                 for length in range(1,17):
                     span=65536>>length
                     for j in range(u64(s[counts+length])):
-                        if p>=end or slot+span>=65536: fail("bad code")
+                        if p>=end or p>=counts+17+256 or slot+span>=65536: fail("bad code")
                         symbol=u64(s[p])
                         magnitude=symbol&15
                         if tag>=16 and magnitude and magnitude<=10 and length+magnitude<=16:
@@ -119,33 +119,41 @@ def main():
             break
         elif m!=254 and (m<224 or m>239): fail("unsupported marker")
         p=end
-    data=buffer(len(s)-p+4)
+    data=buffer(len(s)-p+8)
     n=0
     while True:
+        end=find(s,p,len(s),255)
+        if end==len(s): fail("missing EOI")
+        copy(data,n,s,p,end-p)
+        n+=end-p
+        p=end+1
         if p>=len(s): fail("missing EOI")
-        c=s[p]
-        p+=1
-        if c==255:
-            if p==len(s): fail("truncated marker")
-            if s[p]==255:
-                while p<len(s) and s[p]==255: p+=1
-                if p>=len(s) or s[p]!=217: fail("marker padding")
-            if s[p]==217: break
-            if s[p]: fail("unexpected marker")
-            p+=1
-        data[n]=c
+        if s[p]: break
+        data[n]=255
         n+=1
-    zig=buffer(64)
+        p+=1
+    while p<len(s) and s[p]==255: p+=1
+    if p<len(s) and s[p]==220:
+        if p+5>=len(s) or be(s,p+1)!=4 or be(s,p+3)!=h or s[p+5]!=255: fail("bad height")
+        p+=5
+        while p<len(s) and s[p]==255: p+=1
+    if p>=len(s) or s[p]!=217: fail("missing EOI")
+    zig:Buf[u64]=zeros(64)
     t=0
     for diag in range(15):
         lo=diag-7 if diag>7 else 0
         hi=diag if diag<8 else 7
         for z in range(lo,hi+1):
             y=z if diag&1 else diag-z
-            zig[t]=u8(y*7+diag)
+            zig[t]=(y*7+diag)*8
             if not quants[qt+t]: fail("missing quantizer")
             t+=1
+    fast:Buf[u32]=zeros(8192)
+    for j in range(8192):
+        z=u64(load32(tables,(ac+j*8)*4))
+        if ((z>>8)&255)<=13 and (z>>16 or not (z&255)): fast[j]=u32(z)
     pixels=buffer(w*h)
+    quant=slice(quants,qt,64)
     coeff=buffer(512)
     temp=buffer(512)
     cursor=0
@@ -159,18 +167,30 @@ def main():
             cursor+=code>>8
             prev+=amplitude(peek(data,cursor),size)
             cursor+=size
-            save64(coeff,0,u64(prev*i64(quants[qt])))
+            save64(coeff,0,u64(prev*i64(quant[0])))
             k=1
+            limit=0
+            word=0
             while k<64:
-                sym=u64(load32(tables,(ac+peek(data,cursor))*4))
+                if limit<cursor:
+                    off=cursor>>3
+                    if off+8>len(data): fail("short scan")
+                    word=be64(data,off)<<(cursor&7)
+                    limit=(cursor&~7)+48
+                prefix=word>>48
+                sym=u64(fast[prefix>>3])
+                if not sym: sym=u64(load32(tables,(ac+prefix)*4))
                 if sym>>16:
                     k+=(sym>>4)&15
                     if k>=64: fail("bad coefficient")
                     val=i64(sym>>16)-1024
-                    cursor+=(sym>>8)&255
-                    save64(coeff,u64(zig[k])*8,u64(val*i64(quants[qt+k])))
+                    step=(sym>>8)&255
+                    cursor+=step
+                    word<<=step
+                    save64(coeff,zig[k],u64(val*i64(quant[k])))
                     k+=1
                     continue
+                limit=0
                 if not sym: fail("bad AC")
                 cursor+=sym>>8
                 if not (sym&255): break
@@ -183,7 +203,7 @@ def main():
                 if k>=64 or not bitsize or bitsize>10: fail("bad coefficient")
                 val=amplitude(peek(data,cursor),bitsize)
                 cursor+=bitsize
-                save64(coeff,u64(zig[k])*8,u64(val*i64(quants[qt+k])))
+                save64(coeff,zig[k],u64(val*i64(quant[k])))
                 k+=1
             if cursor>n*8: fail("short scan")
             if k==1:

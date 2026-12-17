@@ -28,7 +28,7 @@ The [progress ledger](docs/LEDGER.md) records source tokens, builds, runtime and
 
 ## Application demos
 
-The [application folder](apps/) also includes wc, fixed-string line counting, field selection, P6 transpose, PBM Life, LZ4 frame decompression, [grayscale JPEG decoding](bench/jpeg/README.md), unsigned factorization and weather aggregation. Each implements the [scoped workload](docs/adr/0009-campaign.md).
+The [application folder](apps/) also includes wc, fixed-string line counting, field selection, P6 transpose, PBM Life, LZ4 frame decompression, [grayscale JPEG decoding](bench/jpeg/README.md), unsigned factorization and [weather aggregation](bench/stations/README.md). Each implements the [scoped workload](docs/adr/0009-campaign.md).
 
 [Skylark frame and gameplay checks](bench/sky/README.md) · [Performance and correctness report](docs/APPS.md) · [Raw samples](bench/apps.json)
 

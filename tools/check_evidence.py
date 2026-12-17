@@ -53,10 +53,32 @@ def verify():
     states=check["states"]
     require(states["baseline"]==states["x86-64"]==states["aarch64"] and states["baseline"]["frames"]==672,
             "Skylark scripted states")
+    stations=read("stations/tokens")
+    require(sources["weather"]["current"]["sha256"]==stations["baseline"]["sha256"],"weather baseline")
+    for stage,path in [("baseline",BENCH/"stations/baseline.rill"),("records",BENCH/"stations/records.rill"),
+                       ("project",ROOT/"examples/projects/weather.rill")]:
+        require(digest(path)==stations[stage]["sha256"],"weather "+stage)
+    oracle=read("stations/check")
+    require(oracle["x86-64"]==oracle["aarch64"]==dict(oracle=456,bad=44,reader_cases=121,
+            reader_bytes=13124306,utf8=1365233),"station checks")
+    for run in ("timing","repeat"):
+        data=read("stations/"+run)
+        require(data["sources"]=={k:v["sha256"] for k,v in stations.items()},"weather timing sources")
+        for stage,values in data["build_ms"].items():
+            require(len(values)==7 and median(values)==data["median_build_ms"][stage],"weather build "+stage)
+        require({r["name"]:{k:r[k] for k in ("input","output")} for r in data["results"]}==oracle["fixtures"],
+                "weather benchmark vs oracle")
+        for r in data["results"]:
+            require(set(r["samples_ms"])==set(stations) and all(len(v)==11 for v in r["samples_ms"].values()),
+                    "weather trials")
+    billion=read("stations/billion")
+    require(billion["rows"]==10**9 and billion["sources"]==read("billion-current")["sources"],"1B controls")
+    require(billion["rill_sources"]=={k:stations["current" if k=="portable" else k]["sha256"]
+            for k in ("baseline","records","portable")},"1B RillASM")
     for folder in ("apps","examples"):
         for path in (ROOT/folder).glob("*.rill"):
             if folder=="examples" and path.stem not in sources: continue
-            current={"gray":jpeg,"skylark":sky}.get(path.stem) if folder=="apps" else None
+            current={"gray":jpeg,"skylark":sky,"weather":stations}.get(path.stem) if folder=="apps" else None
             expected=(current or sources[path.stem])["current"]
             require(expected["sha256"]==digest(path),path.name)
     trials=read("blind/results")
@@ -64,7 +86,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

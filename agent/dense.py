@@ -106,7 +106,14 @@ def unpack(text, mode="ascii"):
                     continue
                 if raw not in ("@kernel","@export") and not re.fullmatch(r"[A-Z_][A-Z_0-9]*\s*=.+", raw):
                     raise ValueError("expected constant, kernel or function")
-            if opening and re.match(r"def[ \t]",raw):
+            record = re.fullmatch(rf"class[ \t]+({IDENT})",raw)
+            if opening and record:
+                if stack:
+                    raise ValueError("nested record")
+                check_function(record[1])
+                line("@record")
+                line(raw+":")
+            elif opening and re.match(r"def[ \t]",raw):
                 if stack:
                     raise ValueError("nested function")
                 fn = re.match(rf"def[ \t]+({IDENT})",raw)
@@ -154,15 +161,16 @@ def shrink_names(tree):
     """Injective function-local alpha renaming. Preserve parameters and exported symbols."""
     constants={n.id for top in tree.body if isinstance(top,ast.Assign)
                for n in top.targets if isinstance(n,ast.Name)}
+    records={n.name for n in tree.body if isinstance(n,ast.ClassDef)}
     for fn in tree.body:
         if not isinstance(fn, ast.FunctionDef):
             continue
-        nodes = [x for x in ast.walk(fn) if isinstance(x, ast.Name)]
+        nodes = [x for x in ast.walk(ast.Module(body=fn.body,type_ignores=[])) if isinstance(x, ast.Name)]
         calls = {x.func.id for x in ast.walk(fn) if isinstance(x,ast.Call) and isinstance(x.func,ast.Name)}
-        taken = constants | {n.id for n in nodes} | {a.arg for a in fn.args.args}
+        taken = constants | records | {n.id for n in nodes} | {a.arg for a in fn.args.args}
         free = iter(c for c in string.ascii_letters if c not in taken)
         private = {n.id for n in nodes if isinstance(n.ctx,ast.Store) and
-                   len(n.id)>1 and n.id not in calls and n.id not in {a.arg for a in fn.args.args}}
+                   len(n.id)>1 and n.id not in records and n.id not in calls and n.id not in {a.arg for a in fn.args.args}}
         table = {}
         for n in nodes:
             if n.id in private:
@@ -173,12 +181,12 @@ def shrink_names(tree):
 
 def pack(source, mode="ascii", short=False):
     funcs=parse(source)
-    if funcs.project:
-        raise ValueError("dense syntax currently requires single-file functions")
+    if any(f.export for f in funcs.values()) or any(r.export for r in funcs.layouts.values()):
+        raise ValueError("dense packing requires a file without exports")
     base = compact(source,funcs)
     tree = ast.parse(base)
     heads,codes = DIALECTS[mode]
-    if any(isinstance(f,ast.FunctionDef) and f.name in set(DIALECTS["ascii"][1]) for f in tree.body):
+    if any(isinstance(f,(ast.FunctionDef,ast.ClassDef)) and f.name in set(DIALECTS["ascii"][1]) for f in tree.body):
         raise ValueError("U I L S R T are reserved call names in dense source")
     if short:
         tree = copy.deepcopy(tree)
@@ -205,6 +213,10 @@ def pack(source, mode="ascii", short=False):
         i+=1
         if raw=="def main():":
             add("{")
+        elif raw=="@record":
+            continue
+        elif raw.startswith("class "):
+            add(raw[:-1]+"{")
         elif raw.startswith("def "):
             m = re.fullmatch(r"def (\w+)\(([^()]*)\):",raw)
             body = lines[i].strip() if i<len(lines) else ""
@@ -239,7 +251,12 @@ def pack(source, mode="ascii", short=False):
     restored=unpack(result,mode)
     if ast.dump(ast.parse(restored))!=ast.dump(tree):
         raise ValueError("dense transformation changed syntax tree")
-    parse(restored)
+    check=parse(restored)
+    # The C prototype alone erases the Span element layout.
+    def interface(program):
+        return [(name,tuple(f.args.items()),f.ret,f.kernel) for name,f in program.items()]
+    if interface(check)!=interface(funcs):
+        raise ValueError("dense transformation changed a typed signature")
     return result
 
 

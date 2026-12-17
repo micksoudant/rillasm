@@ -64,7 +64,10 @@ def main():
             with self.assertRaises(Error): parse(invalid)
         for src in (r"{=1\; +2}","{=(1; +2)}"):
             with self.assertRaises(ValueError): unpack(src)
-        with self.assertRaises(ValueError): pack("@record\nclass Pair: n:u64")
+        self.assertEqual(pack("@record\nclass Pair: n:u64"),"class Pair{n:u64}\n")
+        for bad in ["class U{n:u64}","class\tS{n:u64}","{class Pair{n:u64}}"]:
+            with self.assertRaises(ValueError): unpack(bad)
+        with self.assertRaises(ValueError): pack("@record\nclass U: n:u64")
 
     def test_unsigned_widths(self):
         for t,bits in [("u8",8),("u16",16),("u32",32),("u64",64)]:

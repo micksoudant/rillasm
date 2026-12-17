@@ -18,6 +18,13 @@ with tempfile.TemporaryDirectory(dir=src) as tmp:
     d=Path(tmp)
     exe=compile_app("portable","weather",d)
     report["linked_text"]["portable"]=text_bytes(exe)
+    report["rill_sources"]={"portable":sha((ROOT/"apps/weather.rill").read_bytes())}
+    controls={}
+    for tag in ("baseline","records"):
+        other=compile_app("portable",tag,d,folder="bench/stations")
+        controls[tag]=[other,d/"measurements.txt"]
+        report["linked_text"][tag]=text_bytes(other)
+        report["rill_sources"][tag]=sha((ROOT/f"bench/stations/{tag}.rill").read_bytes())
     inp=d/"measurements.txt"
     if rows>100000000 and shutil.disk_usage(d).free<16000000000: raise ValueError("insufficient space")
     sp.run(command("CreateMeasurements")+[str(rows)],cwd=d,stdout=sp.DEVNULL,check=True)
@@ -25,7 +32,7 @@ with tempfile.TemporaryDirectory(dir=src) as tmp:
     h=hashlib.sha256()
     with inp.open("rb") as f:
         for chunk in iter(lambda:f.read(1048576),b""): h.update(chunk)
-    cmds={"portable":[exe,inp],"gonix":command("CalculateAverage_gonix"),"original":command("CalculateAverage_baseline")}
+    cmds={"portable":[exe,inp],**controls,"gonix":command("CalculateAverage_gonix"),"original":command("CalculateAverage_baseline")}
     samples={k:[] for k in cmds}
     digest=None
     rss={k:[] for k in cmds}

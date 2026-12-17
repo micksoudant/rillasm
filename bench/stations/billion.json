@@ -1,0 +1,75 @@
+{
+  "cpu": "AMD Ryzen 9 7940HS w/ Radeon 780M Graphics",
+  "logical_cpu": 4,
+  "gcc": "16.2.1",
+  "method": "Pinned CPU set, named file, fresh processes, output captured, JVM startup included. Alternate order after one warm-up per program for small runs. One run each only above 10M.",
+  "linked_text": {
+    "portable": 6763,
+    "baseline": 5362,
+    "records": 5559
+  },
+  "results": [
+    {
+      "name": "weather",
+      "input": "c50cacfe425a0c1c0876b7d150996695bb96afab37393a57d79fb9cd7a425f98",
+      "bytes": 13795371523,
+      "output": "7d124f83fff4b05ceb2fa8a5b4f431d4350fce93af4d902dd75e453022cf59d7",
+      "peak_kib": {
+        "portable": [
+          22156
+        ],
+        "baseline": [
+          22156
+        ],
+        "records": [
+          22156
+        ],
+        "gonix": [
+          13559284
+        ],
+        "original": [
+          196580
+        ]
+      },
+      "samples_ms": {
+        "portable": [
+          14442.935941
+        ],
+        "baseline": [
+          15034.050912
+        ],
+        "records": [
+          15297.478337
+        ],
+        "gonix": [
+          13496.947836
+        ],
+        "original": [
+          103789.988668
+        ]
+      },
+      "median_ms": {
+        "portable": 14442.935941,
+        "baseline": 15034.050912,
+        "records": 15297.478337,
+        "gonix": 13496.947836,
+        "original": 103789.988668
+      }
+    }
+  ],
+  "cpu_set": [
+    4
+  ],
+  "rows": 1000000000,
+  "java": "openjdk 21.0.13.1 2026-11-17",
+  "sources": {
+    "CalculateAverage_baseline.java": "d63c993ce57fa619eecec643fe60cd35d224289c06f697ffb968d8018cae4fb9",
+    "CreateMeasurements.java": "efc83686387bfb2fd4b7d03c6e6248ff8828764758ae6dd32ea817a2207a093d",
+    "CalculateAverage_gonix.java": "bfe215372350520adaff24e06ba4d782be78464e34abff4cf8494fabd0ccc410"
+  },
+  "rill_sources": {
+    "portable": "94a5966fed3a99fcdcf4e36edfbc5fcd3294dbb62b82f6b49bf3f605990ceb50",
+    "baseline": "e88e02ec12f88b7220de522c56e56246abd63fe7c357adbbd273dbd313567bd7",
+    "records": "821965a31725eb7e15c29f58050255d6edc0b4ab0fa204e8116ec943df130310"
+  }
+}

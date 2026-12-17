@@ -23,3 +23,5 @@ python3 -B bench/lanes/compat.py "$d"
 After the JPEG optimization, the compatibility run reads the original [frozen decoder](../jpeg/baseline.rill) for its gray entry. The [new application evidence](../jpeg/README.md) checks the changed source separately.
 
 The archived [original Skylark](../sky/baseline.rill) also remains the compatibility input after the [renderer changes](../sky/README.md).
+
+Both weather inputs remain pinned to their [original](../stations/baseline.rill) and [record migration](../stations/records.rill) versions. [Station aggregation](../stations/README.md) checks the new applications.

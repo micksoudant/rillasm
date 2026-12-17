@@ -27,7 +27,7 @@ def layout(node, module, export):
     from language import Error, INT, TYPES, ident, name
     from primitives import RESULT
     key = ident(node,node.name)
-    if key in RESULT or key in ("main","span","Span"):
+    if (key in RESULT and key not in {"batch","utf8"}) or key in ("main","span","Span"):
         raise Error(node,"E_NAME","Use a record name distinct from built-ins.")
     if (node.bases or node.keywords or getattr(node,"type_params",None)
             or [name(d) for d in node.decorator_list] != ["record"]):

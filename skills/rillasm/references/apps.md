@@ -28,6 +28,9 @@ def main():
 
 ## Text, arguments and I/O
 
+- In main, use `batch()` to buffer stdout across calls and `batch(0)` to flush and resume direct writes. Normal return flushes and checks errors. Numeric print still flushes. Flush before waiting for interactive input. Traps may lose pending output.
+- `utf8(b)` returns u64 1 for a well-formed UTF-8 buf, including empty or embedded NUL, else 0. No normalization.
+
 Text is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing and len count bytes. Comparison uses strcmp. A named text variable supports indexing and returns u8. Use `say(s)` for exact output without an added newline and `fail(s)` for stderr and exit 1.
 
 - `argc()` includes the executable. `arg(i)` returns text. `source(path)` selects the input file or "-" for stdin.
@@ -67,4 +70,4 @@ SDL3 headers and library are required only for these functions. `window(title,w,
 
 ## Agent source forms
 
-Both `compact` and `expand` parse and recheck the result against the original function signatures and lowered bodies. They drop comments and normalize literal spelling. Compact tries removing redundant local type annotations, using compound assignment and tightening spacing. Expand makes declarations, return types and kernel signatures explicit. Never use these forms to overwrite the only annotated source. Measure tokens with the intended tokenizer.
+Both `compact` and `expand` parse and recheck the result against the original record layouts, function signatures and lowered bodies. They drop comments and normalize literal spelling. Compact tries removing redundant local type annotations, using compound assignment and tightening spacing. Expand makes declarations, return types and kernel signatures explicit. Never use these forms to overwrite the only annotated source. Measure tokens with the intended tokenizer.

@@ -413,3 +413,25 @@ Frame p50 fell 41.7% and 44.1% respectively, including 18.3% and 21.7% against t
 [Authored tokens](../bench/sky/tokens.json) fell 3,584 → 3,395 on o200k_base and 3,593 → 3,406 on cl100k_base. Decimal literals alone saved 149 and 147 with identical assembly. Compact source saved only three on each. Dense Han grew three on o200k_base. No full agent cost measured.
 
 [Verification](../bench/sky/check.json) covered all 256 glyphs, 1,023 terrain and 1,023 scene comparisons, 51 independent terrain checks and 672 scripted gameplay frames on native x86-64 and emulated AArch64 with SDL calls substituted. SDL dummy mode and the original 360-frame replay passed separately. Replacing only the benchmark timing print with framebuffer output in separate builds yielded identical bytes across all three stages for all 1,200 frames.
+
+## 2026-12-17 — #23 weather aggregation
+
+The [weather app](../apps/weather.rill) now buffers output, hashes the middle of long names and validates UTF-8 and line boundaries on insertion. Most [profile samples](../bench/stations/profile.json) lacked symbols. The [staged controls](../bench/stations/run.py) give stronger evidence. On CPU 6, buffering alone cut the previous record implementation from 47.98 to 15.52 ms on the historical input. Adding full-key hashing and validation brought shared-endpoint names from 37.80 to 2.80 ms but raised mixed Unicode time from 18.84 to 21.79 ms.
+
+Linux x86-64, Ryzen 9 7940HS, GCC 16.2.1. Each cell gives [41d009a](../bench/stations/baseline.rill) → current in ms, median ± MAD of 11 shuffled fresh processes after warm-up with regular file I/O. [CPU 2](../bench/stations/timing.json) overlapped Java on another core. [CPU 6](../bench/stations/repeat.json) repeated without that load.
+
+| Input | CPU 2 | CPU 6 | Speedup on CPUs 2 / 6 |
+|---|---:|---:|---:|
+| Historical, 1M rows | 49.930 ± 0.217 → 16.676 ± 0.148 | 47.680 ± 0.325 → 15.799 ± 0.224 | 2.99× / 3.02× |
+| Short names, 1M | 16.357 ± 0.150 → 13.287 ± 0.067 | 15.530 ± 0.140 → 12.541 ± 0.167 | 1.23× / 1.24× |
+| Same ends, 30k | 50.412 ± 0.223 → 2.891 ± 0.120 | 49.028 ± 0.131 → 2.807 ± 0.078 | 17.44× / 17.46× |
+| Mixed Unicode, 800k | 29.682 ± 0.153 → 22.431 ± 0.126 | 28.535 ± 0.183 → 21.602 ± 0.169 | 1.32× / 1.32× |
+| 100-byte names, 25k | 32.936 ± 0.100 → 3.246 ± 0.072 | 31.710 ± 0.132 → 2.864 ± 0.101 | 10.15× / 11.07× |
+
+Seven clean builds after warm-up rose from 260.61 ± 13.38 to 296.74 ± 22.29 ms on CPU 2 (+13.9%) and 227.73 ± 0.24 to 255.04 ± 0.58 ms on CPU 6 (+12.0%). Linked .text grew 5,362 → 6,763 bytes (+26.1%). Peak RSS changed by −128 to +148 KiB across paired cases, one separate sample each.
+
+The [billion-row run](../bench/stations/billion.json) used one 13.80 GB file and matching output hashes across five programs. Portable RillASM took 14.443 s vs 15.034 s for the previous app and 15.297 s for its [record variant](../bench/stations/records.rill). That was 7.19× the throughput of baseline Java (103.790 s) but 7.0% more time than optimized Java gonix (13.497 s). One fixed-order sample each on CPU 4 of a shared host, including JVM startup. No spread estimate or matched Rust and Go runs.
+
+[Authored tokens](../bench/stations/tokens.json) grew 1,141 → 1,162 on o200k_base and 1,134 → 1,156 on cl100k_base. Compact, dense ASCII and Han versions took 1,099 / 1,096, 912 / 901 and 928 / 921 respectively, with identical assembly per target. These are source counts only.
+
+All 660 timed outputs across six stages matched the [oracle](../bench/stations/check.json). On each of native x86-64 and emulated AArch64, both updated programs together passed 456 valid cases and rejected 44 malformed inputs. The reader passed 121 cases over 13,124,306 bytes and the UTF-8 validator matched Python on 1,365,233 inputs per target.

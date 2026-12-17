@@ -6,7 +6,8 @@ from language import Error, parse
 
 
 def signature(funcs):
-    return [(f.proto(),f.kernel,f.body) for f in funcs.values()]
+    return ([r.definition() for r in funcs.layouts.values()],
+            [(f.proto(),tuple(f.args.items()),f.kernel,f.body) for f in funcs.values()])
 
 
 def expand(source, funcs):
@@ -106,7 +107,7 @@ def compact(source, funcs):
             if not isinstance(seq,list):
                 continue
             for i,st in enumerate(seq):
-                if isinstance(st,A.AnnAssign) and isinstance(st.annotation,A.Name):
+                if isinstance(st,A.AnnAssign) and st.value is not None and isinstance(st.annotation,A.Name):
                     seq[i]=A.copy_location(A.Assign([st.target],st.value),st)
                     if not agrees(A.unparse(tree)):
                         seq[i]=st

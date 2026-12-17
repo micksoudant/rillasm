@@ -40,7 +40,7 @@ taskset -c 6 python3 -B bench/weather.py "$src" 1000000 > "$out/million-current.
 taskset -c 6 python3 -B bench/weather.py "$src" 1000000000 > "$out/billion-current.json"
 ```
 
-The upstream generator uses fresh randomness each time. The three implementations share one file per run and must return the same hash. JVM startup is included. At 1B there is just one measurement per executable, in RillASM, gonix and baseline order. The earlier and later sessions used different fixtures. Do not equate resident mapped pages with heap allocations.
+The upstream generator uses fresh randomness each time. The implementations share one file per run and must return the same hash. JVM startup is included. At 1B there is just one measurement per executable. The [station study](stations/README.md) adds two RillASM controls after the current program and before gonix and Java baseline. Earlier runs used only one RillASM version. The earlier and later sessions used different fixtures. Do not equate resident mapped pages with heap allocations.
 
 ## Independent reconstructions
 

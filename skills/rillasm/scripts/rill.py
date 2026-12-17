@@ -101,8 +101,9 @@ def main():
             result = (json.dumps(dict(schema=1, ok=True, target=a.target, files=funcs.files, functions=signatures)) + "\n" if a.json else
                       f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n")
         elif cmd in ("compact","expand"):
-            if funcs.project:
-                raise Error(None,"E_FORM","Source forms currently support single-file functions only.")
+            if funcs.project and (len(funcs.files)>1 or any(f.export for f in funcs.values())
+                                  or any(r.export for r in funcs.layouts.values())):
+                raise Error(None,"E_FORM","Source forms require a single file without imports or exports.")
             from forms import compact, expand
             result = (compact if cmd=="compact" else expand)(source,funcs)
         elif cmd == "header":

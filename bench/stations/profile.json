@@ -1,0 +1,230 @@
+{
+  "short": {
+    "samples": 346,
+    "functions": {
+      "rill_main": 68,
+      "??": 251,
+      "rl_at": 20,
+      "rl_digits": 1,
+      "rl_find": 1,
+      "rl_send": 3,
+      "rill_temp": 2
+    },
+    "top": [
+      {
+        "function": "??",
+        "line": "0",
+        "code": "",
+        "hits": 251
+      },
+      {
+        "function": "rill_main",
+        "line": "391",
+        "code": "if (((((uint64_t)((*rl_at(v_rows,v_off,1)))) == v_size) && (((v_size <= ((uint64_t)8ULL)) && (rl_load64(v_rows,((uint64_t)((v_off) + (((uint64_t)1ULL))))) == v_key)) || ((v_size > ((uint64_t)8ULL)) && (rl_compare(rl_slice(v_rows,((uint64_t)((v_off) + (((uint64_t)1ULL)))),v_size),rl_slice(v_b,v_start,v_size)) == ((int64_t)0ULL)))))) {",
+        "hits": 26
+      },
+      {
+        "function": "rl_at",
+        "line": "99",
+        "code": "if (pos > b.n || len > b.n-pos) __builtin_trap();",
+        "hits": 17
+      },
+      {
+        "function": "rill_main",
+        "line": "362",
+        "code": "v_v = ((int64_t)(((uint64_t)(v_v)) * (((int64_t)(((uint64_t)(((int64_t)1ULL))) - (((int64_t)(((uint64_t)(((int64_t)2ULL))) * (((int64_t)(v_neg)))))))))));",
+        "hits": 9
+      },
+      {
+        "function": "rill_main",
+        "line": "334",
+        "code": "v_key = ((uint64_t)((rl_load64(v_b,v_start)) & (((uint64_t)((((uint64_t)18446744073709551615ULL)) >> (((((uint64_t)((((uint64_t)((((uint64_t)8ULL)) - (v_size)))) * (((uint64_t)8ULL))))) & 63u)))))));",
+        "hits": 7
+      },
+      {
+        "function": "rill_main",
+        "line": "328",
+        "code": "uint64_t v_h = ((uint64_t)((v_size) * (((uint64_t)2654435761ULL))));",
+        "hits": 4
+      },
+      {
+        "function": "rill_main",
+        "line": "358",
+        "code": "if ((((*rl_at(v_b,v_p,1)) != ((uint8_t)46ULL)) || ((*rl_at(v_b,((uint64_t)((v_p) + (((uint64_t)1ULL)))),1)) < ((uint8_t)48ULL)) || ((*rl_at(v_b,((uint64_t)((v_p) + (((uint64_t)1ULL)))),1)) > ((uint8_t)57ULL)))) {",
+        "hits": 4
+      },
+      {
+        "function": "rl_at",
+        "line": "100",
+        "code": "return b.p + pos;",
+        "hits": 3
+      },
+      {
+        "function": "rl_send",
+        "line": "116",
+        "code": "if (r < 0 && errno == EINTR) continue;",
+        "hits": 3
+      },
+      {
+        "function": "rill_main",
+        "line": "397",
+        "code": "*field = ((int64_t)(((uint64_t)(old)) + (((int64_t)1ULL)))); }",
+        "hits": 2
+      }
+    ]
+  },
+  "varied": {
+    "samples": 611,
+    "functions": {
+      "rill_main": 53,
+      "??": 509,
+      "rill_keycmp": 11,
+      "rill_priv_rem_i64": 1,
+      "rl_at": 19,
+      "rl_find": 5,
+      "rl_send": 8,
+      "rill_priv_div_i64": 1,
+      "rl_compare": 1,
+      "rl_digits": 1,
+      "rill_priv_index": 1,
+      "rill_temp": 1
+    },
+    "top": [
+      {
+        "function": "??",
+        "line": "0",
+        "code": "",
+        "hits": 509
+      },
+      {
+        "function": "rill_main",
+        "line": "391",
+        "code": "if (((((uint64_t)((*rl_at(v_rows,v_off,1)))) == v_size) && (((v_size <= ((uint64_t)8ULL)) && (rl_load64(v_rows,((uint64_t)((v_off) + (((uint64_t)1ULL))))) == v_key)) || ((v_size > ((uint64_t)8ULL)) && (rl_compare(rl_slice(v_rows,((uint64_t)((v_off) + (((uint64_t)1ULL)))),v_size),rl_slice(v_b,v_start,v_size)) == ((int64_t)0ULL)))))) {",
+        "hits": 24
+      },
+      {
+        "function": "rl_at",
+        "line": "99",
+        "code": "if (pos > b.n || len > b.n-pos) __builtin_trap();",
+        "hits": 19
+      },
+      {
+        "function": "rl_send",
+        "line": "116",
+        "code": "if (r < 0 && errno == EINTR) continue;",
+        "hits": 7
+      },
+      {
+        "function": "rill_main",
+        "line": "362",
+        "code": "v_v = ((int64_t)(((uint64_t)(v_v)) * (((int64_t)(((uint64_t)(((int64_t)1ULL))) - (((int64_t)(((uint64_t)(((int64_t)2ULL))) * (((int64_t)(v_neg)))))))))));",
+        "hits": 7
+      },
+      {
+        "function": "rill_keycmp",
+        "line": "286",
+        "code": "for (uint64_t v_i = 0, end_v_i = ((v_n < v_m) ? v_n : v_m); v_i < end_v_i; ++v_i) {",
+        "hits": 5
+      },
+      {
+        "function": "rill_main",
+        "line": "370",
+        "code": "if ((!(v_j != 0))) {",
+        "hits": 3
+      },
+      {
+        "function": "rill_keycmp",
+        "line": "289",
+        "code": "if ((v_x != v_y)) {",
+        "hits": 3
+      },
+      {
+        "function": "rill_keycmp",
+        "line": "288",
+        "code": "uint8_t v_y = (*rl_at(v_rows,((uint64_t)((((uint64_t)((v_b) + (v_i)))) + (((uint64_t)1ULL)))),1));",
+        "hits": 3
+      },
+      {
+        "function": "rl_find",
+        "line": "171",
+        "code": "uint8_t *p=memchr(rl_at(b,i,end-i),v,end-i);",
+        "hits": 3
+      }
+    ]
+  },
+  "same_ends": {
+    "samples": 986,
+    "functions": {
+      "rl_compare": 75,
+      "??": 807,
+      "rl_at": 83,
+      "rill_main": 15,
+      "rill_keycmp": 3,
+      "rl_digits": 1,
+      "rill_temp": 1,
+      "rl_send": 1
+    },
+    "top": [
+      {
+        "function": "??",
+        "line": "0",
+        "code": "",
+        "hits": 807
+      },
+      {
+        "function": "rl_at",
+        "line": "99",
+        "code": "if (pos > b.n || len > b.n-pos) __builtin_trap();",
+        "hits": 83
+      },
+      {
+        "function": "rl_compare",
+        "line": "180",
+        "code": "return r ? r : (a.n>b.n)-(a.n<b.n);",
+        "hits": 72
+      },
+      {
+        "function": "rill_main",
+        "line": "406",
+        "code": "v_slot = ((uint64_t)((((uint64_t)((v_slot) + (((uint64_t)4ULL))))) & (((uint64_t)131071ULL))));",
+        "hits": 4
+      },
+      {
+        "function": "rill_main",
+        "line": "391",
+        "code": "if (((((uint64_t)((*rl_at(v_rows,v_off,1)))) == v_size) && (((v_size <= ((uint64_t)8ULL)) && (rl_load64(v_rows,((uint64_t)((v_off) + (((uint64_t)1ULL))))) == v_key)) || ((v_size > ((uint64_t)8ULL)) && (rl_compare(rl_slice(v_rows,((uint64_t)((v_off) + (((uint64_t)1ULL)))),v_size),rl_slice(v_b,v_start,v_size)) == ((int64_t)0ULL)))))) {",
+        "hits": 3
+      },
+      {
+        "function": "rill_keycmp",
+        "line": "286",
+        "code": "for (uint64_t v_i = 0, end_v_i = ((v_n < v_m) ? v_n : v_m); v_i < end_v_i; ++v_i) {",
+        "hits": 3
+      },
+      {
+        "function": "rl_compare",
+        "line": "179",
+        "code": "int r=memcmp(a.p,b.p,a.n<b.n?a.n:b.n);",
+        "hits": 3
+      },
+      {
+        "function": "rill_main",
+        "line": "370",
+        "code": "if ((!(v_j != 0))) {",
+        "hits": 2
+      },
+      {
+        "function": "rill_main",
+        "line": "362",
+        "code": "v_v = ((int64_t)(((uint64_t)(v_v)) * (((int64_t)(((uint64_t)(((int64_t)1ULL))) - (((int64_t)(((uint64_t)(((int64_t)2ULL))) * (((int64_t)(v_neg)))))))))));",
+        "hits": 2
+      },
+      {
+        "function": "rill_main",
+        "line": "394",
+        "code": "*field = ((int64_t)(((uint64_t)(old)) + (v_v))); }",
+        "hits": 1
+      }
+    ]
+  }
+}

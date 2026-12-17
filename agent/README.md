@@ -15,6 +15,7 @@ Pass `--mode han` to each command for the Han spelling. Use `--short` only durin
 
 | Construct | ASCII | Han |
 |---|---|---|
+| Record | `class Pair{x:u32;y:i64}` | `class Pair{x:u32;y:i64}` |
 | Entry point | `{...}` | `{...}` |
 | Branch | `?x{...}??y{...}:{...}` | `如x{...}再y{...}别{...}` |
 | While | `!x{...}` | `当x{...}` |
@@ -23,7 +24,7 @@ Pass `--mode han` to each command for the Han spelling. Use `--short` only durin
 | Return | `=x` | `回x` |
 | u64, i64, load64, save64, load32, save32 calls | `U I L S R T` | `无 整 取 存 读 写` |
 
-Separate statements with a semicolon or newline. A closing brace ends a statement. Use `x++` or `x--` as standalone increments. The single-line string syntax preserves delimiters inside literals. No comments, triple-quoted strings or embedded newlines inside a statement. Ordinary functions use `def f(a,b)->u64{=a+b}` in ASCII. Keep typed parameters for scalars in kernels. A shorthand reduction is `dot a b=a*b`. A store is `mix out a b gain:u32:=a*gain+b`, with destination first. Preserve unambiguous ASCII identifiers and avoid functions named U I L S R T. See [the reference](../skills/rillasm/references/apps.md) for types and operations. This is a research front end. Compiler diagnostics refer to expanded source. Run only trusted programs.
+Separate statements with a semicolon or newline. A closing brace ends a statement. Use `x++` or `x--` as standalone increments. The single-line string syntax preserves delimiters inside literals. No comments, triple-quoted strings or embedded newlines inside a statement. Ordinary functions use `def f(a,b)->u64{=a+b}` in ASCII. Keep typed parameters for scalars in kernels. A shorthand reduction is `dot a b=a*b`. A store is `mix out a b gain:u32:=a*gain+b`, with destination first. Preserve unambiguous ASCII identifiers and avoid functions and records named U I L S R T. See [the reference](../skills/rillasm/references/apps.md) for types and operations. This is a research front end. Compiler diagnostics refer to expanded source. Run only trusted programs.
 
 ## Lane spelling experiments
 

@@ -84,7 +84,24 @@ static inline uint64_t rl_read(rl_buf b, uint64_t pos, uint64_t n) {
     if (r < 0) rl_ioerr(rl_path);
     return (uint64_t)r;
 }
+#ifdef RL_BATCH
+static int rl_batching;
+static inline void rl_batch(uint64_t enabled) {
+    if (!enabled && rl_batching && (fflush(stdout) || ferror(stdout))) rl_ioerr("write");
+    rl_batching = enabled != 0;
+}
+static inline void rl_end_batch(int *guard) {
+    (void)guard;
+    rl_batch(0);
+}
+#endif
 static inline void rl_send(const void *src, uint64_t n) {
+#ifdef RL_BATCH
+    if (rl_batching) {
+        if (n && fwrite(src,1,n,stdout) != n) rl_ioerr("write");
+        return;
+    }
+#endif
     const uint8_t *p = src;
     while (n) {
         ssize_t r = write(STDOUT_FILENO,p,n);

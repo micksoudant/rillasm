@@ -1,5 +1,12 @@
-# Station aggregation in tenths. Fixed-size rows store name, sum, count, min, max.
-STRIDE=144
+# Separate byte keys from signed tenths and counts.
+@record
+class Totals:
+    total:i64
+    n:i64
+    lo:i64
+    hi:i64
+
+STRIDE=104
 LIMIT=10000
 
 def keycmp(rows:buf,a,b) -> i64:
@@ -25,6 +32,7 @@ def temp(v:i64):
 def main():
     if argc()>1: source(arg(1))
     idx=buffer(32768*4)
+    stats=Totals(LIMIT+1)
     rows=buffer(STRIDE*(LIMIT+1))
     order=buffer(8*LIMIT)
     count=0
@@ -40,6 +48,7 @@ def main():
             key=0
             if size>8:
                 h^=load64(b,start)^load64(b,p-8)*31
+                for m in range(start+8,p-8,8): h=(h^load64(b,m))*1099511628211
             else:
                 if n-start>=8: key=load64(b,start)&(18446744073709551615>>((8-size)*8))
                 else:
@@ -49,39 +58,42 @@ def main():
             p+=1
             neg=p<n and b[p]==45
             p+=neg
-            if n-p<3 or b[p]<48 or b[p]>57: fail("temperature")
-            v=i64(b[p])-48
-            p+=1
-            if b[p]!=46:
-                if n-p<3 or b[p]<48 or b[p]>57: fail("temperature")
-                v=v*10+i64(b[p])-48
-                p+=1
-            if b[p]!=46 or b[p+1]<48 or b[p+1]>57: fail("fraction")
-            v=v*10+i64(b[p+1])-48
-            v*=1-2*i64(neg)
-            p+=2
+            if n-p<3: fail("temperature")
+            a=u64(b[p])-48
+            two=b[p+1]!=46
+            p+=two
+            z=u64(b[p])-48
+            if n-p<3 or a>9 or z>9: fail("temperature")
+            c=u64(b[p+2])-48
+            if b[p+1]!=46 or c>9: fail("fraction")
+            v=i64(a*100*two+z*10+c)*(1-2*i64(neg))
+            p+=3
             if p<n and b[p]!=10: fail("line break")
             p+=1
             while True:
-                off=u64(load32(idx,slot))
-                if not off:
+                j=u64(load32(idx,slot))
+                if not j:
+                    name=slice(b,start,size)
+                    if not utf8(name) or find(name,0,size,10)<size or find(name,0,size,13)<size: fail("bad station")
                     if count==LIMIT: fail("too many stations")
-                    off=(count+1)*STRIDE
-                    save32(idx,slot,u32(off))
+                    j=count+1
+                    off=j*STRIDE
+                    save32(idx,slot,u32(j))
                     save64(order,count*8,off)
                     count+=1
                     rows[off]=u8(size)
                     copy(rows,off+1,b,start,size)
-                    save64(rows,off+104,u64(v))
-                    save64(rows,off+112,1)
-                    save64(rows,off+120,u64(v))
-                    save64(rows,off+128,u64(v))
+                    stats[j].total=v
+                    stats[j].n=1
+                    stats[j].lo=v
+                    stats[j].hi=v
                     break
+                off=j*STRIDE
                 if u64(rows[off])==size and (size<=8 and load64(rows,off+1)==key or size>8 and compare(slice(rows,off+1,size),slice(b,start,size))==0):
-                    save64(rows,off+104,load64(rows,off+104)+u64(v))
-                    save64(rows,off+112,load64(rows,off+112)+1)
-                    if v<i64(load64(rows,off+120)): save64(rows,off+120,u64(v))
-                    if v>i64(load64(rows,off+128)): save64(rows,off+128,u64(v))
+                    stats[j].total+=v
+                    stats[j].n+=1
+                    if v<stats[j].lo: stats[j].lo=v
+                    if v>stats[j].hi: stats[j].hi=v
                     break
                 slot=(slot+4)&131071
     gap=count//2
@@ -94,19 +106,21 @@ def main():
                 j-=gap
             save64(order,j*8,x)
         gap=gap//2
+    batch()
     say("{")
     for i in range(count):
         off=load64(order,i*8)
         if i: say(", ")
         write(rows,off+1,u64(rows[off]))
         say("=")
-        temp(i64(load64(rows,off+120)))
+        j=off//STRIDE
+        temp(stats[j].lo)
         say("/")
-        total=i64(load64(rows,off+104))
-        num=i64(load64(rows,off+112))
+        total=stats[j].total
+        num=stats[j].n
         mean=(total+num//2)//num if total>=0 else -((-total+(num-1)//2)//num)
         temp(mean)
         say("/")
-        temp(i64(load64(rows,off+128)))
+        temp(stats[j].hi)
     say("}\n")
     return 0

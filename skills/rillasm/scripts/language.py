@@ -16,7 +16,7 @@ CTYPE.update(EXTRA)
 RESERVED = set(prim.RESULT) | set(CTYPE) | {"sum", "store", "kernel", "In", "Out", "Buf", "zeros",
                           "range", "len", "print", "read_byte", "chunks", "records"}
 # New library functions remain shadowable so that 0.2 source keeps compiling.
-RESERVED -= {"be16","be32","be64","mulhi","pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
+RESERVED -= {"batch","utf8","be16","be32","be64","mulhi","pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
              "find","filesize","mulmod","ctz","load16","load32","load64","save16","save32","save64"}
 OPS = {A.Add: "+", A.Sub: "-", A.Mult: "*", A.BitXor: "^", A.BitOr: "|",
        A.BitAnd: "&", A.Mod: "%", A.FloorDiv: "/", A.Div: "/",
@@ -302,7 +302,7 @@ class Lower(Records):
             return "u8" if t in ("buf","text") else elem(t)
         if isinstance(x, A.Call):
             key = name(x.func)
-            if key in prim.RESULT and key not in self.funcs:
+            if key in prim.RESULT and key not in self.funcs and key not in self.layouts:
                 return prim.RESULT[key]
             if key in TYPES:
                 return key
@@ -338,7 +338,7 @@ class Lower(Records):
 
     def invoke(self, x):
         key = name(x.func)
-        if key in prim.RESULT and key not in self.funcs:
+        if key in prim.RESULT and key not in self.funcs and key not in self.layouts:
             try:
                 return prim.emit(self,x,key),prim.RESULT[key]
             except ValueError as e:

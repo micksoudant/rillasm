@@ -13,7 +13,7 @@ from build import assemble
 
 class Dense(unittest.TestCase):
     def test_examples(self):
-        for name in ("examples/kernels.rill","examples/filters.rill","apps/grep.rill","examples/lines.rill"):
+        for name in ("examples/kernels.rill","examples/filters.rill","apps/grep.rill","apps/weather.rill","examples/lines.rill"):
             s=(ROOT/name).read_text()
             target="avx2" if name.endswith("kernels.rill") else "x86-64"
             def asm(text):
@@ -23,6 +23,27 @@ class Dense(unittest.TestCase):
                 for short in [True,False]:
                     dense=pack(s,mode,short)
                     self.assertEqual(expected,asm(unpack(dense,mode)))
+
+    def test_record_shadow(self):
+        src="""@record
+class LongName: x:u64
+@record
+class a: y:u64; x:u64
+def f(rows:Span[LongName])->u64:
+    LongName=10
+    return rows[0].x+LongName
+def main():
+    rows=LongName(1)
+    rows[0].x=7
+    print(f(rows))
+    return 0
+"""
+        for mode in DIALECTS:
+            for program in (src,src.split("def main")[0],src.replace("LongName=10","Span=10").replace("+LongName","+Span")):
+                result=unpack(pack(program,mode,True),mode)
+                self.assertEqual(parse(program)["f"].args,parse(result)["f"].args)
+                self.assertEqual(assemble(parse(program),"auto","x86-64",4)[0],
+                                 assemble(parse(result),"auto","x86-64",4)[0])
 
     def test_literals(self):
         s="""def main():

@@ -45,35 +45,35 @@ def main():
             size=p-start
             if not size or size>100 or p==n: fail("bad station")
             h=size*2654435761
-            key=0
             if size>8:
                 h^=load64(b,start)^load64(b,p-8)*31
+                if size>16:
+                    for m0 in range(start+8,p-8,8): h=(h^load64(b,m0))*1099511628211
+            elif n-start>=8:
+                h^=load64(b,start)&(18446744073709551615>>((8-size)*8))
             else:
-                if n-start>=8: key=load64(b,start)&(18446744073709551615>>((8-size)*8))
-                else:
-                    for k in range(size): key|=u64(b[start+k])<<(8*k)
-                h^=key
+                for k in range(size): h^=u64(b[start+k])<<(8*k)
             slot=((h*11400714819323198485)>>49)*4
             p+=1
             neg=p<n and b[p]==45
             p+=neg
-            if n-p<3 or b[p]<48 or b[p]>57: fail("temperature")
-            v=i64(b[p])-48
-            p+=1
-            if b[p]!=46:
-                if n-p<3 or b[p]<48 or b[p]>57: fail("temperature")
-                v=v*10+i64(b[p])-48
-                p+=1
-            if b[p]!=46 or b[p+1]<48 or b[p+1]>57: fail("fraction")
-            v=v*10+i64(b[p+1])-48
-            v*=1-2*i64(neg)
-            p+=2
+            if n-p<3: fail("temperature")
+            a=u64(b[p])-48
+            two=b[p+1]!=46
+            p+=two
+            z=u64(b[p])-48
+            if n-p<3 or a>9 or z>9: fail("temperature")
+            c=u64(b[p+2])-48
+            if b[p+1]!=46 or c>9: fail("fraction")
+            v=i64(a*100*two+z*10+c)*(1-2*i64(neg))
+            p+=3
             if p<n and b[p]!=10: fail("line break")
             p+=1
             while True:
                 j=u64(load32(idx,slot))
                 if not j:
-                    if find(b,start,start+size,10)!=start+size: fail("bad station")
+                    name=slice(b,start,size)
+                    if not utf8(name) or find(name,0,size,10)<size or find(name,0,size,13)<size: fail("bad station")
                     if count==LIMIT: fail("too many stations")
                     j=count+1
                     off=j*STRIDE
@@ -88,7 +88,7 @@ def main():
                     stats[j].hi=v
                     break
                 off=j*STRIDE
-                if u64(rows[off])==size and (size<=8 and load64(rows,off+1)==key or size>8 and compare(slice(rows,off+1,size),slice(b,start,size))==0):
+                if u64(rows[off])==size and compare(slice(rows,off+1,size),slice(b,start,size))==0:
                     stats[j].total+=v
                     stats[j].n+=1
                     if v<stats[j].lo: stats[j].lo=v
@@ -105,6 +105,7 @@ def main():
                 j-=gap
             save64(order,j*8,x)
         gap=gap//2
+    batch()
     say("{")
     for i in range(count):
         off=load64(order,i*8)

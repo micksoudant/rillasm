@@ -14,6 +14,8 @@ for folder in ("apps","examples","examples/projects"):
             def asm(base):
                 fixture=root/"bench/jpeg/baseline.rill" if src==root/"apps/gray.rill" else src
                 if src==root/"apps/skylark.rill": fixture=root/"bench/sky/baseline.rill"
+                if src==root/"apps/weather.rill": fixture=root/"bench/stations/baseline.rill"
+                if src==root/"examples/projects/weather.rill": fixture=root/"bench/stations/records.rill"
                 return sp.check_output([base/"rill","asm",fixture,"--target",target])
             a,b=asm(before),asm(root)
             tag=str(src.relative_to(root))+"/"+target

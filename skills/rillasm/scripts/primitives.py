@@ -4,6 +4,7 @@ import re
 
 # Result, operands. Effectful value operations must be separate assignments.
 OPS = {
+    "batch": ("void","u64"), "utf8": ("u64","buf"),
     "window": ("void","text","u64","u64","u64"), "present": ("void","buf"),
     "keys": ("u64",), "ticks": ("u64",), "waitns": ("void","u64"),
     "fill32": ("void","buf","u64","u64","u32"),
@@ -82,6 +83,10 @@ def emit(lower, x, key):
             else: raise ValueError("emit accepts text, integer and buf values.")
         return "("+",".join(parts)+")"
     if key in OPS:
+        if key=="batch":
+            if lower.fn.node.name!="main":
+                raise ValueError("Use batch in main.")
+            if not args: args=[A.Constant(value=1)]
         if key in ("read","write") and len(args)==1:
             return f"rl_{key}all("+lower.expr(args[0],"buf")+")"
         if key in ("read","write") and len(args)==2:

@@ -70,7 +70,10 @@ def definitions(funcs,skip):
             code += f.proto() + ";\n"
     for k,f in funcs.items():
         if k not in skip:
-            code += ("static inline " if f.internal else "") + f.proto() + " {\n" + f.body + "}\n"
+            code += ("static inline " if f.internal else "") + f.proto() + " {\n"
+            if k=="main" and re.search(r"\brl_batch\(",f.body):
+                code += "    int guard __attribute__((cleanup(rl_end_batch))) = 0;\n"
+            code += f.body + "}\n"
     return code
 
 
@@ -98,8 +101,12 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
         code += (ROOT/"arithmetic.h").read_text()
     vector = "rv_" in body or "RV_CONST" in body or "RV_FAST" in body or "RV_MASK_FAST" in body
     io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
+    if "cleanup(rl_end_batch)" in body:
+        code += "#define RL_BATCH\n"
     if io:
         code += BUF + (ROOT/"runtime.h").read_text()
+    if re.search(r"\brl_utf8\(",body):
+        code += (ROOT/"utf8.h").read_text()
     if "rl_rows32(" in body:
         code += (ROOT/"raster.h").read_text()
     if any("rl_"+op+"(" in body for op in ("window","present","keys","ticks","waitns")):

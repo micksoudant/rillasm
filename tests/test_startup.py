@@ -25,7 +25,7 @@ class Startup(unittest.TestCase):
                 except SystemExit as exc:
                     return exc.code,out.getvalue(),err.getvalue()
         rng=random.Random(2465)
-        flags=[["--json"],["--backend","gcc"],["--unroll","2"],["--target","aarch64"],
+        flags=[["-q"],["--json"],["--backend","gcc"],["--unroll","2"],["--target","aarch64"],
                ["-o","out"],["--name","x"],["--cache","a b"],["--output","a.out"]]
         unusual=[["-o"],["--json","--target","none"],["--unroll","3"],["--version"],["--help"],
                  ["--args","--json","--name","b"],["--brief"],["-ox"],["--","-x"],["--target=native"],

@@ -4,21 +4,30 @@ Use the launcher as `rill COMMAND [FILE] [OPTIONS]`. The default path is the wor
 
 | Command | Successful output | Options in addition to --json |
 |---|---|---|
-| check | Summary or JSON with files, visibility and C signatures | --target, -o |
-| symbols | JSON declarations and layout identities before body checks | --name, -o |
+| ref [NAME,...] | Built-in signatures and short topic examples | No project access |
+| check | Summary or JSON with files, visibility and C signatures | --target, -o, -q |
+| symbols | JSON declarations and layout identities before body checks | --name, -o, -q |
 | fmt | Conservative indentation, entry file only | -o |
 | compact, expand | Rechecked single-file source | -o |
 | header | Public C declarations | -o |
 | c | C lowering | --target, -o |
 | asm | Assembly | compilation options, -o |
-| build | Binary at -o or a.out, JSON report on stdout if requested | compilation options, -o |
-| test | Project test count or JSON report | compilation options |
+| build | Binary at -o or a.out, JSON report on stdout if requested | compilation options, -o, -q |
+| test | Project test count or JSON report | compilation options, -q |
 | run | Child process streams and status | compilation options, --args last |
 | tune | JSON timings for standalone u32 kernels on x86 AVX2 | --brief, --sizes, --emit-best, -o |
 
 Compilation options are `--target`, `--backend auto|gcc|direct`, `--unroll 1|2|4|8` and `--cache DIR`. Defaults are the host baseline, auto, four and no cache. See the [target matrix](../../PLATFORMS.md) and [language reference](../../../skills/rillasm/references/language.md). A successful check performs front-end validation only. Tune uses fixed variants and its own AVX2 target. Supply one to sixteen comma-separated decimal lengths of at most seven digits, each 1 through 4194304. The default is 31,4096,262144. Saving assembly with --emit-best requires one length.
 
 Use `-o PATH` or `--output PATH` for the binary or to redirect a command's normal text output. Place `--json` before `--args`. Everything following the latter belongs to the application, including literal `--` and empty arguments. Source input and compiler text output use UTF-8 regardless of the terminal encoding. Text-producing commands preserve normal success output. Compiler usage errors exit 2 with E_USAGE and file `<cli>`. Source, project, toolchain and test failures exit 1. Run returns the launched application's status, or 128 plus the signal number. Program output and exit codes can overlap compiler diagnostics. Build and launch separately to distinguish them. Run, test and tune execute trusted code.
+
+## Short replies and lookup (1.1 development)
+
+Use `rill ref` to list topics or `rill ref io,types` for a streaming example and typing rules. `rill ref read,write` returns the built-in overloads without opening the project. Give comma-separated names as one argument. Use [the application reference](../../../skills/rillasm/references/apps.md) for effects and preconditions. For project declarations, including local functions that shadow built-ins, use `rill symbols . -q --name f`.
+
+Use `-q` on check, symbols, test or build for short text. Choose either `-q` or `--json`. A successful check or build prints `ok`, test adds the count, and symbols prints declarations in positional order. A record shows each field's byte offset after @ and the stride after /. A qualified name in a diagnostic identifies the declaring module. Call an imported function by its local name. Project lookup can inspect declarations before the caller type checks.
+
+A source diagnostic on stderr starts with file, line, column, exclusive end and code. Same-line spans omit the repeated end line. Paths inside the current directory may be relative. On a user function arity error, the message includes its expected positional signature. Short replies are for agent context. Use the existing JSON contract when parsing data.
 
 ## Machine-readable contracts
 

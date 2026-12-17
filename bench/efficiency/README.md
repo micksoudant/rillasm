@@ -22,3 +22,21 @@ python3 -B tools/check_evidence.py
 ```
 
 The [profiler](profile.py) charges each instruction, command, response and submitted edit once when visible. The open response already contains the skill, task and starter. The separate skill and reference counts are for diagnosis only. The three historical authors loaded no extra references. Assigned paths, shell syntax, unsubmitted work, model internals, caches, orchestration and billing metadata are unavailable. A replay holds drafts and command choices fixed, so it cannot detect whether a shorter skill causes more retries.
+
+## Short response experiment
+
+The [candidate entry](entry.md) is staged only in a test package. The [compact report](compact.json) replays the same edits, leaving the full symbol query mandatory even though the new diagnostic gives the signature. It updates instructions and command text to charge each -q option. The available reference list and complete starter are unchanged. The ordinary skill and schema 1 remain the compatibility control. Use a fresh directory, the CLI implementation at the experiment revision and the prerequisites above.
+
+```sh
+mkdir "$scratch/compact"
+cp -a rill skills "$scratch/compact/"
+cp bench/efficiency/entry.md "$scratch/compact/skills/rillasm/SKILL.md"
+python3 -B bench/efficiency/profile.py "$scratch/compact" compact > "$scratch/short.json"
+cmp "$scratch/short.json" bench/efficiency/compact.json
+python3 -B bench/replay/trial.py replay "$PWD" bench/replay/answers.json > "$scratch/default.json"
+cmp "$scratch/default.json" bench/replay/scores.json
+python3 -B bench/startup/compat.py "$base" > "$scratch/compat.json"
+cmp "$scratch/compat.json" bench/surface/compat.json
+```
+
+The cost comparison holds the three correct drafts fixed. Real sessions can request more guidance or submit more repairs. Only a separate blind trial can measure this. The Go and Rust baselines used different tasks and receive no ratio from this replay.

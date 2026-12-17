@@ -648,3 +648,14 @@ Historical visible o200k_base tokens per correct solution follow. The final colu
 The ten-task RillASM total was 4,878 packet tokens, 1,589 source and 120 feedback. The packet alone exceeded both 30% budgets of 4,459 whole tokens against Rust and 4,188 against Go. For each edit pair, instructions, packet, second brief and commands alone cost 486 tokens. Shortening code alone cannot meet both targets with those inputs fixed. Count all attempts and requested references on fresh tasks. These proxies omit private work, orchestration and cache telemetry.
 
 The [1.0.0 timing control](../bench/stable/ten.json) on Linux x86-64, Ryzen 9 7940HS, gave geometric mean build times of 93.36 / 107.15 / 121.27 ms and run times of 3.874 / 3.881 / 6.875 ms for ordinary RillASM / Rust / Go. Rust won five runtime tasks. No new timings or 1.1 performance claims.
+
+## 2026-12-17 — #42 Compact responses and skill candidate (ADR-0036)
+
+[Fixed replay](../bench/efficiency/README.md) with three 1.0.1-compatible archived callers and 384 checks per condition. For o200k_base the entry shrank from 292 to 99 tokens. The open response including that entry fell from 473 to 280. The diagnostic, project signature and test responses fell from 73 / 65 / 17 to 28 / 21 / 4. Instructions and commands grew from 157 to 161. All three sources were unchanged.
+
+| Tokens per correct repair | [1.0.1](../bench/efficiency/baseline.json) | [Candidate](../bench/efficiency/compact.json) | Reduction |
+|---|---:|---:|---:|
+| o200k_base | 856.67 | 565.67 | 34.0% |
+| cl100k_base | 856.00 | 574.00 | 32.9% |
+
+The shorter entry removes examples and directs agents to on-demand lookup. None of the archived sessions requested extra references. Savings exclude the cost of any new lookups and retries that fresh authors might need. This is a fixed transcript comparison against RillASM. No peer ratio or new timing measurement. All 66 assembly comparisons matched 1.0.1.

@@ -387,7 +387,9 @@ class Lower(Records):
             raise Error(x, "E_CALL", f"Unknown or unavailable function {key!r}")
         fn = self.funcs[key]
         if not call(x, key, len(fn.args)):
-            raise Error(x, "E_ARITY", f"Expected {len(fn.args)} positional arguments for {key}.")
+            error=Error(x, "E_ARITY", f"Expected {len(fn.args)} positional arguments for {key}.")
+            error.callee=fn
+            raise error
         values, seen, extents = [], {}, {}
         for arg,p in zip(x.args,fn.params.values()):
             if p.kind=="Span":

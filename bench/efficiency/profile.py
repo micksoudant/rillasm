@@ -36,6 +36,9 @@ def profile(package,compact):
             d=Path(tmp)
             trial.files(d)
             parts={"instructions":instruction}
+            # This replay is deliberately paired one-to-one with the frozen calls.
+            if sorted(e["args"][0] for e in events)!=["check","open","symbols","test"]:
+                raise ValueError("unexpected session structure")
             for event in events:
                 args=event["args"]
                 key=args[0]

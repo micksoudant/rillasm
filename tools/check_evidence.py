@@ -532,7 +532,30 @@ def verify_stable():
             "stable regression suite")
 
 
+def verify_efficiency():
+    base=read("efficiency/baseline")
+    short=read("efficiency/compact")
+    manifest=read("releases/1.0.1")["manifest"]["files"]
+    require(base["skill_sha256"]==manifest["skills/rillasm/SKILL.md"] and
+            short["skill_sha256"]==digest(BENCH/"efficiency/entry.md"),"entry cards")
+    for enc,expected in (("o200k_base",1697),("cl100k_base",1722)):
+        original=read("replay/cost")[enc]
+        for report,compact in ((base,False),(short,True)):
+            row=report[enc]
+            require(report["compact"] is compact and report["checks"]==384 and
+                    set(row["authors"])==set(original["authors"]),enc+" archived repairs")
+            total=0
+            for key,parts in row["authors"].items():
+                before=original["authors"][key]
+                require(parts["source"]==before["parts"]["edits"] and
+                        (compact or sum(parts.values())==before["total"]),key+" fixed draft")
+                total+=sum(parts.values())
+            require(total==(expected if compact else original["total"]) and
+                    row["per_correct"]==total/3,enc+" replay totals")
+
+
 def verify():
+    verify_efficiency()
     verify_stable()
     verify_standalone()
     verify_candidate()

@@ -53,6 +53,7 @@ skills/rillasm/references/signatures.txt
 skills/rillasm/scripts/arithmetic.h
 skills/rillasm/scripts/avx.py
 skills/rillasm/scripts/build.py
+skills/rillasm/scripts/concise.py
 skills/rillasm/scripts/dispatch.h
 skills/rillasm/scripts/display.h
 skills/rillasm/scripts/forms.py

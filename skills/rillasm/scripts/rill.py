@@ -7,12 +7,15 @@ from language import Error, parse
 import build
 
 
-def failure(error, path, structured):
+def failure(error, path, structured, quiet=False):
     info = error.info
     info.setdefault("file", path)
     if structured:
         import json
         print(json.dumps(dict(schema=1, ok=False, error=info)), file=sys.stderr)
+    elif quiet:
+        from concise import diagnostic
+        print(diagnostic(error),file=sys.stderr)
     else:
         print(f"{info['file']}:{info['line']}:{info['column']} {info['code']} {info['message']}", file=sys.stderr)
         if info['hint']:
@@ -31,7 +34,7 @@ def protect(inputs, outputs):
             seen.append(out)
 
 
-COMMANDS=("symbols","fmt","test","compact","expand","check","asm","header","c","build","run","tune")
+COMMANDS=("ref","symbols","fmt","test","compact","expand","check","asm","header","c","build","run","tune")
 BACKENDS=("auto","gcc","direct")
 UNROLL=(1,2,4,8)
 
@@ -42,7 +45,7 @@ def arguments(argv):
         return full_args(argv)
     from types import SimpleNamespace
     a=SimpleNamespace(command=argv[0],file=".",cache=None,name=None,output=None,target=None,
-                      backend=None,unroll=None,json=False,sizes=None,emit_best=None,brief=False,args=None)
+                      backend=None,unroll=None,quiet=False,json=False,sizes=None,emit_best=None,brief=False,args=None)
     i=1
     if i<len(argv) and (argv[i]=="-" or not argv[i].startswith("-")):
         a.file=argv[i]
@@ -50,6 +53,9 @@ def arguments(argv):
     while i<len(argv):
         flag=argv[i]
         i+=1
+        if flag=="-q":
+            a.quiet=True
+            continue
         if flag=="--json":
             a.json=True
             continue
@@ -84,6 +90,7 @@ def full_args(argv):
     parser.add_argument("--target", choices=build.TARGET)
     parser.add_argument("--backend", choices=BACKENDS)
     parser.add_argument("--unroll", type=int, choices=UNROLL)
+    parser.add_argument("-q", dest="quiet", action="store_true", help="compact check, symbols, build or test replies")
     parser.add_argument("--json", action="store_true", help="structured checks and diagnostics")
     parser.add_argument("--sizes", help="tune lengths")
     parser.add_argument("--emit-best", help="tune one length and save an assembly file with measured choices")
@@ -108,6 +115,10 @@ def validate(a):
     cmd=a.command
     if not a.file or "" in (a.output,a.emit_best,a.cache,a.name):
         usage("Expected a nonempty file, directory or name.")
+    if a.quiet and (a.json or cmd not in ("check","symbols","build","test")):
+        usage("Use -q with check, symbols, build or test without --json.")
+    if cmd=="ref" and a.output is not None:
+        usage("ref writes to stdout.")
     if cmd not in ("asm","build","run","test"):
         if a.cache is not None or a.backend is not None or a.unroll is not None:
             usage("--cache, --backend and --unroll require asm, build, run or test.")
@@ -145,6 +156,10 @@ def main():
         return failure(e, "<cli>", a.json)
     try:
         cmd = a.command
+        if cmd=="ref":
+            from concise import reference
+            sys.stdout.write(reference(a.file))
+            return 0
         if a.json or cmd in ("symbols","tune"):
             import json
         cache={"dir":a.cache,"status":"bypass"} if a.cache else None
@@ -172,7 +187,11 @@ def main():
         if cmd=="symbols":
             from workspace import symbols
             table=symbols(funcs,a.name)
-            result=json.dumps(dict(schema=1,ok=True,symbols=table),separators=(",",":"))+"\n"
+            if a.quiet:
+                from concise import declarations
+                result=declarations(funcs,table)
+            else:
+                result=json.dumps(dict(schema=1,ok=True,symbols=table),separators=(",",":"))+"\n"
         elif cmd=="fmt":
             from workspace import format_source
             result=format_source(source,a.file)
@@ -182,7 +201,7 @@ def main():
                                   "visibility": "internal" if f.internal else "public"} for k, f in funcs.items()}
                 result = json.dumps(dict(schema=1, ok=True, target=a.target, files=funcs.files, functions=signatures)) + "\n"
             else:
-                result = f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n"
+                result = "ok\n" if a.quiet else f"OK: {len(funcs)} functions, {sum(f.kernel for f in funcs.values())} kernels\n"
         elif cmd in ("compact","expand"):
             if funcs.project and (len(funcs.files)>1 or any(f.export for f in funcs.values())
                                   or any(r.export for r in funcs.layouts.values())):
@@ -235,7 +254,8 @@ def main():
                     if cmd == "test":
                         from workspace import tests
                         passed=tests(runner,exe,cases,config.parent)
-                        print(json.dumps(dict(schema=1,ok=True,passed=passed)) if a.json else f"OK: {passed} tests")
+                        print(json.dumps(dict(schema=1,ok=True,passed=passed)) if a.json else
+                              f"ok {passed}" if a.quiet else f"OK: {passed} tests")
                         return 0
                     if cmd == "run":
                         import subprocess
@@ -243,6 +263,8 @@ def main():
                         return rc if rc >= 0 else 128 - rc
                     if a.json:
                         print(json.dumps(dict(schema=1, ok=True, target=a.target, binary=exe, routes=routes, cache=cache["status"] if cache else "off")))
+                    elif a.quiet:
+                        print("ok")
                     return 0
         if a.output:
             Path(a.output).write_text(result,encoding="utf-8")
@@ -250,7 +272,7 @@ def main():
             sys.stdout.write(result)
         return 0
     except (Error, OSError, UnicodeError, RecursionError, ValueError) as e:
-        return failure(e if isinstance(e, Error) else Error(None, "E_INPUT", str(e)), a.file, a.json)
+        return failure(e if isinstance(e, Error) else Error(None, "E_INPUT", str(e)), a.file, a.json, a.quiet)
 
 
 if __name__ == "__main__":

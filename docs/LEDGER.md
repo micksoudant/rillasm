@@ -247,3 +247,18 @@ Slot 02 copied a grouped width suffix into a named signature. Slot 06 wrote the 
 The [follow-up protocol](../bench/author/width/followup/README.md) at [63e0301](https://github.com/micksoudant/rillasm/commit/63e0301) charged a shared notice, guide, brief and complete reply for each session. Four of six [brief C](../bench/author/width/followup/c.txt) sessions returned unrelated status messages despite the notice. This included all three GPT-6.3 Astra sessions and the GPT-6.2 Sol grouped-width session. The [response record](../bench/author/width/followup/answers.json) preserves their lengths only. All six sessions cost 1,795 / 1,777 visible tokens on o200k_base / cl100k_base. **The cross-model comparison is invalid.** The trial stopped before brief D. No slots were replaced.
 
 Sol slots 03 and 05 returned identical source under the base and shorter guides. Each passed all five tasks. The source took 55 / 54 tokens. An independent native check exercised the four kernels at six lengths from zero through 65,537 and the counter on three streams including threshold equality. The base exchange used 335 / 332 tokens and the short exchange used 307 / 303. All savings in that pair came from the guide. There were no author tools or repairs. One successful pair cannot establish transfer or satisfy the [adoption criteria](adr/0058-width-teaching.md). Build and execution times were unmeasured.
+
+### ADR-0058 · Separate setup and authoring
+
+All six fresh sessions in the [independent trial](../bench/author/width/ready/README.md) frozen at [e5e1714](https://github.com/micksoudant/rillasm/commit/e5e1714) replied `READY` before receiving the [eight tasks](../bench/author/width/ready/task.txt). The brief included previously unissued D material. This trial stands alone. [Saved answers](../bench/author/width/ready/answers.json) and [results](../bench/author/width/ready/results.json) charge the setup and reply, assignment including guide and full source answer. Setup cost 18 / 19 tokens. Pairs below use o200k_base / cl100k_base. No author commands or repairs occurred.
+
+| Guide | Model | Correct | Guide | Source | Total per session | Total without setup |
+|---|---|---:|---:|---:|---:|---:|
+| Base | Each | 8/8 | 140 / 139 | 88 / 88 | 435 / 435 | 417 / 416 |
+| Short | Each | 8/8 | 112 / 110 | 88 / 88 | 407 / 406 | 389 / 387 |
+| Group | GPT-6.3 Astra | 8/8 | 112 / 110 | 63 / 63 | 382 / 381 | 364 / 362 |
+| Group | GPT-6.2 Sol | 7/8 | 112 / 110 | 67 / 67 | 386 / 385 | 368 / 366 |
+
+The shorter guide and base each passed 16/16. Both models produced identical source under those two guides. The shorter guide saved 28 / 29 tokens per session, or 6.44% / 6.67% including setup. It also won without setup. Group passed 15/16. Sol used `:u8/u16` on a named signature in slot 2, task 6. This missed the perfect-accuracy requirement and raised Sol's cost to 55.14 / 55.00 tokens per correct answer versus 50.88 / 50.75 with the shorter guide.
+
+Independent verification reproduced all six token records from the protocol text. With compiler ecdd144 all 16 base and short pairs matched in typed operations and headers. All 48 assembly comparisons matched across x86-64, AVX2 and AArch64. Replay with `python3 -B bench/author/width/ready/check.py`. ADR-0058 changes the guide only. This trial measured one typed-kernel-heavy brief per model and guide. It establishes no general ranking, build speedup or runtime gain.

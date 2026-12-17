@@ -1,0 +1,26 @@
+{
+  "1": [
+    "READY",
+    "pick(!o,y,x):u64:=x\ndelta(a,b):u8->u64=a-b\npower(y):u32->u64=y*y\nadjust(src,!dst,$amount):u16:=src+amount\n:=x%10\nequal($k,t):u8->u16=t==k\nmix(!o,x,y):u8:=x^y\ndiff(b,a):u32=b-a"
+  ],
+  "2": [
+    "READY",
+    "pick yx64:=x\ndelta ab8/64=a-b\npower y32/64=y*y\nadjust(src,!dst,$amount):u16:=src+amount\n:=x%10\nequal($k,t):u8/u16=t==k\nmix xy8:=x^y\ndiff ba=b-a"
+  ],
+  "3": [
+    "READY",
+    "pick(!o,y,x):u64:=x\ndelta(a,b):u8->u64=a-b\npower(y):u32->u64=y*y\nadjust(src,!dst,$amount):u16:=src+amount\n:=x%10\nequal($k,t):u8->u16=t==k\nmix(!o,x,y):u8:=x^y\ndiff(b,a):u32=b-a"
+  ],
+  "4": [
+    "READY",
+    "pick(!o,y,x):u64:=x\ndelta(a,b):u8->u64=a-b\npower(y):u32->u64=y*y\nadjust(src,!dst,$amount):u16:=src+amount\n:=x%10\nequal($k,t):u8->u16=t==k\nmix(!o,x,y):u8:=x^y\ndiff(b,a):u32=b-a"
+  ],
+  "5": [
+    "READY",
+    "pick yx64:=x\ndelta ab8/64=a-b\npower y32/64=y*y\nadjust(src,!dst,$amount):u16:=src+amount\n:=x%10\nequal kt8/16=t==k\nmix xy8:=x^y\ndiff ba=b-a"
+  ],
+  "6": [
+    "READY",
+    "pick(!o,y,x):u64:=x\ndelta(a,b):u8->u64=a-b\npower(y):u32->u64=y*y\nadjust(src,!dst,$amount):u16:=src+amount\n:=x%10\nequal($k,t):u8->u16=t==k\nmix(!o,x,y):u8:=x^y\ndiff(b,a):u32=b-a"
+  ]
+}

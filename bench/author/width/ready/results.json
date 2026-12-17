@@ -1,0 +1,164 @@
+{
+  "1": {
+    "model": "astra",
+    "arm": "base",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 8,
+    "o200k_base": {
+      "setup": 18,
+      "prompt": 329,
+      "reply": 88,
+      "total": 435
+    },
+    "cl100k_base": {
+      "setup": 19,
+      "prompt": 328,
+      "reply": 88,
+      "total": 435
+    }
+  },
+  "2": {
+    "model": "sol",
+    "arm": "group",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "syntax",
+      "pass",
+      "pass"
+    ],
+    "correct": 7,
+    "o200k_base": {
+      "setup": 18,
+      "prompt": 301,
+      "reply": 67,
+      "total": 386
+    },
+    "cl100k_base": {
+      "setup": 19,
+      "prompt": 299,
+      "reply": 67,
+      "total": 385
+    }
+  },
+  "3": {
+    "model": "astra",
+    "arm": "short",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 8,
+    "o200k_base": {
+      "setup": 18,
+      "prompt": 301,
+      "reply": 88,
+      "total": 407
+    },
+    "cl100k_base": {
+      "setup": 19,
+      "prompt": 299,
+      "reply": 88,
+      "total": 406
+    }
+  },
+  "4": {
+    "model": "sol",
+    "arm": "base",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 8,
+    "o200k_base": {
+      "setup": 18,
+      "prompt": 329,
+      "reply": 88,
+      "total": 435
+    },
+    "cl100k_base": {
+      "setup": 19,
+      "prompt": 328,
+      "reply": 88,
+      "total": 435
+    }
+  },
+  "5": {
+    "model": "astra",
+    "arm": "group",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 8,
+    "o200k_base": {
+      "setup": 18,
+      "prompt": 301,
+      "reply": 63,
+      "total": 382
+    },
+    "cl100k_base": {
+      "setup": 19,
+      "prompt": 299,
+      "reply": 63,
+      "total": 381
+    }
+  },
+  "6": {
+    "model": "sol",
+    "arm": "short",
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "correct": 8,
+    "o200k_base": {
+      "setup": 18,
+      "prompt": 301,
+      "reply": 88,
+      "total": 407
+    },
+    "cl100k_base": {
+      "setup": 19,
+      "prompt": 299,
+      "reply": 88,
+      "total": 406
+    }
+  }
+}

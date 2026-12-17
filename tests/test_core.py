@@ -145,13 +145,15 @@ class Cli(unittest.TestCase):
 class Guide(unittest.TestCase):
     def test_examples(self):
         guide = (ROOT/"skills/rillasm/SKILL.md").read_text()
-        examples = guide.split("```")[1].strip()
-        library, entry = examples.rsplit("\n", 1)
-        self.assertEqual(library+"\n",(ROOT/"demos/kernels.rk").read_text())
-        self.assertEqual(len(parse(examples)),4)
-        self.assertIn((ROOT/"demos/count.rk").read_text().strip(),guide)
-        self.assertIn("d(x,y):u8->u64=x*y",guide)
-        self.assertEqual(parse("d(x,y):u8->u64=x*y")[0].lane.width,"u64")
+        examples = ["add xk:=x+k","g(a,!b,$c):u16:=a*c","d(x,y):u8->u64=x*y"]
+        entry = ":=255-x"
+        for text in [*examples,entry,(ROOT/"demos/count.rk").read_text().strip()]:
+            self.assertIn(text,guide)
+        add,g,d = parse("\n".join(examples))
+        self.assertEqual(add,parse("add(!o,x,$k):u32:=x+k")[0])
+        self.assertEqual(g.output,"b")
+        self.assertEqual((d.width,d.lane.width),("u8","u64"))
+        self.assertEqual(len(parse((ROOT/"demos/kernels.rk").read_text())),3)
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp)/"guide.rk"
             src.write_text(entry)

@@ -12,4 +12,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0055](0055-widening-sums.md) | Widen unsigned inputs before arithmetic and accumulate across stream blocks | Accepted |
 | [ADR-0056](0056-high-bit-reduction.md) | Lower byte high-bit sums to SSE2 shifts and masks | Accepted |
 | [ADR-0057](0057-grouped-widths.md) | Evaluate agent cost of grouped unsigned widths before adoption | Rejected |
-| [ADR-0058](0058-width-teaching.md) | Separate shorter instructions from grouped width syntax on new briefs | Proposed |
+| [ADR-0058](0058-width-teaching.md) | Separate shorter instructions from grouped width syntax on new briefs | Accepted |

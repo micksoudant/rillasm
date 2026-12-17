@@ -1,0 +1,26 @@
+{
+  "messages": {
+    "command": "./rill check t.rk",
+    "success": "ok\n",
+    "error": "t.rk:1:1 E_DECL Expected a grouped or typed declaration. Try dot xy=x*y or gain(src,!dst,$k):u16:=src*k.\n",
+    "retry": "equal kt8/16=t==k"
+  },
+  "tokens": {
+    "o200k_base": {
+      "command": 7,
+      "success": 2,
+      "error": 35,
+      "retry": 8,
+      "eight_checks": 72,
+      "extra_failure": 50
+    },
+    "cl100k_base": {
+      "command": 7,
+      "success": 2,
+      "error": 35,
+      "retry": 8,
+      "eight_checks": 72,
+      "extra_failure": 50
+    }
+  }
+}

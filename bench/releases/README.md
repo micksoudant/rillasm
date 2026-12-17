@@ -35,3 +35,5 @@ The [launcher comparison](launcher.json) follows the [startup protocol](../start
 python3 -B bench/releases/report.py "$revision" "$scratch" bench/candidate/conformance.json > "$scratch/receipt.json"
 cmp "$scratch/receipt.json" bench/releases/0.9.0.json
 ```
+
+[1.0.0](1.0.0.json) uses revision `097c1862f249a22bdb49019d3481ac073d72ed42`. Repeat the two-build procedure with that revision, use bench/stable/conformance.json as the matrix for report.py and compare with bench/releases/1.0.0.json. The [acceptance guide](../stable/README.md) covers the extra replay and performance runs.

@@ -594,3 +594,36 @@ The [visible proxy](../bench/replay/cost.json) averaged 856.67 o200k_base and 85
 The [historical replay](../bench/replay/history.json) with compiler 821bf8d passed 84 non-graphical process checks on c52d113 sources, 114 on 232c2d0 and 114 on the package, including repeated fixtures across six Linux routes. The separate [C caller](../bench/replay/caller.c) exercised seven functions on eleven configurations per revision, including forced AVX2 at four unroll widths. All three Skylark versions retained the snapshot, 360-frame video and 672-frame interactive digests. The interactive test substituted display calls on x86-64 and emulated AArch64. Native SDL used the dummy driver. [Additional probes](../bench/replay/probes.json) matched 45,056 map and reduction pairs across eleven configurations, matched vector and aliased record outputs on six routes and rejected eleven invalid binding or scope cases.
 
 **Historical edit latency (ADR-0027).** On 5909303, the [first run](../bench/repair/timing.json) and [repeat](../bench/repair/repeat.json) measured plain RillASM second-stage builds at 108.05 / 108.22 ms. Rust took 1.130× / 1.130× as long and Go 1.075× / 1.066×. Go won unchanged rebuilds at 0.951× / 0.939×. Ratios divide peer time by plain time, using the median of three author medians from five measured builds each. Go could reuse its unchanged main package and RillASM's optional cache was off.
+
+## 2026-12-17 — #38 RillASM 1.0.0 (ADR-0032)
+
+Two builds of 097c186 produced [identical 327,680-byte archives](../bench/releases/1.0.0.json). All 67 payload files matched Git. The relocated installation passed three project tests after repair, recorded cache miss, hit and miss after an edit and rejected four altered extractions. All [124 regressions](../bench/stable/suite.txt) passed. The [matrix](../bench/stable/conformance.json) retained 18 fixtures and a C caller per Linux route on native x86-64, host portable and emulated AArch64. macOS arm64 linked only.
+
+The [release replay](../bench/stable/receipt.json) reproduced the candidate audit after version and commit substitutions. The three original repair drafts again passed 384 checks. The 312 historical and current process checks passed, Skylark retained its snapshot, video and interactive digests, and the probes matched 45,056 paired computations and rejected all eleven invalid cases. This reuses the 0.9 authors. The [source comparison](../bench/surface/results.json) reproduced equal assembly for seven spellings on 100 program and route combinations, plus [66 comparisons](../bench/surface/compat.json) against the candidate.
+
+The [original ten-task study](../bench/ten/metrics.json) counted 1,589 plain RillASM, 2,012 Rust and 1,819 Go o200k_base source tokens over 30 correct submissions each. With briefs and feedback, visible tokens per correct solution were 219.57, 212.37 and 199.43 respectively. Even experimental ASCII at 213.03 and Han at 214.67 trailed both peers. Those historical proxies omit private work and cache telemetry. No new authoring cost was measured.
+
+The [native rerun](../bench/stable/ten.json) used Linux x86-64 on Ryzen 9 7940HS CPU 6, GCC 16.2.1, rustc 1.100.1 -O and Go 1.27.5. All 171 saved programs matched the 2 MiB speed fixtures. After warm-up, take each author's median of three fresh-directory builds and seven runs, then the median across three authors per group. Builds include staging and linking with warm dependencies and possible Go cache reuse. Runs include startup, callers and file I/O. Ratios divide peer time by plain 1.0 time. The table gives geometric means and task ranges. Values above one favor 1.0.
+
+| Peer | Tasks | Build ratio | Runtime ratio | Tasks where peer ran faster |
+|---|---:|---:|---:|---|
+| Rust | 10 | 1.148 (1.007–1.423) | 1.002 (0.897–1.137) | 1, 2, 4, 5, 7 |
+| Go | 10 | 1.299 (1.132–1.521) | 1.774 (1.162–2.898) | None |
+| RillASM 0.2.1 | 7 | 1.151 (1.135–1.167) | 1.007 (0.978–1.046) | 1, 4, 7 |
+
+Rust runtime was effectively tied overall. Rust won the checksum at 3.82 ms versus 4.25 ms. Plain won the module transformation at 3.17 ms versus 3.60 ms for Rust and 9.18 ms for Go. Median task peak RSS was 3,720 KiB for plain, 4,328 for Rust and 6,592 for Go, using one extra run per author and task. Rust used less on task 10. Author implementations differ across groups, including the seven historical tasks. One machine, one fixture per task and one timing session limit inference. The 100× goals remain unmet.
+
+[Repair](../bench/stable/timing.json) and [repeat](../bench/stable/repeat.json) reused the two edits from #33 on the same host. For each phase, take the median across three authors of five measured builds each. Use eleven measured runs per author for the 3 MiB execution. Ratios divide peer time by plain 1.0 time. Both sessions used warm dependencies with optional RillASM caching off. Go could reuse its unchanged main package.
+
+| Phase | Plain ms, first / second | Rust ratio | Go ratio |
+|---|---:|---:|---:|
+| Diagnostic | 35.00 / 35.09 | 1.048 / 1.039 | 1.186 / 1.180 |
+| Repair | 107.40 / 107.69 | 1.145 / 1.133 | 1.089 / 1.092 |
+| Next edit | 109.27 / 108.28 | 1.138 / 1.137 | 1.076 / 1.086 |
+| Unchanged | 109.33 / 108.76 | 1.138 / 1.137 | 0.949 / 0.948 |
+| Fresh | 109.87 / 109.16 | 1.120 / 1.133 | 1.073 / 1.072 |
+| Runtime | 8.77 / 8.95 | 1.063 / 1.037 | 1.180 / 1.147 |
+
+Plain runtime median absolute deviations across individual authors ranged from 0.042 to 0.174 ms. Go rebuilt unchanged programs faster in both sessions. Across the ten tasks, visible token ratios were 0.967× Rust and 0.908× Go. Source-only ratios were 1.266× and 1.145×. Distinguish fewer source tokens from fewer tokens per correct solution.
+
+The packaged [bitmap scan](../bench/bitmap/README.md) reproduced the userspace results on both targets, including the 81,930 guarded cases per implementation and byte-identical scan bodies against the C control. The default ARM vector registers and external population-count helper remain obstacles. No kernel execution or speed measurement.

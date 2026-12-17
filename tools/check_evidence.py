@@ -25,7 +25,6 @@ def verify_ten():
     freeze=read("ten/freeze")
     answers=read("ten/answers")
     metrics=read("ten/metrics")
-    timing=read("ten/timing")
     modes=("plain","ascii","han","rust","go","old")
     expected={f"{block}{letter}":m for block in (1,2,3) for letter,m in zip("abcdef",modes)}
     require(len(answers)==18 and {r["id"]:r["mode"] for r in answers}==expected,"trial assignments")
@@ -67,6 +66,11 @@ def verify_ten():
                 require(row["source"][k]==finalists[t]["old/"+key] and len(row["samples_ms"][k])==11 and
                         len(row["build_ms"][k])==5 and median(row["build_ms"][k])==row["median_build_ms"][k],
                         (key,t,"paired builds"))
+    for name in ("ten/timing","stable/ten"):
+        verify_finalists(read(name),finalists,freeze)
+
+
+def verify_finalists(timing,finalists,freeze):
     require(timing["answers_sha256"]==digest(BENCH/"ten/answers.json"),"trial timing input")
     require([r["task"] for r in timing["results"]]==list(range(1,11)),"trial timing tasks")
     for row in timing["results"]:
@@ -322,8 +326,8 @@ def verify_repair():
         require(len(values)==n and min(values)>0 and median(values)==mid and
                 median(abs(x-mid) for x in values)==mad,"repair timing samples")
     phases=("diagnose","repair","edit","repeat","clean")
-    for name in ("timing","repeat"):
-        report=read("repair/"+name)
+    for name in ("repair/timing","repair/repeat","stable/timing","stable/repeat"):
+        report=read(name)
         run=report["runtime"]
         require(report["sources"]==sources and run["status"]==0 and
                 [run["input"],run["output"]]==freeze["fixtures"]["2"]["speed"][0] and
@@ -501,7 +505,26 @@ def verify_standalone():
         require(probes[name]["bytes"]==n and probes[name]["passed"]==routes,name+" oracle")
 
 
+def verify_stable():
+    import runpy
+    replay=runpy.run_path(str(BENCH/"stable/receipt.py"))["receipt"]()
+    require(replay==read("stable/receipt"),"stable replay hashes")
+    matrix=read("stable/conformance")
+    require(matrix==dict(read("candidate/conformance"),version="RillASM 1.0.0"),"stable matrix")
+    verify_distribution("1.0.0",replay["commit"],
+            "45fa4b4f6e67dfadc45a475d8af176a32444f5813bb0ead26028e90f0622ac9c",
+            67,327680,matrix)
+    require(digest(BENCH/"releases/1.0.0.json")==
+            "d4747bcfa1e453e33f988d3550973d837b9f97e80c54d05a11376ad839d0f010",
+            "stable release receipt and file hashes")
+    suite=(BENCH/"stable/suite.txt").read_text().splitlines()
+    require(suite[:124]==(BENCH/"replay/suite.txt").read_text().splitlines()[:124]
+            and len(suite)==129 and suite[-1]=="OK" and suite[-3].startswith("Ran 124 tests in "),
+            "stable regression suite")
+
+
 def verify():
+    verify_stable()
     verify_standalone()
     verify_candidate()
     verify_distribution("0.9.0","821bf8d01cb9f3fe5ec1a6f711a3ed24494a40e1",
@@ -588,7 +611,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","releases/launcher","candidate/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["streams/results","storage/check","contract/check","contract/inference-check","surface/check","releases/launcher","candidate/check","startup/build","startup/check","ten/timing","stable/ten","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

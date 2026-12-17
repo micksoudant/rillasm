@@ -12,7 +12,7 @@ This defines a dot product of two equal-length arrays of unsigned 32-bit integer
 
 ## Project
 
-[Install the standalone distribution](INSTALL.md) · [Create and verify an archive](bench/releases/README.md)
+[Release verification](bench/stable/README.md) · [Install the standalone distribution](INSTALL.md) · [Create and verify an archive](bench/releases/README.md)
 
 [Semantics, modules, records and diagnostics](skills/rillasm/references/contract.md) · [Project examples](examples/projects/) · [Target support and C caller](docs/PLATFORMS.md)
 

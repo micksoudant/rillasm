@@ -903,3 +903,18 @@ Pairs are **Astra / Sol**. Each model had three authors and 21 edits per form. S
 Returning only grouped infix bodies saved 6.01% / 6.13% against full definitions. Central 95% whole-author resampling ranges were 5.77–6.36% / 5.89–6.25%. Against grouped infix bodies, ternary saved 1.68% / 1.62% with ranges of 1.62–1.81% / 1.62–1.62%. Postfix cost 2.96% / 3.30% more. Its answers saved 7 / 2 tokens, but its guide and starter cost 51 extra tokens per model across three authors.
 
 Ternary led both edit studies, yet no guided comparison reached the 10% promotion threshold. Keep the 1.1 default. These samples cover small u32 kernels, with no new build, throughput, billing, Rust or Go measurements.
+
+### Experimental compact kernels
+
+[ADR-0049](adr/0049-compact-kernels.md) adds an opt-in [kernel frontend](../agent/kernel.py) alongside 1.1. The [motion demo](../bench/compact/README.md) computes absolute frame differences, highlights changes and counts them. The [three compact kernels](../bench/compact/motion.rk) use 32 / 31 o200k / cl100k tokens against 52 / 52 for [ordinary 1.1](../bench/compact/motion.rill), saving 38.5% / 40.4%. Counts include final newlines and exclude the shared caller and agent interaction.
+
+Both forms produced identical headers and assembly within each route. Baseline x86-64, direct AVX2 and QEMU AArch64 each passed 793 [oracle cases](../bench/compact/motion.c) including 4,320 changed pixels in a synthetic 640×360 scene. The full overlay matched a separate geometry oracle. [Replaying the archived ternary submissions](../bench/compact/archive.json) reproduced 18 headers and 54 assembly hashes for 126 definitions, including edits with the supplied signatures restored.
+
+[Initial](../bench/compact/before.json) compact CLI overhead was 23.0% / 23.4% on x86-64 and 44.7% / 41.5% on direct AVX2. Skipping argparse and deferring JSON imports reduced the [measured overhead](../bench/compact/result.json) to 5.1% / 1.7% and 3.0% / 4.8% respectively. Each pair shows two shuffled series of 11 samples on Ryzen 9 7940HS CPU 6. Values below are medians ± median absolute deviation. Builds include CLI startup through assembly output and exclude linking.
+
+| Route | Ordinary build ms | Compact build ms | Shared runtime µs per frame pair |
+|---|---:|---:|---:|
+| x86-64 | 71.15 ± 1.60 / 69.97 ± 0.60 | 74.75 ± 3.05 / 71.13 ± 0.27 | 124.57 ± 0.99 / 123.27 ± 0.42 |
+| Direct AVX2 | 39.46 ± 0.58 / 36.96 ± 0.21 | 40.63 ± 0.43 / 38.73 ± 0.30 | 63.44 ± 0.38 / 63.10 ± 0.11 |
+
+Both spellings share one binary per route. Runtime measures three kernels on warm in-memory frames. Keep the remaining build cost visible. This comparison provides no new blind author, native ARM speed, Rust or Go measurement.

@@ -1,0 +1,164 @@
+{
+  "06": {
+    "input": "9cc743ea3d0f140fb64ebf82816d9aff8dcd0e3bf702c3de139903d0e21d4111",
+    "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+    "assembly": {
+      "x86": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+      "direct": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+      "arm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad"
+    }
+  },
+  "11": {
+    "input": "10215538253eecf451cc0d91b7c3bc8e4ecdb7883f2186c85f5f9c4fc2e069d3",
+    "header": "3e28d697737546bb3760e81865b0cb349ed25d4abde007ee0ae15834b169e4e5",
+    "assembly": {
+      "x86": "080c787858cf1766141a01cbfa8c08298d8a03cb333ebc497e1af62c89fca169",
+      "direct": "8e05da82cfa978ecf08f33aa7f67d254aa8129985918478564302bdc6cf542d3",
+      "arm": "cbe89b88e2a0d34a2d76fac6db4525dc2a3db8b31eddd41b1293cf9926a6d6ad"
+    }
+  },
+  "12": {
+    "input": "b32ed92c8015fc5f443fd05eadb29c1b932fe0746b8725a35207b0c79d7e81e1",
+    "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+    "assembly": {
+      "x86": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+      "direct": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+      "arm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90"
+    }
+  },
+  "14": {
+    "input": "fff92dfc08f5d3fb9e58fd3ae75b0fc3d21c0029ddf3a52d3bc3ab0b86ae282c",
+    "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+    "assembly": {
+      "x86": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+      "direct": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+      "arm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523"
+    }
+  },
+  "20": {
+    "input": "b32ed92c8015fc5f443fd05eadb29c1b932fe0746b8725a35207b0c79d7e81e1",
+    "header": "d6423ea76ab575c83e13ce500c9b1e89107c5b80d828cb008b93f00f61778af6",
+    "assembly": {
+      "x86": "cbe234c5eca649a7974a721f0a61acab5ab018f60c845e995244205c6a91dbce",
+      "direct": "76be75e9686ab64cf88dac4b1cbdb829ccc1e7903f52a8038794273801b0e3e8",
+      "arm": "a134532fb4190bc7818f965f50e2fe84dc321e301dc652381dcd59ff38b9ad90"
+    }
+  },
+  "36": {
+    "input": "fff92dfc08f5d3fb9e58fd3ae75b0fc3d21c0029ddf3a52d3bc3ab0b86ae282c",
+    "header": "ddc2529b8b5aa14385f9f7d9463dbd908f5794a074c741a5614f1a45ebc0ce6d",
+    "assembly": {
+      "x86": "94236cd11b6a1614151a9251dd07d0f09a6dd5f6c906d9e9e836ca9598fbd10f",
+      "direct": "17ac7e20d07acbbaa98a56371bd77f699c066e94a8714c06857276a881825843",
+      "arm": "25b9be72b782c2905fae6916f0244cdbe8fc5d3d7f9fe88140a80806c0f71523"
+    }
+  },
+  "105": {
+    "input": "440e7bacc38d15d4b05b9a3c624a7122dd1eac64253c259b8a31a84167efecc5",
+    "header": "1701e6c801c44beb37493ddd109f2487aee06cf99a9bf108975d582c85932558",
+    "assembly": {
+      "x86": "ab1df7811b966de5e7aa6771bbc10527fe39d193b6bcf1b465e0bc48321c6a00",
+      "direct": "0d523ceaebae8da24324f051b50384269113da1369ac1c4646c56d35bc5afc1c",
+      "arm": "eb6dded61300a556c24662eb53ebcc503123fc4ccc889af18685c638529d55ef"
+    }
+  },
+  "106": {
+    "input": "8b275526f074703e201f7dfe423317caf0c90e171aeb57737107742a16c46388",
+    "header": "859533cee1f6e9ad6a916b3be485b1e289397add72106821d5fa076e7b20c531",
+    "assembly": {
+      "x86": "4609b4e3d41570837d7d6a41bc0baade162f4442b4e775d92b67200c9e848b84",
+      "direct": "2ab329a94b13b0430b45410d146513b1b3ca28ea476778171e1d20e58f9fe7ae",
+      "arm": "7d5009bf5ed0174c4c33daab092dae155c49e523b85b31a4ab4fc0609fcf8342"
+    }
+  },
+  "107": {
+    "input": "50598ac294d4798de73c4003e238fe30f72a454dd16a23cb1355ffca362c3eb3",
+    "header": "857ea434c80b2e731c0cb4b4b4facf4e4d22529a37b185ac848c9ee2906e7919",
+    "assembly": {
+      "x86": "4567833cfda6935dd387cb5cda5d865bdcc80c4665bc2f3f79ea2dbbe796adc0",
+      "direct": "51208bf4013a04d366cb314ba691f0e598fb6bd8352d699816666b2cfe6c2427",
+      "arm": "2e0c7e87dca8ba2278bcb768edc04432aae83630f73217a4a765d5dc46278d41"
+    }
+  },
+  "108": {
+    "input": "c9b5a977824196575c7da11327fb56a22c154ef565c8ea2a8a89258692e0801a",
+    "header": "1701e6c801c44beb37493ddd109f2487aee06cf99a9bf108975d582c85932558",
+    "assembly": {
+      "x86": "ab1df7811b966de5e7aa6771bbc10527fe39d193b6bcf1b465e0bc48321c6a00",
+      "direct": "0d523ceaebae8da24324f051b50384269113da1369ac1c4646c56d35bc5afc1c",
+      "arm": "eb6dded61300a556c24662eb53ebcc503123fc4ccc889af18685c638529d55ef"
+    }
+  },
+  "112": {
+    "input": "abdf92e1cae30153808674590c51b5c51ccdff866a83ec8bb66e1cd32da563c6",
+    "header": "857ea434c80b2e731c0cb4b4b4facf4e4d22529a37b185ac848c9ee2906e7919",
+    "assembly": {
+      "x86": "4567833cfda6935dd387cb5cda5d865bdcc80c4665bc2f3f79ea2dbbe796adc0",
+      "direct": "51208bf4013a04d366cb314ba691f0e598fb6bd8352d699816666b2cfe6c2427",
+      "arm": "2e0c7e87dca8ba2278bcb768edc04432aae83630f73217a4a765d5dc46278d41"
+    }
+  },
+  "114": {
+    "input": "411622ef15169931ec978292c6ed2b8139400c966fe671fdaecfcfce10a20445",
+    "header": "859533cee1f6e9ad6a916b3be485b1e289397add72106821d5fa076e7b20c531",
+    "assembly": {
+      "x86": "4609b4e3d41570837d7d6a41bc0baade162f4442b4e775d92b67200c9e848b84",
+      "direct": "2ab329a94b13b0430b45410d146513b1b3ca28ea476778171e1d20e58f9fe7ae",
+      "arm": "7d5009bf5ed0174c4c33daab092dae155c49e523b85b31a4ab4fc0609fcf8342"
+    }
+  },
+  "134": {
+    "input": "31fe089c2abdd9e8c6b5737abaed174eccd8baf0c9b3307f384696b87b19fc9c",
+    "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+    "assembly": {
+      "x86": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+      "direct": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+      "arm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012"
+    }
+  },
+  "136": {
+    "input": "b4a78169a220e54f6f657715f16d9f9a67916847d3388634052a094d2cb342c7",
+    "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+    "assembly": {
+      "x86": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+      "direct": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+      "arm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425"
+    }
+  },
+  "138": {
+    "input": "31fe089c2abdd9e8c6b5737abaed174eccd8baf0c9b3307f384696b87b19fc9c",
+    "header": "5b44aa6cbe19e338d1ab97d541e7f5acf3b5677a079244fbde31507415d3562e",
+    "assembly": {
+      "x86": "ff75482ec4d53c6d6eefeab3c998c7ac2af71a71ae90e8b313cfc3c8b2f29e2d",
+      "direct": "800be2f63af6b974ed80386cf5ed355e208422d2e736cffb5e8682513899717f",
+      "arm": "4bda516b25eb0616a4cc81c1619322c33a31f7ae1ed756ecae10c6ac5d696012"
+    }
+  },
+  "141": {
+    "input": "eb2480bb0f12ed9082dda6f166c31ac53caed6ddbe9dc4632d7813ee7b18b938",
+    "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+    "assembly": {
+      "x86": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+      "direct": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+      "arm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4"
+    }
+  },
+  "151": {
+    "input": "eb2480bb0f12ed9082dda6f166c31ac53caed6ddbe9dc4632d7813ee7b18b938",
+    "header": "c94b2ebe5ef4adc2c75b7b44d0162b3043ef91d719cdb7a648c73fbe67fad8f1",
+    "assembly": {
+      "x86": "b02aa8bc556e8607ee370dc7592120db48d9f97c7785400c103da9a34b35861f",
+      "direct": "c55654bf8e3ceed4010f0895a7926481abc055f6cb646dfedeac7621d36ad2ee",
+      "arm": "83d20e81b06ad7ffdd42bf8f64bacc4640e7b0d1dc7246cb10a447ffec5a89f4"
+    }
+  },
+  "153": {
+    "input": "b4a78169a220e54f6f657715f16d9f9a67916847d3388634052a094d2cb342c7",
+    "header": "dbacb3e032ae5ff026ffd7959de2ed108c576585cc5e237b424e8a0f27cdc609",
+    "assembly": {
+      "x86": "a1a037f02aba504f68d6c9aae88dca25aed30c3abb7b867f37a538553b6fd502",
+      "direct": "e90622f2de360b7bead89b80b558fe3f1dee4fe077eb6c098950581c91c4fe68",
+      "arm": "07b4b3af11503d2edb5684d1cb3568aa5597b3ac5bceacca6d85440e63207425"
+    }
+  }
+}

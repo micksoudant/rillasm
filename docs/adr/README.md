@@ -52,3 +52,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0046](0046-syntax-trials.md) | Freeze the agent syntax pilots before authorship | Accepted |
 | [ADR-0047](0047-edit-syntax.md) | Shortlist compact ordered kernels and isolate edit cost | Accepted |
 | [ADR-0048](0048-syntax-decision.md) | Choose compact ordered inputs for kernel research | Accepted |
+| [ADR-0049](0049-compact-kernels.md) | Try compact ordered ternaries in an isolated kernel frontend | Accepted |

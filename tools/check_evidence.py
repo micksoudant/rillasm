@@ -910,7 +910,46 @@ def verify_syntax():
                         median(abs(x-mid) for x in values)==row[field]["mad"],key+" "+field)
 
 
+def verify_compact_kernels():
+    """Compare the opt-in frontend to frozen submissions and both demo timing runs."""
+    archive=read("compact/archive")
+    expected={}
+    for cohort in ("A","edits/answers","guided/answers"):
+        for slot,row in read("syntax/"+cohort).items():
+            if row["mode"]=="ternary":
+                event,=row["events"]
+                score=event["score"]
+                expected[slot]=(score["header"],{k:t["asm"] for k,t in score["routes"].items()})
+    require(len(archive)==18 and archive.keys()==expected.keys(),"compact replay coverage")
+    for slot,item in archive.items():
+        require((item["header"],item["assembly"])==expected[slot],slot+" compact output")
+    current=read("compact/result")
+    for name,suffix in (("compact","rk"),("ordinary","rill")):
+        path=BENCH/"compact"/("motion."+suffix)
+        row=current["sources"][name]
+        require(row["source"]==digest(path) and row["bytes"]==path.stat().st_size,"motion "+name)
+        require(row["tokens"]==dict(o200k_base=32,cl100k_base=31) if name=="compact"
+                else row["tokens"]==dict(o200k_base=52,cl100k_base=52),"motion tokens "+name)
+    routes=current["checks"]["routes"]
+    require(set(routes)=={"x86","direct","arm"} and all(
+        r["verdict"]=="4320 changed pixels, 793 oracle cases passed" for r in routes.values()),"motion oracle")
+    for report in (read("compact/before"),current):
+        require(report["checks"]==current["checks"] and report["sources"]==current["sources"],
+                "motion paired code")
+        require(set(report["series"])=={"711","2204"},"motion series")
+        for series in report["series"].values():
+            for field,keys in (("frame_us",{"x86","direct"}),
+                    ("build_ms",{t+"-"+f for t in ("direct","x86") for f in ("ordinary","compact")})):
+                require(set(series[field])==keys,"motion "+field)
+                for k,v in series[field].items():
+                    xs=v["samples"]
+                    mid=median(xs)
+                    require(len(xs)==11 and min(xs)>0 and mid==v["median"] and
+                            median(abs(x-mid) for x in xs)==v["mad"],k+" motion samples")
+
+
 def verify():
+    verify_compact_kernels()
     verify_syntax()
     verify_notation()
     verify_strategy()

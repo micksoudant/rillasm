@@ -27,6 +27,18 @@ All six 1.0.1 agents opened a long reference. That choice explains much of the d
 
 [Trial and timings](bench/transfer/README.md) · [Repair results](bench/blueprints/README.md#follow-up-results) · [1.2 research roadmap](docs/ROADMAP-1.2.md) · [120-context syntax study](bench/syntax/RESULTS.md) · [Language ideas](docs/LANGUAGE-RESEARCH.md) · [Release notes](RELEASE.md)
 
+## Experimental · Compact kernels
+
+Try the [motion detector](bench/compact/README.md) from a source checkout. Its three kernels take **32 source tokens instead of 52** with o200k_base. Both forms emitted identical assembly on each tested route. The experimental CLI took 1.7–5.1% longer to generate assembly in this small demo.
+
+```text
+delta yx:=y>x?y-x:x-y
+overlay ykx:=x>k?255:y>>1
+changed xk=x>k
+```
+
+Run `./rill-k expand bench/compact/motion.rk` to see the equivalent 1.1 source. The [kernel guide](agent/KERNEL.md) explains how to emit assembly and check edits against an existing interface. The released `./rill` command is unchanged.
+
 ## RillASM vs Rust and Go
 
 In the 1.0 study we gave coding agents ten tasks, from streaming input to repairing a grayscale renderer. **RillASM had the shortest median build time on all ten tasks.** Builds took 13% less time than Rust and 23% less than Go overall. At runtime, RillASM and Rust were effectively tied, winning five tasks each. Go took **1.77× as long** to run.

@@ -511,6 +511,15 @@ def verify_stable():
     require(replay==read("stable/receipt"),"stable replay hashes")
     matrix=read("stable/conformance")
     require(matrix==dict(read("candidate/conformance"),version="RillASM 1.0.0"),"stable matrix")
+    verify_distribution("1.0.1","edb56d8f18744fa256e0a0113fff9b46c7b309f3",
+            "dd770650cb79cef0d6c2f6c7f49c67e849fa72d09636adf58dd0dd328cec9133",
+            75,368640,dict(matrix,version="RillASM 1.0.1"))
+    files=read("releases/1.0.1")["manifest"]["files"]
+    for name in ("LICENSE","NOTICE"):
+        require(files[name]==files["skills/rillasm/"+name],name+" in standalone skill")
+    require(digest(BENCH/"releases/1.0.1.json")==
+            "343c98c17d3085278dc4de067e7253f1be50519927860917942750509accc206",
+            "public release receipt and file hashes")
     verify_distribution("1.0.0",replay["commit"],
             "45fa4b4f6e67dfadc45a475d8af176a32444f5813bb0ead26028e90f0622ac9c",
             67,327680,matrix)

@@ -627,3 +627,9 @@ Rust runtime was effectively tied overall. Rust won the checksum at 3.82 ms vers
 Plain runtime median absolute deviations across individual authors ranged from 0.042 to 0.174 ms. Go rebuilt unchanged programs faster in both sessions. Across the ten tasks, visible token ratios were 0.967× Rust and 0.908× Go. Source-only ratios were 1.266× and 1.145×. Distinguish fewer source tokens from fewer tokens per correct solution.
 
 The packaged [bitmap scan](../bench/bitmap/README.md) reproduced the userspace results on both targets, including the 81,930 guarded cases per implementation and byte-identical scan bodies against the C control. The default ARM vector registers and external population-count helper remain obstacles. No kernel execution or speed measurement.
+
+## 2026-12-17 — #39 First public distribution (ADR-0033)
+
+The [RillASM 1.0.1 release](https://github.com/micksoudant/rillasm/releases/tag/v1.0.1) credits Mick Soudant. Both builds from edb56d8 and the anonymous download matched the [release receipt](../bench/releases/1.0.1.json). The 368,640-byte tar contains 75 payload files plus the manifest. The standalone skill carries exact copies of the Apache 2.0 license and attribution notice.
+
+All 125 tests passed. The 66 assembly comparisons matched 1.0.0. Native x86-64, host portable and emulated AArch64 each passed 18 fixtures and a C caller. macOS arm64 linked only. The compiler changes only its version labels. No new token, build or runtime measurements were collected.

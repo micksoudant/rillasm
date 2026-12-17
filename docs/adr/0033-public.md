@@ -25,3 +25,9 @@ All 125 tests passed including independent checks on the Apache text digest, aut
 ## Consequences
 
 Anyone can download and fork published code. Keep attribution with redistributions and account for embedded runtime code. Contributions require no copyright assignment. Naming guidance does not claim trademark registration. Verify anonymous access and checksums after publishing.
+
+### 2026-12-17 — #39 public verification
+
+Pushed edb56d8 to the existing main branch and verified the upstream hash. GitHub now reports PUBLIC, the original user owner and Apache License 2.0. The anonymous repository page showed Mick Soudant in its title and offered the citation control. The annotated tag v1.0.1 resolves to edb56d8f18744fa256e0a0113fff9b46c7b309f3. Published the [latest release](https://github.com/micksoudant/rillasm/releases/tag/v1.0.1) with the tar and SHA256SUMS. Downloaded both assets without authentication. Each matched its local counterpart. Reconstruction from the tag and both compiler and standalone skill project tests passed on the downloaded release.
+
+Added the [receipt](../../bench/releases/1.0.1.json), reconstruction instructions and offline checks on the two build summaries, installation, altered packages and standalone notices. The prior 1.0.0 archive and tag remain unchanged. Close issue 39 and milestone 8 on verified integration.

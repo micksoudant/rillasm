@@ -1,0 +1,448 @@
+{
+  "first": {
+    "archive": "rillasm-1.0.1.tar",
+    "commit": "edb56d8f18744fa256e0a0113fff9b46c7b309f3",
+    "version": "1.0.1",
+    "files": 75,
+    "bytes": 368640,
+    "sha256": "dd770650cb79cef0d6c2f6c7f49c67e849fa72d09636adf58dd0dd328cec9133"
+  },
+  "second": {
+    "archive": "rillasm-1.0.1.tar",
+    "commit": "edb56d8f18744fa256e0a0113fff9b46c7b309f3",
+    "version": "1.0.1",
+    "files": 75,
+    "bytes": 368640,
+    "sha256": "dd770650cb79cef0d6c2f6c7f49c67e849fa72d09636adf58dd0dd328cec9133"
+  },
+  "installation": {
+    "commit": "edb56d8f18744fa256e0a0113fff9b46c7b309f3",
+    "files": 75,
+    "diagnostic": "E_ARITY",
+    "symbol": "lines.add",
+    "project_tests": 3,
+    "cache": [
+      "miss",
+      "hit",
+      "miss"
+    ],
+    "matrix": {
+      "host": "Linux/x86_64",
+      "python": "3.14.10",
+      "version": "RillASM 1.0.1",
+      "skips": [
+        "SDL3 graphics requires host libraries"
+      ],
+      "fixtures": [
+        {
+          "name": "checks.rill",
+          "args": [],
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output": "24cb2a08d5c37b40790f5bb26b75f0fd789374dedf9df3dbe09b49b5c16764ea"
+        },
+        {
+          "name": "examples/demo.rill",
+          "args": [],
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output": "0ad3cf32b0967c5a5eece16bd4b037302546b9957efcd4880e3dd32eea9328de"
+        },
+        {
+          "name": "examples/lines.rill",
+          "args": [],
+          "input": "7e336cdb95d84a5fc852512ca6298636ad00b36c4b6d9e448b1857d028d71949",
+          "output": "9c79abe04f020b049757b7c73b30ac90d4c487eb536c4bfeb8fddceb6ab1361b"
+        },
+        {
+          "name": "examples/scan.rill",
+          "args": [],
+          "input": "7e336cdb95d84a5fc852512ca6298636ad00b36c4b6d9e448b1857d028d71949",
+          "output": "9c79abe04f020b049757b7c73b30ac90d4c487eb536c4bfeb8fddceb6ab1361b"
+        },
+        {
+          "name": "apps/base64.rill",
+          "args": [
+            "-w0"
+          ],
+          "input": "7e336cdb95d84a5fc852512ca6298636ad00b36c4b6d9e448b1857d028d71949",
+          "output": "d6f8ac2e14312dde39da83edf20681a02fd8b5c32957af64bcc79c15e04374de"
+        },
+        {
+          "name": "apps/base64.rill",
+          "args": [
+            "-d"
+          ],
+          "input": "d6f8ac2e14312dde39da83edf20681a02fd8b5c32957af64bcc79c15e04374de",
+          "output": "7e336cdb95d84a5fc852512ca6298636ad00b36c4b6d9e448b1857d028d71949"
+        },
+        {
+          "name": "apps/wc.rill",
+          "args": [],
+          "input": "7bc9b89b66996162f4e07f9143a2fcd0514a5603b92f3a19a7583d6e88840d9d",
+          "output": "72fed91b4116ecf3e8e0c14e0062238268d9dae561adeea338babe583fe9308a"
+        },
+        {
+          "name": "apps/grep.rill",
+          "args": [
+            "abc"
+          ],
+          "input": "7bc9b89b66996162f4e07f9143a2fcd0514a5603b92f3a19a7583d6e88840d9d",
+          "output": "0eca2fe3afb4bddd95a5bd335ab7ba061f41f14c792e94a0064e99bb218016fd"
+        },
+        {
+          "name": "apps/cut.rill",
+          "args": [
+            "-d,",
+            "-f2"
+          ],
+          "input": "7bc9b89b66996162f4e07f9143a2fcd0514a5603b92f3a19a7583d6e88840d9d",
+          "output": "505de55a6959076056492ea92ef09156471c96680f25f00545ed6e3c085c68ab"
+        },
+        {
+          "name": "apps/factor.rill",
+          "args": [],
+          "input": "48221d990d4c47a18e2fe6692c16bf82c6b6fbe2f1318087f45bf43cead6ba85",
+          "output": "68a4a34644ca447809f9002f0a0589b05f20c58e5baccfe4e63646774177f4b3"
+        },
+        {
+          "name": "apps/unlz4.rill",
+          "args": [],
+          "input": "184847d02225f9ba56573eaddf2e914e9b094af72822b29944851dadaa0362c7",
+          "output": "9637180dfc0ddfaf34096a5d3cb51192d25666eca9e4b64e04c363514e30567f"
+        },
+        {
+          "name": "apps/gray.rill",
+          "args": [],
+          "input": "c46a93e687d0d542084c30dc48cb3c9e6b2c0249d4967429749c85711913d9ec",
+          "output": "28157873b82d1f291a2ca929b8c02c16b3443a7114ea91939d52d751b17ee847"
+        },
+        {
+          "name": "apps/transpose.rill",
+          "args": [],
+          "input": "94cbc6df9622c44064de56e95d463652ec61dbe44b2dc6c958c07f2c9a4933dd",
+          "output": "622135dd829fe9aefdca13a22fb85cdfc62c9183b0330684f52c71fbf992c4d2"
+        },
+        {
+          "name": "apps/life.rill",
+          "args": [],
+          "input": "e5c93124081e1308bac7110995a346ffe84e3c55f94b240af111a25f4f37abfd",
+          "output": "c38dc0a4570d4c28ce71922b1bdd70d7a47c485b53d402142b3e2c71126a2e5f"
+        },
+        {
+          "name": "apps/weather.rill",
+          "args": [],
+          "input": "7701e79ad393c2134d03a34ce71774db42e7b280070967060380da43e4a241ee",
+          "output": "e056ff91b9adc7bad9dd3c8c0e43d3484874f534fc5fac3402a33c9314786305"
+        },
+        {
+          "name": "examples/projects/transpose.rill",
+          "args": [],
+          "input": "94cbc6df9622c44064de56e95d463652ec61dbe44b2dc6c958c07f2c9a4933dd",
+          "output": "622135dd829fe9aefdca13a22fb85cdfc62c9183b0330684f52c71fbf992c4d2"
+        },
+        {
+          "name": "examples/projects/life.rill",
+          "args": [],
+          "input": "e5c93124081e1308bac7110995a346ffe84e3c55f94b240af111a25f4f37abfd",
+          "output": "c38dc0a4570d4c28ce71922b1bdd70d7a47c485b53d402142b3e2c71126a2e5f"
+        },
+        {
+          "name": "examples/projects/weather.rill",
+          "args": [],
+          "input": "7701e79ad393c2134d03a34ce71774db42e7b280070967060380da43e4a241ee",
+          "output": "e056ff91b9adc7bad9dd3c8c0e43d3484874f534fc5fac3402a33c9314786305"
+        }
+      ],
+      "targets": {
+        "x86-64": {
+          "compiler": "gcc (GCC) 16.2.1 20260810",
+          "triple": "x86_64-pc-linux-gnu",
+          "execution": "native",
+          "flags": [
+            "-O3",
+            "-std=c11",
+            "-ffp-contract=off",
+            "-fno-semantic-interposition",
+            "-fno-asynchronous-unwind-tables",
+            "-march=x86-64"
+          ],
+          "passed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "linked": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "abi": "258 lengths plus wire load passed",
+          "byte_order": "little"
+        },
+        "portable": {
+          "compiler": "gcc (GCC) 16.2.1 20260810",
+          "triple": "x86_64-pc-linux-gnu",
+          "execution": "native",
+          "flags": [
+            "-O3",
+            "-std=c11",
+            "-ffp-contract=off",
+            "-fno-semantic-interposition",
+            "-fno-asynchronous-unwind-tables"
+          ],
+          "passed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "linked": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "abi": "258 lengths plus wire load passed",
+          "byte_order": "little"
+        },
+        "aarch64": {
+          "compiler": "aarch64-linux-gnu-gcc (GCC) 16.2.0",
+          "triple": "aarch64-linux-gnu",
+          "execution": "qemu-aarch64 version 11.1.4",
+          "flags": [
+            "-O3",
+            "-std=c11",
+            "-ffp-contract=off",
+            "-fno-semantic-interposition",
+            "-fno-asynchronous-unwind-tables",
+            "-march=armv8-a",
+            "-static"
+          ],
+          "passed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "linked": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "abi": "258 lengths plus wire load passed",
+          "byte_order": "little"
+        },
+        "macos-arm64": {
+          "compiler": "0.17.1",
+          "triple": "aarch64-macos",
+          "execution": "link only",
+          "flags": [
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-O3",
+            "-std=c11",
+            "-ffp-contract=off",
+            "-Wno-parentheses-equality"
+          ],
+          "passed": [],
+          "linked": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "abi": "linked"
+        }
+      }
+    }
+  },
+  "manifest": {
+    "commit": "edb56d8f18744fa256e0a0113fff9b46c7b309f3",
+    "files": {
+      "AUTHORS.md": "589292630149fc4c98ca80532f7bd377b1fc1effd6ec6e09de8a3691014e9652",
+      "CITATION.cff": "b331c8fdc115611e247cc9e42810dca3287afd6539b53dfb6fa64e8f2575292a",
+      "CONTRIBUTING.md": "77c700852aff5dd462dc44b66b3c328da20f114cedb4b63ca5d6d26be341a94c",
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "NOTICE": "e2af340c57d0a71e574f3dcde33749af56148ac80638fd3275066956839178d8",
+      "README.md": "aeeae8ad5c7c9f301a684390362be6d73c78ab2d37bf7489399c28d285a60d70",
+      "RELEASE.md": "2cf0df4552eb02a9f29bc3010b451ed0e63a0c55963650fa669799d71a5cd4d1",
+      "TRADEMARK.md": "6e36c9d1666bee4b008d93f30f0c6c8b3cea82f690fe3fa6a6f0125724399241",
+      "apps/base64.rill": "e7a80e83fd21bdbee25c27b18f5735e0bc2f2b15d11a3d35a426e8a679551c30",
+      "apps/cut.rill": "08cf040ac181ebdfeae1cbe45b7bc01c28d9b2beb21b5b24e1755230db335f21",
+      "apps/factor.rill": "5d41f3f1f400375b6fe97e28d4e459ba362c376f2c86130881eec6e800fafca7",
+      "apps/gray.rill": "d8ad0684b8e36428b326aba38f25e9a423ec00f9e72dfdf547c06692cf840a04",
+      "apps/grep.rill": "c454e201cac39f6a8e7ce4de3d0953e7756a5ed3f0abf5d83bcb17a0912dd82b",
+      "apps/life.rill": "5e9cfb78311c91665a0f3b9b6c140c5d5d62b45862216b263bf08be5b1c41116",
+      "apps/skylark.rill": "2af70a9d8c304c809183ebdc9d0f35f7ace55c3da80f6864a22942a915603f6e",
+      "apps/transpose.rill": "2ae6a681dde7bc1b03f6cd28ffa3fd67f64081df22b3058a7be24756776ee8db",
+      "apps/unlz4.rill": "c06ff1fbc8de20e2341b1c4b4f511f33ac9ec016509e3ca1b0171efcb1ac1e8f",
+      "apps/wc.rill": "259042592274a2d50b74d2224b1a2ed9ac57866c6fd202f4da999e803221eb4a",
+      "apps/weather.rill": "94a5966fed3a99fcdcf4e36edfbc5fcd3294dbb62b82f6b49bf3f605990ceb50",
+      "docs/COMPATIBILITY.md": "23bfa8f72d1422c2f788e5f6044e8be6b917b7fa4f7c936850561982da450d57",
+      "docs/PLATFORMS.md": "de1397b47a1b615c58930c10caaec5149aa484ff928d0c35d4d3af37c8ca0acc",
+      "docs/schema/1/README.md": "62d10b53d12b38c425599a01f024b13e27941473d25a5a1c50171bf12cd25ed6",
+      "docs/schema/1/project.json": "25047797495a76913a802397d03a217f22538c0d53902582d44f9b504fb9c03b",
+      "docs/schema/1/response.json": "f4db564f363ed0716d2863cab1fbc0b838edafbcd91af2f2f62a0be3b74e350f",
+      "docs/schema/1/tune.json": "6898a6669a1d7fd6f6510f82412afdb84fb41c52ec4d95b2103a934cbff14872",
+      "examples/abi/caller.c": "e9b60e08c1351c527387f739077065013db736779dc5a14ac5ed1a9dede7abf7",
+      "examples/abi/library.rill": "5b0b87842ad6dd9e0047093acc8986853c5ded51c3ebaa4a50ed327ed869dfd9",
+      "examples/demo.rill": "48bcc0c5c1d6152bb547d0ca573de30af3eec5a2bd830d5df0de1d5bf7efe5d5",
+      "examples/filters.rill": "ffdedbafc383bbc1041da031964b7e1d9b4f8dc93c5167df39d48b688dea5ba0",
+      "examples/kernels.h": "cb439b3db22594d223ab06c30209e83a315bfdecbc5d9e799e753c44d1b8fd2e",
+      "examples/kernels.rill": "c363e427573c39e35b00ad57868cc7d08ce624b2f3f1678eecf72b01dde01d01",
+      "examples/kernels.s": "1ecd75c7f7bdf25a0f0510398ea87e6a36ad07e0b51cde5ee2a698f1b632dd50",
+      "examples/lines.rill": "c561023b16b913cbfac264929bbfbc72b4c5014cb931d4c5d9de4fc2325f2b31",
+      "examples/projects/heatmap/main.rill": "ee572e32e063bb8e293670e103fc3f557e0f11f3a42965dbb9d498f146e5c5ce",
+      "examples/projects/heatmap/view.rill": "4c060efe71d4733d72d14b5371a131419b2514aac5275cb1fca2025486574873",
+      "examples/projects/life.rill": "c1f492bbb8086b737104b1646e4ca8b437f16f37d39399bfd277ab9196cd2c48",
+      "examples/projects/pnm.rill": "829613990aa95556a4be8b45be99a8ea05c776e7fbff793b971055073438effd",
+      "examples/projects/rollup/lines.rill": "d9ff2ce38a4ee1cbf6a304f67ebb19238f12f35fb2d26428086b93e531f360f9",
+      "examples/projects/rollup/main.rill": "076f9e8000398e7c64f7fd7c6f0394839164276fdc66af4fbc2f0b76fff6144a",
+      "examples/projects/rollup/rill.json": "af161e99e931e68b28a6c69adafc3bef55eda2a8661cec5e174a50e3aaba06b0",
+      "examples/projects/transpose.rill": "16f63ccb6127e3d764b7495e79dcbcdb365db360bc62d5c6e3b09706fd3a536f",
+      "examples/projects/weather.rill": "0a66e5fa20fde1eee8b4bb6a4086d5aea3433061e1ed594bea8da41149b80193",
+      "examples/scan.rill": "33d3c15d2393e44da47ee09f1682bda6eba11fa18b8b2090789db61f7e62022d",
+      "rill": "3be31910101ffdfef85af51c926a04f030f517d7d552e6722a8e84f9cbdca51c",
+      "skills/rillasm/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "skills/rillasm/NOTICE": "e2af340c57d0a71e574f3dcde33749af56148ac80638fd3275066956839178d8",
+      "skills/rillasm/SKILL.md": "767d48747b7a018a0bb263637a49eaf3ca93552878a26d11f982cb8e80fbfe96",
+      "skills/rillasm/agents/openai.yaml": "6bbb43138a7a05bc480ddc41ee9569b65d96c37428f5ffe58eba58d0b260e502",
+      "skills/rillasm/references/apps.md": "856cb84015e7562fa82965a0207a9cb50dca82f5cdda43e7683f4b0a7ac944c1",
+      "skills/rillasm/references/contract.md": "653556bf11d56b5a38f6fa22c6ec2d8521a144efba52fe6e070cf297fe917037",
+      "skills/rillasm/references/language.md": "f2a3dfcf438182aa580cd1cf3a55f9238d390733d3f40effb103c78a63e2646d",
+      "skills/rillasm/references/signatures.txt": "f33940e9c88cdb2f36784611db7d81e63a7f3282434b4748c22de4a966faefea",
+      "skills/rillasm/scripts/arithmetic.h": "30baf501aaf1cabd6ac7a83e2982a5008a02379e72173249397e4295008b9f6f",
+      "skills/rillasm/scripts/avx.py": "4ba2f63c056e635208e2910a3ae61ed440c3b3c561d223687c9b2c282d6cdb7a",
+      "skills/rillasm/scripts/build.py": "60db4e8dce01dd7223dd5e317f974db18fc8a184c9a1a9090631491ab4519d8a",
+      "skills/rillasm/scripts/dispatch.h": "bd6798ed807ffaca8c9e7fbc90209ba4405f53b89d9574f963a4a26e1db8d9b5",
+      "skills/rillasm/scripts/display.h": "4661619e032882fa388de29c0330caa37ec872e81437707d37fbb552bfb36cf6",
+      "skills/rillasm/scripts/forms.py": "8d0853f4051cee80893ef63d9d97d50f9e497790749a9d393d8a7dabfcf8d5e8",
+      "skills/rillasm/scripts/lanes.py": "6107b6bcfb4bac636b2fd64303951ab16e396f74a42d97be12669e3277cf51e7",
+      "skills/rillasm/scripts/language.py": "09322b6d8540eb045140539181b642d975eb3085fe8088bdba0417f99f824aa0",
+      "skills/rillasm/scripts/layouts.py": "b086b9887f338b05214ba2a26bcdd322fff32784a79fcfe5dd2d5079f07a847f",
+      "skills/rillasm/scripts/primitives.py": "0c5193158704ef7408f60f7625c7b2b3dbd5a09621505a7f47e516be240c6d66",
+      "skills/rillasm/scripts/projects.py": "4c163d7cadc70d6900b9c5d90e8f2185373faff1a6aa9433ce6d152574629897",
+      "skills/rillasm/scripts/raster.h": "d982f2b2c875b898cecfcba8a9b754b31bf6e38447aa5c2c7c7b966b1b809d03",
+      "skills/rillasm/scripts/reuse.py": "2ba6744151699ce695f3de147dd13a8abf18d8204529af026011f93b9024212c",
+      "skills/rillasm/scripts/rill.py": "f4fff17345c005a240c56387e0fbb229bae76aff7052bf2c548065b97ecf7644",
+      "skills/rillasm/scripts/runtime.h": "6a89fecdd8135cb553d58d5ce818f26fe6773f3510bc5711d02aebeefb49ebbf",
+      "skills/rillasm/scripts/storage.py": "5d7b13d17244e42d16b6498830bd4dd606f722028a8502810c04baa50147b0a8",
+      "skills/rillasm/scripts/tune.py": "23ba98b2eec5ff9243d3b1550bec0cbb1dd25c4e1120e5c9ca82f9578b2dd511",
+      "skills/rillasm/scripts/utf8.h": "b8928b234d01c3fdab260e467b2c5c9d8142b895b3877d9fac538cf123bcb357",
+      "skills/rillasm/scripts/vectors.h": "64693aa2a5506ff2f2a83c2f3d450217c4fd7237cfb37a5cac746550828c8cd0",
+      "skills/rillasm/scripts/workspace.py": "02aa2932bfaa242b30d946213502d4f915e1f23fb8d9dbace3cd7287393e56c5",
+      "tools/check_schemas.cjs": "a73efda45b481cfd5673b1c62493aaa09f213fdd39ea9b7e3e2ec0b373133d99",
+      "tools/conformance.py": "9e57bf58ed4b4bffbd54733ce6b362169131be5eec024dc4e77b39d9361bd9f4",
+      "tools/install_check.py": "5070cc481bcfe046475e0dc6cf0dc12a8cbc8661cdc1a3d5caacca2c751ff150"
+    },
+    "schema": 1,
+    "version": "1.0.1"
+  },
+  "rejected": [
+    "extra",
+    "changed",
+    "mode",
+    "missing"
+  ]
+}

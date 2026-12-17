@@ -37,3 +37,11 @@ cmp "$scratch/receipt.json" bench/releases/0.9.0.json
 ```
 
 [1.0.0](1.0.0.json) uses revision `097c1862f249a22bdb49019d3481ac073d72ed42`. Repeat the two-build procedure with that revision, use bench/stable/conformance.json as the matrix for report.py and compare with bench/releases/1.0.0.json. The [acceptance guide](../stable/README.md) covers the extra replay and performance runs.
+
+[1.0.1](1.0.1.json) uses revision `edb56d8f18744fa256e0a0113fff9b46c7b309f3`. Run the two-build check in a subshell using that revision. From the repository root, repeat the platform checks and compare the receipt.
+
+```sh
+python3 -B tools/conformance.py x86-64 portable aarch64 macos-arm64 > "$scratch/matrix.json"
+python3 -B bench/releases/report.py "$revision" "$scratch" "$scratch/matrix.json" > "$scratch/receipt.json"
+cmp "$scratch/receipt.json" bench/releases/1.0.1.json
+```

@@ -2,6 +2,7 @@
 import ast as A
 import difflib
 import re
+import warnings
 import primitives as prim
 from dataclasses import dataclass, field
 
@@ -13,7 +14,7 @@ TYPES = set(CTYPE) - {"void"}
 EXTRA = {"text":"const char *", "buf":"rl_buf", "v64":"rv_type"}
 CTYPE.update(EXTRA)
 RESERVED = set(prim.RESULT) | set(CTYPE) | {"sum", "store", "kernel", "In", "Out", "Buf", "zeros",
-                          "range", "len", "print", "read_byte"}
+                          "range", "len", "print", "read_byte", "chunks", "records"}
 # New library functions remain shadowable so that 0.2 source keeps compiling.
 RESERVED -= {"pick","count","decimal","slurp","fastmask","between","emit","digits","signed","repeat","same","compare",
              "find","filesize","mulmod","ctz","load16","load32","load64","save16","save32","save64"}
@@ -43,6 +44,12 @@ class Error(Exception):
         if getattr(node, "source_file", None):
             self.info["file"] = node.source_file
         super().__init__(message)
+
+
+def located(node, origin):
+    node.source_file = getattr(origin, "source_file", None)
+    node.source_lines = getattr(origin, "source_lines", ())
+    return A.copy_location(node, origin)
 
 
 def name(node):
@@ -83,7 +90,8 @@ def literal(node, t):
     if t in INT and type(x) is int and 0 <= x < (1 << (INT[t] - int(t.startswith("i")))):
         return f"(({CTYPE[t]}){x}ULL)"
     if t in FLOAT and type(x) in (float, int) and abs(x) <= (3.4028234663852886e38 if t == "f32" else 1.7976931348623157e308):
-        return f"({float(x)!r}{'f' if t == 'f32' else ''})"
+        value = f"0x{x:x}p+0" if type(x) is int else x.hex()
+        return f"({value}{'f' if t == 'f32' else ''})"
     raise Error(node, "E_LITERAL", f"Literal does not fit {t}", "Check width, sign and decimal point.")
 
 
@@ -125,6 +133,7 @@ class Function:
     args: dict
     ret: str
     kernel: bool
+    module: str = ""
     tree: object = None
     output: str = ""
     body: str = ""
@@ -136,11 +145,12 @@ class Function:
 
     @property
     def internal(self):
-        return "v64" in self.args.values() or self.ret=="v64"
+        return bool(self.module) or "v64" in self.args.values() or self.ret=="v64"
 
     @property
     def symbol(self):
-        return "rill_" + self.node.name
+        prefix = f"rill_priv_m{len(self.module)}_{self.module}_" if self.module else "rill_"
+        return prefix + self.node.name
 
     def proto(self):
         params = []
@@ -444,8 +454,8 @@ class Lower:
             self.put("break;" if isinstance(s,A.Break) else "continue;")
             return False
         if isinstance(s,A.AugAssign) and isinstance(s.target,A.Name):
-            rhs = A.copy_location(A.BinOp(s.target,s.op,s.value),s)
-            s = A.copy_location(A.Assign([s.target],rhs),s)
+            rhs = located(A.BinOp(s.target,s.op,s.value),s)
+            s = located(A.Assign([s.target],rhs),s)
         if isinstance(s,A.Assign) and len(s.targets)==1 and isinstance(s.targets[0],A.Name):
             dst = s.targets[0]
             if dst.id not in self.env:
@@ -453,7 +463,7 @@ class Lower:
                 if t not in TYPES and t not in EXTRA:
                     raise Error(s,"E_INFER","Cannot infer local type.")
                 self.fn.inferred[(s.lineno,s.col_offset)] = t
-                s = A.copy_location(A.AnnAssign(dst,A.Name(t,A.Load()),s.value,1),s)
+                s = located(A.AnnAssign(dst,A.Name(t,A.Load()),s.value,1),s)
         self.effect = s.value if isinstance(s,(A.AnnAssign,A.Assign)) else None
         if isinstance(s, A.Return):
             if (s.value is None) != (self.fn.ret == "void"):
@@ -592,7 +602,10 @@ class Lower:
 
 def syntax(source, path=None):
     try:
-        mod = A.parse(source, filename="input.rill")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", SyntaxWarning)
+            warnings.simplefilter("error", DeprecationWarning)
+            mod = A.parse(source, filename="input.rill")
     except SyntaxError as e:
         err = Error(e, "E_SYNTAX", e.msg, "Check Python-style indentation and punctuation.")
         if path:
@@ -605,8 +618,7 @@ def syntax(source, path=None):
     return mod
 
 
-def parse(source, path=None):
-    mod = syntax(source, path)
+def signatures(nodes):
     funcs = {}
     constants = {}
     class Expand(A.NodeTransformer):
@@ -614,9 +626,9 @@ def parse(source, path=None):
             if x.id in constants:
                 if not isinstance(x.ctx,A.Load):
                     raise Error(x,"E_CONST","Constants are immutable.")
-                return A.copy_location(A.Constant(constants[x.id]),x)
+                return located(A.Constant(constants[x.id]),x)
             return x
-    for f in mod.body:
+    for f in nodes:
         if isinstance(f,A.Assign) and len(f.targets)==1 and name(f.targets[0]).isupper():
             k = ident(f,name(f.targets[0]))
             if k in constants or not isinstance(f.value,A.Constant) or type(f.value.value) not in (int,float,str):
@@ -631,8 +643,9 @@ def parse(source, path=None):
         if f.name in funcs:
             raise Error(f, "E_DUP", "Duplicate function name.")
         funcs[f.name] = fn
-    if not funcs:
-        raise Error(None, "E_EMPTY", "Define at least one function.")
-    for fn in funcs.values():
-        fn.body = kernel_body(fn) if fn.kernel else Lower(fn, funcs).run()
     return funcs
+
+
+def parse(source, path=None):
+    from projects import resolve
+    return resolve(source, path)

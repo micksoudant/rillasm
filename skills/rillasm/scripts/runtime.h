@@ -11,6 +11,7 @@
 static int rl_argc, rl_fd;
 static char **rl_argv;
 static const char *rl_path = "-";
+static char *rl_path_owned;
 static _Noreturn void rl_die(const char *msg) {
     fprintf(stderr, "%s: %s\n", rl_argv ? rl_argv[0] : "rill", msg);
     exit(1);
@@ -26,7 +27,12 @@ static inline const char *rl_arg(uint64_t i) {
 }
 static inline void rl_source(const char *path) {
     if (rl_fd != STDIN_FILENO && close(rl_fd) < 0) rl_ioerr(rl_path);
-    rl_path = path;
+    size_t size = strlen(path) + 1;
+    char *owned = malloc(size);
+    if (!owned) rl_ioerr("allocation");
+    memcpy(owned,path,size);
+    free(rl_path_owned);
+    rl_path = rl_path_owned = owned;
     rl_fd = !strcmp(path, "-") ? STDIN_FILENO : open(path,O_RDONLY);
     if (rl_fd < 0) rl_ioerr(path);
 }

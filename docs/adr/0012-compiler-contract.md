@@ -23,3 +23,9 @@ All 46 tests passed with python3 -B -m unittest discover -s tests -q, including 
 ## Consequences
 
 Downstream tools may need to convert positions to UTF-16. The scope of stable 1.x features still depends on conformance, migration and independent review. This commit starts 0.3 development and makes no release claim.
+
+### 2026-12-17 — #4 sibling modules and independent review
+
+Added static imports, explicit function exports and file-local scopes, including indirect imports. Reject cycles, symlinks, invalid file names, conflicts and output aliases. Compile each file once with internal linkage for dependencies. The [project examples](../../examples/projects) share pnm.rill. Keep historical apps unchanged so recorded single-file comparisons can be reproduced. The [contract](../../skills/rillasm/references/contract.md) documents restrictions. Cross-file source forms and direct lowering of imported kernels remain unavailable.
+
+The independent reviewer reproduced incorrect ranges on synthesized nodes, warnings before JSON, a C path retained past its borrow, conflicting names, a dispatch redefinition and two rounding bugs. Carry source provenance onto expanded nodes. Treat parser warnings as errors, own the input path, reserve iterator names, reject conflicting constants and rename both dispatch variants. Emit exact hexadecimal float constants after parsing, with no intermediate float conversion for integer literals. All 52 tests passed including [module and correctness tests](../../tests/test_projects.py) with 8 Netpbm comparisons. Whole-pair o200k_base source falls from 1,361 to 1,179 tokens (−13.4%, including 210 shared tokens once). Each application alone costs 14 extra tokens. Runtime, size and allocations will be measured with the second migration.

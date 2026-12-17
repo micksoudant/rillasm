@@ -1,0 +1,61 @@
+from pnm import token,raster
+# Input 1 means black (dead). Store live bits as ones, MSB first, with a zero halo.
+def main():
+    s=slurp()
+    plain=same(s,0,"P1")
+    if not plain and not same(s,0,"P4"): fail("expected P1 or P4")
+    pos=buffer(8)
+    save64(pos,0,2)
+    w=token(s,pos)
+    h=token(s,pos)
+    if not w or not h: fail("empty image")
+    stride=(w+7)//8
+    pitch=((stride+7)//8+2)*8
+    start=raster(s,pos)
+    if not plain and len(s)-start!=h*stride: fail("invalid raster length")
+    if plain and len(s)-start<w*h: fail("short input")
+    rows=buffer(pitch*(h+2))
+    dst=buffer(h*stride)
+    for y in range(h):
+        p=(y+1)*pitch+8
+        if plain:
+            for x in range(w):
+                while start<len(s):
+                    if s[start]==35: start=find(s,start,len(s),10)
+                    elif s[start]<=32: start+=1
+                    else: break
+                if start>=len(s) or s[start]<48 or s[start]>49: fail("invalid sample")
+                if s[start]==48:
+                    o=p+x//8
+                    rows[o]=rows[o]|(128>>u8(x&7))
+                start+=1
+        else:
+            for j in range(stride): rows[p+j]=~s[start+y*stride+j]
+        last=p+stride-1
+        rows[last]=rows[last]&(255<<u8(stride*8-w))
+    for y in range(h):
+        for x in range(0,stride,8):
+            p=y*pitch+8+x
+            # Add the eight one-bit neighbor planes without cross-bit carries.
+            ones=0
+            twos=0
+            more=0
+            for row in range(3):
+                i=p+row*pitch
+                mid=load64(rows,i)
+                left=((mid>>1)&0x7f7f7f7f7f7f7f7f)|((load64(rows,i-1)&0x0101010101010101)<<7)
+                right=((mid<<1)&0xfefefefefefefefe)|((load64(rows,i+1)&0x8080808080808080)>>7)
+                for z in range(2 if row==1 else 3):
+                    a=left if z==0 else right if z==1 else mid
+                    carry=ones&a
+                    more|=twos&carry
+                    twos^=carry
+                    ones^=a
+            alive=twos&~more&(ones|load64(rows,p+pitch))
+            if x+8<=stride: save64(dst,y*stride+x,~alive)
+            else:
+                for k in range(stride-x): dst[y*stride+x+k]=u8(~alive>>(k*8))
+        tail=(y+1)*stride-1
+        dst[tail]=dst[tail]&(255<<u8(stride*8-w))
+    emit("P4\n",w," ",h,"\n",dst)
+    return 0

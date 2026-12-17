@@ -98,7 +98,7 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
 #pragma GCC target("avx512f,avx512bw,avx512vbmi")
 """
         wide = re.sub(r"\brv_", "wide_rv_", vec + body)
-        wide = re.sub(r"\brill_(?!priv_)", "wide_rill_", wide)
+        wide = re.sub(r"\brill_(?!priv_(?!m[0-9]+_))", "wide_rill_", wide)
         code += wide + "#pragma GCC pop_options\n"
         entry = '(__builtin_cpu_supports("avx512vbmi") && __builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f") ? wide_rill_main() : rill_main())'
     if "main" in funcs:
@@ -122,7 +122,9 @@ def assemble(funcs, backend, target, unroll, choices=None):
     direct, routes = {}, {}
     for k, f in funcs.items():
         route, width = (choices or {}).get(k, (backend, unroll))
-        if f.kernel and route != "gcc":
+        if f.module and f.kernel and route=="direct":
+            raise Error(f.node,"E_DIRECT","Module-local kernels require the GCC backend.")
+        if f.kernel and not f.module and route != "gcc":
             try:
                 if not fast:
                     raise Error(f.node, "E_TARGET", "Direct code requires --target avx2 or native with AVX2.")

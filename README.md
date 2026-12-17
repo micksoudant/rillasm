@@ -39,7 +39,7 @@ This [program](demos/count.rk) counts input bytes above 127, then prints one dec
 printf '\000\177\200\377' | ./rill run demos/count.rk
 ```
 
-The result is `2`. On 64 MiB + 37 bytes the first direct SSE2 version ran in **5.57 and 5.72 ms** across two trials. Hand-vectorized Rust took 5.70 and 5.85 ms, within measurement variation. Packed Go took 10.68 and 10.92 ms. [Compare all six implementations and the build timings](bench/widen/README.md).
+The result is `2`. On 64 MiB + 37 bytes the direct SSE2 program ran in **5.57–5.72 ms** across three trials on one Ryzen 9 7940HS. Hand-vectorized Rust took 5.70–6.16 ms and packed Go took 10.68–11.38 ms. The RillASM and Rust results were close. The third trial used the revised high-bit loop. [Compare all six implementations and the build timings](bench/widen/README.md).
 
 ## Generate a native library
 

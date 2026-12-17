@@ -1,14 +1,24 @@
 """Recompute saved statistics and verify the benchmark sources and seeded counts."""
 import json
 import random
+import subprocess as sp
 from measure import HERE, ROOT, FILES, SIZES, DATA_SEED, digest, stats, tokens
 
 
-def verify(report):
+BEFORE = "369e6467e8e686cbbe11260b775117c7ca5ac2e0"
+
+
+def verify(report, revision):
+    def source(path):
+        if revision is None:
+            return (ROOT/path).read_bytes()
+        return sp.check_output(["git","show",revision+":"+str(path)],cwd=ROOT)
+
+
     for path,sha in report["sources"].items():
-        if digest((ROOT/path).read_bytes())!=sha:
+        if digest(source(path))!=sha:
             raise ValueError(f"Changed file {path}")
-    if tokens({k:p.read_text() for k,p in FILES.items()})!=report["tokens"]:
+    if tokens({k:source(p.relative_to(ROOT)).decode() for k,p in FILES.items()})!=report["tokens"]:
         raise ValueError("Token count mismatch")
     if report["data_seed"]!=DATA_SEED:
         raise ValueError("Unexpected seed")
@@ -31,6 +41,6 @@ def verify(report):
 
 
 if __name__=="__main__":
-    for name in ("result","repeat"):
-        verify(json.loads((HERE/(name+".json")).read_text()))
+    for name,revision in (("result",BEFORE),("repeat",BEFORE),("shift",None)):
+        verify(json.loads((HERE/(name+".json")).read_text()),revision)
         print(name,"saved samples, digests, tokens and counts verified")

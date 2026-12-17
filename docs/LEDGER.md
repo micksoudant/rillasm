@@ -210,3 +210,20 @@ The [count demo](../demos/count.rk) uses `u64=x>127` to accumulate high bytes ac
 | Go packed | 194 / 191 | 102.90 ± 1.37 | 10.68 ± 0.07 | 10.92 ± 0.18 |
 
 Direct RillASM and manual Rust SSE2 were close on this workload. The large-file median gap was smaller than the Rust SSE2 MAD in each trial. The GCC path also changes the stream driver. Replay with `taskset -c 6 python3 -B bench/widen/measure.py 5501` and seed 5502, then check saved evidence with `python3 -B bench/widen/verify.py` at the measurement revision.
+
+## 2026-12-17 · ADR-0056 high-bit reduction
+
+The [revised emitter](adr/0056-high-bit-reduction.md) counts high bytes by shifting and masking. [Seed 5503](../bench/widen/shift.json) repeats the six CLI comparisons with identical inputs on CPU 6. The demo remains six source tokens on both encodings. Each cell reports median ± MAD across nine builds or 15 executions after warmup. All 480 executions passed, including warmups and extra checks.
+
+| Program | Build, ms | 8 MiB + 37, ms | 64 MiB + 37, ms |
+|---|---:|---:|---:|
+| RillASM direct | 40.699 ± 0.631 | 0.893 ± 0.120 | 5.570 ± 0.233 |
+| RillASM GCC | 94.714 ± 2.223 | 1.981 ± 0.059 | 12.130 ± 0.149 |
+| Rust bytewise | 118.367 ± 1.191 | 3.638 ± 0.133 | 23.485 ± 0.174 |
+| Rust SSE2 | 135.003 ± 1.826 | 1.267 ± 0.059 | 6.157 ± 0.424 |
+| Go bytewise | 112.884 ± 3.379 | 5.513 ± 0.148 | 34.767 ± 0.241 |
+| Go packed | 110.134 ± 6.267 | 2.316 ± 0.113 | 11.384 ± 0.339 |
+
+The earlier large RillASM medians were 5.572 and 5.722 ms in separate trials. The end-to-end change is small relative to spread. [Replay instructions](../bench/widen/README.md#protocol) cover all three trials. The verifier reads the first two sets of source files at 369e646 and the third from the checkout.
+
+The [isolated loop](../bench/widen/README.md#isolating-the-high-bit-loop) reduced the median for a 65,536-byte call by 21–22% across two trials. The 16-byte median increased in both. The [paired file run](../bench/widen/paired.json) changed from 5.859 ± 0.231 to 5.752 ± 0.330 ms at 64 MiB + 37 bytes, within sample variation. All 34 tests and 124,360 independent predicate calls passed.

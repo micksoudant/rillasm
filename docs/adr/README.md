@@ -10,3 +10,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0053](0053-basic-efficiency.md) | Measure basic 2.0 optimization opportunities separately | Accepted |
 | [ADR-0054](0054-compiler-experiments-and-peer-baseline.md) | Fix input and literal checks, simplify unsigned expressions and measure peer performance | Accepted |
 | [ADR-0055](0055-widening-sums.md) | Widen unsigned inputs before arithmetic and accumulate across stream blocks | Accepted |
+| [ADR-0056](0056-high-bit-reduction.md) | Lower byte high-bit sums to SSE2 shifts and masks | Accepted |

@@ -186,6 +186,19 @@ class Widen(unittest.TestCase):
         sp.run(["gcc","-O2","guard.c","count.s","-o","guard"],cwd=self.d,check=True,timeout=20)
         sp.run([self.d/"guard"],check=True,timeout=5)
 
+    @unittest.skipUnless(X86,"requires SSE2")
+    def test_high_bit(self):
+        def asm(expr):
+            return self.compile("asm","u64="+expr,"--backend","direct")
+        high=asm("x>127")
+        self.assertIn("psrlw",high)
+        for expr in ("x>>7","x>>71","x/128","127<x","x>=128","128<=x"):
+            self.assertEqual(asm(expr),high)
+        for expr in ("x>>6","x>>(x+7)","(x+256)>>7"):
+            p=sp.run([RILL,"asm","-","--backend","direct"],input="u64="+expr,
+                     text=True,capture_output=True,timeout=10)
+            self.assertIn("E_DIRECT",p.stderr)
+
     def library(self,target):
         (self.d/"caller.c").write_text(CALLER)
         self.compile("header",LIBRARY,"-o","api.h")

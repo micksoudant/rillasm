@@ -27,3 +27,7 @@ The maintainer must test path aliases, line endings, failed transactions, batch 
 ## 2026-12-17 pilot and next test
 
 All four initial handoffs failed. Every author used `min`, and both Sol authors repeated dollar signs in expressions. One also wrote explicit arrows. I mistakenly delivered the full repair to the third author. Preserve the [actual responses](../../bench/edit/answers.json), count the delivered prompts and exclude this pilot from adoption evidence. Keep the tool experimental. Freeze the [second packet](../../bench/edit/transfer/README.md) before trying a more explicit guide and native unsigned extrema on fresh tasks. No changes to the pilot or replacement sessions.
+
+## 2026-12-17 transfer and replication
+
+Both keyed authors delivered all 11 edits. Sol also delivered all full declarations. The first Astra control handoff received an unrelated status response. Charge its 23/23 tokens and retain only counts for that response. Do not compare unlike denominators. Freeze one [balanced mixed handoff](../../bench/edit/mixed/README.md) before recruitment to cover grouped signatures and seek an intact comparison on both models. Retire all three packets after use.

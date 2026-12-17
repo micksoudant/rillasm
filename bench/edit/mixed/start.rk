@@ -1,0 +1,6 @@
+mask xk:=x
+product ab=a
+bright($gain,p,!out):u8:=p
+above(row,$cut):u16->u64=row
+range(!dest,s,$lo,$hi):u32:=s
+main(x,!out):u8:=x

@@ -1,0 +1,18 @@
+[
+  ["READY",
+   {"o200k_base":23,"cl100k_base":23},
+   "tint(a,$factor,!out,$offset):u16:=factor\ndistance(x,y):u8->u64=x^y\nmatches($threshold,p):u8->u32=p!=threshold\ngroup(!dst,v):u32:=v%32\nfloorval(src,!z,$low):u16:=src+low",
+   "split(n,!q):u16:=n/19"],
+  ["READY",
+   "tint a*factor-offset\ndistance (x+y)*(x+y)\nmatches p<=threshold\ngroup v/7\nfloorval max(src,low)",
+   "tint factor\ndistance x^y\nmatches p!=threshold\ngroup v%32\nfloorval src+low",
+   "n/19"],
+  ["READY",
+   "tint a*factor-offset\ndistance (x+y)*(x+y)\nmatches p<=threshold\ngroup v/7\nfloorval max(src,low)",
+   "tint factor\ndistance x^y\nmatches p!=threshold\ngroup v%32\nfloorval src+low",
+   "n/19"],
+  ["READY",
+   "tint(a,$factor,!out,$offset):u16:=a*factor-offset\ndistance(x,y):u8->u64=(x+y)*(x+y)\nmatches($threshold,p):u8->u32=p<=threshold\ngroup(!dst,v):u32:=v/7\nfloorval(src,!z,$low):u16:=max(src,low)",
+   "tint(a,$factor,!out,$offset):u16:=factor\ndistance(x,y):u8->u64=x^y\nmatches($threshold,p):u8->u32=p!=threshold\ngroup(!dst,v):u32:=v%32\nfloorval(src,!z,$low):u16:=src+low",
+   "split(n,!q):u16:=n/19"]
+]

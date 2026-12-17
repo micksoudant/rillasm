@@ -1,0 +1,14 @@
+Unsigned wrap. =sum :=map. $scalar !out. Plain names in math. -> widens automatically. Grouped letters u32, k scalar.
+mask xk:=
+product ab=
+bright($gain,p,!out):u8:=
+above(row,$cut):u16->u64=
+range(!dest,s,$lo,$hi):u32:=
+main(x,!out):u8:=
+Replace all six in order.
+mask bitwise AND x with k
+product sum a times b
+bright p plus gain
+above count row strictly greater than cut
+range clamp s between lo and hi inclusive using min and max
+main invert all eight bits by XOR

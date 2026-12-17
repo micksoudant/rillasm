@@ -20,3 +20,30 @@ python3 -B bench/replay/trial.py replay "$PKG" "$D/answers.json" > "$D/scores.js
 ```
 
 Count instructions once per context, all visible commands, full submitted source, all CLI responses and any references read, separately with o200k_base and cl100k_base. Divide their sum by the count of correct final solutions. Paths, shell syntax, tool metadata, private reasoning, unsubmitted work and billing or cache telemetry are omitted. Use this evidence only for installed interface usability. The earlier [balanced development](../ten/README.md) and [maintenance](../repair/README.md) trials measure separate comparisons.
+
+## Reproduce the evidence
+
+Set PKG as above and D to a fresh absolute scratch directory. Use Linux x86-64 with AVX2, the [conformance prerequisites](../../docs/PLATFORMS.md), SDL3, Node, js-tiktoken 1.0.21 and the Git history. Set NODE_PATH for js-tiktoken if needed. The test scripts compile and run trusted code. Use the same compiler versions and CPU features for exact assembly hashes.
+
+```sh
+set -eu
+mkdir -p "$D/game"
+python3 -B bench/replay/trial.py replay "$PKG" bench/replay/answers.json > "$D/scores.json"
+python3 -B bench/replay/cost.py > "$D/cost.json"
+python3 -B bench/replay/drafts.py "$PKG" > "$D/drafts.json"
+python3 -B bench/replay/probes.py "$PKG" > "$D/probes.json"
+python3 -B bench/replay/history.py "$PKG" > "$D/history.json"
+for f in scores cost drafts probes history
+do
+    cmp "$D/$f.json" "bench/replay/$f.json"
+done
+git archive 821bf8d bench/rebuild apps/skylark.rill bench/sky/states.py | tar xf - -C "$D/game"
+ln -s "$PKG" "$D/game/package"
+python3 -B bench/guide/testmode.py "$D/game" > "$D/live-input.json"
+cmp "$D/live-input.json" bench/guide/testmode.json
+python3 -B tools/check_evidence.py
+```
+
+[History](history.json) compares the package and two earlier revisions, c52d113 and 232c2d0. Neither earlier revision was tagged. Build each executable with the packaged compiler on six routes. Check byte outputs against Python, system tools or explicit expected values. Project dependencies execute through their importing callers. Check the [C caller](caller.c) separately, with six automatic modes, forced GCC AVX2 and forced direct AVX2 for the integer kernels at four widths. The floating kernel uses automatic selection on the direct runs. Compare every length 0 through 1025, including overlapping read-only inputs, sentinels, narrowing arithmetic and unaligned vector starts. Check Fibonacci inputs 0 through 24. The 0.9 example adds a separate ABI client. The SDL dummy driver, 360-frame video and snapshot are native. The 672-frame interactive check substitutes a deterministic display boundary on both Linux CPUs. The separate live-input check must reproduce the known defective draft and manual repair alongside passing controls.
+
+[Probes](probes.json) cover eleven rejection cases, deterministic vectors and cross-module record updates with overlapping spans and observable evaluation order. The independent [pipeline harness](pipe.c) tests a forwarded map and reduction with aliased read-only inputs at varied offsets and guards, plus local buffer forwarding. The [unit log](suite.txt) used a fresh export at b30e1de. Overlay the complete package, mapping its README.md to INSTALL.md and excluding MANIFEST.json, after comparing file contents with the exported tree. Run `python3 -B -m unittest discover -s tests -v` there. Elapsed time varies.

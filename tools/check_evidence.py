@@ -419,7 +419,90 @@ def verify_candidate():
                         entry["header"]==reference["header"],path+" migration")
 
 
+def verify_standalone():
+    release=read("releases/0.9.0")
+    manifest=release["manifest"]
+    freeze=read("replay/freeze")
+    answers=read("replay/answers")
+    scores=read("replay/scores")
+    cost=read("replay/cost")
+    require(freeze["commit"]==manifest["commit"] and freeze["limit"]==8 and
+            freeze["public"]==6 and len(freeze["fixtures"])==32,"standalone assignment")
+    require(freeze["authors"]==list(answers)==list(scores)==["one","two","three"],"standalone authors")
+    for path in ("trial.py","instructions.txt"):
+        require(digest(BENCH/"replay"/path)==freeze["files"][path],path)
+    def fingerprint(s):
+        return hashlib.sha256(s.encode()).hexdigest()
+    require(fingerprint(json.dumps(manifest,sort_keys=True,indent=2)+"\n")==freeze["files"]["MANIFEST.json"],
+            "frozen package")
+    targets=["x86-64","portable","dispatch","aarch64"]
+    require(set(freeze["controls"])=={"first","order","equal","reset"},"standalone controls")
+    for error,failed in freeze["controls"].items():
+        require(set(failed)==set(targets) and all(any(6<=i<32 for i in ids) for ids in failed.values()),
+                error+" hidden controls")
+    for key,events in answers.items():
+        calls=[e["args"][0] for e in events]
+        require(len(events)==4 and calls[0]=="open" and set(calls[1:3])=={"check","symbols"} and
+                calls[-1]=="test" and scores[key]["calls"]==calls[1:],key+" sequence")
+        require(all(e["status"]==int(e["args"][0]=="check") and e["elapsed_ms"]>=e["ms"]>0
+                    for e in events),key+" command status")
+        skill=events[0]["output"].split("\nRepair and extend",1)[0]
+        require(fingerprint(skill)==manifest["files"]["skills/rillasm/SKILL.md"],key+" installed skill")
+        response={e["args"][0]:json.loads(e["output"]) for e in events[1:]}
+        require(response["check"]["error"]["code"]=="E_ARITY" and
+                response["symbols"]["symbols"]["update.step"]["order"]==["z","x","a"] and
+                response["test"]==dict(schema=1,ok=True,passed=6),key+" public checks")
+        require(scores[key]["scores"]==[dict(sha256=fingerprint(events[-1]["source"]),
+                failures={t:[] for t in targets})],key+" all routes")
+    for enc in ("cl100k_base","o200k_base"):
+        row=cost[enc]
+        require(set(row["authors"])==set(answers) and row["correct"]==3 and
+                row["total"]==sum(a["total"] for a in row["authors"].values()) and
+                row["per_correct"]==row["total"]/3,enc+" repair cost")
+        for key,a in row["authors"].items():
+            require(a["total"]==sum(a["parts"].values()) and a["first"] and a["final"] and
+                    a["elapsed_ms"]==answers[key][-1]["elapsed_ms"],key+" repair cost")
+    assembly=read("replay/drafts")
+    require(set(assembly)==set(targets) and all(len(bytes.fromhex(h))==32 for h in assembly.values()),
+            "standalone drafts")
+    tests=(BENCH/"replay/suite.txt").read_text().splitlines()
+    require(len({t for t in tests if t.endswith(" ... ok")})==124 and tests[-1]=="OK",
+            "installed regression suite")
+    history=read("replay/history")
+    probes=read("replay/probes")
+    require(history["compiler"]==probes["version"]=="RillASM 0.9.0","standalone compiler")
+    routes=targets+["native","avx2"]
+    libraries=set(routes+["direct-1","direct-2","direct-4","direct-8","gcc-avx2"])
+    controls=read("candidate/migration")["baselines"]
+    for row,(rev,n,count) in zip(history["runs"],[(controls[0]["commit"],16,14),
+            (controls[1]["commit"],24,19),(manifest["commit"],25,19)],strict=True):
+        require(row["revision"]==rev and len(row["sources"])==n and len(row["cases"])==count and
+                all(x["passed"]==routes and x["name"] in row["sources"] for x in row["cases"]),rev)
+        require(set(row["libraries"])==libraries and row["libraries"]==history["runs"][0]["libraries"]
+                and row["abi"]==(routes if n==25 else []),rev+" C callers")
+        game=row["game"]
+        require(game["sdl_dummy"]=="passed" and
+                game["video"]=="afde50d4ff04b858fdb97b03d64177b74f11a364e545a4a1487811f5353dfc3d" and
+                game["snapshot"]=="8d4b34557bcf542c493ce622a9292dd6fd8ecbf3ceeebe645060c796b79cd479" and
+                game["x86-64"]==game["aarch64"]==dict(frames=672,
+                sha256="29630e9f9d499e71682356a7c0a0edf642f018299307901643b66e80a84c2e7c"),rev+" graphics")
+    for control,row in zip(controls,history["runs"][:2],strict=True):
+        require(all(row["sources"][name]==info["source"] for name,info in control["files"].items()),
+                control["commit"]+" historical files")
+    require(history["runs"][2]["sources"]=={k:v for k,v in manifest["files"].items() if k.endswith(".rill")},
+            "installed corpus")
+    for name,h in probes["files"].items():
+        require(h==digest(BENCH/"replay"/name),name)
+    require(set(probes["routes"])==libraries and all(r["pairs"]==4096 and r["local"]==1 for
+            r in probes["routes"].values()),"pipeline forwarding")
+    require(sorted(probes["failures"].values())==sorted(["E_LIFETIME"]*7+["E_UNKNOWN"]*2+
+            ["E_ASSIGN","E_SHADOW"]),"borrow rejection")
+    for name,n in (("records",1792),("vectors",424000)):
+        require(probes[name]["bytes"]==n and probes[name]["passed"]==routes,name+" oracle")
+
+
 def verify():
+    verify_standalone()
     verify_candidate()
     verify_distribution("0.9.0","821bf8d01cb9f3fe5ec1a6f711a3ed24494a40e1",
             "26fda77d0e07733dc785073f6d7292613e330786f2f0a2f1249c943840114f71",

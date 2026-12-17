@@ -34,4 +34,4 @@ All project changes belong here. Start with the [template](TEMPLATE.md). Use a n
 | [ADR-0028](0028-baseline.md) | RillASM 0.5 compatibility baseline | Accepted |
 | [ADR-0029](0029-release.md) | Reproducible private source distribution and standalone installation | Accepted |
 | [ADR-0030](0030-candidate.md) | RillASM 0.9 compatibility candidate and migration | Accepted |
-| [ADR-0031](0031-replay.md) | Independent standalone candidate audit | Proposed |
+| [ADR-0031](0031-replay.md) | Independent standalone candidate audit | Accepted |

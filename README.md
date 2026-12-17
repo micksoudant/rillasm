@@ -59,7 +59,7 @@ printf 'one\ntwo\n' | ./rill run examples/lines.rill
 gcc -c kernels.s -o kernels.o
 ```
 
-The demo prints 884 and 12 on separate lines. The second program counts two newline bytes. The last three commands produce native code with a C11 interface. Function names have a rill_ prefix, with one trailing element count shared by every buffer.
+The demo prints 884 and 12 on separate lines. The second program counts two newline bytes. The last three commands produce native code with a C11 interface. Function names have a rill_ prefix, with one trailing element count shared by typed In and Out arrays. Each lowercase buf carries its own byte count.
 
 For an AVX2 machine, try a direct compile and a measured compile.
 

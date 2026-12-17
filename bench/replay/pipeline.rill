@@ -1,0 +1,12 @@
+def inject(k:u32,b,out,a,c):store(out,(c+k if b>c else (a*b))^(b>>(a+c)))
+def reduce(c,k:u32,a,b,q:u32):return sum(((c+k if b>c else (a*b))^(b>>(a+c)))*q)
+def forward(o:Out[u32],x:In[u32],y:In[u32],z:u32):
+ inject(z,y,o,x,x)
+def folded(a:In[u32],b:In[u32],k:u32,q:u32)->u32:
+ return reduce(a,k,a,b,q)
+def inner(answer:Out[u32]):
+ x:Buf[u32]=zeros(159)
+ o:Buf[u32]=zeros(159)
+ for i in range(len(x)):x[i]=u32(i)*4294967293
+ forward(o,x,x,4294967295)
+ answer[0]=folded(o,x,2147483648,37)

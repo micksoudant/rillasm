@@ -27,3 +27,13 @@ Implementation review found two blockers. With latin-1 stdout, rewriting a UTF-8
 ## Consequences
 
 The evidence supports compatibility on the tested grammar and platforms. It cannot prove minimum token cost, arbitrary instruction coverage or absence of all defects. Dense module packing, broader target support, freestanding code and full billing comparisons remain open. The 100× goals are unmet. Reopen the gate on any reproducible wrong code or invalid lifetime acceptance. Preserve unsuccessful trials and require a regression before proceeding.
+
+### 2026-12-17 — Private integration and release queue
+
+Verified private main at 232c2d033b4c306397c104fb70a486a2688eff36 and closure of issue 34. Closed [the base language milestone](https://github.com/micksoudant/rillasm/milestone/5) with 18 closed issues and zero open. Opened [0.9](https://github.com/micksoudant/rillasm/milestone/6) as the sole active milestone. Verified its three open issues in delivery order.
+
+1. [#35](https://github.com/micksoudant/rillasm/issues/35) builds repeatable standalone archives and tests the installation outside the checkout.
+2. [#36](https://github.com/micksoudant/rillasm/issues/36) defines the compatibility and deprecation policy with migration evidence from c52d113 and 232c2d0.
+3. [#37](https://github.com/micksoudant/rillasm/issues/37) requires an independent replay with previous examples, target coverage, fresh agents and a review of release blockers.
+
+Keep the reproducibility and installation tests first so subsequent checks exercise what agents will receive. Preserve the 0.5 reference revision for comparisons. Leave repository ownership and visibility unchanged.

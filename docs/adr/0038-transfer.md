@@ -23,3 +23,13 @@ Independent reviewers requested stage progression after failure, unambiguous rec
 ## Consequences
 
 The [visible proxy](../../bench/transfer/metrics.py) omits agent internals and tool wrappers. No default change from this screen alone. Use held-out tests and subsequent tasks to verify any optimization. Keep timing of independent programs separate from changes in generated code for identical sources.
+
+### 2026-12-17 — Two-model results and follow-up
+
+The owner selected GPT-6.3 Astra and GPT-6.2 Sol. Used fresh contexts for all 24 assignments under 715afa6. The [ledger](../LEDGER.md) and [reproduction commands](../../bench/transfer/README.md#results-and-follow-up) preserve raw attempts, feedback, controls, scores, uncertainty and timings. All finalists passed. The two failed 1.0.1 attempts and subsequent repairs remain in the costs. Independent recording verified the packets, reconstructions, targets, both tokenizers and resampling. The offline audit checks source identities, outcomes and timing summaries.
+
+The candidate saved 77.7% and 79.6% relative to 1.0.1. All baseline authors opened the long I/O reference. The candidate required no diagnostic on these tasks. Short source alone could not compensate for the entry packet and other context against Rust or Go. Neither group met the peer target. The original 1.0.1 choices also produced faster programs on some jobs. Retain the detailed default and offer an explicit short profile. Avoid attributing a workflow difference to compiler code generation.
+
+Independent review suggested removing unpredictable branches and using explicit batch output. Rechecked the [rewrites](../../bench/transfer/tuned) and variants on both targets and compared timings on random and uniform inputs. Publish the speedups and losses. Do not silently delay print or change the error contract. Explain the optional idioms through focused lookup. Compare independent sources separately from the identical-source startup investigation. Matched clean builds did not confirm a persistent regression over 5%. A disposable installation with checked-hash Python bytecode improved check and build time without changing any executable. Keep generated caches out of the verified package.
+
+The next investigation should reduce mandatory context while preserving enough information to handle a broken unfamiliar program. Measure syntax alternatives against exact source, execution and agent outcomes before any promotion. No marketing claims beyond these tasks.

@@ -670,3 +670,50 @@ The shorter entry removes examples and directs agents to on-demand lookup. None 
 | 6 repairs | 493 | 333 | 228 | 162 | 723 |
 
 Payload alone shrank 18.2% and 32.5% against complete functions. Even before inspection, payload plus apply traffic cost 420 and 2 tokens more than the respective whole functions alone. On cl100k_base the corresponding totals including inspection were 2,336 and 712 against 1,256 and 493 source tokens. Whole-function figures omit editor traffic. This replay measures the cost of the guard, excludes briefs and testing feedback, and supplies no matched end-to-end comparison, fresh agent results, peer ratios, build times or runtime timings.
+
+## 2026-12-17 — #44 Blind CLI development and transfer (ADR-0038)
+
+[Protocol 715afa6](../bench/transfer/README.md) assigned three fresh authors per arm and model. Each wrote a high-byte run counter, extended it to delimited records, counted increases in little-endian words and wrote a resettable maximum filter. All 24 chains reached the end. Of 98 drafts, two 1.0.1 drafts failed to compile. Astra mixed u8 and u64 on task 3. Sol used the reserved name zeros on task 1. Both repaired by exact replacements. All 96 final programs passed 27 inputs each on native x86-64. All 48 RillASM programs also passed on emulated AArch64. That gives 3,888 checked executions, including the 8 MiB boundary. All four reference programs retained identical assembly across RillASM versions on both targets.
+
+| Model and workflow | First / final of 12 | Drafts | Submitted tokens | Final source | Reference replies | Total visible | Per correct o200k / cl100k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [GPT-6.3 Astra](../bench/transfer/astra/metrics.json) · 1.0.1 | 11 / 12 | 13 | 920 | 899 | 7,146 | 9,737 | 811.42 / 810.67 |
+| Astra · short skill | 12 / 12 | 12 | 851 | 851 | 128 | 2,169 | 180.75 / 181.67 |
+| Astra · Rust | 12 / 12 | 12 | 1,351 | 1,323 | 0 | 2,095 | 174.58 / 174.00 |
+| Astra · Go | 12 / 12 | 12 | 999 | 1,012 | 0 | 1,734 | 144.50 / 140.67 |
+| [GPT-6.2 Sol](../bench/transfer/sol/metrics.json) · 1.0.1 | 11 / 12 | 13 | 2,198 | 2,157 | 7,146 | 11,007 | 917.25 / 916.75 |
+| Sol · short skill | 12 / 12 | 12 | 921 | 921 | 136 | 2,248 | 187.33 / 188.25 |
+| Sol · Rust | 12 / 12 | 12 | 1,476 | 1,476 | 0 | 2,220 | 185.00 / 184.67 |
+| Sol · Go | 12 / 12 | 12 | 1,280 | 1,280 | 0 | 2,015 | 167.92 / 165.67 |
+
+Totals use o200k_base. Submitted tokens include failed drafts and patches. Final source counts the reconstructed programs separately. All six baseline authors requested the reference index via `apps` and then the full `apps.md`. One short-skill Astra author requested `loops,bytes`, and two Sol authors requested `bytes`. No peer requested guidance. This comparison combines the [148-token skill](../bench/transfer/card.md), focused lookup, compiler and author choices. Neither candidate group needed a compiler diagnostic.
+
+| Visible savings with short skill, 2.5–97.5% whole-author resampling range | vs 1.0.1 | vs Rust | vs Go |
+|---|---:|---:|---:|
+| Astra | 77.7% [74.6, 79.5] | −3.5% [−16.6, 6.8] | −25.1% [−42.1, −14.9] |
+| Sol | 79.6% [77.9, 81.1] | −1.3% [−8.2, 5.5] | −11.6% [−16.9, −4.1] |
+
+All 729 ratios per comparison were defined. Negative values mean higher cost. The 30% goal against both peers was missed. Holding non-submission traffic fixed leaves 1,318 Astra tokens and 1,327 Sol tokens before any code, versus whole-token budgets of 1,213 and 1,410 against Go. Only three contexts per arm inform the ranges, with four related tasks each. Shared filesystem access was restricted by instruction. The proxy excludes delivery paths, shell wrappers, private work, orchestration, caching and billing telemetry. Reproduce from [Astra submissions](../bench/transfer/astra/answers.json) and [Sol submissions](../bench/transfer/sol/answers.json) via the frozen replay and metrics commands. Token results exclude build and runtime measurements.
+
+### Timings of the submitted programs
+
+Linux x86-64 on a Ryzen 9 7940HS, CPU 6, GCC 16.2.1, Rust 1.100.1 -O, Go 1.27.5. Each cell gives clean build and process milliseconds from the first series. Medians over three author medians, five builds and eleven runs per author after warm-up. Runtime includes 2,097,151 bytes from a regular file. Three RSS readings and individual samples are in the [Astra](../bench/transfer/astra/timing.json) and [Sol](../bench/transfer/sol/timing.json) reports.
+
+| Model and task | 1.0.1 | Short skill | Rust | Go |
+|---|---:|---:|---:|---:|
+| Astra run | 173.32 / 10.51 | 195.26 / 12.15 | 211.45 / 12.56 | 253.68 / 16.89 |
+| Astra records | 176.70 / 17.54 | 179.11 / 18.66 | 300.94 / 12.94 | 256.52 / 16.12 |
+| Astra words | 187.15 / 5.31 | 190.09 / 5.45 | 192.06 / 7.23 | 255.34 / 9.26 |
+| Astra filter | 171.48 / 5.79 | 186.14 / 7.51 | 190.54 / 9.42 | 222.74 / 11.35 |
+| Sol run | 230.07 / 4.52 | 198.97 / 11.10 | 209.90 / 12.07 | 260.50 / 15.79 |
+| Sol records | 229.79 / 18.87 | 198.61 / 18.80 | 325.76 / 12.79 | 278.40 / 16.81 |
+| Sol words | 191.41 / 5.24 | 191.11 / 5.44 | 220.91 / 7.50 | 256.31 / 9.49 |
+| Sol filter | 179.85 / 5.09 | 179.41 / 7.95 | 192.50 / 8.04 | 232.12 / 10.71 |
+
+Both repeats ([Astra](../bench/transfer/astra/repeat.json), [Sol](../bench/transfer/sol/repeat.json)) retain the record loss to Rust and Go. Rust also wins the repeated Sol filter. The short card encouraged whole-input and scalar loops. Some baseline authors used streaming or mask paths. Compare algorithms separately from the eight byte-identical fixed reference assemblies. Apparent fixed-program build losses above 5% on Astra tasks 3 and 4 reversed on the first Sol series with the same controls. Machine load and timing spread limit small claims.
+
+### Investigations after the blind trial
+
+The [known-task rewrites](../bench/transfer/tuned.json) took 232 vs 278 o200k tokens and 234 vs 281 cl100k on Astra 1b. On random input, median milliseconds fell from 11.63 to 5.76 for runs and from 18.30 to 6.37 for records. Holding the rest of the tuned record program fixed, direct prints took 13.69 and branch-based counting took 12.75. Uniform records instead took 6.83 original and 7.02 tuned. The words and filter rewrites also lost on random inputs, 5.81 to 5.88 and 6.95 to 7.11. Fifteen shuffled samples after warm-up on CPU 4. These examples exploit existing language features and successful batch I/O. No blind results were replaced.
+
+The separate [startup retest](../bench/transfer/startup.json) used four fixed control sources and checked complete ELF hashes and outputs. Python 3.14.10 on CPU 6, one discarded and eight measured rounds per program. The paired median 1.0.1 build took 0.26% longer than the ordinary candidate. A private copy with checked-hash Python bytecode cost 57.28 ms to prepare, excluding file copying. Its checks and builds took 33.1% and 12.0% less by paired medians. Absolute medians were 22.25 vs 33.05 ms and 78.40 vs 89.03 ms. Host conditions changed across series. Compare within each interleaving.

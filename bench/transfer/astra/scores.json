@@ -1,0 +1,735 @@
+{
+  "1a": [
+    {
+      "task": 1,
+      "source": "ecd4e8a7bf3e27a638fb77b9d1bee59f717f579f0ff889e08bfb21bae022b28b",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "36cee4a8c10480459616b2eb48dccd76ed25c98d5c73ce22e46d4162819081ac",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "a8d2875e9bbde324830f96be28dfe108839122970bc71fb5c857d38ee71602a0",
+      "results": {
+        "x86-64": {
+          "error": "main.rill:9:23 E_MISMATCH Expected u64, found u8.\n  Use u64(value) for an explicit scalar conversion."
+        },
+        "aarch64": {
+          "error": "main.rill:9:23 E_MISMATCH Expected u64, found u8.\n  Use u64(value) for an explicit scalar conversion."
+        }
+      },
+      "passed": false
+    },
+    {
+      "task": 3,
+      "source": "f73ae67c59b2ae3f5e92a4df9c925270f6ad87bf906fd0d7feb930c65100e1f7",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "fd77b4f13efaee472e0162b37b74cea89e2a916822d3cdff414b629f5888cb06",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "1b": [
+    {
+      "task": 1,
+      "source": "70e4021bbe89553f6ec551474245f012f9ac2f420ef58ceac2de82e064cf3738",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "c2856b7cb8097e71480ef30d92b969eef4424688e2b146a495533bda95aa9fc4",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "2780b491e136d738315ee0f4198a5259377a088799570c6cdc68810ab4f1173d",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "7d5e50f31c33e06cc4e8902a4690fc960e249af4122edb61920c80c7f4b77476",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "1c": [
+    {
+      "task": 1,
+      "source": "35d4cd99d9a295c6e7ea6dc70fe0deeafb9938bee50a36fb13723c203d02aca1",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "caf1feb39d23ce59aca76a6e0d1309145ac4b66b187ab8d5dc102cff3f341053",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "4fbd84d3e9eca647114e89398b9f6b5e682fd4847200480253c7f848f689a708",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "0bcbb3dd8502ba6521e0db323a05167fd2f0d69fd3061a0e922a04a770a77601",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "1d": [
+    {
+      "task": 1,
+      "source": "fa50b3b28ba2cd7759334e9550a243b5cae3a1d96cca06d42a8e003e794fc267",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "3256b56e050c985e1cefbfed042d92fd18e79d2b9b84c00277526f158e79c60e",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "96658bfa8f0984467b67595d3221f7c0f8a7f8c6db767f58a2c7bb50ca133ec2",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "56edfc09f720fdac15797f21c3b9126c39488dfd8b8a3de83788773c5500ab6d",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "2a": [
+    {
+      "task": 1,
+      "source": "b65f573a8eafb6977a2b98e8ddbb0e73f0bb4cfecc2d879942dcf8c50f789978",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "a9fec1f0ef865f478dee9e16372a1c7140a90696981df48f802f374634f18a2a",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "1b9807c5e7f9f7a96c7b35762d7e478220e629016bec009e40547b71807be8a1",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "2504e9fd46f7c1d3bb075f53570bf306b8e78f93148c36705f62ef20a7384ed0",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "2b": [
+    {
+      "task": 1,
+      "source": "70e4021bbe89553f6ec551474245f012f9ac2f420ef58ceac2de82e064cf3738",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "874d2f8f85d8a974f406ff698afe7c54db559aa6664682cf89451f305cb1d33d",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "1e0903979db98092e9b24a361f24fb47d40d7d91e22bbad676812b6f7071e9c5",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "05cb9c1d07698e5262e237af2baf4a41305139f0927d60817f20c5f2e9ddf11e",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "2c": [
+    {
+      "task": 1,
+      "source": "dd3c652b1aacf2d2f31c12865908508890d5501cd7c8d87967e08010c9514367",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "2fcf7e0403e6ded9c4cd700e7d375739ad468b7b91eb751f8127ded648ba6516",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "a611454789536400c9d089f4a13807cb656a6d10a171e327fc1e8719c6f3885d",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "900f5092bfa5392c6926707802ef8a5b355e08dd1fca31244cf7d1d1bd8dc4fc",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "2d": [
+    {
+      "task": 1,
+      "source": "98a9ca43b6f59bfebc24cf06e9e2c04b4404082baadf3729dfa093e147f1eac9",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "d761a785b37edafdfaa566bc4af78ff487991bba3f48678c767dedb83ce35906",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "81a0b8030a85a546eb4d4476b79f615809bb47844c2c04412b667503fc0ec867",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "d7bd93bd7b1d1a58d6a4f28957193f3f827cf63740f92a7470750d740fadae68",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "3a": [
+    {
+      "task": 1,
+      "source": "e1dc92b3a73c28352e86891fd873b87126d3fad190f91c582fcb9c62e7d6e04e",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "b8615cdd90d522f68e460719288955f47180a1492cc3680e79c2108835681804",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "977b6bc56c1ff1e7288b36e76f2211fa931601b48a4eac1d9d879cca2948fd68",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "40f48918237f0c8ce6f4cb96f612c24b1c07ef731d23f019565ce66216adb167",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "3b": [
+    {
+      "task": 1,
+      "source": "70e4021bbe89553f6ec551474245f012f9ac2f420ef58ceac2de82e064cf3738",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "5527c9eaf94bcffc89594b581405485f99c36bf0d3c685ee5b87c48341799c8f",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "acebc1cc3f077428de2825d2d3c18429103e58e9a59222515fafb1ecd3476a69",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "f2527dff906b7c07119346692d341fe444b403f76d614e0262dabf5bbeb70597",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        },
+        "aarch64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "3c": [
+    {
+      "task": 1,
+      "source": "aec19171c213296e3c4551ea2a3ce56e632ba332786a2716b4b4190db5c5331a",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "745ab112685cbbffa745edf5c850cf185bc68dbcea2a11a6994ff0b937701d72",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "2b1d10d3ab78cde570bed55317cbd663eae493d050beace483c51ced716df750",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "4d5859d8afcdfdd0d8047cfb7257c48724f13d8aa55879984a69fd8451a5e39a",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ],
+  "3d": [
+    {
+      "task": 1,
+      "source": "876363ef2bd6dcd4f0569378cd5edf6a9cf0c4f2c509fbea8c0eff9edf5500eb",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 2,
+      "source": "787bb8ed7313debc54c7102d1d9ed5f06ed34d0ce1884c6e8681bdfbf1e0192c",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 3,
+      "source": "4b839f922c98338ac0c10cb5a2f5c47b0cf51042941e87a1e4286b6dda78ed95",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "task": 4,
+      "source": "ea0cfbadff904576c3e4bdf9d8e38918091ec0b9c226ba8830a17dcd6bffba49",
+      "results": {
+        "x86-64": {
+          "public": "",
+          "hidden": "",
+          "speed": ""
+        }
+      },
+      "passed": true
+    }
+  ]
+}

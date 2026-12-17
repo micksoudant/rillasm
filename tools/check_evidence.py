@@ -568,7 +568,83 @@ def verify_efficiency():
             repair=dict(events=6,full=493,payload=delta,inspect=228,apply=162)),enc+" edit costs")
 
 
+def verify_transfer():
+    freeze=read("transfer/freeze")
+    require(freeze["instructions"]==digest(BENCH/"transfer/instructions.txt"),"transfer protocol")
+    require(len(freeze["fixtures"])==4 and len(freeze["assembly"])==8 and
+            len(freeze["mutants"])==4 and all(all(t["hidden"] for t in entry.values())
+            for entry in freeze["mutants"].values()),"transfer controls")
+    modes=("base","short","rust","go")
+    assignment={i+j:m for i in "123" for j,m in zip("abcd",modes)}
+    tuned=read("transfer/tuned")
+    require(tuned["tokens"]["o200k_base"]==[56,94,65,63,46,84,52,50],"tuned tokens")
+    for row in tuned["results"]:
+        i=str(row["task"])
+        require(row["programs"]["tuned"]["source"]==digest(BENCH/f"transfer/tuned/{i}.rill")
+                and all(p["passed"]==54 for p in row["programs"].values()),i+" variants")
+        for t in row["times"]:
+            require(all(len(s)==15 and median(s)==t["median_ms"][k] for k,s in t["samples_ms"].items()),
+                    i+" tuned times")
+    startup=read("transfer/startup")
+    for action in ("build","check"):
+        for mode in ("base","short","warm"):
+            values=[t for row in startup["results"] for t in row[action][mode]]
+            require(len(values)==32 and median(values)==startup[action]["median_ms"][mode],"startup "+mode)
+    for label,totals in (("astra",[9737,2169,2095,1734]),("sol",[11007,2248,2220,2015])):
+        folder="transfer/"+label+"/"
+        raw,scores,metrics=[read(folder+f) for f in ("answers","scores","metrics")]
+        require(raw.keys()==scores.keys()==metrics["outcome"].keys()==assignment.keys(),label)
+        finals={str(i):{} for i in range(1,5)}
+        for k,m in assignment.items():
+            packet=raw[k][0]["packet"]
+            require(hashlib.sha256(packet.encode()).hexdigest()==freeze["packets"][m],k+" packet")
+            events=[e for e in raw[k] if e["cmd"]=="./put"]
+            require(len(events)==len(scores[k])==4+(k=="1a") and raw[k][-1]["brief"]=="done\n",k+" drafts")
+            for e,result in zip(events,scores[k]):
+                targets={"x86-64","aarch64"} if m in modes[:2] else {"x86-64"}
+                require(e["valid"] and result["task"]==e["task"] and result["source"]==
+                        hashlib.sha256(e["source"].encode()).hexdigest() and
+                        result["results"].keys()==targets,k+" identity")
+                good=all(r=={"public":"","hidden":"","speed":""} for r in result["results"].values())
+                require(result["passed"]==good==e["public"],k+" score")
+                if good:
+                    finals[str(e["task"])][k]=result["source"]
+            require(all(metrics["outcome"][k]["last"]),k+" final")
+        for enc in ("o200k_base","cl100k_base"):
+            authors=metrics[enc]["authors"]
+            for i,m in enumerate(modes):
+                group=metrics[enc]["groups"][m]
+                keys=[k for k in assignment if assignment[k]==m]
+                total=sum(authors[k]["total"] for k in keys)
+                require(total==sum(sum(authors[k]["parts"].values()) for k in keys)==group["total"]
+                        and (enc!="o200k_base" or total==totals[i]) and group["first"]==12-(i==0)
+                        and group["final"]==12 and group["per_correct"]==total/12 and
+                        group["final_source"]==sum(sum(authors[k]["final"]) for k in keys),label+" "+m)
+        for run in ("timing","repeat"):
+            report=read(folder+run)
+            require([r["task"] for r in report["results"]]==[1,2,3,4],folder+run)
+            for row in report["results"]:
+                i=str(row["task"])
+                expected=dict(finals[i])
+                for m in modes[:2]:
+                    expected["control-"+m]=freeze["references"][m+i]
+                rt=row["runtime"]
+                require(row["sources"]==expected and [rt["input"],rt["output"]]==
+                        freeze["fixtures"][i]["speed"][0],folder+i)
+                for k in expected:
+                    require(len(rt["samples_ms"][k])==11 and len(row["build_ms"][k])==5 and
+                            len(row["rss_kib"][k])==3 and rt["median_ms"][k]==median(rt["samples_ms"][k]),
+                            folder+k)
+                for m,group in row["groups"].items():
+                    keys=[k for k in expected if assignment.get(k,k)==m]
+                    require(group==dict(build_ms=median(median(row["build_ms"][k]) for k in keys),
+                         runtime_ms=median(rt["median_ms"][k] for k in keys),
+                         rss_kib=median(median(row["rss_kib"][k]) for k in keys),
+                         text=median(report["linked_text"][i+"/"+k] for k in keys)),folder+m)
+
+
 def verify():
+    verify_transfer()
     verify_efficiency()
     verify_stable()
     verify_standalone()

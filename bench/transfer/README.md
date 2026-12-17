@@ -35,3 +35,24 @@ Charge each instruction, command including lookup arguments, entry packet, brief
 Compare the short arm with each other arm as one minus the ratio of costs per success. Report the 2.5th and 97.5th percentiles (lower observed index) over the Cartesian product of ordered whole-author resamples with replacement per arm. Report how many ratios are defined out of 729. This describes variation across three authors on fixed tasks. There are four dependent observations per author. Report fresh model groups separately. The target is 30% savings against each peer with equal or better first and final correctness. Keep the existing default pending independent replication and the [agent gate](../../docs/adr/0011-agent-first.md).
 
 For correct final programs measure clean optimized builds with warm dependencies, unique trailing comments, a warm-up and five shuffled rounds. Measure process time including file I/O with one warm-up and eleven shuffled rounds on one pinned CPU. Check each timed result and record three peak RSS samples. Compare medians of author medians by task. These are programs written independently. Also compare fixed RillASM sources across compilers before attributing changes to the compiler.
+
+## Results and follow-up
+
+Use [715afa6](https://github.com/micksoudant/rillasm/commit/715afa6327511d1710a5dfb881a5daecc12e3b22) for the frozen compiler and short package. The new timing scripts and [ledger](../../docs/LEDGER.md) are in the results revision. Keep both models distinct. These [Astra](astra/metrics.json) and [Sol](sol/metrics.json) transcripts contain all 98 drafts. The short workflow reduced visible cost relative to 1.0.1 by 77.7% and 79.6% respectively. All six 1.0.1 authors opened the long application reference. The shorter workflow still cost more than both peers. Token totals include the requested closing word. See the [decision](../../docs/adr/0038-transfer.md) for what changed.
+
+From the results revision with the two packages above, run the following. Choose a permitted logical CPU. Timings and peak memory vary. Each group has a saved timing.json and repeat.json.
+
+```sh
+for model in astra sol; do
+    d=bench/transfer/$model
+    python3 -B bench/transfer/study.py replay "$d/answers.json" > "$scratch/score-$model.json"
+    cmp "$scratch/score-$model.json" "$d/scores.json"
+    python3 -B bench/transfer/metrics.py "$d/answers.json" "$d/scores.json" > "$scratch/cost-$model.json"
+    cmp "$scratch/cost-$model.json" "$d/metrics.json"
+    taskset -c 6 python3 -B bench/transfer/timing.py "$d/answers.json" "$d/scores.json"
+done
+taskset -c 4 python3 -B bench/transfer/tune.py
+taskset -c 6 python3 -B bench/transfer/startup.py
+```
+
+The [tuned examples](tuned) are hand-written responses to known tasks after collection. Compare with Astra 1b on the same fixtures, then time a uniform input of the same size as a check on sensitivity to data. Both runs use 15 shuffled samples per program after warm-up. Isolate direct numeric output from buffered output and conditionals from multiplication on the first two tasks. Numerical print flushes and emit with batch defers output. This change is only appropriate for noninteractive processing with the tested successful I/O contract. Never assume identical behavior on interrupted output or an error. The [startup probe](startup.py) rotates fixed programs through clean private copies of both packages and a third with checked-hash Python bytecode. Measure setup, checks and builds separately, requiring identical binaries and output. No change to release archive membership.

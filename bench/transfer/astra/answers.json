@@ -1,0 +1,740 @@
+{
+  "1a": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM\n---\nname: rillasm\ndescription: Build, test and tune RillASM (.rill) for Linux x86-64 or AArch64.\n---\n\nUse rill or `python3 -E -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.\n\nFor repairs start with the caller and `rill symbols . --name f`. Follow `order` for positional calls. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.\n\n- `rill check . --json` checks a rill.json project or replace . with a file.\n- `rill build . -o app`, `run`, `asm`, `header`, `fmt`, `compact`.\n- [Types and projects](references/contract.md) \u00b7 [I/O and graphics](references/apps.md) \u00b7 [Kernels and C ABI](references/language.md).\n\n```rill\ndef dot(a,b): return sum(a*b)\ndef main():\n    n=0\n    for b in chunks(65536): n+=count(b,10)\n    print(n)\n    return 0\n```\n\nUntyped scalar parameters use u64. Untyped kernel arrays use wrapping u32. On x86 try --target dispatch for bytes or avx2 for direct kernels.\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.071305
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    n=0\n    best=0\n    for b in chunks(65536):\n        for c in b:\n            if c>=128:\n                n+=1\n                if n>best: best=n\n            else: n=0\n    print(best)\n    return 0\n",
+      "source": "def main():\n    n=0\n    best=0\n    for b in chunks(65536):\n        for c in b:\n            if c>=128:\n                n+=1\n                if n>best: best=n\n            else: n=0\n    print(best)\n    return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 3948.124056
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    n=0\n    best=0\n    seen=0\n    for b in chunks(65536):\n        for c in b:\n            if c==255:\n                print(best)\n                n=0\n                best=0\n                seen=0\n            else:\n                seen=1\n                if c>=128:\n                    n+=1\n                    if n>best: best=n\n                else: n=0\n    if seen: print(best)\n    return 0\n",
+      "source": "def main():\n    n=0\n    best=0\n    seen=0\n    for b in chunks(65536):\n        for c in b:\n            if c==255:\n                print(best)\n                n=0\n                best=0\n                seen=0\n            else:\n                seen=1\n                if c>=128:\n                    n+=1\n                    if n>best: best=n\n                else: n=0\n    if seen: print(best)\n    return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 9200.463194
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    low=0\n    odd=0\n    prev=65535\n    n=0\n    for b in chunks(65536):\n        for c in b:\n            if odd:\n                x=low+c*256\n                if x>prev: n+=1\n                prev=x\n                odd=0\n            else:\n                low=c\n                odd=1\n    print(n)\n    return 0\n",
+      "source": "def main():\n    low=0\n    odd=0\n    prev=65535\n    n=0\n    for b in chunks(65536):\n        for c in b:\n            if odd:\n                x=low+c*256\n                if x>prev: n+=1\n                prev=x\n                odd=0\n            else:\n                low=c\n                odd=1\n    print(n)\n    return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": false,
+      "stage": 3,
+      "feedback": "main.rill:9:23 E_MISMATCH Expected u64, found u8.\n  Use u64(value) for an explicit scalar conversion.\n",
+      "brief": "",
+      "elapsed_ms": 13969.271752
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"low+c*256\",\"low+u64(c)*256\"],[\"low=c\",\"low=u64(c)\"]]\n",
+      "source": "def main():\n    low=0\n    odd=0\n    prev=65535\n    n=0\n    for b in chunks(65536):\n        for c in b:\n            if odd:\n                x=low+u64(c)*256\n                if x>prev: n+=1\n                prev=x\n                odd=0\n            else:\n                low=u64(c)\n                odd=1\n    print(n)\n    return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 17339.863332
+    },
+    {
+      "cmd": "./ref apps",
+      "feedback": "apps.md contract.md language.md signatures.txt\n",
+      "stage": 4,
+      "elapsed_ms": 20526.529351
+    },
+    {
+      "cmd": "./ref apps.md",
+      "feedback": "# RillASM 1.0 applications\n\nSee the [positional signature list](signatures.txt) for exact arguments and results. The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. See [the contract](contract.md) for project files, lifetime rules and the Linux C ABI.\n\n## Syntax and control\n\n```python\nCHUNK = 8192\n\ndef main():\n    data = buffer(CHUNK)\n    if argc() > 1: source(arg(1))\n    while True:\n        n = read(data)\n        if not n: break\n        write(data,n)\n    return 0\n```\n\n- Uppercase module constants are integer, decimal or text literals declared before use. They are substituted into expressions. Keep names distinct from locals.\n- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. Arithmetic never implicitly widens. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.\n- Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment works on scalar names, record fields and readable, writable elements. In h[x]+=1 the index is checked once and the old value is loaded before the right side. A single unsigned index variable widens to u64. Declarations inside a block stay in that block. No shadowing.\n- Additional integers are u16, i32 and i64. Signed operations use two's-complement wrapping on the supported GCC target. Right shift of a negative signed value is arithmetic. Signed // truncates toward zero and % has the dividend's sign. Zero divisors and signed minimum divided by \u22121 trap, including remainder. Signed kernels are unavailable.\n- Use one target per assignment and one operator per comparison. Join comparisons with and/or. Cast before arithmetic to change its width or sign. For example, use `i64(i)-1` for a signed difference from a u64 counter.\n- Byte positions, buffer lengths, argc, arg indices, pick indices and results, fill32 word counts, pitch and rows use u64. The fill32 color is u32. The lookup byte argument and result are u8.\n- Use separate statements for side effects. GCC evaluation order for different operands and call arguments is unspecified. All input primitives share the selected stream position. `read` and `option` require standalone assignments.\n\n- Use `for i in range(end)`, `range(start,end)` or `range(start,end,step)` with u64 bounds, exclusive end and positive step. Iterate bytes with `for c in name` on a named text or buf. The byte is u8. Use a separate binding for a slice first.\n- `pick(i,7,9,13)` selects a zero-based constant u64, giving zero outside the table. Use nonnegative integer literals. `ctz(u64)` counts trailing zeros, returning 64 at zero. `mulmod(a,b,m)` computes the exact u64 product modulo nonzero m.\n\n## Text, arguments and I/O\n\n- In main, use `batch()` to buffer stdout across calls and `batch(0)` to flush and resume direct writes. Normal return flushes and checks errors. Numeric print still flushes. Flush before waiting for interactive input. Traps may lose pending output.\n- `utf8(b)` returns u64 1 for a well-formed UTF-8 buf, including empty or embedded NUL, else 0. No normalization.\n\nText is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing and len count bytes. Comparison uses strcmp. A named text variable supports indexing and returns u8. Use `say(s)` for exact output without an added newline and `fail(s)` for stderr and exit 1.\n\n- `argc()` includes the executable. `arg(i)` returns text. `source(path)` opens the input file from its beginning or selects \"-\" to resume stdin, including buffered bytes. Switching away from a file closes it. A declaration `ch:u32=read_byte()` in main reads the next byte or 4294967295 on EOF or error.\n- In a loop, assign `opt = option(\"d/decode w/wrap= help\")`. Options return the short name if present or the long name otherwise, and \"\" ends parsing. An equals sign requires an argument. `argument()` gives the current argument. `first()` is the index of the first remaining operand after parsing. `number(s)` parses unsigned decimal, rejects malformed or negative input and saturates on overflow.\n- `b = buffer(n)` allocates n zeroed bytes. The buffer binding is fixed. Storage is released on scope exit. A `buf` parameter borrows mutable bytes. `s = slice(b,start,n)` creates an independently sized view sharing the same storage. A function cannot return buf. Calls may pass multiple views, including overlapping ones. Use the separate In/Out roles for restricted equal-size kernels.\n- `read(b,pos,n)` returns a u64 byte count, possibly short, or zero at EOF for nonzero requests. `write(b,pos,n)` completes the requested output or fails. Interrupted operations retry. `copy(dst,pos,src,start,n)` permits overlap. `fill32(b,wordIndex,count,color)` fills little-endian u32 words. Append pitch and rows for a rectangle, e.g. `fill32(b,y*480+x,w,color,480,h)`. Width, pitch and start count words. For a nonempty fill pitch must be at least width and the last row must fit. Zero width or height requires only a start at or before the end. Bounds violations trap before any writes.\n- `rill run file.rill --args ...` passes the remaining command line verbatim. Build a binary first to avoid compiler overhead when benchmarking.\n\n## Short forms and binary data\n\n- `for b in chunks(n):` yields borrowed buf blocks of up to n bytes until EOF. `for b in records(n):` yields batches ending in LF plus a possible final fragment at EOF. Each batch can include many records. Receiving a batch consumes it in full. Read-ahead beyond it remains available to the next reader, including after break or return. Storage lasts one iteration and grows to fit the longest line. Use a positive n. `b=slurp()` owns all remaining bytes in memory. `filesize()` gives regular-file size or UINT64_MAX.\n- `read(b)` and `write(b)` request the entire buffer, or add n for its first n bytes. Reads may be short. `print(x)` prints a number and LF. `emit(a,b,...)` writes text, integers and byte buffers in order without separators or LF. `digits(n[,width])` left-pads unsigned output with spaces up to width 64. `signed(i64)` writes signed decimal. `end=decimal(b,pos,n)` writes unsigned ASCII digits into b and returns the offset just after them.\n- `count(b,x)` counts byte x. `find(b,start,end,x)` returns the first matching byte index in [start,end), or end on a miss. `same(b,pos,text)` tests for a literal or text variable at pos. `compare(a,b)` compares buf contents lexicographically, returning negative, zero or positive i64.\n- `load16(b,pos)`, `load32`, `load64` and `save16(b,pos,value)`, `save32`, `save64` use unaligned little-endian **byte** offsets and unsigned values of that width. Use `be16(b,pos)`, `be32` and `be64` to read big-endian u16, u32 and u64 instead. Each checks the full width before reading. `repeat(b,pos,distance,n)` copies n prior bytes forward starting distance bytes behind pos, including overlaps. Bounds are checked.\n\n## Byte vectors\n\nA v64 has 64 byte lanes. Functions using v64 in signatures are internal. Use `--target dispatch` on an executable for a CPU check before entering the wide implementation, or `--target portable` for scalar reference operations. `wide()` is 1 on the VBMI path and 0 otherwise. Native target output is host-specific. Dispatch applies to an application's main entry, not arbitrary exported library functions.\n\n| Operation | Meaning |\n|---|---|\n| get(b,i), put(b,i,v[,n]) | Read 64 bytes or write the first n bytes, default 64. No overread is allowed. |\n| lanes(\"020100\",4) | Repeat a hex byte pattern to 64 lanes, adding the optional step per repetition modulo 256. |\n| ascii64(s), splat(x) | A literal of exactly 64 ASCII characters or one repeated u8. |\n| lookup(s,ch), inverse(s,offset) | Invert a literal of unique ASCII bytes. Missing values give 255. Return a single index or 64 consecutive entries. |\n| perm(a,i), table(a,b,i) | Select lanes from a or concatenated a,b. Use the low 6 or 7 index bits. |\n| bits(a,s) | For each output byte, rotate its little-endian 64-bit group right by the matching shift modulo 64 and take the low byte. |\n| pair8(a,b) | Multiply unsigned bytes by signed bytes, add adjacent products and saturate to signed 16-bit. |\n| pair16(a,b) | Multiply signed 16-bit pairs and sum adjacent products modulo 2\u00b3\u00b2. |\n| mask(v), match(v,x), pop(n) | High bits, byte equality mask or u64 population count. Bit zero denotes the first lane. |\n\n`between(v,lo,hi)` returns a u64 bit mask for the inclusive u8 interval, zero for reversed bounds. `fastmask()` reports availability of a SIMD mask implementation, including baseline x86-64. Vectors support lane-wise wrapping + and \u2212 and bitwise &, | and ^.\n\n## Display\n\nSDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window per process. Width and height must each be 1 through 16384, zoom 1 through 16. `present(buf)` presents w \u00d7 h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/any mouse press or held left button, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. The window dimensions, zoom, keys result, ticks result and waitns argument use u64. Keep these calls on the main thread.\n\n## Agent source forms\n\nBoth `compact` and `expand` parse and recheck the result against the original record layouts, function signatures and lowered bodies. They drop comments and normalize literal spelling. Compact tries removing redundant local type annotations, using compound assignment and tightening spacing. Expand makes declarations, return types and kernel signatures explicit. Never use these forms to overwrite the only annotated source. Measure tokens with the intended tokenizer.\n",
+      "stage": 4,
+      "elapsed_ms": 23052.500541
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    m:u8=0\n    for b in chunks(65536):\n        for i in range(len(b)):\n            x=b[i]\n            if x==0 or x>m: m=x\n            b[i]=m\n        write(b)\n    return 0\n",
+      "source": "def main():\n    m:u8=0\n    for b in chunks(65536):\n        for i in range(len(b)):\n            x=b[i]\n            if x==0 or x>m: m=x\n            b[i]=m\n        write(b)\n    return 0\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 26424.551888
+    }
+  ],
+  "1b": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM\n---\nname: rillasm\ndescription: Build and repair RillASM (.rill).\n---\n\nUse rill or `python3 -E -S -B <skill>/scripts/rill.py`. Never run as Python.\n```rill\ndef main():\n b=slurp();n=0\n for x in b:n+=u64(x)\n print(n);return 0\n```\nPlain integers default u64, buf elements u8. Cast widths. print adds LF, write(b) raw.\n`rill ref` lists topics. Try `rill ref loops,bytes` or built-in names.\nrill check FILE -q, symbols . -q --name f, test . -q (trusted).\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.069942
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;best=0\n for x in b:\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\n print(best);return 0\n",
+      "source": "def main():\n b=slurp();n=0;best=0\n for x in b:\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\n print(best);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 3522.550861
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;best=0;t=0\n for x in b:\n  if u64(x)==255:\n   print(best);best=0;n=0;t=0\n  else:\n   t+=1\n   if u64(x)>=128:\n    n+=1\n    if n>best:best=n\n   else:n=0\n if t>0:print(best)\n return 0\n",
+      "source": "def main():\n b=slurp();n=0;best=0;t=0\n for x in b:\n  if u64(x)==255:\n   print(best);best=0;n=0;t=0\n  else:\n   t+=1\n   if u64(x)>=128:\n    n+=1\n    if n>best:best=n\n   else:n=0\n if t>0:print(best)\n return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 8281.122668
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;i=0;prev=65535\n while i+1<len(b):\n  w=u64(b[i])+256*u64(b[i+1])\n  if w>prev:n+=1\n  prev=w;i+=2\n print(n);return 0\n",
+      "source": "def main():\n b=slurp();n=0;i=0;prev=65535\n while i+1<len(b):\n  w=u64(b[i])+256*u64(b[i+1])\n  if w>prev:n+=1\n  prev=w;i+=2\n print(n);return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 12377.538042
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();i=0;m=0\n while i<len(b):\n  x=u64(b[i])\n  if x==0:m=0\n  if x>m:m=x\n  b[i]=u8(m);i+=1\n write(b);return 0\n",
+      "source": "def main():\n b=slurp();i=0;m=0\n while i<len(b):\n  x=u64(b[i])\n  if x==0:m=0\n  if x>m:m=x\n  b[i]=u8(m);i+=1\n write(b);return 0\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 16410.256676
+    }
+  ],
+  "1c": [
+    {
+      "cmd": "./open",
+      "packet": "Rust 2021\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.004148
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let longest = data.split(|&v| v < 128).map(|s| s.len()).max().unwrap_or(0);\n    println!(\"{}\", longest);\n}\n",
+      "source": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let longest = data.split(|&v| v < 128).map(|s| s.len()).max().unwrap_or(0);\n    println!(\"{}\", longest);\n}\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 5489.919176
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut out = io::BufWriter::new(io::stdout().lock());\n    for record in data.split_inclusive(|&v| v == 255) {\n        let bytes = record.strip_suffix(&[255]).unwrap_or(record);\n        let longest = bytes.split(|&v| v < 128).map(|s| s.len()).max().unwrap_or(0);\n        writeln!(out, \"{}\", longest).unwrap();\n    }\n}\n",
+      "source": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut out = io::BufWriter::new(io::stdout().lock());\n    for record in data.split_inclusive(|&v| v == 255) {\n        let bytes = record.strip_suffix(&[255]).unwrap_or(record);\n        let longest = bytes.split(|&v| v < 128).map(|s| s.len()).max().unwrap_or(0);\n        writeln!(out, \"{}\", longest).unwrap();\n    }\n}\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 11376.839053
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut prev = None;\n    let mut count = 0usize;\n    for pair in data.chunks_exact(2) {\n        let v = u16::from_le_bytes([pair[0],pair[1]]);\n        if let Some(p) = prev {\n            if v > p { count += 1; }\n        }\n        prev = Some(v);\n    }\n    println!(\"{}\",count);\n}\n",
+      "source": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut prev = None;\n    let mut count = 0usize;\n    for pair in data.chunks_exact(2) {\n        let v = u16::from_le_bytes([pair[0],pair[1]]);\n        if let Some(p) = prev {\n            if v > p { count += 1; }\n        }\n        prev = Some(v);\n    }\n    println!(\"{}\",count);\n}\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 16418.366521
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut high = 0;\n    for v in &mut data {\n        high = if *v == 0 { 0 } else { high.max(*v) };\n        *v = high;\n    }\n    io::stdout().write_all(&data).unwrap();\n}\n",
+      "source": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut high = 0;\n    for v in &mut data {\n        high = if *v == 0 { 0 } else { high.max(*v) };\n        *v = high;\n    }\n    io::stdout().write_all(&data).unwrap();\n}\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 21432.036681
+    }
+  ],
+  "1d": [
+    {
+      "cmd": "./open",
+      "packet": "Go\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.005921
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport (\"os\";\"io\";\"fmt\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n best,n:=0,0\n for _,c:=range b{\n  if c>=128 {n++;if n>best{best=n}}else{n=0}\n }\n fmt.Println(best)\n}\n",
+      "source": "package main\nimport (\"os\";\"io\";\"fmt\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n best,n:=0,0\n for _,c:=range b{\n  if c>=128 {n++;if n>best{best=n}}else{n=0}\n }\n fmt.Println(best)\n}\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 5392.798096
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"  if c>=128\",\"  if c==255 {fmt.Println(best);best,n=0,0;continue}\\n  if c>=128\"],[\"\\n fmt.Println(best)\",\"\\n if len(b)>0 && b[len(b)-1]!=255 {fmt.Println(best)}\"],[\"\\\"os\\\"\",\"\\\"bufio\\\";\\\"os\\\"\"],[\" b,_:=\",\" out:=bufio.NewWriter(os.Stdout);defer out.Flush()\\n b,_:=\"],[\"fmt.Println(best);\",\"fmt.Fprintln(out,best);\"],[\"fmt.Println(best)}\",\"fmt.Fprintln(out,best)}\"]]\n",
+      "source": "package main\nimport (\"bufio\";\"os\";\"io\";\"fmt\")\nfunc main(){\n out:=bufio.NewWriter(os.Stdout);defer out.Flush()\n b,_:=io.ReadAll(os.Stdin)\n best,n:=0,0\n for _,c:=range b{\n  if c==255 {fmt.Fprintln(out,best);best,n=0,0;continue}\n  if c>=128 {n++;if n>best{best=n}}else{n=0}\n }\n if len(b)>0 && b[len(b)-1]!=255 {fmt.Fprintln(out,best)}\n}\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 10863.252877
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport (\"os\";\"io\";\"fmt\";\"encoding/binary\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n:=0\n for i:=2;i+1<len(b);i+=2{\n if binary.LittleEndian.Uint16(b[i:])>binary.LittleEndian.Uint16(b[i-2:]){n++}\n }\n fmt.Println(n)\n}\n",
+      "source": "package main\nimport (\"os\";\"io\";\"fmt\";\"encoding/binary\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n:=0\n for i:=2;i+1<len(b);i+=2{\n if binary.LittleEndian.Uint16(b[i:])>binary.LittleEndian.Uint16(b[i-2:]){n++}\n }\n fmt.Println(n)\n}\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 14974.826371
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport (\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n var m byte\n for i,c:=range b{\n if c==0||c>m{m=c}\n b[i]=m\n }\n os.Stdout.Write(b)\n}\n",
+      "source": "package main\nimport (\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n var m byte\n for i,c:=range b{\n if c==0||c>m{m=c}\n b[i]=m\n }\n os.Stdout.Write(b)\n}\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 19067.323558
+    }
+  ],
+  "2a": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM\n---\nname: rillasm\ndescription: Build, test and tune RillASM (.rill) for Linux x86-64 or AArch64.\n---\n\nUse rill or `python3 -E -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.\n\nFor repairs start with the caller and `rill symbols . --name f`. Follow `order` for positional calls. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.\n\n- `rill check . --json` checks a rill.json project or replace . with a file.\n- `rill build . -o app`, `run`, `asm`, `header`, `fmt`, `compact`.\n- [Types and projects](references/contract.md) \u00b7 [I/O and graphics](references/apps.md) \u00b7 [Kernels and C ABI](references/language.md).\n\n```rill\ndef dot(a,b): return sum(a*b)\ndef main():\n    n=0\n    for b in chunks(65536): n+=count(b,10)\n    print(n)\n    return 0\n```\n\nUntyped scalar parameters use u64. Untyped kernel arrays use wrapping u32. On x86 try --target dispatch for bytes or avx2 for direct kernels.\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.140976
+    },
+    {
+      "cmd": "./ref apps",
+      "feedback": "apps.md contract.md language.md signatures.txt\n",
+      "stage": 1,
+      "elapsed_ms": 2127.032383
+    },
+    {
+      "cmd": "./ref apps.md",
+      "feedback": "# RillASM 1.0 applications\n\nSee the [positional signature list](signatures.txt) for exact arguments and results. The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. See [the contract](contract.md) for project files, lifetime rules and the Linux C ABI.\n\n## Syntax and control\n\n```python\nCHUNK = 8192\n\ndef main():\n    data = buffer(CHUNK)\n    if argc() > 1: source(arg(1))\n    while True:\n        n = read(data)\n        if not n: break\n        write(data,n)\n    return 0\n```\n\n- Uppercase module constants are integer, decimal or text literals declared before use. They are substituted into expressions. Keep names distinct from locals.\n- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. Arithmetic never implicitly widens. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.\n- Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment works on scalar names, record fields and readable, writable elements. In h[x]+=1 the index is checked once and the old value is loaded before the right side. A single unsigned index variable widens to u64. Declarations inside a block stay in that block. No shadowing.\n- Additional integers are u16, i32 and i64. Signed operations use two's-complement wrapping on the supported GCC target. Right shift of a negative signed value is arithmetic. Signed // truncates toward zero and % has the dividend's sign. Zero divisors and signed minimum divided by \u22121 trap, including remainder. Signed kernels are unavailable.\n- Use one target per assignment and one operator per comparison. Join comparisons with and/or. Cast before arithmetic to change its width or sign. For example, use `i64(i)-1` for a signed difference from a u64 counter.\n- Byte positions, buffer lengths, argc, arg indices, pick indices and results, fill32 word counts, pitch and rows use u64. The fill32 color is u32. The lookup byte argument and result are u8.\n- Use separate statements for side effects. GCC evaluation order for different operands and call arguments is unspecified. All input primitives share the selected stream position. `read` and `option` require standalone assignments.\n\n- Use `for i in range(end)`, `range(start,end)` or `range(start,end,step)` with u64 bounds, exclusive end and positive step. Iterate bytes with `for c in name` on a named text or buf. The byte is u8. Use a separate binding for a slice first.\n- `pick(i,7,9,13)` selects a zero-based constant u64, giving zero outside the table. Use nonnegative integer literals. `ctz(u64)` counts trailing zeros, returning 64 at zero. `mulmod(a,b,m)` computes the exact u64 product modulo nonzero m.\n\n## Text, arguments and I/O\n\n- In main, use `batch()` to buffer stdout across calls and `batch(0)` to flush and resume direct writes. Normal return flushes and checks errors. Numeric print still flushes. Flush before waiting for interactive input. Traps may lose pending output.\n- `utf8(b)` returns u64 1 for a well-formed UTF-8 buf, including empty or embedded NUL, else 0. No normalization.\n\nText is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing and len count bytes. Comparison uses strcmp. A named text variable supports indexing and returns u8. Use `say(s)` for exact output without an added newline and `fail(s)` for stderr and exit 1.\n\n- `argc()` includes the executable. `arg(i)` returns text. `source(path)` opens the input file from its beginning or selects \"-\" to resume stdin, including buffered bytes. Switching away from a file closes it. A declaration `ch:u32=read_byte()` in main reads the next byte or 4294967295 on EOF or error.\n- In a loop, assign `opt = option(\"d/decode w/wrap= help\")`. Options return the short name if present or the long name otherwise, and \"\" ends parsing. An equals sign requires an argument. `argument()` gives the current argument. `first()` is the index of the first remaining operand after parsing. `number(s)` parses unsigned decimal, rejects malformed or negative input and saturates on overflow.\n- `b = buffer(n)` allocates n zeroed bytes. The buffer binding is fixed. Storage is released on scope exit. A `buf` parameter borrows mutable bytes. `s = slice(b,start,n)` creates an independently sized view sharing the same storage. A function cannot return buf. Calls may pass multiple views, including overlapping ones. Use the separate In/Out roles for restricted equal-size kernels.\n- `read(b,pos,n)` returns a u64 byte count, possibly short, or zero at EOF for nonzero requests. `write(b,pos,n)` completes the requested output or fails. Interrupted operations retry. `copy(dst,pos,src,start,n)` permits overlap. `fill32(b,wordIndex,count,color)` fills little-endian u32 words. Append pitch and rows for a rectangle, e.g. `fill32(b,y*480+x,w,color,480,h)`. Width, pitch and start count words. For a nonempty fill pitch must be at least width and the last row must fit. Zero width or height requires only a start at or before the end. Bounds violations trap before any writes.\n- `rill run file.rill --args ...` passes the remaining command line verbatim. Build a binary first to avoid compiler overhead when benchmarking.\n\n## Short forms and binary data\n\n- `for b in chunks(n):` yields borrowed buf blocks of up to n bytes until EOF. `for b in records(n):` yields batches ending in LF plus a possible final fragment at EOF. Each batch can include many records. Receiving a batch consumes it in full. Read-ahead beyond it remains available to the next reader, including after break or return. Storage lasts one iteration and grows to fit the longest line. Use a positive n. `b=slurp()` owns all remaining bytes in memory. `filesize()` gives regular-file size or UINT64_MAX.\n- `read(b)` and `write(b)` request the entire buffer, or add n for its first n bytes. Reads may be short. `print(x)` prints a number and LF. `emit(a,b,...)` writes text, integers and byte buffers in order without separators or LF. `digits(n[,width])` left-pads unsigned output with spaces up to width 64. `signed(i64)` writes signed decimal. `end=decimal(b,pos,n)` writes unsigned ASCII digits into b and returns the offset just after them.\n- `count(b,x)` counts byte x. `find(b,start,end,x)` returns the first matching byte index in [start,end), or end on a miss. `same(b,pos,text)` tests for a literal or text variable at pos. `compare(a,b)` compares buf contents lexicographically, returning negative, zero or positive i64.\n- `load16(b,pos)`, `load32`, `load64` and `save16(b,pos,value)`, `save32`, `save64` use unaligned little-endian **byte** offsets and unsigned values of that width. Use `be16(b,pos)`, `be32` and `be64` to read big-endian u16, u32 and u64 instead. Each checks the full width before reading. `repeat(b,pos,distance,n)` copies n prior bytes forward starting distance bytes behind pos, including overlaps. Bounds are checked.\n\n## Byte vectors\n\nA v64 has 64 byte lanes. Functions using v64 in signatures are internal. Use `--target dispatch` on an executable for a CPU check before entering the wide implementation, or `--target portable` for scalar reference operations. `wide()` is 1 on the VBMI path and 0 otherwise. Native target output is host-specific. Dispatch applies to an application's main entry, not arbitrary exported library functions.\n\n| Operation | Meaning |\n|---|---|\n| get(b,i), put(b,i,v[,n]) | Read 64 bytes or write the first n bytes, default 64. No overread is allowed. |\n| lanes(\"020100\",4) | Repeat a hex byte pattern to 64 lanes, adding the optional step per repetition modulo 256. |\n| ascii64(s), splat(x) | A literal of exactly 64 ASCII characters or one repeated u8. |\n| lookup(s,ch), inverse(s,offset) | Invert a literal of unique ASCII bytes. Missing values give 255. Return a single index or 64 consecutive entries. |\n| perm(a,i), table(a,b,i) | Select lanes from a or concatenated a,b. Use the low 6 or 7 index bits. |\n| bits(a,s) | For each output byte, rotate its little-endian 64-bit group right by the matching shift modulo 64 and take the low byte. |\n| pair8(a,b) | Multiply unsigned bytes by signed bytes, add adjacent products and saturate to signed 16-bit. |\n| pair16(a,b) | Multiply signed 16-bit pairs and sum adjacent products modulo 2\u00b3\u00b2. |\n| mask(v), match(v,x), pop(n) | High bits, byte equality mask or u64 population count. Bit zero denotes the first lane. |\n\n`between(v,lo,hi)` returns a u64 bit mask for the inclusive u8 interval, zero for reversed bounds. `fastmask()` reports availability of a SIMD mask implementation, including baseline x86-64. Vectors support lane-wise wrapping + and \u2212 and bitwise &, | and ^.\n\n## Display\n\nSDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window per process. Width and height must each be 1 through 16384, zoom 1 through 16. `present(buf)` presents w \u00d7 h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/any mouse press or held left button, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. The window dimensions, zoom, keys result, ticks result and waitns argument use u64. Keep these calls on the main thread.\n\n## Agent source forms\n\nBoth `compact` and `expand` parse and recheck the result against the original record layouts, function signatures and lowered bodies. They drop comments and normalize literal spelling. Compact tries removing redundant local type annotations, using compound assignment and tightening spacing. Expand makes declarations, return types and kernel signatures explicit. Never use these forms to overwrite the only annotated source. Measure tokens with the intended tokenizer.\n",
+      "stage": 1,
+      "elapsed_ms": 4308.831355
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    best=0\n    run=0\n    for b in chunks(65536):\n        for c in b:\n            if c>=128:\n                run+=1\n                if run>best: best=run\n            else: run=0\n    print(best)\n    return 0\n",
+      "source": "def main():\n    best=0\n    run=0\n    for b in chunks(65536):\n        for c in b:\n            if c>=128:\n                run+=1\n                if run>best: best=run\n            else: run=0\n    print(best)\n    return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 8323.618779
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    best=0\n    run=0\n    tail=0\n    for b in chunks(65536):\n        for c in b:\n            if c==255:\n                print(best)\n                best=0\n                run=0\n                tail=0\n                continue\n            tail=1\n            if c>=128:\n                run+=1\n                if run>best: best=run\n            else: run=0\n    if tail: print(best)\n    return 0\n",
+      "source": "def main():\n    best=0\n    run=0\n    tail=0\n    for b in chunks(65536):\n        for c in b:\n            if c==255:\n                print(best)\n                best=0\n                run=0\n                tail=0\n                continue\n            tail=1\n            if c>=128:\n                run+=1\n                if run>best: best=run\n            else: run=0\n    if tail: print(best)\n    return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 12683.758208
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    b=slurp()\n    n=0\n    for i in range(2,len(b)//2*2,2):\n        if load16(b,i)>load16(b,i-2): n+=1\n    print(n)\n    return 0\n",
+      "source": "def main():\n    b=slurp()\n    n=0\n    for i in range(2,len(b)//2*2,2):\n        if load16(b,i)>load16(b,i-2): n+=1\n    print(n)\n    return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 16024.023768
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    m:u8=0\n    for b in chunks(65536):\n        for i in range(len(b)):\n            c=b[i]\n            if c==0 or c>m: m=c\n            b[i]=m\n        write(b)\n    return 0\n",
+      "source": "def main():\n    m:u8=0\n    for b in chunks(65536):\n        for i in range(len(b)):\n            c=b[i]\n            if c==0 or c>m: m=c\n            b[i]=m\n        write(b)\n    return 0\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 19820.204375
+    }
+  ],
+  "2b": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM\n---\nname: rillasm\ndescription: Build and repair RillASM (.rill).\n---\n\nUse rill or `python3 -E -S -B <skill>/scripts/rill.py`. Never run as Python.\n```rill\ndef main():\n b=slurp();n=0\n for x in b:n+=u64(x)\n print(n);return 0\n```\nPlain integers default u64, buf elements u8. Cast widths. print adds LF, write(b) raw.\n`rill ref` lists topics. Try `rill ref loops,bytes` or built-in names.\nrill check FILE -q, symbols . -q --name f, test . -q (trusted).\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.093366
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;best=0\n for x in b:\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\n print(best);return 0\n",
+      "source": "def main():\n b=slurp();n=0;best=0\n for x in b:\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\n print(best);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 4543.412037
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;best=0;size=0\n for x in b:\n  if u64(x)==255:\n   print(best);best=0;n=0;size=0\n  else:\n   size+=1\n   if u64(x)>=128:\n    n+=1\n    if n>best:best=n\n   else:n=0\n if size>0:print(best)\n return 0\n",
+      "source": "def main():\n b=slurp();n=0;best=0;size=0\n for x in b:\n  if u64(x)==255:\n   print(best);best=0;n=0;size=0\n  else:\n   size+=1\n   if u64(x)>=128:\n    n+=1\n    if n>best:best=n\n   else:n=0\n if size>0:print(best)\n return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 8987.305316
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();i=0;n=0;prev=0\n while i+1<len(b):\n  x=u64(b[i])+256*u64(b[i+1])\n  if i>0 and x>prev:n+=1\n  prev=x;i+=2\n print(n);return 0\n",
+      "source": "def main():\n b=slurp();i=0;n=0;prev=0\n while i+1<len(b):\n  x=u64(b[i])+256*u64(b[i+1])\n  if i>0 and x>prev:n+=1\n  prev=x;i+=2\n print(n);return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 12552.254271
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();best=0;i=0\n for x in b:\n  if u64(x)==0 or u64(x)>best:best=u64(x)\n  b[i]=u8(best);i+=1\n write(b);return 0\n",
+      "source": "def main():\n b=slurp();best=0;i=0\n for x in b:\n  if u64(x)==0 or u64(x)>best:best=u64(x)\n  b[i]=u8(best);i+=1\n write(b);return 0\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 16839.138423
+    }
+  ],
+  "2c": [
+    {
+      "cmd": "./open",
+      "packet": "Rust 2021\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.006913
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut best = 0;\n    let mut run = 0;\n    for b in data {\n        if b >= 128 {\n            run += 1;\n            best = best.max(run);\n        } else {\n            run = 0;\n        }\n    }\n    println!(\"{}\", best);\n}\n",
+      "source": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut best = 0;\n    let mut run = 0;\n    for b in data {\n        if b >= 128 {\n            run += 1;\n            best = best.max(run);\n        } else {\n            run = 0;\n        }\n    }\n    println!(\"{}\", best);\n}\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 4733.023216
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut out = io::BufWriter::new(io::stdout().lock());\n    let mut best = 0;\n    let mut run = 0;\n    for &b in &data {\n        if b == 255 {\n            writeln!(out, \"{}\", best).unwrap();\n            run = 0;\n            best = 0;\n        } else if b >= 128 {\n            run += 1;\n            best = best.max(run);\n        } else {\n            run = 0;\n        }\n    }\n    if !data.is_empty() && data.last() != Some(&255) {\n        writeln!(out, \"{}\", best).unwrap();\n    }\n}\n",
+      "source": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut out = io::BufWriter::new(io::stdout().lock());\n    let mut best = 0;\n    let mut run = 0;\n    for &b in &data {\n        if b == 255 {\n            writeln!(out, \"{}\", best).unwrap();\n            run = 0;\n            best = 0;\n        } else if b >= 128 {\n            run += 1;\n            best = best.max(run);\n        } else {\n            run = 0;\n        }\n    }\n    if !data.is_empty() && data.last() != Some(&255) {\n        writeln!(out, \"{}\", best).unwrap();\n    }\n}\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 10818.648701
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut prev = None;\n    let mut count = 0;\n    for pair in data.chunks_exact(2) {\n        let w = u16::from_le_bytes([pair[0],pair[1]]);\n        if let Some(p) = prev {\n            if w > p { count += 1; }\n        }\n        prev = Some(w);\n    }\n    println!(\"{}\", count);\n}\n",
+      "source": "use std::io::{self, Read};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut prev = None;\n    let mut count = 0;\n    for pair in data.chunks_exact(2) {\n        let w = u16::from_le_bytes([pair[0],pair[1]]);\n        if let Some(p) = prev {\n            if w > p { count += 1; }\n        }\n        prev = Some(w);\n    }\n    println!(\"{}\", count);\n}\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 15937.270413
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut high = 0;\n    for b in &mut data {\n        high = if *b == 0 { 0 } else { high.max(*b) };\n        *b = high;\n    }\n    io::stdout().write_all(&data).unwrap();\n}\n",
+      "source": "use std::io::{self, Read, Write};\nfn main() {\n    let mut data = Vec::new();\n    io::stdin().read_to_end(&mut data).unwrap();\n    let mut high = 0;\n    for b in &mut data {\n        high = if *b == 0 { 0 } else { high.max(*b) };\n        *b = high;\n    }\n    io::stdout().write_all(&data).unwrap();\n}\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 20722.72007
+    }
+  ],
+  "2d": [
+    {
+      "cmd": "./open",
+      "packet": "Go\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.007384
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"fmt\";\"io\";\"os\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n,best:=0,0\n for _,c:=range b{\n if c>=128 {n++; if n>best {best=n}} else {n=0}\n }\n fmt.Println(best)\n}\n",
+      "source": "package main\nimport(\"fmt\";\"io\";\"os\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n,best:=0,0\n for _,c:=range b{\n if c>=128 {n++; if n>best {best=n}} else {n=0}\n }\n fmt.Println(best)\n}\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 4585.877235
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"import(\",\"import(\\\"bufio\\\";\"],[\"n,best:=0,0\",\"out:=bufio.NewWriter(os.Stdout); defer out.Flush()\\n n,best:=0,0\"],[\"if c>=128\",\"if c==255 {fmt.Fprintln(out,best); n,best=0,0; continue}\\n if c>=128\"],[\"fmt.Println(best)\",\"if len(b)>0 && b[len(b)-1]!=255 {fmt.Fprintln(out,best)}\"]]\n",
+      "source": "package main\nimport(\"bufio\";\"fmt\";\"io\";\"os\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n out:=bufio.NewWriter(os.Stdout); defer out.Flush()\n n,best:=0,0\n for _,c:=range b{\n if c==255 {fmt.Fprintln(out,best); n,best=0,0; continue}\n if c>=128 {n++; if n>best {best=n}} else {n=0}\n }\n if len(b)>0 && b[len(b)-1]!=255 {fmt.Fprintln(out,best)}\n}\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 9657.819419
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"fmt\";\"os\";\"io\";\"encoding/binary\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n count:=0\n var prev uint16\n for i:=0;i+1<len(b);i+=2{\n w:=binary.LittleEndian.Uint16(b[i:])\n if i>0 && w>prev {count++}\n prev=w\n }\n fmt.Println(count)\n}\n",
+      "source": "package main\nimport(\"fmt\";\"os\";\"io\";\"encoding/binary\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n count:=0\n var prev uint16\n for i:=0;i+1<len(b);i+=2{\n w:=binary.LittleEndian.Uint16(b[i:])\n if i>0 && w>prev {count++}\n prev=w\n }\n fmt.Println(count)\n}\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 13835.370123
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n var m byte\n for i,c:=range b{\n if c==0 || c>m {m=c}\n b[i]=m\n }\n os.Stdout.Write(b)\n}\n",
+      "source": "package main\nimport(\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n var m byte\n for i,c:=range b{\n if c==0 || c>m {m=c}\n b[i]=m\n }\n os.Stdout.Write(b)\n}\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 17363.568352
+    }
+  ],
+  "3a": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM\n---\nname: rillasm\ndescription: Build, test and tune RillASM (.rill) for Linux x86-64 or AArch64.\n---\n\nUse rill or `python3 -E -S -B <skill>/scripts/rill.py` (3.10+, GCC). Never execute .rill as Python.\n\nFor repairs start with the caller and `rill symbols . --name f`. Follow `order` for positional calls. Cast widths explicitly, e.g. `gain:u32=7`. Verify with `rill test . --json` on trusted projects. Load references only if blocked.\n\n- `rill check . --json` checks a rill.json project or replace . with a file.\n- `rill build . -o app`, `run`, `asm`, `header`, `fmt`, `compact`.\n- [Types and projects](references/contract.md) \u00b7 [I/O and graphics](references/apps.md) \u00b7 [Kernels and C ABI](references/language.md).\n\n```rill\ndef dot(a,b): return sum(a*b)\ndef main():\n    n=0\n    for b in chunks(65536): n+=count(b,10)\n    print(n)\n    return 0\n```\n\nUntyped scalar parameters use u64. Untyped kernel arrays use wrapping u32. On x86 try --target dispatch for bytes or avx2 for direct kernels.\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.108275
+    },
+    {
+      "cmd": "./ref apps",
+      "feedback": "apps.md contract.md language.md signatures.txt\n",
+      "stage": 1,
+      "elapsed_ms": 3859.979835
+    },
+    {
+      "cmd": "./ref apps.md",
+      "feedback": "# RillASM 1.0 applications\n\nSee the [positional signature list](signatures.txt) for exact arguments and results. The [kernel ABI](language.md) remains available. Type inference, text, bytes, vectors and SDL3 primitives extend ordinary functions. See [the contract](contract.md) for project files, lifetime rules and the Linux C ABI.\n\n## Syntax and control\n\n```python\nCHUNK = 8192\n\ndef main():\n    data = buffer(CHUNK)\n    if argc() > 1: source(arg(1))\n    while True:\n        n = read(data)\n        if not n: break\n        write(data,n)\n    return 0\n```\n\n- Uppercase module constants are integer, decimal or text literals declared before use. They are substituted into expressions. Keep names distinct from locals.\n- First assignment declares a local, inferring from typed operands or defaulting integers to u64 and floats to f64. Use explicit declarations to choose a different width. Untyped ordinary parameters are u64. Use explicit types for text, buf, v64 or other scalars. Arithmetic never implicitly widens. For example, use u64(b[i]) before adding a byte to a u64. An omitted return type means u32 on main and void on ordinary procedures. The kernel shorthand takes precedence.\n- Use comparisons, integer truth, True/False, short-circuit and/or, not, conditional expressions, break and continue. Compound assignment works on scalar names, record fields and readable, writable elements. In h[x]+=1 the index is checked once and the old value is loaded before the right side. A single unsigned index variable widens to u64. Declarations inside a block stay in that block. No shadowing.\n- Additional integers are u16, i32 and i64. Signed operations use two's-complement wrapping on the supported GCC target. Right shift of a negative signed value is arithmetic. Signed // truncates toward zero and % has the dividend's sign. Zero divisors and signed minimum divided by \u22121 trap, including remainder. Signed kernels are unavailable.\n- Use one target per assignment and one operator per comparison. Join comparisons with and/or. Cast before arithmetic to change its width or sign. For example, use `i64(i)-1` for a signed difference from a u64 counter.\n- Byte positions, buffer lengths, argc, arg indices, pick indices and results, fill32 word counts, pitch and rows use u64. The fill32 color is u32. The lookup byte argument and result are u8.\n- Use separate statements for side effects. GCC evaluation order for different operands and call arguments is unspecified. All input primitives share the selected stream position. `read` and `option` require standalone assignments.\n\n- Use `for i in range(end)`, `range(start,end)` or `range(start,end,step)` with u64 bounds, exclusive end and positive step. Iterate bytes with `for c in name` on a named text or buf. The byte is u8. Use a separate binding for a slice first.\n- `pick(i,7,9,13)` selects a zero-based constant u64, giving zero outside the table. Use nonnegative integer literals. `ctz(u64)` counts trailing zeros, returning 64 at zero. `mulmod(a,b,m)` computes the exact u64 product modulo nonzero m.\n\n## Text, arguments and I/O\n\n- In main, use `batch()` to buffer stdout across calls and `batch(0)` to flush and resume direct writes. Normal return flushes and checks errors. Numeric print still flushes. Flush before waiting for interactive input. Traps may lose pending output.\n- `utf8(b)` returns u64 1 for a well-formed UTF-8 buf, including empty or embedded NUL, else 0. No normalization.\n\nText is an immutable NUL-free UTF-8 literal or a borrowed argv string. Indexing and len count bytes. Comparison uses strcmp. A named text variable supports indexing and returns u8. Use `say(s)` for exact output without an added newline and `fail(s)` for stderr and exit 1.\n\n- `argc()` includes the executable. `arg(i)` returns text. `source(path)` opens the input file from its beginning or selects \"-\" to resume stdin, including buffered bytes. Switching away from a file closes it. A declaration `ch:u32=read_byte()` in main reads the next byte or 4294967295 on EOF or error.\n- In a loop, assign `opt = option(\"d/decode w/wrap= help\")`. Options return the short name if present or the long name otherwise, and \"\" ends parsing. An equals sign requires an argument. `argument()` gives the current argument. `first()` is the index of the first remaining operand after parsing. `number(s)` parses unsigned decimal, rejects malformed or negative input and saturates on overflow.\n- `b = buffer(n)` allocates n zeroed bytes. The buffer binding is fixed. Storage is released on scope exit. A `buf` parameter borrows mutable bytes. `s = slice(b,start,n)` creates an independently sized view sharing the same storage. A function cannot return buf. Calls may pass multiple views, including overlapping ones. Use the separate In/Out roles for restricted equal-size kernels.\n- `read(b,pos,n)` returns a u64 byte count, possibly short, or zero at EOF for nonzero requests. `write(b,pos,n)` completes the requested output or fails. Interrupted operations retry. `copy(dst,pos,src,start,n)` permits overlap. `fill32(b,wordIndex,count,color)` fills little-endian u32 words. Append pitch and rows for a rectangle, e.g. `fill32(b,y*480+x,w,color,480,h)`. Width, pitch and start count words. For a nonempty fill pitch must be at least width and the last row must fit. Zero width or height requires only a start at or before the end. Bounds violations trap before any writes.\n- `rill run file.rill --args ...` passes the remaining command line verbatim. Build a binary first to avoid compiler overhead when benchmarking.\n\n## Short forms and binary data\n\n- `for b in chunks(n):` yields borrowed buf blocks of up to n bytes until EOF. `for b in records(n):` yields batches ending in LF plus a possible final fragment at EOF. Each batch can include many records. Receiving a batch consumes it in full. Read-ahead beyond it remains available to the next reader, including after break or return. Storage lasts one iteration and grows to fit the longest line. Use a positive n. `b=slurp()` owns all remaining bytes in memory. `filesize()` gives regular-file size or UINT64_MAX.\n- `read(b)` and `write(b)` request the entire buffer, or add n for its first n bytes. Reads may be short. `print(x)` prints a number and LF. `emit(a,b,...)` writes text, integers and byte buffers in order without separators or LF. `digits(n[,width])` left-pads unsigned output with spaces up to width 64. `signed(i64)` writes signed decimal. `end=decimal(b,pos,n)` writes unsigned ASCII digits into b and returns the offset just after them.\n- `count(b,x)` counts byte x. `find(b,start,end,x)` returns the first matching byte index in [start,end), or end on a miss. `same(b,pos,text)` tests for a literal or text variable at pos. `compare(a,b)` compares buf contents lexicographically, returning negative, zero or positive i64.\n- `load16(b,pos)`, `load32`, `load64` and `save16(b,pos,value)`, `save32`, `save64` use unaligned little-endian **byte** offsets and unsigned values of that width. Use `be16(b,pos)`, `be32` and `be64` to read big-endian u16, u32 and u64 instead. Each checks the full width before reading. `repeat(b,pos,distance,n)` copies n prior bytes forward starting distance bytes behind pos, including overlaps. Bounds are checked.\n\n## Byte vectors\n\nA v64 has 64 byte lanes. Functions using v64 in signatures are internal. Use `--target dispatch` on an executable for a CPU check before entering the wide implementation, or `--target portable` for scalar reference operations. `wide()` is 1 on the VBMI path and 0 otherwise. Native target output is host-specific. Dispatch applies to an application's main entry, not arbitrary exported library functions.\n\n| Operation | Meaning |\n|---|---|\n| get(b,i), put(b,i,v[,n]) | Read 64 bytes or write the first n bytes, default 64. No overread is allowed. |\n| lanes(\"020100\",4) | Repeat a hex byte pattern to 64 lanes, adding the optional step per repetition modulo 256. |\n| ascii64(s), splat(x) | A literal of exactly 64 ASCII characters or one repeated u8. |\n| lookup(s,ch), inverse(s,offset) | Invert a literal of unique ASCII bytes. Missing values give 255. Return a single index or 64 consecutive entries. |\n| perm(a,i), table(a,b,i) | Select lanes from a or concatenated a,b. Use the low 6 or 7 index bits. |\n| bits(a,s) | For each output byte, rotate its little-endian 64-bit group right by the matching shift modulo 64 and take the low byte. |\n| pair8(a,b) | Multiply unsigned bytes by signed bytes, add adjacent products and saturate to signed 16-bit. |\n| pair16(a,b) | Multiply signed 16-bit pairs and sum adjacent products modulo 2\u00b3\u00b2. |\n| mask(v), match(v,x), pop(n) | High bits, byte equality mask or u64 population count. Bit zero denotes the first lane. |\n\n`between(v,lo,hi)` returns a u64 bit mask for the inclusive u8 interval, zero for reversed bounds. `fastmask()` reports availability of a SIMD mask implementation, including baseline x86-64. Vectors support lane-wise wrapping + and \u2212 and bitwise &, | and ^.\n\n## Display\n\nSDL3 headers and library are required only for these functions. `window(title,w,h,zoom)` initializes one resizable, letterboxed window per process. Width and height must each be 1 through 16384, zoom 1 through 16. `present(buf)` presents w \u00d7 h BGRA pixels. `keys()` polls input and returns a u64 mask. Bits 0 through 5 mean quit/Esc, Space/Up/any mouse press or held left button, P, Left, Right and Down. `ticks()` returns elapsed SDL nanoseconds and `waitns(n)` delays. The window dimensions, zoom, keys result, ticks result and waitns argument use u64. Keep these calls on the main thread.\n\n## Agent source forms\n\nBoth `compact` and `expand` parse and recheck the result against the original record layouts, function signatures and lowered bodies. They drop comments and normalize literal spelling. Compact tries removing redundant local type annotations, using compound assignment and tightening spacing. Expand makes declarations, return types and kernel signatures explicit. Never use these forms to overwrite the only annotated source. Measure tokens with the intended tokenizer.\n",
+      "stage": 1,
+      "elapsed_ms": 5617.056736
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    run=0\n    best=0\n    for b in chunks(65536):\n        for c in b:\n            run=run+1 if c>=128 else 0\n            if run>best: best=run\n    print(best)\n    return 0\n",
+      "source": "def main():\n    run=0\n    best=0\n    for b in chunks(65536):\n        for c in b:\n            run=run+1 if c>=128 else 0\n            if run>best: best=run\n    print(best)\n    return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 9728.092025
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    run=0\n    best=0\n    tail=0\n    batch()\n    for b in chunks(65536):\n        for c in b:\n            if c==255:\n                emit(best,\"\\n\")\n                run=0\n                best=0\n                tail=0\n            else:\n                tail=1\n                run=run+1 if c>=128 else 0\n                if run>best: best=run\n    if tail: emit(best,\"\\n\")\n    return 0\n",
+      "source": "def main():\n    run=0\n    best=0\n    tail=0\n    batch()\n    for b in chunks(65536):\n        for c in b:\n            if c==255:\n                emit(best,\"\\n\")\n                run=0\n                best=0\n                tail=0\n            else:\n                tail=1\n                run=run+1 if c>=128 else 0\n                if run>best: best=run\n    if tail: emit(best,\"\\n\")\n    return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 14812.822954
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    b=slurp()\n    n=0\n    for i in range(2,len(b)&~1,2):\n        if load16(b,i)>load16(b,i-2): n+=1\n    print(n)\n    return 0\n",
+      "source": "def main():\n    b=slurp()\n    n=0\n    for i in range(2,len(b)&~1,2):\n        if load16(b,i)>load16(b,i-2): n+=1\n    print(n)\n    return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 18631.784736
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n    peak:u8=0\n    for b in chunks(65536):\n        for i in range(len(b)):\n            c=b[i]\n            if c==0 or c>peak: peak=c\n            b[i]=peak\n        write(b)\n    return 0\n",
+      "source": "def main():\n    peak:u8=0\n    for b in chunks(65536):\n        for i in range(len(b)):\n            c=b[i]\n            if c==0 or c>peak: peak=c\n            b[i]=peak\n        write(b)\n    return 0\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 22605.424847
+    }
+  ],
+  "3b": [
+    {
+      "cmd": "./open",
+      "packet": "RillASM\n---\nname: rillasm\ndescription: Build and repair RillASM (.rill).\n---\n\nUse rill or `python3 -E -S -B <skill>/scripts/rill.py`. Never run as Python.\n```rill\ndef main():\n b=slurp();n=0\n for x in b:n+=u64(x)\n print(n);return 0\n```\nPlain integers default u64, buf elements u8. Cast widths. print adds LF, write(b) raw.\n`rill ref` lists topics. Try `rill ref loops,bytes` or built-in names.\nrill check FILE -q, symbols . -q --name f, test . -q (trusted).\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.098726
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;best=0\n for x in b:\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\n print(best);return 0\n",
+      "source": "def main():\n b=slurp();n=0;best=0\n for x in b:\n  if u64(x)>=128:\n   n+=1\n   if n>best:best=n\n  else:n=0\n print(best);return 0\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 4342.889237
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;best=0;tail=0\n for x in b:\n  if u64(x)==255:\n   print(best);best=0;n=0;tail=0\n  else:\n   tail=1\n   if u64(x)>=128:\n    n+=1\n    if n>best:best=n\n   else:n=0\n if tail==1:print(best)\n return 0\n",
+      "source": "def main():\n b=slurp();n=0;best=0;tail=0\n for x in b:\n  if u64(x)==255:\n   print(best);best=0;n=0;tail=0\n  else:\n   tail=1\n   if u64(x)>=128:\n    n+=1\n    if n>best:best=n\n   else:n=0\n if tail==1:print(best)\n return 0\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 8534.385528
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();n=0;prev=65536;low=0;odd=0\n for x in b:\n  if odd==0:\n   low=u64(x);odd=1\n  else:\n   v=low+256*u64(x);odd=0\n   if v>prev:n+=1\n   prev=v\n print(n);return 0\n",
+      "source": "def main():\n b=slurp();n=0;prev=65536;low=0;odd=0\n for x in b:\n  if odd==0:\n   low=u64(x);odd=1\n  else:\n   v=low+256*u64(x);odd=0\n   if v>prev:n+=1\n   prev=v\n print(n);return 0\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 12496.495926
+    },
+    {
+      "cmd": "./ref loops,bytes",
+      "feedback": "Python indentation. if/elif/else, while, break, continue, and/or/not, no chained comparisons. for i in range(start,end,step): positive u64 step, exclusive end. for x in b: on named buf or text yields u8. Declare carried state before loop.\nb=buffer(n) zeroed mutable buf. len(b) u64. b[i] u8. slice(b,start,n) borrows. copy(dst,pos,src,start,n) permits overlap. count(b,x) counts byte x. find(b,start,end,x) returns index or end. Buffers cannot escape owner or iteration.\n",
+      "stage": 4,
+      "elapsed_ms": 14897.482567
+    },
+    {
+      "cmd": "./put",
+      "payload": "def main():\n b=slurp();best=u8(0)\n for i in range(0,len(b),1):\n  x=b[i]\n  if x==u8(0) or x>best:best=x\n  b[i]=best\n write(b);return 0\n",
+      "source": "def main():\n b=slurp();best=u8(0)\n for i in range(0,len(b),1):\n  x=b[i]\n  if x==u8(0) or x>best:best=x\n  b[i]=best\n write(b);return 0\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 18396.011989
+    }
+  ],
+  "3c": [
+    {
+      "cmd": "./open",
+      "packet": "Rust 2021\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.008826
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let longest = bytes.split(|&b| b < 128).map(|s| s.len()).max().unwrap_or(0);\n    println!(\"{longest}\");\n}\n",
+      "source": "use std::io::{self, Read};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let longest = bytes.split(|&b| b < 128).map(|s| s.len()).max().unwrap_or(0);\n    println!(\"{longest}\");\n}\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 4380.35933
+    },
+    {
+      "cmd": "./put",
+      "payload": "[[\"{self, Read}\",\"{self, Read, Write}\"],[\"    let longest = bytes.split(|&b| b < 128).map(|s| s.len()).max().unwrap_or(0);\\n    println!(\\\"{longest}\\\");\",\"    let mut out = io::BufWriter::new(io::stdout().lock());\\n    for record in bytes.split_inclusive(|&b| b == 255) {\\n        let data = record.strip_suffix(&[255]).unwrap_or(record);\\n        let longest = data.split(|&b| b < 128).map(|s| s.len()).max().unwrap_or(0);\\n        writeln!(out, \\\"{longest}\\\").unwrap();\\n    }\"]]\n",
+      "source": "use std::io::{self, Read, Write};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let mut out = io::BufWriter::new(io::stdout().lock());\n    for record in bytes.split_inclusive(|&b| b == 255) {\n        let data = record.strip_suffix(&[255]).unwrap_or(record);\n        let longest = data.split(|&b| b < 128).map(|s| s.len()).max().unwrap_or(0);\n        writeln!(out, \"{longest}\").unwrap();\n    }\n}\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 10712.178673
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let mut prev = u16::MAX;\n    let mut count = 0;\n    for pair in bytes.chunks_exact(2) {\n        let word = u16::from_le_bytes([pair[0], pair[1]]);\n        if word > prev {\n            count += 1;\n        }\n        prev = word;\n    }\n    println!(\"{count}\");\n}\n",
+      "source": "use std::io::{self, Read};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let mut prev = u16::MAX;\n    let mut count = 0;\n    for pair in bytes.chunks_exact(2) {\n        let word = u16::from_le_bytes([pair[0], pair[1]]);\n        if word > prev {\n            count += 1;\n        }\n        prev = word;\n    }\n    println!(\"{count}\");\n}\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 15598.535279
+    },
+    {
+      "cmd": "./put",
+      "payload": "use std::io::{self, Read, Write};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let mut largest = 0;\n    for b in &mut bytes {\n        largest = if *b == 0 { 0 } else { largest.max(*b) };\n        *b = largest;\n    }\n    io::stdout().write_all(&bytes).unwrap();\n}\n",
+      "source": "use std::io::{self, Read, Write};\n\nfn main() {\n    let mut bytes = Vec::new();\n    io::stdin().read_to_end(&mut bytes).unwrap();\n    let mut largest = 0;\n    for b in &mut bytes {\n        largest = if *b == 0 { 0 } else { largest.max(*b) };\n        *b = largest;\n    }\n    io::stdout().write_all(&bytes).unwrap();\n}\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 19995.340512
+    }
+  ],
+  "3d": [
+    {
+      "cmd": "./open",
+      "packet": "Go\nSmall fast single-file CLI, standard library only. Binary stdin up to 8 MiB. Stdout only. Print means decimal plus LF. Three tries per task. Failed builds keep source. Invalid patches keep previous source.\n",
+      "brief": "New. Print longest run of consecutive bytes >=128, or 0.\n",
+      "stage": 1,
+      "elapsed_ms": 0.006032
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"fmt\";\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n,m:=0,0\n for _,c:=range b {\n  if c>=128 { n++; if n>m {m=n} } else { n=0 }\n }\n fmt.Println(m)\n}\n",
+      "source": "package main\nimport(\"fmt\";\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n,m:=0,0\n for _,c:=range b {\n  if c>=128 { n++; if n>m {m=n} } else { n=0 }\n }\n fmt.Println(m)\n}\n",
+      "valid": true,
+      "task": 1,
+      "public": true,
+      "stage": 2,
+      "feedback": "ok\n",
+      "brief": "Edit previous. Now 255 separates records. Print that length per record, excluding delimiters. Include empty records. Process a nonempty unterminated tail. Empty input has zero records.\n",
+      "elapsed_ms": 4560.815715
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"fmt\";\"os\";\"io\";\"bufio\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n w:=bufio.NewWriter(os.Stdout)\n defer w.Flush()\n n,m:=0,0\n for _,c:=range b {\n  if c==255 {fmt.Fprintln(w,m); n,m=0,0; continue}\n  if c>=128 { n++; if n>m {m=n} } else { n=0 }\n }\n if len(b)>0 && b[len(b)-1]!=255 {fmt.Fprintln(w,m)}\n}\n",
+      "source": "package main\nimport(\"fmt\";\"os\";\"io\";\"bufio\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n w:=bufio.NewWriter(os.Stdout)\n defer w.Flush()\n n,m:=0,0\n for _,c:=range b {\n  if c==255 {fmt.Fprintln(w,m); n,m=0,0; continue}\n  if c>=128 { n++; if n>m {m=n} } else { n=0 }\n }\n if len(b)>0 && b[len(b)-1]!=255 {fmt.Fprintln(w,m)}\n}\n",
+      "valid": true,
+      "task": 2,
+      "public": true,
+      "stage": 3,
+      "feedback": "ok\n",
+      "brief": "New. Count adjacent strict increases among successive little-endian unsigned 16-bit words. Ignore odd tail. Print count.\n",
+      "elapsed_ms": 10152.241578
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"fmt\";\"os\";\"io\";\"encoding/binary\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n:=0\n for i:=2;i+1<len(b);i+=2 {\n  if binary.LittleEndian.Uint16(b[i:]) > binary.LittleEndian.Uint16(b[i-2:]) {n++}\n }\n fmt.Println(n)\n}\n",
+      "source": "package main\nimport(\"fmt\";\"os\";\"io\";\"encoding/binary\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n n:=0\n for i:=2;i+1<len(b);i+=2 {\n  if binary.LittleEndian.Uint16(b[i:]) > binary.LittleEndian.Uint16(b[i-2:]) {n++}\n }\n fmt.Println(n)\n}\n",
+      "valid": true,
+      "task": 3,
+      "public": true,
+      "stage": 4,
+      "feedback": "ok\n",
+      "brief": "New. Replace each byte by the maximum since the last zero, inclusive of current. Zero resets and outputs zero. Write raw bytes.\n",
+      "elapsed_ms": 15727.22269
+    },
+    {
+      "cmd": "./put",
+      "payload": "package main\nimport(\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n var m byte\n for i,c:=range b {\n  if c==0 || c>m {m=c}\n  b[i]=m\n }\n os.Stdout.Write(b)\n}\n",
+      "source": "package main\nimport(\"os\";\"io\")\nfunc main(){\n b,_:=io.ReadAll(os.Stdin)\n var m byte\n for i,c:=range b {\n  if c==0 || c>m {m=c}\n  b[i]=m\n }\n os.Stdout.Write(b)\n}\n",
+      "valid": true,
+      "task": 4,
+      "public": true,
+      "stage": 5,
+      "feedback": "ok\n",
+      "brief": "done\n",
+      "elapsed_ms": 19355.131045
+    }
+  ]
+}

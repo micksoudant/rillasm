@@ -1,0 +1,7 @@
+def main():
+ b=slurp();m:u8=0
+ for i in range(len(b)):
+  x=b[i]
+  if not x or x>m:m=x
+  b[i]=m
+ write(b);return 0

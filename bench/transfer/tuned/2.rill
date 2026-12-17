@@ -1,0 +1,10 @@
+def main():
+ batch();b=slurp();n=0;m=0;t=0
+ for x in b:
+  if x==255:
+   emit(m,"\n");m=0;n=0;t=0
+  else:
+   t=1;n=(n+1)*(x>=128)
+   if n>m:m=n
+ if t:emit(m,"\n")
+ return 0

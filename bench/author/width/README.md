@@ -16,3 +16,11 @@ Use GPT-6.3 Astra and GPT-6.2 Sol. Score five lines independently. Wrong line co
 ## Decision rule
 
 Charge each prompt including its guide once plus the whole reply on o200k_base and cl100k_base. Divide each model and arm total by the number of correct lines across both briefs. Commands, diagnostics and retries are zero by design. Exclude hidden context, reasoning, message envelopes and grading. Require zero candidate errors, no regression on either brief or model and strictly fewer visible tokens per correct result for both models on both tokenizers. Among passing arms choose the lowest worst model/tokenizer cost. Keep the existing spelling if no arm passes. Check exact ABI and identical assembly for all equivalent forms before integration. This evaluates the combination of syntax and guide. It does not isolate a language effect or establish generality. Examine unaffected files and guide costs separately.
+
+## First outcome
+
+[Frozen protocol](https://github.com/micksoudant/rillasm/commit/863bb79) · [Answers](answers.json) · [Grading](results.json) · [Follow-up](followup/README.md)
+
+Sol passed 10/10 with base, 9/10 with split and 6/10 with packed. The respective o200k_base costs per correct result were 65.20, 68.56 and 99.17. Packed answers repeated an implicit output and mixed named and grouped signatures. The six Astra sessions returned unrelated status notices. These slots fail the packet rule and invalidate the cross-model study. For privacy only their token counts are public. No slot was replaced. Reject both candidates from this trial. Briefs A and B are retired.
+
+Replay with `python3 -B bench/author/width/check.py` using a full Git checkout, tar, Python, GCC, GNU binutils, Linux x86-64, Node with js-tiktoken 1.0.21 and executable temporary storage. The [grader](check.py) expands experimental grouped forms in the assigned arm only and runs the pinned baseline compiler. It checks signatures before invoking native code against independent values. Only execute trusted fixtures.

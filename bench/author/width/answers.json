@@ -1,0 +1,32 @@
+{
+  "01": {
+    "cl100k_base": 32,
+    "o200k_base": 32
+  },
+  "02": "sq x16/64=x*x\ninv(!o,t):u8:=255-t\nhits($k,a):u8/32=a>=k\nplus(!o,b,a):u64:=a+b\nu64=x*x",
+  "03": {
+    "cl100k_base": 26,
+    "o200k_base": 26
+  },
+  "04": "sq(x):u16->u64=x*x\ninv(!o,t):u8:=255-t\nhits($k,a):u8->u32=a>=k\nplus(!o,b,a):u64:=a+b\nu64=x*x",
+  "05": {
+    "cl100k_base": 30,
+    "o200k_base": 30
+  },
+  "06": "sq x1664=x*x\ninv ot8:=255-t\nhits ka832=a>=k\nplus oba64:=a+b\nu64=x*x",
+  "07": "bias(!o,x,$k):u16:=k\ngap(b,a):u864=b-a\npairs(y,x):u3264=x*y\nreduce(data,$m,!result):u16:=data%7\n:=x%128",
+  "08": {
+    "cl100k_base": 30,
+    "o200k_base": 30
+  },
+  "09": "bias(!o,x,$k):u16:=k\ngap(b,a):u8->u64=b-a\npairs(y,x):u32->u64=x*y\nreduce(data,$m,!result):u16:=data%7\n:=x%128",
+  "10": {
+    "cl100k_base": 26,
+    "o200k_base": 26
+  },
+  "11": "bias(!o,x,$k):u16:=k\ngap ba8/64=b-a\npairs yx32/64=x*y\nreduce(data,$m,!result):u16:=data%7\n:=x%128",
+  "12": {
+    "cl100k_base": 30,
+    "o200k_base": 30
+  }
+}

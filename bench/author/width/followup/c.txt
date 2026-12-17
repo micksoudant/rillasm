@@ -1,0 +1,7 @@
+
+Only five minimal RillASM lines in order. Separate tasks. Preserve names, types and parameter order. No fences.
+1. sum area, u8 arrays y then x, u32 products and sum of x*y
+2. map flip, u16 output o then array a, write a XOR 3
+3. sum above, u16 array b then scalar k, u64 count of b>k
+4. map sub, u32 output o then arrays b and a, write a-b
+5. stdin bytes, print count below 37

@@ -227,3 +227,17 @@ The [revised emitter](adr/0056-high-bit-reduction.md) counts high bytes by shift
 The earlier large RillASM medians were 5.572 and 5.722 ms in separate trials. The end-to-end change is small relative to spread. [Replay instructions](../bench/widen/README.md#protocol) cover all three trials. The verifier reads the first two sets of source files at 369e646 and the third from the checkout.
 
 The [isolated loop](../bench/widen/README.md#isolating-the-high-bit-loop) reduced the median for a 65,536-byte call by 21–22% across two trials. The 16-byte median increased in both. The [paired file run](../bench/widen/paired.json) changed from 5.859 ± 0.231 to 5.752 ± 0.330 ms at 64 MiB + 37 bytes, within sample variation. All 34 tests and 124,360 independent predicate calls passed.
+
+## 2026-12-17 · ADR-0057 grouped width pilot
+
+The [frozen protocol](../bench/author/width/README.md) at [863bb79](https://github.com/micksoudant/rillasm/commit/863bb79) paired a new authoring brief with a second brief including interface-preserving edits. Each guide received one attempt per brief per model. The six GPT-6.3 Astra sessions returned unrelated status messages. All six failed the line-count rule. The [response record](../bench/author/width/answers.json) retains their token lengths only and the exact six GPT-6.2 Sol drafts. **The cross-model comparison is invalid.** Neither candidate met the [adoption criteria](adr/0057-grouped-widths.md).
+
+For Sol, pairs below give o200k_base / cl100k_base tokens. Each visible total charges both prompts including the guide twice and both full answers, including errors. No author commands, retries or feedback occurred. Grading and private reasoning are excluded.
+
+| Guide | Correct A + B | Guide once | Source A + B | Visible total | Visible per correct line |
+|---|---:|---:|---:|---:|---:|
+| Base | 5 + 5 | 140 / 139 | 106 / 106 | 652 / 650 | 65.20 / 65.00 |
+| Split | 4 + 5 | 128 / 127 | 95 / 95 | 617 / 615 | 68.56 / 68.33 |
+| Packed | 3 + 3 | 124 / 123 | 81 / 82 | 595 / 594 | 99.17 / 99.00 |
+
+Slot 02 copied a grouped width suffix into a named signature. Slot 06 wrote the implicit output letter on both grouped maps. Slot 07 packed width digits into two named signatures. An independent check expanded the valid grouped forms and compared all 25 passing lines with reference typed operations and x86-64 assembly. The shorter drafts cost more per correct line on both tokenizers. This pilot varied the guide and spelling together, with one Sol answer per cell. It measured no build or runtime changes. Retire both briefs and test explicit rules for omitted outputs and named signatures on unseen tasks.

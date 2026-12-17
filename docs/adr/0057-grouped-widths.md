@@ -2,7 +2,7 @@
 
 Date 2026-12-17
 
-Status Proposed
+Status Rejected
 
 ## Context
 
@@ -23,3 +23,7 @@ The byte product `d(x,y):u8->u64=x*y` costs 12 tokens including newline on both 
 ## Consequences
 
 The maintainer must consider mistakes in number grouping, width-changing edits and the cost of teaching unused features. Neither the compiler nor the checkout skill changes until the trial is graded.
+
+### 2026-12-17 · First results
+
+Neither alternative cleared the frozen rule. Sol passed 10, 9 and 6 of 10 lines respectively on base, split and packed. Costs per correct result increased on both tokenizers. Unrelated status responses invalidated the Astra comparison. Retain the drafts, redacted counts and failures. The [ledger](../LEDGER.md) and [replay](../../bench/author/width/check.py) record the evidence. Keep current grammar and evaluate improved instructions separately.

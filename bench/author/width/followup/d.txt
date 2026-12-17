@@ -1,0 +1,7 @@
+
+Only five minimal RillASM lines in order. Separate tasks. Preserve names, types and parameter order including unused arguments. No fences.
+1. Edit u64 map pick, output o then arrays y and x, now write only x
+2. Edit u8 sum delta, arrays a then b, u64 math and result, now sum a-b
+3. sum power, u32 array y, u64 squares and sum
+4. map adjust, u16 array src then output dst then scalar amount, write src+amount
+5. stdin filter returning each byte modulo 10

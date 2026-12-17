@@ -27,3 +27,9 @@ done
 ```
 
 The original collection used `prepare DIR` and then `collect DIR` into answers.json. Do not recruit on disclosed tasks.
+
+## Closed outcome
+
+See the [ledger](../../../docs/LEDGER.md#known-signature-edits) and [full metrics](metrics.json). Ternary led the sample. No form cleared the full promotion rule. The prompt omitted the existing compiler requirement of a single unsigned comparison for each select. Combined masks and bare variables were rejected as `syntax`. Slot 119 instead compiled a program with a missing guard. The independent oracle caught it. The [guided replication](../guided/README.md) tests different work with the missing instruction.
+
+There were [two side communications](messages.json). Slot 123 reported two failures and closed normally. Slot 124 sent an out-of-tool draft and declined to submit. No reply, no replacements, no credit. Charging the extra messages with `analyze.counts`, subtracting nominal closing for slot 124 only, adds 21 / 22 o200k / cl100k tokens to Sol full and 162 / 158 to Sol grouped. Adjusted o200k costs are 101.68 and 113.54 per correct respectively. Without slot 124 entirely Sol grouped would cost 72.15 and ternary would save just 7.34%. Keep all failures in the frozen comparison.

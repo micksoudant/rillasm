@@ -869,3 +869,20 @@ Isolation relied on instructions. The proxy excludes private work, shell wrapper
 The [offline slot 01 check](../bench/syntax/analysis.json) passes after splitting the message into seven lines. Including off-protocol communication adds 190 o200k to the failed delivery. Its arm then costs 101 per correct result. No reclassification.
 
 The [native audit](../bench/syntax/timing/README.md) normalized function order and found five authored tree combinations across 59 submissions. Equivalent trees gave identical code within each route. In two series on a Ryzen 9 7940HS, reference generation from expanded source to assembly took 52.48 / 51.88 ms on A and 54.61 / 54.13 ms on B for baseline x86-64, versus 1.39 / 1.21 and 1.15 / 1.23 ms for direct AVX2. Respective baseline times in ns per lane per kernel were 0.1361 / 0.1327 and 0.1258 / 0.1260, direct 0.0519 / 0.0521 and 0.0600 / 0.0596. See [samples and dispersion](../bench/syntax/timing/result.json). In direct AVX2 the operand swap cost 4.11% / 4.05% on A skew. Slot 56's multiplication choice cost 8.55% / 8.41% on B skew against the matched select. These are authored arithmetic differences. No speed gain follows from syntax alone.
+
+### Known-signature edits
+
+[ADR-0047](adr/0047-edit-syntax.md) froze [seven partial edits](../bench/syntax/edits/README.md) per author at [17ded66](https://github.com/micksoudant/rillasm/commit/17ded66). The [24 assignments](../bench/syntax/edits/freeze.json) produced [23 submissions and nine retries](../bench/syntax/edits/answers.json). Slot 124 declined the tool and counts as seven failures. The [frozen costs](../bench/syntax/edits/metrics.json) include v7, the supplied signatures, feedback and all submitted drafts. They exclude side messages from slots 123 and 124. No build time, speed or peer comparison was measured in this pilot.
+
+Pairs are **Astra / Sol**. Each model had three authors and 21 requested edits per form. Arrows run from first to final. Source sums o200k payloads. The last columns divide total protocol tokens by correct final edits.
+
+| Edit form | Correct edits | Perfect packets | Source | o200k per correct | cl100k per correct |
+|---|---:|---:|---:|---:|---:|
+| Full grouped definitions | 18→21 / 18→19 | 0→3 / 0→1 | 776 / 742 | 92.52 / 100.58 | 90.95 / 98.89 |
+| Grouped infix bodies | 19→20 / 13→13 | 1→2 / 1→1 | 465 / 178 | 80.80 / 101.08 | 79.10 / 99.62 |
+| Ternary bodies | 21→21 / 21→21 | 3→3 / 3→3 | 258 / 255 | 67.00 / 66.86 | 65.86 / 65.71 |
+| Postfix bodies | 21→21 / 20→20 | 3→3 / 2→2 | 264 / 353 | 67.86 / 76.00 | 68.14 / 76.30 |
+
+All 13 syntax rejections across attempts concerned `level`. The [lane checker](../skills/rillasm/scripts/lanes.py) requires a single unsigned comparison for each select condition. The cards omitted that rule and the feedback hid the compiler hint. Both truthiness and combined bit masks failed. Slot 119 made a separate semantic mistake on the same edit. It returned 9 whenever y was zero and missed the x < k guard. Public checks passed, then all three routes failed the hidden oracle. With x = y = k = 0 the expected result is 2. This was an authored error.
+
+Ternary led this sample with 42/42 first-pass edits. Its o200k saving against grouped infix bodies on Astra had a central 95% whole-author resampling range of 0.42–29.72%. Postfix ranged from −0.85% to 28.82%. On Sol the grouped control had zero successes in 27 of 729 resampling pairs, so the frozen runner withheld both contrasts' intervals. Neither form cleared the two-model rule. Omitting signatures also lost final successes. Repeat on new work with the select constraint explicit before attributing the difference to expression order.

@@ -23,3 +23,9 @@ The [ledger](../LEDGER.md#blind-syntax-pilots) covers all trial arms, a real two
 ## Consequences
 
 The pilots have no billing telemetry or native ARM speed result. They do not rank training corpora. The wider [#46 protocol](../ROADMAP-1.2.md#how-to-decide) remains open. Record all edit outcomes before closing #52. Deferred features stay deferred.
+
+## 2026-12-17 · Close the partial edits and freeze one guided replication
+
+The [edit data](../../bench/syntax/edits/README.md#closed-outcome) show a teaching defect. Every rejected expression across 13 rejections used an invalid condition in level. The pilot reduced a useful diagnostic to a generic error. One different answer compiled and failed hidden checks on every route. An independent reviewer identified the missing constraint, and a separate recorder checked the cost and uncertainty calculations. Ternary led, with no reliable two-model promotion. Slot 124 declined submission, leaving the Sol control interval incomplete. Preserve all answers and communication sensitivities.
+
+Run one final [preregistered guided family](../../bench/syntax/guided/README.md) on new tasks with the constraint, targeted diagnostic and explicit authority for the local tool. Retain all four arms, thresholds and allocation sizes. Two manifest runs matched including negative controls and diagnostics. Do not silently rescore earlier answers, pool across families or recruit further to chase significance. Remove a redundant progress log listing the 11 app names from the previous archive. Raw app results remain intact.

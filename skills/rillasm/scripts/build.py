@@ -103,6 +103,11 @@ static inline uint64_t rill_priv_index(uint64_t i, uint64_t n) {
     io = vector or "rl_" in body or "strcmp(" in body or "strlen(" in body
     if "cleanup(rl_end_batch)" in body:
         code += "#define RL_BATCH\n"
+    # A sole, non-repeating records loop in main can keep read-ahead locally.
+    # Otherwise readers share the unconsumed suffix, including across calls.
+    inputs=[op for f in funcs.values() for op in f.inputs]
+    if "read_byte" in inputs or ("records" in inputs and len(inputs)>1):
+        code += "#define RL_SHARED_INPUT\n"
     if io:
         code += BUF + (ROOT/"runtime.h").read_text()
     if re.search(r"\brl_utf8\(",body):

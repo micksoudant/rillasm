@@ -123,6 +123,12 @@ def verify_storage():
 
 
 def verify():
+    streams=read("streams/results")
+    require(streams["source"]==digest(BENCH/"streams/sum.rill") and streams["control"]=="93d63a9",
+            "stream comparison")
+    require([r["bytes"] for r in streams["results"]]==[8193,16777216] and
+            all(r["status"]==0 and set(r["samples_ms"])=={"before","current"} and
+                all(len(v)==15 for v in r["samples_ms"].values()) for r in streams["results"]),"stream trials")
     verify_storage()
     verify_startup()
     verify_ten()
@@ -190,7 +196,7 @@ def verify():
         for rev,row in trials["checks"][tag].items():
             require(row["sha256"]==digest(BENCH/"blind"/tag/(rev+".rill")),tag+"/"+rev)
             require(row["total"]==111 and row["passed"]+len(row["failures"])==111,tag+"/"+rev)
-    for name in ["storage/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
+    for name in ["streams/results","storage/check","startup/build","startup/check","ten/timing","ten/repeat","stations/timing","stations/repeat","stations/billion","jpeg/timing","current","before-more","batched","more","million","billion","million-current","billion-current",
                  "race-first","race","peers","matched","blind/results"]:
         report=read(name)
         for row in [*report["results"],*report.get("builds",{}).values()]:

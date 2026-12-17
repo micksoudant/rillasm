@@ -25,7 +25,49 @@ static inline const char *rl_arg(uint64_t i) {
     if (i >= (uint64_t)rl_argc) __builtin_trap();
     return rl_argv[i];
 }
+#ifdef RL_SHARED_INPUT
+/* Only unread bytes belong to the stream. Never point into a loop's borrowed batch. */
+typedef struct { uint8_t *p; uint64_t start, end, cap; } rl_queue;
+static rl_queue rl_stdin_q, rl_file_q;
+static rl_queue *rl_input = &rl_stdin_q;
+static inline void rl_reserve_input(rl_queue *q, uint64_t n) {
+    if (q->cap >= n) return;
+    uint8_t *p = realloc(q->p,n);
+    if (!p) rl_ioerr("read");
+    q->p=p;
+    q->cap=n;
+}
+static inline void rl_unread(const uint8_t *p, uint64_t n) {
+    if (!n) return;
+    rl_queue *q=rl_input;
+    /* The suffix is contained in the most recent read. Either that read
+       drained the queue, or it left at least n consumed slots at the front. */
+    if (q->start==q->end) {
+        rl_reserve_input(q,n);
+        q->start=q->end=n;
+    }
+    if (n>q->start) __builtin_trap();
+    q->start-=n;
+    memcpy(q->p+q->start,p,n);
+}
+static inline uint32_t rl_read_byte(void) {
+    rl_queue *q=rl_input;
+    if (q->start==q->end) {
+        rl_reserve_input(q,8192);
+        ssize_t got;
+        do got=read(rl_fd,q->p,8192); while (got<0 && errno==EINTR);
+        if (got<=0) return UINT32_MAX;
+        q->start=0;
+        q->end=(uint64_t)got;
+    }
+    return q->p[q->start++];
+}
+#endif
 static inline void rl_source(const char *path) {
+#ifdef RL_SHARED_INPUT
+    rl_file_q.start=rl_file_q.end=0;
+    rl_input = !strcmp(path,"-") ? &rl_stdin_q : &rl_file_q;
+#endif
     if (rl_fd != STDIN_FILENO && close(rl_fd) < 0) rl_ioerr(rl_path);
     size_t size = strlen(path) + 1;
     char *owned = malloc(size);
@@ -79,6 +121,16 @@ static inline rl_buf rl_slice(rl_buf b, uint64_t start, uint64_t len) {
 }
 static inline uint64_t rl_read(rl_buf b, uint64_t pos, uint64_t n) {
     uint8_t *p = rl_at(b,pos,n);
+#ifdef RL_SHARED_INPUT
+    rl_queue *q=rl_input;
+    if (q->start<q->end) {
+        uint64_t left=q->end-q->start;
+        if (n>left) n=left;
+        memcpy(p,q->p+q->start,n);
+        q->start+=n;
+        return n;
+    }
+#endif
     ssize_t r;
     do r = read(rl_fd,p,n); while (r < 0 && errno == EINTR);
     if (r < 0) rl_ioerr(rl_path);
@@ -256,6 +308,10 @@ static inline rl_buf rl_records_next(rl_records *r) {
             while (i>r->used-n && s->p[i-1]!='\n') --i;
             if (i==r->used-n) continue;
         }
+#ifdef RL_SHARED_INPUT
+        rl_unread(s->p+i,r->used-i);
+        r->used=i;
+#endif
         r->emitted=i;
         return (rl_buf){s->p,i};
     }

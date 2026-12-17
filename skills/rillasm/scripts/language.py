@@ -135,6 +135,7 @@ class Function:
         self.inferred={}
         self.params={k:slot(k,t,0,layout=layouts.get(k)) for k,t in args.items()}
         self.bindings={}
+        self.inputs=[]
 
     @property
     def arrays(self):
@@ -344,6 +345,8 @@ class Lower(Records):
         key = name(x.func)
         if key in prim.RESULT and key not in self.funcs and key not in self.layouts:
             try:
+                if key=="read" or (key=="source" and (self.loops or self.fn.node.name!="main")):
+                    self.fn.inputs.append(key)
                 return prim.emit(self,x,key),prim.RESULT[key]
             except ValueError as e:
                 raise Error(x,"E_BUILTIN",str(e)) from None
@@ -519,6 +522,7 @@ class Lower(Records):
         if isinstance(s, A.AnnAssign) and s.simple and s.value:
             t, x = annotation(s.annotation, ("Buf",)), s.value
             if t=="buf" and call(x,"slurp",0) and "slurp" not in self.funcs:
+                self.fn.inputs.append("slurp")
                 self.put(f"rl_buf {self.declare(s.target,t)} __attribute__((cleanup(rl_drop))) = rl_slurp();")
             elif t=="buf" and call(x,"buffer",1):
                 size = self.expr(x.args[0],"u64")
@@ -536,7 +540,8 @@ class Lower(Records):
                 self.put(f"{CTYPE[elem(t)]} {var}[{n}] = {{0}};")
             else:
                 if call(x, "read_byte", 0) and self.fn.node.name == "main" and t == "u32":
-                    rhs = "((uint32_t)getchar())"
+                    self.fn.inputs.append("read_byte")
+                    rhs = "rl_read_byte()"
                 else:
                     rhs = self.expr(x, t)
                 roots = self.roots(x) if t=="buf" else None
@@ -577,7 +582,11 @@ class Lower(Records):
             k=ident(s.target,name(s.target))
             length=self.expr(s.iter.args[0],"u64")
             self.put(f"{{ rl_records rec_{k} __attribute__((cleanup(rl_records_drop)))=rl_records_new({length});")
-            readfn="rl_records_next" if name(s.iter.func)=="records" else "rl_chunks_next"
+            kind=name(s.iter.func)
+            self.fn.inputs.append(kind)
+            if kind=="records" and (self.loops or self.fn.node.name!="main"):
+                self.fn.inputs.append("repeatable")
+            readfn="rl_records_next" if kind=="records" else "rl_chunks_next"
             self.put(f"for (;;) {{ rl_buf v_{k}={readfn}(&rec_{k}); if (!v_{k}.n) break;")
             self.loops+=1
             self.block(s.body,s.target,"buf")

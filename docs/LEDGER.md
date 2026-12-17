@@ -473,3 +473,9 @@ The [guarded C caller](../bench/storage/check.c) passed **28,896 calls per compi
 [Fresh CLI medians](../bench/storage/check.json) on Ryzen 9 7940HS CPU 2 rose from 31.39 to 31.76 ms for the streaming check, 33.47 to 33.63 ms for invalid input, 35.39 to 35.99 ms for weather and 79.74 to 80.66 ms for the streaming build. All four rose by 0.5–1.7% in one shuffled session of 15 timed samples per variant after warm-up. Current median absolute deviations ranged from 0.11 to 0.69 ms. Diagnostics and the executable matched. Application sources stayed fixed. Runtime, agent cost and Rust or Go comparisons were outside this retest.
 
 The [seeded stress run](../bench/storage/stress.json) passed all 95,000 calls, including 70,832 direct calls and 24,168 GCC calls. Larger unroll factors increased fallback frequency.
+
+## 2026-12-17 — #27 shared input position (ADR-0022)
+
+The [byte-sum benchmark](../bench/streams/sum.rill) used identical source with `93d63a9` and the shared input queue. On 16 MiB, [median runtime](../bench/streams/results.json) fell from **48.360 to 8.603 ms (5.62×)**, with median absolute deviations of 0.225 and 0.173 ms. On 8,193 bytes the medians were 1.592 and 1.553 ms (deviations 0.061 and 0.038 ms), within the 5% tie band. Linked .text grew from 431 to 646 bytes.
+
+The [replay](../bench/streams/replay.py) timed 15 shuffled fresh processes per version and size after warm-up on Linux x86-64, Ryzen 9 7940HS CPU 6, GCC 16.2.1, with warm regular files and no fsync. Every result matched Python’s byte sum. [Separate tests](../tests/test_streams.py) covered source changes, mixed readers and early loop exits on native x86-64 and emulated AArch64. All 66 current and 59 archived assembly controls matched. This measures byte-at-a-time input only. No timing for mixed readers, build costs, agent cost or peer languages was collected here.

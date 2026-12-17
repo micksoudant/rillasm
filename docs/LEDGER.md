@@ -497,3 +497,18 @@ Before the watercolor revision, warm frame medians were 8.484 ms on default Linu
 The builder fixed stale frames in reduced motion, corrected deck hit targets in the test harness and adjusted scripted shots for impact and reload times. The native suite won on 10,000 seeds with each spell. All 48 directed route and mask cases passed. A controller choosing helm and weapons every 1.25 seconds against the rival won 278 times and sank 222 times, with zero unfinished fights or replay differences. These results characterize the controller only. Offline Chromium matched 35 native replay cases. ASan and UBSan covered the C host with leak detection disabled. Assembly remained outside sanitizer instrumentation.
 
 The integrated native suite and 16 [SDL scenarios](../demos/last-berth/native-test) passed. The [pigment oracle](../demos/last-berth/oracle.h) checked 65,536 inputs against separate channel calculations on both targets. Across 1,536 duels spanning 1,848,994 ticks, [native fragments](../bench/helm/compare.c) matched the [embedded Wasm](../bench/helm/compare.cjs) on state hashes and available weapons at 55,468 checkpoints. Shared simulation logic can reproduce the same mistake on both targets. Human playtesting and independent hardware replication remain open.
+
+## 2026-12-17 · ADR-0075 native watercolor row workers
+
+The [native renderer](../demos/last-berth/rows.h) splits sky, paper and wash passes between the caller and up to three SDL workers. The RillASM rules and mixer stay unchanged. [Raw samples and checks](../bench/helm/rows.json) cover six rounds on Linux x86-64, Ryzen 9 7940HS. Each round launched three fresh `--bench` processes, one at a time. All six orders ran once. Serial uses the tuned binary with `BERTH_SERIAL=1`. The table shows median [minimum–maximum] wall time in ms.
+
+| Workload | Previous build | Tuned default | Tuned serial |
+|---|---:|---:|---:|
+| One million scalar rule triples | 3.020 [3.004–3.313] | 3.055 [2.974–3.393] | 3.080 [3.021–3.129] |
+| 1,000 live replays and hashes | 64.03 [63.27–66.14] | 65.24 [62.81–69.21] | 65.74 [63.16–68.56] |
+| First battle frame | 180.26 [173.38–193.81] | 79.25 [72.45–91.11] | 180.92 [172.60–194.37] |
+| Warm battle frame, 100 per sample | 18.69 [17.60–19.19] | 13.38 [12.39–13.97] | 18.43 [17.64–20.01] |
+
+The tuned default rendered the first battle frame 2.27× and warm frames 1.40× as fast as the previous build. Both non-rendering medians rose slightly with overlapping ranges. All 18 processes returned checksums 31557651 and 2763998053. The host ran other work without CPU pinning. One-minute load averages at the start and end were 3.74 and 5.70. Frame timers exclude worker creation and SDL presentation. These results establish neither displayed frame rate nor browser performance.
+
+At 1280 × 720 and 960 × 540, all three modes produced identical PNGs and decoded RGB pixels for seven seed 7 views covering the title, chart, sea, deck, combat, full-hull conversation and return to the chart. Each of the 42 captured states matched its replay. Some visual changes leave the simulation hash unchanged, so the pixel comparison checks additional behavior. The snapshots sample particular frames and cannot exclude every timing-dependent defect.

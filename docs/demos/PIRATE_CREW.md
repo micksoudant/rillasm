@@ -4,6 +4,10 @@
 
 The owner requested this demo after the next language version. [RillASM 2.0.0-alpha.1](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0-alpha.1) shipped first. [ADR-0066](../adr/0066-pirate-crew.md) established the voyage and [ADR-0068](../adr/0068-playable-voyage.md) brings combat, learnable sea magic and game-driven language optimization into the first playable build. This file is the requirements reference across sessions.
 
+## Next visual requirement · Depth under sail
+
+Use visibly distinct parallax for the far sky, mountain ridges, coastal buildings, passing islands, crew and near foam. Keep the horizon stable and move nearer scenery faster with camera travel. Preserve world bearings when zooming toward the helm. Check continuity during a turn, at layer wrap and while walking the deck. Verify a reduced-motion path and compare both targets. Generate the artwork procedurally in RillASM wherever possible. Keep platform primitives and necessary system libraries explicit.
+
 ## Live sailing edition · v0.2.0
 
 The [playable build](../../demos/last-berth/README.md) implements the expanded brief below. The [first voyage](../../bench/agent-game/README.md) preserves the turn-based control. The original targets further down describe that earlier design. Use [ADR-0074](../adr/0074-live-helm.md) and this section for current mechanics. The game uses three scalar rules plus a pixel mixer. Human playtests remain open.

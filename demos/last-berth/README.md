@@ -49,3 +49,5 @@ Quit on Linux to print the log or use `read(game.historyText())` in the browser 
 ## What RillASM does
 
 An independent builder wrote the [travel, damage and healing rules](rules.rk). Integration added the [watercolor mixer](pigment.rk) that combines four samples twice per pixel. The C host owns [voyage state](voyage.h), [ship physics](live.h), [procedural art](art.h), [dialogue](deck.h) and input. Linux uses SDL2 and Cairo. The browser uses embedded WebAssembly and Canvas. See the [experiment and controls](../../bench/helm/README.md) for what was measured.
+
+On Linux the renderer divides the sky, paper preparation and wash into bands on up to four CPU threads. Run `BERTH_SERIAL=1 bin/last-berth/berth --bench` for the single-thread control. The workers sleep between passes and never call Cairo or change the simulation.

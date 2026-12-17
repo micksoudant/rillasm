@@ -1,0 +1,715 @@
+{
+  "date": "2026-12-17",
+  "platform": "Linux x86-64, AMD Ryzen 9 7940HS",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "load_1_5_15_start": [
+    3.74365234375,
+    6.55029296875,
+    12.1630859375
+  ],
+  "modes": {
+    "old": "Previous native build",
+    "tuned": "Native row workers (default)",
+    "serial": "Same tuned binary, BERTH_SERIAL=1"
+  },
+  "binary_sha256": {
+    "old": "e974f77777c52764c323a9cf19c84988da9c13499c2fd8f5b5816b53c277c6fe",
+    "tuned": "5509726e8f6432e555a9fda9fba722b357e6f5c95019a62039ca6c384a4a75dc",
+    "serial": "5509726e8f6432e555a9fda9fba722b357e6f5c95019a62039ca6c384a4a75dc"
+  },
+  "command": "--bench",
+  "columns_ms": [
+    "million_rule_triples",
+    "thousand_replays",
+    "cold_battle",
+    "warm_battle_per_frame_100_frames"
+  ],
+  "checksums_expected": [
+    31557651,
+    2763998053
+  ],
+  "samples": [
+    {
+      "round": 1,
+      "mode": "old",
+      "ms": [
+        3.004,
+        63.897,
+        180.48,
+        18.432
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 3.8447265625
+    },
+    {
+      "round": 1,
+      "mode": "tuned",
+      "ms": [
+        3.099,
+        65.261,
+        81.68,
+        12.956
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 3.8447265625
+    },
+    {
+      "round": 1,
+      "mode": "serial",
+      "ms": [
+        3.129,
+        66.997,
+        180.85,
+        18.766
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.017578125
+    },
+    {
+      "round": 2,
+      "mode": "serial",
+      "ms": [
+        3.092,
+        68.564,
+        188.51,
+        20.01
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.017578125
+    },
+    {
+      "round": 2,
+      "mode": "tuned",
+      "ms": [
+        3.393,
+        69.205,
+        91.11,
+        13.974
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.017578125
+    },
+    {
+      "round": 2,
+      "mode": "old",
+      "ms": [
+        3.02,
+        63.269,
+        193.81,
+        19.191
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.4970703125
+    },
+    {
+      "round": 3,
+      "mode": "tuned",
+      "ms": [
+        3.025,
+        65.222,
+        82.61,
+        13.422
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.4970703125
+    },
+    {
+      "round": 3,
+      "mode": "serial",
+      "ms": [
+        3.068,
+        65.496,
+        180.98,
+        18.399
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.45703125
+    },
+    {
+      "round": 3,
+      "mode": "old",
+      "ms": [
+        3.313,
+        66.141,
+        180.04,
+        19.157
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.45703125
+    },
+    {
+      "round": 4,
+      "mode": "old",
+      "ms": [
+        3.019,
+        64.57,
+        173.38,
+        17.6
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.45703125
+    },
+    {
+      "round": 4,
+      "mode": "serial",
+      "ms": [
+        3.021,
+        63.156,
+        172.6,
+        17.643
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.5810546875
+    },
+    {
+      "round": 4,
+      "mode": "tuned",
+      "ms": [
+        2.974,
+        62.811,
+        72.45,
+        12.394
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.5810546875
+    },
+    {
+      "round": 5,
+      "mode": "serial",
+      "ms": [
+        3.049,
+        63.847,
+        175.82,
+        17.949
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 4.5810546875
+    },
+    {
+      "round": 5,
+      "mode": "old",
+      "ms": [
+        3.02,
+        63.272,
+        177.96,
+        18.137
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 5.41552734375
+    },
+    {
+      "round": 5,
+      "mode": "tuned",
+      "ms": [
+        3.061,
+        63.713,
+        76.82,
+        13.662
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 5.41552734375
+    },
+    {
+      "round": 6,
+      "mode": "tuned",
+      "ms": [
+        3.049,
+        65.38,
+        76.77,
+        13.334
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 5.41552734375
+    },
+    {
+      "round": 6,
+      "mode": "old",
+      "ms": [
+        3.028,
+        64.169,
+        182.64,
+        18.941
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 5.70263671875
+    },
+    {
+      "round": 6,
+      "mode": "serial",
+      "ms": [
+        3.117,
+        65.984,
+        194.37,
+        18.461
+      ],
+      "checksums": [
+        31557651,
+        2763998053
+      ],
+      "load_1min": 5.70263671875
+    }
+  ],
+  "load_1_5_15_end": [
+    5.70263671875,
+    6.70166015625,
+    12.0029296875
+  ],
+  "host_load": "Normal concurrent host activity. No controlled background load. Linux load averages captured before and after timing.",
+  "decoder": "Pillow 13.0.0 RGB, top to bottom, no row padding",
+  "checks": [
+    {
+      "scene": "title",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "",
+      "status": "7  da1a93ea screen=0 hp=18 foe=0 spent=0 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "c0aa24606f07d0aade66855a2390fc1318ccd77b494ffe7c168568a66b43778a",
+          "rgb": "7248227f2441b14e81315b68d67ed09f14e8b1eea539a634323185ef21cfc8be",
+          "state": "da1a93ea",
+          "replay": "da1a93ea"
+        },
+        "tuned": {
+          "png": "c0aa24606f07d0aade66855a2390fc1318ccd77b494ffe7c168568a66b43778a",
+          "rgb": "7248227f2441b14e81315b68d67ed09f14e8b1eea539a634323185ef21cfc8be",
+          "state": "da1a93ea",
+          "replay": "da1a93ea"
+        },
+        "serial": {
+          "png": "c0aa24606f07d0aade66855a2390fc1318ccd77b494ffe7c168568a66b43778a",
+          "rgb": "7248227f2441b14e81315b68d67ed09f14e8b1eea539a634323185ef21cfc8be",
+          "state": "da1a93ea",
+          "replay": "da1a93ea"
+        }
+      }
+    },
+    {
+      "scene": "title",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "",
+      "status": "7  da1a93ea screen=0 hp=18 foe=0 spent=0 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "daf7e435581fad22a69ba4dea7f42dabbaa595509dfe991b56777fc8d0e87f36",
+          "rgb": "3afec7e65206baeef8b4f8df2a5acff1ae61f93c7490988f83dee63478de7c2e",
+          "state": "da1a93ea",
+          "replay": "da1a93ea"
+        },
+        "tuned": {
+          "png": "daf7e435581fad22a69ba4dea7f42dabbaa595509dfe991b56777fc8d0e87f36",
+          "rgb": "3afec7e65206baeef8b4f8df2a5acff1ae61f93c7490988f83dee63478de7c2e",
+          "state": "da1a93ea",
+          "replay": "da1a93ea"
+        },
+        "serial": {
+          "png": "daf7e435581fad22a69ba4dea7f42dabbaa595509dfe991b56777fc8d0e87f36",
+          "rgb": "3afec7e65206baeef8b4f8df2a5acff1ae61f93c7490988f83dee63478de7c2e",
+          "state": "da1a93ea",
+          "replay": "da1a93ea"
+        }
+      }
+    },
+    {
+      "scene": "chart",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "1",
+      "status": "7 1 00ef9e5b screen=1 hp=18 foe=0 spent=0 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "080577813bcae8468ff12f3803de81e42a5df1fed859cdf7301f9a630cbc3f4a",
+          "rgb": "1b5d7805505e204be99992966da445de9536a772f17cace244756233f97e68e3",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "tuned": {
+          "png": "080577813bcae8468ff12f3803de81e42a5df1fed859cdf7301f9a630cbc3f4a",
+          "rgb": "1b5d7805505e204be99992966da445de9536a772f17cace244756233f97e68e3",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "serial": {
+          "png": "080577813bcae8468ff12f3803de81e42a5df1fed859cdf7301f9a630cbc3f4a",
+          "rgb": "1b5d7805505e204be99992966da445de9536a772f17cace244756233f97e68e3",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        }
+      }
+    },
+    {
+      "scene": "chart",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "1",
+      "status": "7 1 00ef9e5b screen=1 hp=18 foe=0 spent=0 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "cb9edd2db7be996470fcd3d6f4f3344735abc6e3b6e5e78f4fb7b836516767e6",
+          "rgb": "441562453b52231f26422e8b539c23b5e7162cf957bb5f581a6b5de46678a339",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "tuned": {
+          "png": "cb9edd2db7be996470fcd3d6f4f3344735abc6e3b6e5e78f4fb7b836516767e6",
+          "rgb": "441562453b52231f26422e8b539c23b5e7162cf957bb5f581a6b5de46678a339",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "serial": {
+          "png": "cb9edd2db7be996470fcd3d6f4f3344735abc6e3b6e5e78f4fb7b836516767e6",
+          "rgb": "441562453b52231f26422e8b539c23b5e7162cf957bb5f581a6b5de46678a339",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        }
+      }
+    },
+    {
+      "scene": "sea",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "400",
+      "status": "7 1 00ef9e5b screen=1 hp=18 foe=0 spent=0 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "1d3ce676144343014450c2dfc026715cfa809ded78643eb3840f7a5baff00ae2",
+          "rgb": "1659bcf7a6ba85ecae7f13ff9c4f3ee49fa6049d0af2ad80a369a46b421a519b",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "tuned": {
+          "png": "1d3ce676144343014450c2dfc026715cfa809ded78643eb3840f7a5baff00ae2",
+          "rgb": "1659bcf7a6ba85ecae7f13ff9c4f3ee49fa6049d0af2ad80a369a46b421a519b",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "serial": {
+          "png": "1d3ce676144343014450c2dfc026715cfa809ded78643eb3840f7a5baff00ae2",
+          "rgb": "1659bcf7a6ba85ecae7f13ff9c4f3ee49fa6049d0af2ad80a369a46b421a519b",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        }
+      }
+    },
+    {
+      "scene": "sea",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "400",
+      "status": "7 1 00ef9e5b screen=1 hp=18 foe=0 spent=0 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "4f2e20cc6729ab08fe02308aa73099927c3470a5fe28fb49db264a2e16ce4ed7",
+          "rgb": "f251c4851b1ecf69c0da965ddd0835875ad421563e199720de6bab752c00f8fb",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "tuned": {
+          "png": "4f2e20cc6729ab08fe02308aa73099927c3470a5fe28fb49db264a2e16ce4ed7",
+          "rgb": "f251c4851b1ecf69c0da965ddd0835875ad421563e199720de6bab752c00f8fb",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        },
+        "serial": {
+          "png": "4f2e20cc6729ab08fe02308aa73099927c3470a5fe28fb49db264a2e16ce4ed7",
+          "rgb": "f251c4851b1ecf69c0da965ddd0835875ad421563e199720de6bab752c00f8fb",
+          "state": "00ef9e5b",
+          "replay": "00ef9e5b"
+        }
+      }
+    },
+    {
+      "scene": "deck",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "111130001000000120000A0a001001113",
+      "status": "7 11113.90;1.180;12.120;b.30;a.60;1.30;111 af391239 screen=1 hp=18 foe=0 spent=2 crew=1 mask=2 spell=1 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "7d2d4b9102cf3d5c5acb3448272639b0278f5c2a84649cada4c04fcb66006fb3",
+          "rgb": "a2f68dcd20062a33e1522ab776c2bc72c2ab24290ea36f76787ca158ed424479",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "tuned": {
+          "png": "7d2d4b9102cf3d5c5acb3448272639b0278f5c2a84649cada4c04fcb66006fb3",
+          "rgb": "a2f68dcd20062a33e1522ab776c2bc72c2ab24290ea36f76787ca158ed424479",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "serial": {
+          "png": "7d2d4b9102cf3d5c5acb3448272639b0278f5c2a84649cada4c04fcb66006fb3",
+          "rgb": "a2f68dcd20062a33e1522ab776c2bc72c2ab24290ea36f76787ca158ed424479",
+          "state": "af391239",
+          "replay": "af391239"
+        }
+      }
+    },
+    {
+      "scene": "deck",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "111130001000000120000A0a001001113",
+      "status": "7 11113.90;1.180;12.120;b.30;a.60;1.30;111 af391239 screen=1 hp=18 foe=0 spent=2 crew=1 mask=2 spell=1 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "63825cd75e9f23db4e71f1195fb9af0cc068fdbea356f4aea93952d24eba264b",
+          "rgb": "2df68cc8a417203bd8b8373b88ddf085a22aa2283d0e40ea7173f28a5764579a",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "tuned": {
+          "png": "63825cd75e9f23db4e71f1195fb9af0cc068fdbea356f4aea93952d24eba264b",
+          "rgb": "2df68cc8a417203bd8b8373b88ddf085a22aa2283d0e40ea7173f28a5764579a",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "serial": {
+          "png": "63825cd75e9f23db4e71f1195fb9af0cc068fdbea356f4aea93952d24eba264b",
+          "rgb": "2df68cc8a417203bd8b8373b88ddf085a22aa2283d0e40ea7173f28a5764579a",
+          "state": "af391239",
+          "replay": "af391239"
+        }
+      }
+    },
+    {
+      "scene": "combat",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "11110001-",
+      "status": "7 1111.90;1.6; 536f2676 screen=4 hp=18 foe=16 spent=2 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "ce1548c16e6ae5a3620a89204408e3a3a851cbbec40706ca5797b73d921ee924",
+          "rgb": "9578c55d612813a2e7fb768afe94ffbce87b19b78dd438ffb106e7d28661f821",
+          "state": "536f2676",
+          "replay": "536f2676"
+        },
+        "tuned": {
+          "png": "ce1548c16e6ae5a3620a89204408e3a3a851cbbec40706ca5797b73d921ee924",
+          "rgb": "9578c55d612813a2e7fb768afe94ffbce87b19b78dd438ffb106e7d28661f821",
+          "state": "536f2676",
+          "replay": "536f2676"
+        },
+        "serial": {
+          "png": "ce1548c16e6ae5a3620a89204408e3a3a851cbbec40706ca5797b73d921ee924",
+          "rgb": "9578c55d612813a2e7fb768afe94ffbce87b19b78dd438ffb106e7d28661f821",
+          "state": "536f2676",
+          "replay": "536f2676"
+        }
+      }
+    },
+    {
+      "scene": "combat",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "11110001-",
+      "status": "7 1111.90;1.6; 536f2676 screen=4 hp=18 foe=16 spent=2 crew=0 mask=0 spell=0 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "0f7845b068ea662554e029cf55f97749f663c19cd372111f5bac32333eaf5dd2",
+          "rgb": "d75f67a258b0d038c6bf2a2d6a15006b2431ef140c62c1125434fa0e663861f0",
+          "state": "536f2676",
+          "replay": "536f2676"
+        },
+        "tuned": {
+          "png": "0f7845b068ea662554e029cf55f97749f663c19cd372111f5bac32333eaf5dd2",
+          "rgb": "d75f67a258b0d038c6bf2a2d6a15006b2431ef140c62c1125434fa0e663861f0",
+          "state": "536f2676",
+          "replay": "536f2676"
+        },
+        "serial": {
+          "png": "0f7845b068ea662554e029cf55f97749f663c19cd372111f5bac32333eaf5dd2",
+          "rgb": "d75f67a258b0d038c6bf2a2d6a15006b2431ef140c62c1125434fa0e663861f0",
+          "state": "536f2676",
+          "replay": "536f2676"
+        }
+      }
+    },
+    {
+      "scene": "conversation",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "111130001000000120000A0a00100111310011",
+      "status": "7 11113.90;1.180;12.120;b.30;a.60;1.30;111 af391239 screen=1 hp=18 foe=0 spent=2 crew=1 mask=2 spell=1 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "331294157c029b3de03590fa5fe3507901cf050ea03d543eb89543ac9d30f422",
+          "rgb": "779849f60b995a3d448f3e313cd4b6779f0fb55f2a1e8f6bed72fc175814b769",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "tuned": {
+          "png": "331294157c029b3de03590fa5fe3507901cf050ea03d543eb89543ac9d30f422",
+          "rgb": "779849f60b995a3d448f3e313cd4b6779f0fb55f2a1e8f6bed72fc175814b769",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "serial": {
+          "png": "331294157c029b3de03590fa5fe3507901cf050ea03d543eb89543ac9d30f422",
+          "rgb": "779849f60b995a3d448f3e313cd4b6779f0fb55f2a1e8f6bed72fc175814b769",
+          "state": "af391239",
+          "replay": "af391239"
+        }
+      }
+    },
+    {
+      "scene": "conversation",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "111130001000000120000A0a00100111310011",
+      "status": "7 11113.90;1.180;12.120;b.30;a.60;1.30;111 af391239 screen=1 hp=18 foe=0 spent=2 crew=1 mask=2 spell=1 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "76809dd35a0acd9c7dd907b99bf0c0fb0d41fd80f2b60bc8d808ea7889b24d8d",
+          "rgb": "4969a267c338ad4b6a74beedbc854fd4a907dbbcb09a59a07c71affeefd8515b",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "tuned": {
+          "png": "76809dd35a0acd9c7dd907b99bf0c0fb0d41fd80f2b60bc8d808ea7889b24d8d",
+          "rgb": "4969a267c338ad4b6a74beedbc854fd4a907dbbcb09a59a07c71affeefd8515b",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "serial": {
+          "png": "76809dd35a0acd9c7dd907b99bf0c0fb0d41fd80f2b60bc8d808ea7889b24d8d",
+          "rgb": "4969a267c338ad4b6a74beedbc854fd4a907dbbcb09a59a07c71affeefd8515b",
+          "state": "af391239",
+          "replay": "af391239"
+        }
+      }
+    },
+    {
+      "scene": "full_hull",
+      "mode": "--small",
+      "seed": 7,
+      "keys": "111130001000000120000A0a00100111310011133",
+      "status": "7 11113.90;1.180;12.120;b.30;a.60;1.30;111 af391239 screen=1 hp=18 foe=0 spent=2 crew=1 mask=2 spell=1 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "8528c776f4265dd3692dc14f9476bb2a07b60835e016c5949028128f05a9c2c3",
+          "rgb": "2c7a4cc63e7bc1a99abf22eb6e546f6e3b092a16ddbf703d968d53b2e48928e7",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "tuned": {
+          "png": "8528c776f4265dd3692dc14f9476bb2a07b60835e016c5949028128f05a9c2c3",
+          "rgb": "2c7a4cc63e7bc1a99abf22eb6e546f6e3b092a16ddbf703d968d53b2e48928e7",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "serial": {
+          "png": "8528c776f4265dd3692dc14f9476bb2a07b60835e016c5949028128f05a9c2c3",
+          "rgb": "2c7a4cc63e7bc1a99abf22eb6e546f6e3b092a16ddbf703d968d53b2e48928e7",
+          "state": "af391239",
+          "replay": "af391239"
+        }
+      }
+    },
+    {
+      "scene": "full_hull",
+      "mode": "--input",
+      "seed": 7,
+      "keys": "111130001000000120000A0a00100111310011133",
+      "status": "7 11113.90;1.180;12.120;b.30;a.60;1.30;111 af391239 screen=1 hp=18 foe=0 spent=2 crew=1 mask=2 spell=1 ending=0",
+      "sha256_and_state": {
+        "old": {
+          "png": "1918e09d846a934a7d21f95e4c44e2300308600283b6c97f0fd38f3d8abd5e4b",
+          "rgb": "f7668cc68a135f37847ea37079be7de13fab0290c9a9033b754242bcccce7c43",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "tuned": {
+          "png": "1918e09d846a934a7d21f95e4c44e2300308600283b6c97f0fd38f3d8abd5e4b",
+          "rgb": "f7668cc68a135f37847ea37079be7de13fab0290c9a9033b754242bcccce7c43",
+          "state": "af391239",
+          "replay": "af391239"
+        },
+        "serial": {
+          "png": "1918e09d846a934a7d21f95e4c44e2300308600283b6c97f0fd38f3d8abd5e4b",
+          "rgb": "f7668cc68a135f37847ea37079be7de13fab0290c9a9033b754242bcccce7c43",
+          "state": "af391239",
+          "replay": "af391239"
+        }
+      }
+    }
+  ],
+  "procedure": "All six permutations, one fresh --bench invocation per mode per round. Wall clock. No CPU pinning. Worker setup is outside the frame timers. SDL presentation excluded.",
+  "validation": "For each seed 7 snapshot run the recorded mode with seed, keys, and a PNG destination. Compare decoded RGB bytes and status lines exactly across all three builds or modes. Feed the recorded action log (second space-delimited field, empty at title) to --replay with the same seed. Compare the entire returned status to the snapshot status.",
+  "checks_summary": {
+    "snapshots_per_mode": 14,
+    "png_files_equal_across_modes": 14,
+    "decoded_rgb_equal_across_modes": 14,
+    "replays_equal_to_snapshots": 42
+  }
+}

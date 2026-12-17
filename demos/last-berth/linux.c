@@ -84,6 +84,7 @@ static void canvas(void) {
     buf = surface(1280, 720);
     bg = surface(1280, 720);
     cr = maincr = cairo_create(buf);
+    startPainters();
 }
 static void dump(void) {
     if (training) finishPractice();
@@ -217,6 +218,7 @@ static int simulate(Str seq, Str png, int small) {
     SDL_RenderPresent(renderer);
     int status = cairo_surface_write_to_png(snap, png);
     cairo_surface_destroy(snap);
+    stopPainters();
     SDL_Quit();
     return status;
 }
@@ -275,6 +277,7 @@ int main(int argc, char **argv) {
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)) {
                 dump();
+                stopPainters();
                 SDL_Quit();
                 return 0;
             }

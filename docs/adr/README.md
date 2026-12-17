@@ -29,3 +29,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0072](0072-inline.md) | Specialize fixed counts with optional inline C11 definitions | Accepted |
 | [ADR-0073](0073-first-voyage.md) | Publish the independent first voyage and preserve the turn-based control | Accepted |
 | [ADR-0074](0074-live-helm.md) | Ship live sailing and test the watercolor mixer | Accepted |
+| [ADR-0075](0075-row-workers.md) | Parallelize native sky and paper rendering | Accepted |

@@ -7,12 +7,9 @@ typedef struct {
 } Paper;
 static Paper sheet[1280 * 720];
 static U wet[1280 * 720];
-static void millPaper(void) {
-    static int made;
-    if (made)
-        return;
-    made = 1;
-    for (int y = 0; y < 720; y++)
+static void paperRows(int first, int end, int kind) {
+    (void)kind;
+    for (int y = first; y < end; y++)
         for (int x = 0; x < 1280; x++) {
             D fiber = noise(x, y) - .5, pulp = clouds(x * .38, y * .49) - .5;
             D big = clouds(x * .019, y * .022) - .5;
@@ -36,10 +33,9 @@ static void millPaper(void) {
         }
 }
 static U tint(int a) { return a < 0 ? 0 : a > 255 ? 255 : a; }
-static void paintWash(void) {
-    millPaper();
-    liftPaint(wet);
-    for (int i = 0; i < 1280 * 720; i++) {
+static void washRows(int first, int end, int kind) {
+    (void)kind;
+    for (int i = first * 1280; i < end * 1280; i++) {
         Paper f = sheet[i];
         U a = wet[i + f.near], b = wet[i + f.far], c = wet[i - f.near], d = wet[i];
         // The dryer underdrawing holds 1/4 of the pigment. A wetter pass
@@ -61,6 +57,15 @@ static void paintWash(void) {
         bl = ((bl * 211 + 22 * l) >> 8) + 18 + warm - f.bloom / 2;
         backdrop[i] = 0xff000000 | (tint(r) << 16) | (tint(g) << 8) | tint(bl);
     }
+}
+static void paintWash(void) {
+    static int made;
+    if (!made) {
+        runRows(paperRows, 0);
+        made = 1;
+    }
+    liftPaint(wet);
+    runRows(washRows, 0);
     pixels(backdrop);
 }
 // Uneven pools of diluted colour and the narrow bead of darker pigment at the edge.

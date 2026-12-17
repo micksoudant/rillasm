@@ -92,7 +92,8 @@ static D fbm(D x, D y) {
     return v;
 }
 static U backdrop[1280 * 720];
-static void atmosphere(int kind) {
+#include "rows.h"
+static void skyRows(int first, int end, int kind) {
     int night = kind == 1 || kind == 5, chart = kind == 2;
     int h = kind >= 4   ? 232
             : kind == 3 ? 468
@@ -101,7 +102,7 @@ static void atmosphere(int kind) {
         sy = kind >= 4 ? 139
              : night   ? 192
                        : h - 99;
-    for (int y = 0; y < 720; y++)
+    for (int y = first; y < end; y++)
         for (int x = 0; x < 1280; x++) {
             D u = x - sx, v = y - sy, d = __builtin_sqrt(u * u + v * v);
             U c;
@@ -153,6 +154,9 @@ static void atmosphere(int kind) {
             c = mix(c, grain > 0 ? 0xffffff : 1, absd(grain));
             backdrop[y * 1280 + x] = 0xff000000 | c;
         }
+}
+static void atmosphere(int kind) {
+    runRows(skyRows, kind);
     pixels(backdrop);
 }
 static void pine(D x, D y, D s, U c) {

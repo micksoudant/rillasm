@@ -33,3 +33,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0076](0076-applications.md) | Compile stateful applications alongside kernels | Accepted |
 | [ADR-0077](0077-archipolia.md) | Make landfall at the heart of Archipolia | Accepted |
 | [ADR-0078](0078-faster-checks.md) | Avoid discarded machine code during application checks | Accepted |
+| [ADR-0079](0079-application-iteration.md) | Improve application iteration and test baseline SSE2 extrema | Accepted |

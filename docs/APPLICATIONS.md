@@ -60,3 +60,40 @@ Select `portable` (default host), `x86-64`, `avx2` or `aarch64` with the appropr
 ### Check speed in alpha 4
 
 GCC checks can stop after writing intermediate code to the null device. This avoids generating unused machine instructions. The compiler falls back to the full check when it recognizes unavailable LTO options. The WebAssembly check and optimized build paths are unchanged. Keep `-fno-builtin` for arbitrary host bindings. The Linux game specifically opts into standard C library behavior in its final host compilation because its math functions have that contract.
+
+## Alpha 5 development loop
+
+Query source before choosing what to read. Run these from the checkout.
+
+```sh
+./rill app symbols bench/application/trials/ship.ra
+./rill app context damage main bench/application/trials/ship.ra
+./rill app context fleet bench/application/trials/ship.ra --json
+./rill app bench/application/trials/ship.ra --json
+```
+
+`symbols` lists declarations. `context` takes one or more exact names followed by all input files in build order. It returns the requested declarations and direct dependencies, following types and constants in signatures. Calls show signatures. Query the callee by name for its body. Plain text strips indentation and line comments from requested source. JSON includes file, line, signature, kind and source on targets, plus dependency records. Newlines normalize to LF. Grouped globals are presented individually. The index omits long strings (over 128 characters including quotes), large brace initializers (span over 512) and very large fragments (over 16,384 after elision). Omission markers are for reading only. Kernel entries show the callable ABI. These are parser queries. Run a check for target diagnostics and type errors. Batch accepts both queries and returns structured results by default.
+
+### Build once
+
+```sh
+./rill app game.ra --emit obj -o game.o --save-asm game.s
+./rill app game.ra --dev --emit exe -o preview
+./rill app game.ra --emit obj -o game.o --save-asm game.s --reuse native.receipt
+./rill app game.ra --target wasm32 --emit obj -o web.o --reuse web.receipt
+```
+
+`--save-asm` assembles the exact native listing it saves. Use distinct regular output paths. Files are staged beside their destinations. Failure before publication leaves the old files intact. If a later rename fails, the driver attempts to restore prior outputs. A group of file renames has no crash or concurrent writer guarantee.
+
+`--dev` selects O1 for object, assembly and executable builds. Use it for iteration. Measure runtime on the default O3 build. Run the same tests on both. Never ship a development object by mistake.
+
+`--reuse` names a private, trusted receipt per object build. The driver still parses, checks source diagnostics and preprocesses the program. It hashes the lowered and preprocessed code, target, flags, version, working directory, environment and tool identities. It verifies the current object and any requested listing by SHA-256. A match skips code generation and preserves modification times. On a miss it rechecks the dependency key before publication. Keep the toolchain and headers stable during each invocation. A changed input which lowers identically can reuse results. Receipt files store hashes only.
+
+Use a new receipt after changing a compiler installation, wrapper behavior or shared libraries in place. Tool identity uses file metadata for the driver and, with GCC, cc1 and as. Arbitrary external dependencies of compiler plugins and wrappers are outside the contract. Omit the option for a clean build. Keep the directory private, with one writer per output set. The driver does not cache links, host code, generated assets, tests or packages.
+
+### Source diagnostics
+
+- A direct literal index into a named array with explicit positive literal dimensions must fit. `i32 a[6];` allows `a[5]` and the one-past address `&a[6]`. It rejects a read of `a[6]` before target selection. This includes grouped and multidimensional direct accesses. Computed expressions, inferred sizes, unsigned negation, member arrays and pointer aliases remain unchecked. Validate dynamic indices in the application.
+- Place globals before their readers. A later global produces a hint pointing to its declaration. Function calls can refer forward. A second global, function or host declaration of the same name is an error, even if an earlier compiler merged it.
+- `sizeof name` requires a visible variable. `pub data():i32*=&a[0];` is accepted. Adjacent `*=` stays compound multiplication in expressions.
+- For a WebAssembly object, explicitly list exports when linking. For example, with `pub sum(i32 a,b):i32=a+b;` use `wasm-ld --no-entry --export=sum web.o -o web.wasm`. Verify imports and exports in the host and replay identical actions on native and browser builds. Large zero-filled buffers can inflate intermediate objects. Report final download size and runtime memory separately.

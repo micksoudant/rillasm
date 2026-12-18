@@ -583,3 +583,59 @@ The [six game pairs](../bench/application/result-4.json) include the Linux host'
 The application took 16.3% less time for scalar rules. Median build, replay, first render and warm render times were 9.4%, 3.8%, 1.2% and 5.0% higher respectively. Text size grew 2.4%.
 
 89 tests passed. The first pair matched native logs and all 16 PNGs byte for byte. Offline Chromium matched 35 native states. The independent combat comparison matched 55,468 checkpoints.
+
+## 2026-12-18 · ADR-0079 alpha 5 builds, application context and unsigned clamp
+
+### Archipolia 0.9.2 builds
+
+The [build samples](../bench/alpha5/build.json) cover source generation, native and Wasm compilation, host and replay links and browser packaging. Four rounds rotated the first four modes on a noisy shared Ryzen 9 7940HS. Each round ended with a separate preparation build and a timed unchanged rebuild using private receipts for both targets. Times are wall seconds, median [minimum–maximum]. The game sources are private.
+
+| Mode | Native compilation | Full build (s) |
+|---|---|---:|
+| Alpha 4 `double` | Separate object and assembly compiles | 19.420 [10.257–21.918] |
+| Alpha 4 `single` | Game workaround, assemble emitted assembly | 10.431 [7.445–13.383] |
+| Alpha 5 `pair` | Object with `--save-asm` | 12.878 [10.835–13.407] |
+| Alpha 5 `dev` | Same pair, `--dev` on both targets | 5.353 [4.232–6.911] |
+| Alpha 5 `reuse` | Release pair with `--reuse` hits on both targets | 1.630 [1.225–2.063] |
+
+The paired release median fell 33.7% against the original build but rose 23.5% against the game's workaround. The workaround won all four rounds against `pair`. Development builds took 58.4% less time than `pair` at reduced optimization. Unchanged rebuilds took 87.3% less, with unchanged modification times for both objects and native assembly. That comparison favors warm inputs and says little about edits that invalidate receipts. These measurements do not establish game runtime performance.
+
+All release modes reproduced the baseline SHA-256 hashes for native assembly, object, game executable, replay executable, linked Wasm and browser bundle. Release and development each passed 111 paired checks. Native and Wasm agreed on 1,003,800 state values over 450,248 ticks. The 16 vertex and uniform samples also matched across targets and produced the same combined SHA-256 across modes. This checks selected rendering inputs, leaving rasterization untested. A separate run passed 43 application tests covering builds, CLI behavior, context, diagnostics and language features.
+
+### How much context did agents need?
+
+On frozen Archipolia 0.8.7, `rill app context` returned 1,692 o200k_base tokens for `camera look helmCamera` and 4,741 for `person sleeve carvings grip wheelPoint`. The game's name-based prototype used 1,661 and 4,640 respectively. The CLI included more context for globals and types. The handwritten application cost 38,680 tokens and the three files relevant to grip cost 13,663.
+
+Two fresh agents each replaced the same four designated crew functions, one with a query result and one with the whole source file. Each cell gives o200k_base / cl100k_base tokens counted separately with js-tiktoken.
+
+| Input supplied | Source context | Shared guide | Answer |
+|---|---:|---:|---:|
+| Context query | 119 / 126 | 325 / 323 | 81 / 84 |
+| Whole `sea.ra` | 10,058 / 10,027 | 325 / 323 | 84 / 87 |
+
+Both first submissions passed 343 input combinations on native and Wasm, including negative values and signed 32-bit extremes. The harness tied two inputs together. The smaller packet preserved enough information for this task. With one agent per condition and no accounting for prompts, commands or other overhead, the trial cannot estimate overall agent savings or reliability.
+
+### Baseline x86-64 unsigned clamp
+
+The [runner](../bench/alpha5/extrema.py) changed only the `clip` object between the two RillASM builds. It reused the [peer callers](../bench/peers/arrays/) and checked output against unsigned minimum. The [first run](../bench/alpha5/clip.json) and [repeat](../bench/alpha5/clip-repeat.json) used System V x86-64 on logical CPU 6 of the shared Ryzen, GCC 16.2.1, rustc 1.100.1 and Go 1.27.5. Each run shuffled five rounds of fresh processes. Each cell is the median of five process medians, seven timed samples per process and size after warmup.
+
+| Elements per call | Run | Direct SSE2 | RillASM via GCC | Rust | Go |
+|---|---|---:|---:|---:|---:|
+| 4,096 (ns) | First | 457.2 | 599.6 | 487.0 | 2,486.0 |
+| 4,096 (ns) | Repeat | 683.3 | 840.5 | 762.2 | 3,790.8 |
+| 1,048,579 (µs) | First | 256.1 | 195.7 | 274.8 | 627.9 |
+| 1,048,579 (µs) | Repeat | 235.6 | 280.2 | 275.5 | 923.2 |
+
+Direct code used 307 text bytes against GCC's 309. It took 23.7% and 18.7% less time than GCC at 4,096 elements. At the larger size it took 30.8% more time in the first run and 15.9% less in the repeat. The reversal and substantial variation despite pinning leave the large-array result unresolved. Go used its own caller. These figures apply to one kernel and do not predict frame time.
+
+### Alpha 5 repeat and release checks
+
+The [repeat](../bench/alpha5/repeat.json) pinned the same game builds to logical CPU 6. Four builds per method gave elapsed median [min–max] seconds of 12.689 [12.177–13.021] for the pair and 11.961 [6.881–13.615] for the existing workaround. Child CPU seconds were 12.482 [11.981–12.757] and 11.759 [6.815–13.364]. The paired median still cost 6.1% more elapsed time. The ranges overlap. The four subsequent unchanged hits took 2.118 [1.876–2.176] elapsed and 2.043 [1.778–2.101] child CPU seconds. The first receipt preparation is excluded. A sub-second full game rebuild remains open.
+
+The four-way check of native and WebAssembly across release and development modes hashed the vertex count, 32-byte vertex records and 40 float uniforms for four frames in each of chase, helm, light helm and deck views after ten warmups with seed 47. All four hashes were `83071a8b41166fbe4f13bf53f7a8cff1074069c9a00d51285cd1eef02c76bea1`. The private game's release assembly, native game and standalone HTML also matched the original 0.9.2 archive. This is data parity before rasterization.
+
+An independent early GCC probe compared O1 with O3 on the same game source. Median native compilation fell from 3.80 to 1.23 seconds over three samples, while CPU geometry in the helm view grew from 3.09 to 4.87 ms per frame. A separate local experiment enabling standard library builtins and relaxing math errno assumptions had mixed geometry results. Keep full optimization and the existing import contract by default.
+
+The revised [application skill](../skills/rillasm/APP.md) costs 322/320 tokens, down from 325/323. A third fresh agent used just this guide and `app symbols` to add a timer function to two unseen files, emitting an object and assembly in one command on the first attempt. A separate native caller verified zero and negative steps, eight timers, signed extremes, expiration and repeated ticks. This trial had no control arm. The request for array length support is queued for measurement.
+
+After restoring the AVX2 diagnostic hint, all 120 repository tests passed. `python3 -B bench/peers/verify.py` verified historical samples and unchanged default output. Review, trials and benchmarks used local copies. No isolated game kit upgrade was made.

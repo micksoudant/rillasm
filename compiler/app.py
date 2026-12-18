@@ -9,6 +9,7 @@ TYPES = {**emit.TYPES, **{f"i{w}": f"int{w}_t" for w in (8,16,32,64)},
          "str":"ra_str", "char":"char"}
 OPS = ["= += -= *= /= %= |= ^= &= >>= <<=", "?", "||", "&&", *LEVELS]
 POWER = {op:i for i,group in enumerate(OPS,1) for op in group.split()}
+INTEGER = re.compile(r"(?:[0-9]+|0[xX][a-fA-F0-9]+|0[bB][01]+)[uU]?")
 TOKEN = re.compile(
     rf'''[ \t\r\n]+|//[^\n]*|"(?:[^"\\\r\n]|\\[^\n\r])*"|'(?:[^'\\\r\n]|\\[^\n\r])'|'''
     rf'''{IDENT}|(?:{NUMBER})[uU]?|\.\.\.|->|\+\+|--|>>=?|<<=?|&&|\|\||'''
@@ -20,12 +21,29 @@ _Bool _Alignof _Alignas _Atomic _Generic _Noreturn _Static_assert _Thread_local
 """.split())
 
 
+class Symbols:
+    """Ordered declarations shared by all files in one application."""
+    def __init__(self):
+        self.globals = {}
+        self.unresolved = {}
+        self.variables = set()
+        self.bad_size = None
+
+    def finish(self):
+        if self.bad_size:
+            raise self.bad_size
+
+
 class Parser:
-    def __init__(self, path, text, types):
+    def __init__(self, path, text, types, symbols=None):
         self.path, self.types = path, types
+        # A binding holds array dimensions (None for unknown), or () to shadow.
+        self.scopes = []
+        self.symbols = symbols or Symbols()
         text = text.replace("\r\n","\n").replace("\r","\n")
         self.tokens = []
         self.i = 0
+        self.last_array = None
         pos, line, start = 0, 1, 0
         while pos < len(text):
             m = TOKEN.match(text,pos)
@@ -42,9 +60,9 @@ class Parser:
             pos = m.end()
         self.tokens.extend([("",line,pos-start+1)]*2)
 
-    def fail(self,message):
-        _,line,col = self.tokens[self.i]
-        exc = Error("E_APP",message,line,col)
+    def fail(self,message,at=None,hint=""):
+        _,line,col = self.tokens[self.i if at is None else at]
+        exc = Error("E_APP",message,line,col,hint)
         exc.file = self.path
         raise exc
 
@@ -101,15 +119,100 @@ class Parser:
                 break
         return "{"+(",".join(items) or "0")+"}"
 
-    def atom(self):
+    def reference(self,name,at):
+        for scope in reversed(self.scopes):
+            if name in scope:
+                return scope[name]
+        if name in self.symbols.globals:
+            return self.symbols.globals[name][0]
+        if name not in self.symbols.unresolved:
+            _,line,col = self.tokens[at]
+            self.symbols.unresolved[name] = self.path,line,col
+        return ()
+
+    def declare(self,name,at,dims=(),function=False):
+        if name in self.symbols.globals:
+            _,first = self.symbols.globals[name]
+            self.fail(f"Duplicate declaration of {name!r}.",at,
+                      f"Keep one declaration. The first is at {first}.")
+        _,row,column = self.tokens[at]
+        location = f"{self.path}:{row}:{column}"
+        if not function and name in self.symbols.unresolved:
+            path,line,col = self.symbols.unresolved[name]
+            exc = Error("E_APP",f"Global {name!r} used before its declaration.",line,col,
+                        f"Move its declaration at {location} before this use.")
+            exc.file = path
+            raise exc
+        self.symbols.globals[name] = dims,location
+        if not function:
+            self.symbols.variables.add(name)
+
+    def ungroup(self,start,end):
+        while end-start>=3 and self.tokens[start][0]=="(" and self.tokens[end-1][0]==")":
+            start += 1
+            end -= 1
+        return start,end
+
+    def literal(self,start,end):
+        # Only direct integer literals. Let the host handle expressions and conversions.
+        start,end = self.ungroup(start,end)
+        sign = self.tokens[start][0]
+        if sign in ("-","+"):
+            start,end = self.ungroup(start+1,end)
+        word = self.tokens[start][0]
+        if end!=start+1 or not INTEGER.fullmatch(word):
+            return None
+        raw = word.rstrip("uU")
+        decimal = raw[:2].lower() not in ("0x","0b")
+        value = int(raw,10 if decimal else 0)
+        if sign=="-":
+            # Unary minus on an unsigned integer may wrap to a valid small index.
+            if raw!=word or (not decimal and 2**31<=value<2**32) or value>=2**63:
+                return None
+            return -value
+        return value
+
+    def check_index(self,name,size,start,address):
+        index = self.literal(start,self.i-1)
+        if index is None or 0<=index<size:
+            return
+        # &a[N] and &(a[N]) form one-past pointers. An intervening operation
+        # such as &a[N].field or &(a[N]+1) still uses the out-of-range element.
+        if (index==size and address is not None
+                and all(self.peek(i)==")" for i in range(address))
+                and self.peek(address) not in ("[","(",".","->","++","--")):
+            return
+        self.fail(f"Index {index} out of bounds for {name!r} with length {size}.",
+                  start,f"Use an index from 0 to {size-1}.")
+
+    def atom(self,address=None):
+        begin = self.i
         t = self.peek()
         if self.eat("sizeof"):
-            return "sizeof("+self.ident()+")"
+            if self.peek() in self.types or self.peek()=="(":
+                self.fail("sizeof expects a variable name.",hint="Use sizeof name, for example sizeof items.")
+            name = self.ident()
+            self.reference(name,self.i-1)
+            if (name not in self.symbols.variables and not any(name in s for s in self.scopes)
+                    and self.symbols.bad_size is None):
+                # Defer until later declarations have supplied any order hint.
+                _,line,col = self.tokens[self.i-1]
+                exc = Error("E_APP","sizeof expects a visible variable name.",line,col,
+                            "Use sizeof name, for example sizeof items.")
+                exc.file = self.path
+                self.symbols.bad_size = exc
+            return "sizeof("+name+")"
         if t in ("!","~","-","+","&","*","++","--"):
-            return "("+self.take()+" "+self.atom()+")"
+            return "("+self.take()+" "+self.atom(0 if t=="&" else None)+")"
+        dims = ()
         if self.eat("("):
-            val = "("+self.expr()+")"
+            at = self.i
+            val = "("+self.expr(address=None if address is None else address+1)+")"
             self.need(")")
+            # Only propagate dimensions when the entire parenthesized
+            # expression was a direct array reference, including (grid[i]).
+            if self.last_array and self.last_array[:2]==(at,self.i-1):
+                name,dims = self.last_array[2:]
         elif t in self.types:
             typ = self.typ()
             if self.eat("["):
@@ -122,7 +225,7 @@ class Parser:
                 val = "(("+typ+")("+self.expr()+"))"
                 self.need(")")
         elif t and (t[0].isdigit() or t[0] in "\"'" or (t[0]=="." and len(t)>1)):
-            if re.fullmatch(r"(?:[0-9]+|0[xX][a-fA-F0-9]+|0[bB][01]+)[uU]?",t):
+            if INTEGER.fullmatch(t):
                 raw = t.rstrip("uU")
                 base = 0 if raw[:2].lower() in ("0x","0b") else 10
                 if len(raw)>128 or int(raw,base)>2**64-1:
@@ -131,7 +234,8 @@ class Parser:
             if re.fullmatch(r"0[0-9]+[uU]?",val):
                 val = (val.rstrip('uU').lstrip("0") or "0")+("u" if val[-1] in "uU" else "")
         else:
-            val = self.ident()
+            val = name = self.ident()
+            dims = self.reference(name,self.i-1)
         while True:
             if self.eat("("):
                 args = []
@@ -143,17 +247,26 @@ class Parser:
                     self.need(")")
                 val += "("+",".join(args)+")"
             elif self.eat("["):
+                start = self.i
                 val += "["+self.expr()+"]"
                 self.need("]")
+                if dims:
+                    if dims[0] is not None:
+                        self.check_index(name,dims[0],start,address)
+                    dims = dims[1:]
+                continue
             elif self.peek() in (".","->"):
                 val += self.take()+self.ident()
             elif self.peek() in ("++","--"):
                 val = "("+val+self.take()+")"
             else:
+                if dims:
+                    self.last_array = (begin,self.i,name,dims)
                 return val
+            dims = ()
 
-    def expr(self,minimum=1):
-        left = self.atom()
+    def expr(self,minimum=1,address=None):
+        left = self.atom(address)
         compared = False
         while (prec:=POWER.get(self.peek(),0))>=minimum:
             if prec==POWER["=="]:
@@ -170,33 +283,50 @@ class Parser:
                 left = f"({left} {op} {rhs})"
         return left
 
-    def variables(self,storage=""):
+    def variables(self,storage="",field=False,single=False):
         typ = self.typ()
         decls = []
         while True:
-            decl = self.ident()
+            at = self.i
+            decl = name = self.ident()
+            dims = []
             while self.eat("["):
+                start = self.i
                 decl += "["+("" if self.peek()=="]" else self.expr())+"]"
+                size = self.literal(start,self.i)
+                dims.append(size if size is not None and size>0 else None)
                 self.need("]")
+            if not field:
+                if self.scopes:
+                    self.scopes[-1][name] = tuple(dims)
+                else:
+                    self.declare(name,at,tuple(dims))
             if self.eat("="):
                 decl += "="+self.init()
             decls.append(storage+typ+" "+decl+";")
             if not self.eat(","):
                 break
+            if single:
+                self.fail("Loop initializer declares one variable.")
         self.need(";")
         return "".join(decls)
 
     def block(self):
         self.need("{")
+        self.scopes.append({})
         out = ["{"]
         while not self.eat("}"):
             out.append(self.mark()+self.statement())
+        self.scopes.pop()
         return "".join(out)+"}"
 
     def body(self):
         if self.peek()=="{":
             return self.block()
-        return "{"+self.statement()+"}"
+        self.scopes.append({})
+        statement = self.statement()
+        self.scopes.pop()
+        return "{"+statement+"}"
 
     def statement(self):
         t = self.peek()
@@ -230,10 +360,9 @@ class Parser:
             return "default:;"
         if self.eat("for"):
             if self.eat("("):
+                self.scopes.append({})
                 if self.peek() in self.types:
-                    init = self.variables()
-                    if init.count(";")!=1:
-                        self.fail("Loop initializer declares one variable.")
+                    init = self.variables(single=True)
                 else:
                     init = (self.expr() if self.peek()!=";" else "")+";"
                     self.need(";")
@@ -241,21 +370,30 @@ class Parser:
                 self.need(";")
                 step = self.expr()
                 self.need(")")
-                return "for("+init+cond+";"+step+")"+self.body()
+                body = self.body()
+                self.scopes.pop()
+                return "for("+init+cond+";"+step+")"+body
             var = self.ident()
             start = self.expr() if self.eat("=") else "0"
             self.need(":")
             end = self.expr()
             # Evaluate once, in source order, before the loop variable shadows outer names.
+            self.scopes.append({var:()})
+            body = self.block()
+            self.scopes.pop()
             return ("{int32_t ra_first="+start+";int32_t ra_end="+end+";"
-                    +f"for(int32_t {var}=ra_first;{var}<ra_end;++{var})"+self.block()+"}")
+                    +f"for(int32_t {var}=ra_first;{var}<ra_end;++{var})"+body+"}")
         value = self.expr()
         self.need(";")
         return value+";"
 
     def function(self,mode):
+        at = self.i
         name = self.ident()
+        if mode!="callback":
+            self.declare(name,at,function=True)
         self.need("(")
+        params = {}
         args, typ = [], None
         if not self.eat(")"):
             while True:
@@ -264,11 +402,17 @@ class Parser:
                     break
                 if typ is None or self.peek() in self.types:
                     typ = self.typ()
-                args.append(typ+" "+self.ident())
+                param = self.ident()
+                params[param] = ()
+                args.append(typ+" "+param)
                 if not self.eat(","):
                     break
             self.need(")")
         result = self.typ() if self.eat(":") else "void"
+        # In a function result only, the last pointer star may touch '='.
+        adjacent = mode in ("","pub") and result!="void" and self.eat("*=")
+        if adjacent:
+            result += "*"
         prefix = {"host":"extern ","pub":"","callback":"typedef ","":"static "}[mode]
         if mode=="callback":
             self.types[name] = name
@@ -277,12 +421,14 @@ class Parser:
         if mode in ("host","callback"):
             self.need(";")
             return sig+";",""
-        if self.eat("="):
+        self.scopes.append(params)
+        if adjacent or self.eat("="):
             value = self.expr()
             self.need(";")
             body = "{return "+value+";}"
         else:
             body = self.block()
+        self.scopes.pop()
         return sig+";",sig+body
 
     def unit(self,decls,protos,bodies):
@@ -295,7 +441,7 @@ class Parser:
                     self.fail("A record needs fields.")
                 fields = []
                 while not self.eat("}"):
-                    fields.append(self.variables())
+                    fields.append(self.variables(field=True))
                 self.types[name] = name
                 decls.append(mark+"typedef struct {"+"".join(fields)+"} "+name+";")
             elif self.eat("type"):
@@ -336,8 +482,10 @@ def translate(units,kernels):
             values = [("&" if p.role=="in" else "")+f"a{i}" for i,p in enumerate(fn.params)]
             decls.append(f"static inline {emit.TYPES[fn.lane.width]} one_{fn.name}("
                          +",".join(args)+"){return "+fn.symbol+"("+",".join(values)+",1);}")
+    symbols = Symbols()
     for path,text in units:
-        Parser(path,text,types).unit(decls,protos,bodies)
+        Parser(path,text,types,symbols).unit(decls,protos,bodies)
+    symbols.finish()
     if not bodies:
         raise Error("E_APP","An application needs a definition.")
     return "\n".join(decls+protos+bodies)+"\n"

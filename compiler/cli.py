@@ -4,7 +4,7 @@ import sys
 from core import Error, parse
 import emit
 
-VERSION = "RillASM 2.0.0-alpha.4"
+VERSION = "RillASM 2.0.0-alpha.5"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
   rill header FILE.rk --inline       static inline C11 definitions
@@ -13,6 +13,8 @@ HELP = VERSION + """
             [--only NAME]             one expression for the named target
   rill obj FILE.rk -o OBJECT          native or --target wasm32
   rill wasm FILE.rk -o MODULE         WebAssembly library with memory
+  rill app symbols|context NAME... FILE.ra ... [--json]
+  rill app --help         app builds, combined output and reuse
   rill app FILE.ra ... [FILE.rk ...] [--emit check|c|asm|obj|exe] [-o FILE]
            [--target portable|x86-64|avx2|aarch64|wasm32] [--json]
   rill build FILE.rk -o EXECUTABLE

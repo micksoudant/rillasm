@@ -119,8 +119,11 @@ def compile_assembly(funcs, target, backend, unroll):
                 elif target=="avx2":
                     from avx import emit
                     direct.append(emit(fn,unroll))
+                elif backend=="direct":
+                    from extrema_x86 import emit
+                    direct.append(emit(fn,unroll))
                 else:
-                    raise Error("E_DIRECT","Direct library emission requires --target avx2.",fn.line)
+                    general.append(fn)
                 continue
             except Error as exc:
                 if backend=="direct" or exc.code!="E_DIRECT":

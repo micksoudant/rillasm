@@ -2,6 +2,22 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Alpha 5 reassessment · 2026-12-18
+
+The [alpha 5 decision](adr/0079-application-iteration.md) and [evidence](../bench/alpha5/README.md) set the priorities below. Older experiments and proposals follow for comparison. Treat 100× as a stretch target for a named workload. Measure task success, total agent cost, builds and runtime independently.
+
+| Order | Work for the next release | What would justify shipping it |
+|---|---|---|
+| 1 · Correctness and repeatability · #46, #51 | Test inferred extents, array members, unsigned index edge cases and cross-target diagnostics. Add generated valid programs and targeted invalid mutations. Check clean and reused outputs on a second machine. | Preserve all existing replay and ABI checks. Every confirmed wrong result gets a reduced test. Block silent wrong code and stale receipts. |
+| 2 · Iteration · #47, #50 | Compare edited-file and no-change rebuilds on the same core. Measure frontend, generation, assembly, linking and packaging separately. Try reusing asset generation and overlapping independent target builds in the build tool. | Beat the current one-pass release recipe in matched trials. Target a sub-second warm full build on a controlled host. Show invalidation for source, header, mesh, shader, flags and tool changes. |
+| 3 · Agent handoffs · #48, #50 | Freeze unseen tasks. Compare name search, whole-file and compiler queries. Include discovery, callers, ambiguous names, stale edits, retrieval limits, tool text and retries. Retest the compact guide with fresh agents. | Reduce median tokens per correct edit with no drop in first-pass success. Repeat with the requested Astra and Sol models when independently available. |
+| 4 · Runtime · #47, #49 | Repeat unsigned clamps on a second CPU, including max and short tails. Compare fused and tiled pixel pipelines with independent scalar oracles. In the game, profile upload, drawing and presentation separately on hardware. | Promote a default only with stable benefits across unseen inputs and a bounded size cost. Separate geometry speed from displayed frame rate. |
+| 5 · Reusable data · #49 | Prototype immutable asset ranges, array length queries and ordinary vector helpers. Compare their total cost against generated source and a small library. | Require a second workload, unchanged decoded data and measurable improvement in author effort, latency or memory. Preserve ordinary host call effects. |
+
+Keep a general syntax redesign, new script runtime, permanent editor service and graphics-specific instructions behind these experiments. Prioritize smaller source queries and measure the cost of each correct change. The game prototype remains a control for narrow queries. Release status, actual switches and limitations are in [Applications](APPLICATIONS.md).
+
+### Earlier baseline and research backlog
+
 The first baseline compiles compact expressions directly to typed operations. It can build two complete byte filters, a streaming counter and a sum of squares. Prioritize a wider range of correct programs per token. The language can change freely. Preserve experiments and failure cases so that each change can be evaluated.
 
 ## Agent token budget

@@ -154,3 +154,7 @@ JOBS
 ```
 
 `prepare`, `run` and nested batches are rejected. The compiler shares only process setup and imports. Each file is read and checked again.
+
+### Opt-in baseline clamp
+
+On Linux x86-64, `--target x86-64 --backend direct` accepts a u32 map of `min(x,k)` or `max(x,k)` with one input, one output and one scalar, in either operand order. Use disjoint buffers as usual. SSE2 handles full groups of four lanes times the unroll factor. A scalar loop covers the remainder. For example, save `clip xk:=min(x,k)` alone in `clip.rk` and run `./rill asm clip.rk --target x86-64 --backend direct`. Other functions in the file must also support direct emission. Automatic selection keeps GCC for baseline library kernels. [Measurements](../bench/alpha5/README.md) show mixed results on large arrays.

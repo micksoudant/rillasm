@@ -1,0 +1,1 @@
+Write a minimal RillASM stdin byte stream program. Print one u64 sum of the squares of all bytes strictly above 187, ignoring the rest.

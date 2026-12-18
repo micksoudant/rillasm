@@ -1,12 +1,41 @@
 """SSE2 unsigned byte reductions. SysV input pointer, count -> u64."""
-from core import Error
+from core import Error, folded
 
 REVERSE = {"==":"==","!=":"!=","<":">",">":"<","<=":">=",">=":"<="}
 
 
+def distance(lane):
+    """Prove a small pure u8 -> u64 expression equals abs(x-k) on its entire domain."""
+    todo = [lane]
+    for _ in range(31):
+        todo.extend(todo.pop().args)
+        if not todo:
+            break
+    else:
+        return None
+
+    def value(node,x):
+        if node.kind=="load":
+            return x
+        if node.kind=="const":
+            return node.value
+        if node.kind=="select":
+            condition,yes,no = node.args
+            return value(yes if value(condition,x) else no,x)
+        a,b = node.args
+        return folded(node.kind,node.width,value(a,x),value(b,x)).value
+
+    # f(0) uniquely determines a possible byte reference. Test the far
+    # endpoint first to cheaply discard most unrelated expressions.
+    k = value(lane,0)
+    if k<=255 and all(value(lane,x)==abs(x-k) for x in range(255,0,-1)):
+        return k
+    return None
+
+
 def emit(fn):
     def unsupported():
-        raise Error("E_DIRECT","Direct byte sums support x, x*x, x>>7, constants and x compared with a literal.",
+        raise Error("E_DIRECT","Direct byte sums support x, x*x, x>>7, constants, byte distances and literal comparisons.",
                     fn.line,hint="Use --backend gcc for other expressions.")
     lane = fn.lane
     if (fn.name!="main" or fn.width!="u8" or lane.width!="u64"
@@ -31,14 +60,20 @@ def emit(fn):
     invert = False
     vector = []
     scalar = []
-    if lane.kind!="load":
-        if (lane.kind==">>" and lane.args[0].kind=="load" and
-                lane.args[1].kind=="const" and lane.args[1].value & 63 == 7):
+    high_bit = (lane.kind==">>" and lane.args[0].kind=="load" and
+                lane.args[1].kind=="const" and lane.args[1].value & 63 == 7)
+    reference = 0
+    if lane.kind!="load" and lane.kind not in REVERSE and not high_bit:
+        reference = distance(lane)
+        if reference is None:
+            unsupported()
+        if reference:
+            scalar = [f"sub edx, {reference}", "mov r9d, edx", "neg edx", "cmovs edx, r9d"]
+    elif lane.kind!="load":
+        if high_bit:
             # x >> 7 is the same predicate as x > 127 for a byte input.
             k,equality,invert = 127,False,True
         else:
-            if lane.kind not in REVERSE:
-                unsupported()
             op = lane.kind
             x,y = lane.args
             if x.kind=="const":
@@ -71,7 +106,13 @@ def emit(fn):
         code.extend(["    mov eax, 0x01010101","    movd xmm4, eax","    pshufd xmm4, xmm4, 0"])
         vector.append("pand xmm0, xmm4")
 
-    code.extend(["    pxor xmm1, xmm1","    pxor xmm2, xmm2","    xor ecx, ecx",
+    code.append("    pxor xmm1, xmm1")
+    if reference:
+        code.extend([f"    mov eax, {reference*0x01010101}","    movd xmm2, eax",
+                     "    pshufd xmm2, xmm2, 0"])
+    else:
+        code.append("    pxor xmm2, xmm2")
+    code.extend(["    xor ecx, ecx",
                  "    mov r8, rsi","    and r8, -16","    jz .Lsum_reduce",
                  "    .p2align 4",".Lsum_loop:","    movdqu xmm0, [rdi + rcx]"])
     code.extend("    "+s for s in vector)

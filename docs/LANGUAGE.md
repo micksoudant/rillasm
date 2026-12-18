@@ -1,6 +1,6 @@
 # RillASM 2.0 development grammar
 
-For mutable state, functions and host calls, see [applications](APPLICATIONS.md). This page describes the kernel grammar.
+For mutable state, functions and host calls, see [applications](APPLICATIONS.md). This page describes the kernel grammar. For a standalone stdin program, an agent can start with the [stream card](../skills/rillasm/STREAM.md) alone.
 
 Use the [checkout skill](../skills/rillasm/SKILL.md) and `./rill check FILE.rk --json`. In the skill, the first three examples are library declarations. Each of the last two is a separate program. The command list names alternatives for `./rill`.
 
@@ -112,7 +112,8 @@ Unsigned constant expressions fold after validation. Each operation wraps at the
 
 - `--target portable` selects host GCC. It is the default except for files containing a stream entry on Linux x86-64, which default to `x86-64`. `x86-64` and `aarch64` select baseline Linux targets. `avx2` requires an AVX2 CPU to execute. The cross tool names are `aarch64-linux-gnu-gcc` and `x86_64-linux-gnu-gcc`.
 - For `main`, `--backend auto` tries direct SSE2 independently of neighboring declarations on x86-64 and avx2. Dynamic shifts, non-power-of-two division or remainder and excessive register demand fall back to GCC. `--backend direct` reports unsupported operations. On Linux x86-64 a fully direct program uses GNU as and ld and needs neither libc nor a dynamic loader. A file with any GCC-lowered function links with the C driver. Forced `direct` requires every function to be eligible.
-- For a widening stream entry, direct SSE2 supports the input byte, its square (`x*x`), its high bit (`x>>7`), a constant or one unsigned comparison between the byte and a literal in either order. On `--target avx2` the square uses AVX2 with `--unroll` groups of 16 bytes, default 4. Other expressions and named widening libraries use GCC. Forced direct emission rejects unsupported expressions.
+- For a widening stream entry, direct SSE2 supports the input byte, its square (`x*x`), its high bit (`x>>7`), the absolute distance to a fixed byte, a constant or one unsigned comparison between the byte and a literal in either order. On `--target avx2` the square uses AVX2 with `--unroll` groups of 16 bytes, default 4. Other expressions and named widening libraries use GCC. Forced direct emission rejects unsupported expressions.
+- For a small byte distance expression such as `u64=x>37?x-37:37-x`, the compiler first validates and simplifies the entire expression. For up to 31 remaining nodes it checks all 256 possible input bytes before emitting SSE2 `psadbw`, including on the AVX2 target. Equivalent comparison masks, selects and `max(x,37)-min(x,37)` reach the same code. A different result at even one byte prevents this optimization. Larger expressions remain eligible for the GCC fallback.
 - For library kernels `--backend auto` uses direct AVX2 for eligible u32 operations on the avx2 target. `direct` requires every declaration to fit, with at most five parameters before count. `--unroll` accepts 1, 2, 4 or 8 and defaults to 4. `gcc` forces C11 lowering with `-O3 -ffp-contract=off`. Keep floating-point contraction off when compiling emitted C.
 - Native target flags apply to `asm`, `obj`, `build` and `run`. Assembly and C outputs contain kernels only. The driver is linked by build and run.
 

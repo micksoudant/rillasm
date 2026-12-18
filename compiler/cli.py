@@ -4,7 +4,7 @@ import sys
 from core import Error, parse
 import emit
 
-VERSION = "RillASM 2.0.0-alpha.9"
+VERSION = "RillASM 2.0.0-alpha.10"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
   rill header FILE.rk --inline       static inline C11 definitions

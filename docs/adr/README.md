@@ -38,3 +38,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0081](0081-frontend-and-lanes.md) | Reduce literal parsing costs, check record members and simplify unsigned lanes | Accepted |
 | [ADR-0082](0082-ordered-calls.md) | Sequence direct calls and require agent trials for language improvements | Accepted |
 | [ADR-0083](0083-callback-order.md) | Capture typed callbacks before arguments and design forward | Accepted |
+| [ADR-0084](0084-byte-distance.md) | Prove byte distances and route stream tasks to a smaller guide | Accepted |

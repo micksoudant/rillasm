@@ -1,0 +1,1 @@
+Write a minimal RillASM stdin byte stream program. For each byte below 50 emit zero, otherwise emit the input byte minus 50. Output raw bytes with no other data.

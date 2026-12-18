@@ -2,7 +2,15 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
-## Current direction · alpha 9 · 2026-12-18
+## Current direction · alpha 10 · 2026-12-18
+
+Keep the native-first criteria from [ADR-0083](adr/0083-callback-order.md). The [byte-distance study](../bench/alpha10/README.md) demonstrated a native speedup for expressions agents already wrote. Test other finite-domain rewrites only against measured misses. Avoid growing the instruction guide to teach optimizer patterns.
+
+1. **Native authoring and arithmetic.** Compare compact application instructions with and without explicit mixed-width examples against the general guide. Test overflow, carry, signed subtraction, wrapping, products and a separate control. Consider a diagnostic or breaking width change if agents still produce silent errors. Include build flags, retries and the cost of choosing a guide.
+2. **Build costs.** Measure startup, preparation, parsing and native toolchain costs separately. Do not generalize the savings from bypassing GCC on one reduction to all builds.
+3. **Runtime decisions.** Investigate size-dependent loops only with alignment and mixed-size controls. Prioritize programs where the new author trials leave a measurable gap. Re-test on independent hardware before claiming broad transfer.
+
+## Alpha 9 decision · 2026-12-18
 
 [ADR-0083](adr/0083-callback-order.md) supersedes earlier release criteria tied to old syntax, game migration and target parity. Optimize for new agent-written programs on Linux x86-64. Permit breaking changes. Record the intended behavior, measure its cost, and migrate old applications separately only if useful. Keep historical comparisons pinned to their own versions. Earlier entries below are history.
 

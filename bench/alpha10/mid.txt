@@ -1,0 +1,1 @@
+Write the shortest RillASM program you can for stdin bytes. Return one u64 total measuring distance from neutral gray. Each byte contributes its absolute distance from 128. Empty input gives 0.

@@ -1,0 +1,149 @@
+{
+  "guides": {
+    "a": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\n",
+    "b": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\n",
+    "c": "stdin bytes x. One line.\n`:=255-x` map u8\n`u64=x>7?x:0` sum u64, empty 0\nWrap. Comparisons 0/1. / % nonzero literals.\n`./rill run a.rk`\n"
+  },
+  "samples": {
+    "alevels1": [
+      {
+        "source": "u64=(x>37)*(x-37)+(x<37)*(37-x)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "alevels2": [
+      {
+        "source": "u64=(x>37)*(x-37)+(x<37)*(37-x)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "amid1": [
+      {
+        "source": "u64=(x>127)*(x-128)+(x<128)*(128-x)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "amid2": [
+      {
+        "source": "u64=(x-128)*(2*(x>127)-1)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bclip1": [
+      {
+        "source": ":=(x>49)*(x-50)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bclip2": [
+      {
+        "source": "m(!o,x):u8:= (x>=50)*(x-50)\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"-\", \"line\": 1, \"column\": 1, \"code\": \"E_MAIN\", \"message\": \"A program needs a stream entry such as :=x or u64=x.\", \"hint\": \"\"}}\n"
+      },
+      {
+        "source": ":=(x>=50)*(x-50)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "blevels1": [
+      {
+        "source": "u64=(x>37)*(x-37)+(x<37)*(37-x)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "blevels2": [
+      {
+        "source": "s(x):u8->u64=x+37-2*(37+(x-37)*(x<37))\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"-\", \"line\": 1, \"column\": 1, \"code\": \"E_MAIN\", \"message\": \"A program needs a stream entry such as :=x or u64=x.\", \"hint\": \"\"}}\n"
+      },
+      {
+        "source": "u64=x+37-2*(37+(x-37)*(x<37))\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bmid1": [
+      {
+        "source": "u64=(x-128)*(x>127)+(128-x)*(x<128)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bmid2": [
+      {
+        "source": ":u64=(x-128)*(x>127)+(128-x)*(x<128)\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"-\", \"line\": 1, \"column\": 1, \"code\": \"E_DECL\", \"message\": \"Expected a grouped or typed declaration.\", \"hint\": \"Try dot xy=x*y or gain(src,!dst,$k):u16:=src*k.\"}}\n"
+      },
+      {
+        "source": "u64=(x-128)*(x>127)+(128-x)*(x<128)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bpower1": [
+      {
+        "source": "u64=(x>187)*x*x\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bpower2": [
+      {
+        "source": "s(x):u8->u64=(x>187)*x*x\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"-\", \"line\": 1, \"column\": 1, \"code\": \"E_MAIN\", \"message\": \"A program needs a stream entry such as :=x or u64=x.\", \"hint\": \"\"}}\n"
+      },
+      {
+        "source": "s(x):u8->u64=(x>187)*x*x\nu64=s(x)\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"-\", \"line\": 2, \"column\": 5, \"code\": \"E_INPUT\", \"message\": \"Undeclared input 's'.\", \"hint\": \"Use a declared input. Output buffers are write-only.\"}}\n"
+      },
+      {
+        "source": "u64=(x>187)*x*x\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cclip1": [
+      {
+        "source": ":=(x>49)*(x-50)\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cclip2": [
+      {
+        "source": ":=x<50?0:x-50\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "clevels1": [
+      {
+        "source": "u64=x>37?x-37:37-x\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "clevels2": [
+      {
+        "source": "u64=x>37?x-37:37-x\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cmid1": [
+      {
+        "source": "u64=x>128?x-128:128-x\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cmid2": [
+      {
+        "source": "u64=x>127?x-128:128-x\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cpower1": [
+      {
+        "source": "u64=x>187?x*x:0\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cpower2": [
+      {
+        "source": "u64=x>187?x*x:0\n",
+        "reply": "PASS\n"
+      }
+    ]
+  }
+}

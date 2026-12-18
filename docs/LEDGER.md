@@ -779,3 +779,45 @@ Fresh [radio builds](../bench/alpha9/build.txt) emitted native and WebAssembly o
 Historical Archipolia controls matched all alpha 8 artifact hashes, six for 0.9.2 and three for a newer snapshot. Native and WebAssembly agreed on state, reinitialization, HUD and 16 geometry frames for each. Version 0.9.2 passed 111 scenarios and the wheel check.
 
 All 160 compiler tests, 24 alpha 8 author replays and 2,000 [alpha 6 pilot](../bench/alpha6/pilot.py) queries per target passed. Archived peer samples, token counts, hashes, array sources and control outputs verified. No new peer timings were collected.
+
+## 2026-12-18 · [ADR-0084](adr/0084-byte-distance.md) alpha 10 native byte streams
+
+### Blind author trials
+
+GPT-6.3 Astra (1) and GPT-6.2 Sol (2) each attempted every assigned task once in fresh sessions. A used alpha 9 (`a864ec5`). B used the candidate with the same general guide. C used the candidate with only [STREAM](../skills/rillasm/STREAM.md). The A and B results on levels and mid informed that guide. Clip and power were held out until then.
+
+[Counts](../bench/alpha10/tokens.txt) use o200k_base / cl100k_base. Each packet includes the guide, [brief](../bench/alpha10/brief.txt), task, [reconstructed standard shell commands](../bench/alpha10/count.cjs) containing every draft, and all submission replies. Final source is shown separately and counted once within commands. Setup, tool wrappers, reasoning and feedback are excluded. Billed usage was unavailable.
+
+| Condition | First pass | Repairs | Guide per session | Total final source | Total packets |
+|---|---:|---:|---:|---:|---:|
+| A · Levels and mid | 4/4 | 0 | 103 / 102 | 69 / 69 | 1,121 / 1,117 |
+| B · Levels and mid | 2/4 | 2 | 103 / 102 | 72 / 72 | 1,301 / 1,298 |
+| C · Levels and mid | 4/4 | 0 | 59 / 58 | 52 / 52 | 928 / 924 |
+| B · Clip and power | 2/4 | 3 | 103 / 102 | 40 / 40 | 1,336 / 1,332 |
+| C · Clip and power | 4/4 | 0 | 59 / 58 | 42 / 42 | 918 / 914 |
+
+All 20 sessions passed within three drafts. Sol made all five [repairs](../bench/alpha10/trials.json) in B, with three missing stream entries, one malformed declaration and one unsupported call. The same guide passed 4/4 in A, so the small sample leaves the failure rate uncertain. [Authors](../bench/alpha10/README.md) asked about stream entries and numeric predicates. Precedence and widening remained unclear to some after the revision.
+
+Across eight matched sessions, the switch from B to C cut total packets from 2,637 / 2,630 to 1,846 / 1,838 tokens, down 30.0% / 30.1%. Counting only the successful submission and reply per session reduces the savings to 16.7% / 16.8%. Held-out packets fell 31.3% / 31.4% despite two extra source tokens. The trial supplied the correct guide. Loading both would erase the savings.
+
+### Linux x86-64 correctness and performance
+
+[Replay](../bench/alpha10/replay.txt) reproduced all 25 submission replies. Each final program passed the [oracle](../bench/alpha10/verify.py) at 17 lengths from 0 to 131,091 bytes. The candidate emitted identical SSE2 `psadbw` executables within each distance task across all six authors. The [domain check](../bench/alpha10/domain.py) passed all 65,536 byte and reference pairs at lengths 1–31 plus 4,096 unaligned buffers.
+
+[Matched source measurements](../bench/alpha10/measurements.json) on logical CPU 10 of a Ryzen 9 7940HS with GCC 16.2.1 alternated order over eight build pairs and twelve process pairs per program. Each process read 16 MiB of repeated bytes 0–255. Times are median [min–max] elapsed ms including startup and I/O. CPU columns give median child user plus system ms.
+
+| Sum | Build 9 | Build 10 | Build CPU 9 → 10 | Run 9 | Run 10 | Run CPU 9 → 10 |
+|---|---:|---:|---:|---:|---:|---:|
+| Distance from 37, masks | 105.29 [97.48–141.09] | 48.10 [40.97–64.78] | 103.25 → 47.04 | 17.02 [16.03–17.54] | 3.59 [3.43–4.50] | 16.53 → 3.34 |
+| Ternary | 136.49 [114.47–166.72] | 45.88 [40.10–73.88] | 134.03 → 44.75 | 13.97 [12.36–15.25] | 5.03 [3.64–6.02] | 13.20 → 4.45 |
+| Max minus min | 108.31 [103.17–113.79] | 41.52 [40.42–44.84] | 106.47 → 40.65 | 8.04 [7.42–9.19] | 3.61 [3.15–4.41] | 7.63 → 3.27 |
+| High bit | 42.00 [39.43–43.97] | 44.15 [40.94–53.57] | 40.96 → 43.07 | 4.08 [3.59–4.65] | 4.05 [3.30–5.32] | 3.74 → 3.67 |
+| Conditional square | 105.50 [102.41–120.82] | 105.88 [100.70–117.34] | 103.74 → 103.71 | 6.72 [6.25–7.70] | 6.72 [5.94–7.64] | 6.29 → 6.37 |
+
+All three distance forms won every build and runtime pair and shrank from 16,296 bytes to the same 4,888-byte executable. The 2.23–4.74× runtime gains include switching from the C driver to the native driver. Both controls retained identical binaries across versions. Median builds rose 5.1% for high bit and 0.4% for conditional square.
+
+In twelve alternating [kernel pairs](../bench/alpha10/kernel.c) the mask program lost ten one-byte pairs, rising from 1.45 [1.34–2.06] to 2.09 [1.97–2.32] ns per call (+44.1%). It won every pair at 15, 16, 17, 64 and 65,536 bytes, reaching 44.34× at 65,536. In [separate assembly trials](../bench/alpha10/short.json), specializing one byte saved 1.1% there but doubled median time at 65,536. A short scalar path also doubled it. Four-way unrolling saved 31.7% at 65,536 but cost 44.2% at 15.
+
+For [held-out B and C answers](../bench/alpha10/guides.json), C won 12 of 24 build pairs and 21 of 40 runtime pairs on 4 MiB. Even Astra's identical clip binaries took 4.16 [2.70–5.51] versus 4.61 [4.05–5.43] ms. No consistent speed benefit follows from the guide.
+
+All 162 tests passed. Archived peer samples, filter tokens and hashes, array sources and unchanged control outputs verified. No fresh peer timings were collected.

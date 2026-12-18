@@ -12,6 +12,25 @@ This entire program converts raw grayscale pixels into four shades.
 
 That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
 
+## Alpha 10 · One instruction for 16 byte differences
+
+```text
+u64=x>37?x-37:37-x
+```
+
+This program sums the absolute distance of each input byte from 37. Both baseline agents wrote `u64=(x>37)*(x-37)+(x<37)*(37-x)` instead. The compiler checks all 256 byte values and emits the same SSE2 loop for both spellings. The `psadbw` instruction computes 16 differences and two partial sums. A scalar loop handles the tail.
+
+| Same agent-written expression, Linux x86-64 | Alpha 9 | Alpha 10 |
+|---|---:|---:|
+| 16 MiB stdin, median | 17.02 ms | **3.59 ms** |
+| Fresh build, median | 105.29 ms | **48.10 ms** |
+| Executable size | 16,296 B | **4,888 B** |
+| One-byte kernel call, median | **1.45 ns** | 2.09 ns |
+
+The **4.74×** whole-program speedup applies to the comparison-mask form above on a Ryzen 9 7940HS. The shorter conditional form sped up 2.78×. A plain threshold control was essentially unchanged. See [measurements, controls and limits](bench/alpha10/README.md).
+
+For standalone stdin tasks, give an agent the [59-token stream guide](skills/rillasm/STREAM.md) on its own. For libraries use the [kernel skill](skills/rillasm/SKILL.md). For applications use the [application guide](skills/rillasm/APP.md).
+
 ## Alpha 9 · Select a callback before it changes
 
 ```text
@@ -97,7 +116,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.9`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.10`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -253,7 +272,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.9 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
+**2.0.0-alpha.10 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

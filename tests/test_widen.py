@@ -199,6 +199,40 @@ class Widen(unittest.TestCase):
                      text=True,capture_output=True,timeout=10)
             self.assertIn("E_DIRECT",p.stderr)
 
+    @unittest.skipUnless(X86,"requires SSE2")
+    def test_distance(self):
+        def asm(expr,target="x86-64"):
+            return self.compile("asm","u64="+expr,"--backend","direct","--target",target)
+        direct = asm("x>37?x-37:37-x")
+        self.assertIn("psadbw",direct)
+        for expr in ("max(x,37)-min(37,x)","37>=x?37-x:x-37",
+                     "(x>37)*(x-37)+(x<37)*(37-x)","(x-37)*(2*(x>=37)-1)",
+                     "x+37-2*(37+(x-37)*(x<37))","(x<<64)>37?x-37:37-x"):
+            self.assertEqual(asm(expr),direct,expr)
+        self.assertEqual(asm("x<37?37-x:x-37","avx2"),direct)
+        for k in (0,1,37,128,254,255):
+            (self.d/"sum.s").write_text(asm(f"x<{k}?{k}-x:x-{k}"))
+            guard = GUARD.replace("input[i]>127",f"input[i]>{k}?input[i]-{k}:{k}-input[i]")
+            (self.d/"test.c").write_text(guard)
+            sp.run(["gcc","-O2","test.c","sum.s","-o","guard"],cwd=self.d,check=True)
+            sp.run([self.d/"guard"],check=True,timeout=5)
+
+    @unittest.skipUnless(X86,"requires SSE2")
+    def test_distance_fallback(self):
+        base="(x>37?x-37:37-x)"
+        for expr in (base+"+(x==73)",base+"+(x==255)","x>37?37-x:x-37",
+                     "max(x,37)-min(x,38)","256-x",base+"+1"*12+"-12"):
+            src="u64="+expr
+            result=sp.run([RILL,"asm","-","--backend","direct"],input=src,text=True,
+                          capture_output=True,timeout=10)
+            self.assertNotEqual(result.returncode,0,expr)
+            self.assertIn("E_DIRECT",result.stderr)
+            self.assertEqual(self.compile("asm",src),self.compile("asm",src,"--backend","gcc"))
+        for expr in (base+"/0",base+"+(x<0?bad:x)",base+"+(x%0)"):
+            result=sp.run([RILL,"asm","-"],input="u64="+expr,text=True,capture_output=True,timeout=10)
+            self.assertNotEqual(result.returncode,0,expr)
+            self.assertNotIn("Traceback",result.stderr)
+
     def library(self,target):
         (self.d/"caller.c").write_text(CALLER)
         self.compile("header",LIBRARY,"-o","api.h")

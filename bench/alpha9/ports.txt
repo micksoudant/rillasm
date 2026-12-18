@@ -1,0 +1,4 @@
+Write solution.ra for Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies callback Map(i32 a,b):i32; rec Port{Map send;} and gather():i32 which consumes a sample and may replace the mapping in any port. Do not redeclare any supplied code.
+Export flush(Port* p,i32 count):i32. Walk count ports consecutively, starting at p. At each port select its send mapping before gathering two samples and apply it to those in arrival order. Return the sum of all results. Count is 0..8.
+Export alarm(u8 a,b):i32 returning 1 if their full sum exceeds 255, else 0.

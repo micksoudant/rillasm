@@ -1,4 +1,4 @@
-"""Portable order for direct calls, including effectful nested arguments."""
+"""Portable order for direct and typed callback calls, including effectful nested arguments."""
 from pathlib import Path
 import shutil
 import subprocess as sp
@@ -34,6 +34,7 @@ pub test():i32{
     if(narrow(257u+next(),next())!=110)return 12;
     if(!nonNull(0,next()))return 13;
     if(once(pair,next(),next())!=133)return 14;
+    i32 error=checkCallbacks();if(error)return 20+error;
     return 0;
 }
 pub main():i32=test();
@@ -48,6 +49,54 @@ narrow(u8 x,i32 y):i32=x*10+y;
 nonNull(i32* p,i32 y):i32=!p&&y==11;
 callback Pair(i32 a,b):i32;
 once(Pair f,i32 a,b):i32=f(a,b);
+type Alias=Pair;
+rec Box{Alias f;}
+Alias selected;
+other(i32 a,b):i32=100+pair(a,b);
+replace():i32{selected=other;return next();}
+callback Unary(i32 x):i32;
+Unary current;
+first(i32 a):i32=a;
+second(i32 a):i32=a+20;
+swap():i32{current=second;return 5;}
+mask(Alias pair):i32=((pair))(next(),next());
+index(i32 a,b):i32=a+b-3;
+checkCallbacks():i32{
+    n=0;
+    if(mask(other)!=112)return 1;
+    selected=pair;
+    if(selected(replace(),next())!=34||selected(1,2)!=112)return 2;
+    selected=pair;
+    if(selected(0,replace())!=5)return 3;
+    current=first;
+    if(current(swap())!=5||current(2)!=22)return 4;
+    Alias table[]={pair,other};
+    n=0;
+    if(table[index(next(),next())](next(),next())!=34||n!=4)return 5;
+    n=0;
+    if(table[next()-1](n,n)!=11||n!=1)return 6;
+    Box boxes[2]={{pair},{other}};
+    Box* p=boxes;
+    n=0;
+    if((p++)->f(next(),next())!=12||p!=boxes+1)return 7;
+    if((boxes[1].f)(next(),next())!=134)return 8;
+    Alias* ptr=table;
+    if((*ptr)(next(),next())!=56)return 9;
+    if(0&&table[next()](next(),next()))return 10;
+    if(n!=6)return 11;
+    Alias local=pair;
+    if(local(local(next(),next()),next())!=789)return 12;
+    n=0;
+    if((--p)->f(next(),next())!=12||p!=boxes)return 13;
+    if((ptr++)[0](next(),next())!=34||ptr!=table+1)return 14;
+    if((&boxes[1])->f(next(),next())!=156)return 15;
+    if((&local)[0](next(),next())!=78)return 16;
+    n=0;
+    if((&(*local))(next(),next())!=12)return 17;
+    if((&*ptr)[0](next(),next())!=134)return 18;
+    if((&*boxes[0].f)(next(),next())!=56)return 19;
+    return 0;
+}
 """
 
 
@@ -81,6 +130,15 @@ class Ordered(unittest.TestCase):
             self.call("wasm-ld","--no-entry","--export=test","w.o","-o","w.wasm")
             self.call("node","-e","const m=new WebAssembly.Module(require('fs').readFileSync('w.wasm'));"
                       "process.exit(new WebAssembly.Instance(m).exports.test())")
+
+    def test_callback_errors(self):
+        for bad in ("f(++n,++n,++n)", "f(++n)", "t[2](++n,++n)"):
+            (self.d/"bad.ra").write_text("callback F(i32 x,y):i32;F f,t[2];i32 n;"
+                                         "pub fail():i32="+bad+";")
+            r = sp.run([RILL,"app","bad.ra","--json"],cwd=self.d,capture_output=True,timeout=10)
+            self.assertNotEqual(r.returncode,0)
+            self.assertIn(b'"ok": false',r.stderr)
+            self.assertNotIn(b"Traceback",r.stderr)
 
     def test_host_shadowing_and_pure_calls(self):
         (self.d/"host.ra").write_text("""

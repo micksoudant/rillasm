@@ -2,6 +2,17 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Current direction · alpha 9 · 2026-12-18
+
+[ADR-0083](adr/0083-callback-order.md) supersedes earlier release criteria tied to old syntax, game migration and target parity. Optimize for new agent-written programs on Linux x86-64. Permit breaking changes. Record the intended behavior, measure its cost, and migrate old applications separately only if useful. Keep historical comparisons pinned to their own versions. Earlier entries below are history.
+
+The [callback trial](../bench/alpha9/README.md) removed manual sequencing costs with identical optimized objects. It also exposed an important distinction. A 22.3% reduction in final source tokens saved only 2.6% once the measured instruction and reply costs were included. Prioritize cost per correct answer.
+
+1. **Native code.** Try a direct SSE2 byte absolute-difference reduction on fresh inputs. Require an independent full-domain oracle, guarded tails, fallback checks for near misses, disassembly, repeated runtime and build timings. Check that unaided agents can reach the fast path.
+2. **Arithmetic design.** Compare current promotions, focused guidance and a stricter width rule. Include deliberate widening, wrap, full products and signed boundary errors. Permit changes to spelling and semantics. Reject silent truncation and count repair costs.
+3. **Authoring cost.** Capture tool call text as well as guides, drafts and replies on unseen tasks. Test compact instructions on queries and multi-file edits before adding a new query or syntax. Require several fresh agents and a reserved task.
+4. **Build time.** Profile fresh and prepared native checks and builds. Separate CPU work from elapsed time, linker costs and host load. Prioritize measured bottlenecks before choosing a replacement compiler architecture.
+
 ## Alpha 8 decision · 2026-12-18
 
 The [direct-call experiment](../bench/alpha8/README.md) justified specifying left-to-right argument order for named fixed-arity functions. The compiler stays in Python. Use the [agent trial protocol](AGENT-TRIALS.md) for every language change and optimization.

@@ -37,3 +37,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0080](0080-paired-targets.md) | Build two targets together and preserve direct kernels through identity operations | Accepted |
 | [ADR-0081](0081-frontend-and-lanes.md) | Reduce literal parsing costs, check record members and simplify unsigned lanes | Accepted |
 | [ADR-0082](0082-ordered-calls.md) | Sequence direct calls and require agent trials for language improvements | Accepted |
+| [ADR-0083](0083-callback-order.md) | Capture typed callbacks before arguments and design forward | Accepted |

@@ -1,0 +1,4 @@
+Write solution.ra for Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies callback Mix(i32 a,b):i32; and take():i32 which consumes one sample. Do not redeclare either.
+Export route(Mix fn,i32 ready):i32. If ready is zero return -1 without consuming anything. Otherwise return fn on exactly two successive samples in arrival order.
+Export span(u8 a,b):i32 returning their full sum, up to 510.

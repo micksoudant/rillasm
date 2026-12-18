@@ -1,0 +1,16 @@
+edispatch1 baseline 512 256 0
+edispatch1 candidate 512 0 0
+edispatch2 baseline 512 256 0
+edispatch2 candidate 512 0 0
+eports1 baseline 256 227 0
+eports1 candidate 256 0 0
+eports2 baseline 256 227 0
+eports2 candidate 256 0 0
+eradio1 baseline 512 256 0
+eradio1 candidate 512 0 0
+eradio2 baseline 512 256 0
+eradio2 candidate 512 0 0
+eswitch1 baseline 256 227 0
+eswitch1 candidate 256 0 0
+eswitch2 baseline 256 227 0
+eswitch2 candidate 256 0 0

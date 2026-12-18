@@ -745,3 +745,37 @@ All six reference artifact hashes changed. The new build passed 111 scenarios an
 The [geometry timings](../bench/alpha8/geometry.txt) used logical CPU 10 on a busy Linux x86-64 Ryzen 9 7940HS host with GCC 16 and Clang 22. Ten pairs alternated which version ran first. Each process warmed up for ten steps per view, then timed 120 calls each to `step` and `frame` in each of four views. Sum the four elapsed intervals and divide by 480. Vertex counts matched per view. Median [min–max] milliseconds per step and geometry frame were 4.320 [3.365–4.926] for alpha 7 and 4.345 [3.374–4.841] for alpha 8. The candidate won six pairs but had a 0.6% higher median. The spread leaves the direction uncertain. This excludes GPU drawing and presentation.
 
 All 159 compiler tests passed. The historical peer samples, filter token counts and hashes, array sources and unchanged control outputs verified. No fresh peer speed measurements were collected.
+
+## 2026-12-18 · [ADR-0083](adr/0083-callback-order.md) alpha 9 callback order
+
+### Blind author trials
+
+Thirty fresh sessions paired GPT-6.3 Astra (1) and GPT-6.2 Sol (2) across conditions. A used alpha 8 (`b2bf1ee`). B used the candidate with the old guide, C and D used intermediate guides and E used the final guide. All attempted dispatch and switch. Radio entered at D. Only [ports](../bench/alpha9/ports.txt) was held out through final guide tuning.
+
+[Counts](../bench/alpha9/tokens.txt) use o200k_base / cl100k_base. Each packet includes the guide, [brief](../bench/alpha9/brief.txt), task, all [drafts and replies](../bench/alpha9/trials.json). Setup, tool calls, reasoning and feedback are excluded. Billed usage was unavailable.
+
+| Condition | First pass | Guide per session | Total final source | Total packets |
+|---|---:|---:|---:|---:|
+| A · Four tasks | 8/8 | 317 / 316 | 484 / 480 | 4,802 / 4,792 |
+| B · Two tasks | 4/4 | 317 / 316 | 225 / 225 | 2,345 / 2,341 |
+| C · Two tasks | 3/4 | 322 / 320 | 173 / 173 | 2,405 / 2,397 |
+| D · Three tasks | 6/6 | 331 / 329 | 258 / 258 | 3,548 / 3,536 |
+| E · Four tasks | 8/8 | 315 / 312 | 376 / 372 | 4,678 / 4,652 |
+
+Across eight matched A and E sessions, source fell 22.3% / 22.5% and packets fell 2.6% / 2.9%, saving 8–20 / 10–23 tokens per session. Ports alone saved 39 / 45 packet tokens across two authors (3.1% / 3.6%). First-pass success was unchanged. One run per model and task limits generalization.
+
+On dispatch and switch, B cost five more packet tokens than A under each tokenizer. Sol repaired missing parentheses around an `if` condition in C, the only retry. D added an example and both authors passed immediately, but the same two tasks still cost 12 / 8 more packet tokens than A. E changed both compiler and guide relative to A.
+
+### Correctness and cost
+
+[Replaying identical E source](../bench/alpha9/cross.txt) exposed the difference. Alpha 8 left callback order unspecified and missed 1,932 of 3,072 native rows against the [oracle](../bench/alpha9/verify.py). Alpha 9 missed none. Both passed every WebAssembly row. Using each condition's own compiler, [all 30 final answers](../bench/alpha9/replay.txt) passed at O1 and O3 on both targets. All eight A/E pairs produced identical default objects per target. [AArch64 under QEMU](../bench/alpha9/arm.txt) also passed all 16 A and E solutions with matching objects.
+
+For [record arguments](../bench/alpha9/record.txt) of 8, 64, 512 and 4,096 bytes, compact calls and explicit temporaries produced identical x86-64 objects and GCC stack estimates at O1 and O3. Two 4,096-byte arguments still required an estimated 16,448 / 16,432 bytes of stack respectively.
+
+Fresh [radio builds](../bench/alpha9/build.txt) emitted native and WebAssembly objects together on Linux x86-64, logical CPUs 4 and 6, GCC 16 and Clang 22. Eight pairs per model alternated order. Median [min–max] elapsed ms rose 3.6% from 204.38 [163.67–297.70] to 211.77 [157.03–303.97] despite E winning 10 of 16 pairs. Astra's median fell 12.3% and Sol's rose 4.5%. A [separate series](../bench/alpha9/concurrent.txt) overlapping game builds fell 6.8% from 277.82 [214.75–507.21] to 258.82 [218.56–379.17]. Repeat under controlled load. Object equality provides no runtime measurement.
+
+### Regression controls
+
+Historical Archipolia controls matched all alpha 8 artifact hashes, six for 0.9.2 and three for a newer snapshot. Native and WebAssembly agreed on state, reinitialization, HUD and 16 geometry frames for each. Version 0.9.2 passed 111 scenarios and the wheel check.
+
+All 160 compiler tests, 24 alpha 8 author replays and 2,000 [alpha 6 pilot](../bench/alpha6/pilot.py) queries per target passed. Archived peer samples, token counts, hashes, array sources and control outputs verified. No new peer timings were collected.

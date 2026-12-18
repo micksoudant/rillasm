@@ -12,6 +12,28 @@ This entire program converts raw grayscale pixels into four shades.
 
 That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
 
+## Alpha 9 · Select a callback before it changes
+
+```text
+callback Map(i32 a,b):i32;
+rec Port{Map send;}
+pub flush(Port* p,i32 count):i32{
+ i32 s=0;
+ for i:count{s+=p[i].send(gather(),gather());}
+ return s;
+}
+```
+
+Here `gather` is supplied by another file. Each iteration selects the current port’s mapping before gathering either sample, even if gathering replaces that mapping. [See the precise limits and a runnable example](docs/APPLICATIONS.md#callback-selection-since-alpha-9).
+
+| Four callback tasks × two models | Alpha 8 | Alpha 9 |
+|---|---:|---:|
+| Correct first attempts | 8/8 | 8/8 |
+| Final source tokens | 484 | **376** |
+| Guide, brief, task, drafts and replies | 4,802 | **4,678** |
+
+[Thirty fresh author sessions](bench/alpha9/README.md) tested the compiler and guides. The matched endpoints used **22.3% fewer source tokens** and **2.6% fewer counted tokens** on o200k_base. Tool wrappers, feedback and reasoning are excluded. All 24 optimized object pairs matched byte for byte across x86-64, AArch64 and WebAssembly. Median paired-target build time rose from 204 to 212 ms on a noisy host. These small tasks show a writing benefit. The generated instructions were identical.
+
 ## Alpha 8 · One order across Linux and WebAssembly
 
 ```text
@@ -21,7 +43,7 @@ pair(i32 a,b):i32=10*a+b;
 pub ticket():i32=pair(next(),next());
 ```
 
-The first ticket is **12** on both targets. Before alpha 8 this expression returned 21 on native GCC and 12 on WebAssembly Clang. Named fixed-arity calls now evaluate arguments from left to right. See [the precise rule](docs/APPLICATIONS.md#argument-order-since-alpha-8) for callbacks and other exceptions.
+The first ticket is **12** on both targets. Before alpha 8 this expression returned 21 on native GCC and 12 on WebAssembly Clang. Named fixed-arity calls now evaluate arguments from left to right. See [the precise rule](docs/APPLICATIONS.md#argument-order-since-alpha-8) for the later callback extension and exceptions.
 
 We ran [24 fresh agent trials](bench/alpha8/README.md) with GPT-6.3 Astra and GPT-6.2 Sol. Six matched model/task pairs compared the previous release with the final candidate.
 
@@ -75,7 +97,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.8`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.9`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -231,7 +253,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.8 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
+**2.0.0-alpha.9 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

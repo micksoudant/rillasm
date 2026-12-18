@@ -1,0 +1,8 @@
+8 -O1 162 32 static 162 32 static same
+8 -O3 164 32 static 164 32 static same
+64 -O1 338 304 dynamic,bounded 338 304 dynamic,bounded same
+64 -O3 332 304 dynamic,bounded 332 304 dynamic,bounded same
+512 -O1 301 2112 dynamic,bounded 301 2112 dynamic,bounded same
+512 -O3 279 2096 dynamic,bounded 279 2096 dynamic,bounded same
+4096 -O1 301 16448 dynamic,bounded 301 16448 dynamic,bounded same
+4096 -O3 279 16432 dynamic,bounded 279 16432 dynamic,bounded same

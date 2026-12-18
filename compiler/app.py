@@ -35,6 +35,7 @@ class Symbols:
         self.records = {}
         self.bad_size = None
         self.direct = {}
+        self.callbacks = {}
         self.pending = None
 
     def finish(self):
@@ -49,7 +50,7 @@ class Parser:
         # also protect quotes, controls, backslashes and trigraphs.
         self.quoted_path = '"'+''.join(
             f"\\{ord(c):03o}" if ord(c)<32 or c in '"?\\' else c for c in path)+'"'
-        # Bindings hold (dimensions, record fields), or () to shadow.
+        # Bindings hold (dimensions, record fields, callback type), or () to shadow.
         self.scopes = []
         self.symbols = symbols or Symbols()
         text = text.replace("\r\n","\n").replace("\r","\n")
@@ -156,9 +157,10 @@ class Parser:
         typ = self.canonical(typ)
         base = typ.rstrip("*")
         fields = self.symbols.records.get(base)
-        if fields and typ!=base:
+        callback = base if base in self.symbols.callbacks else None
+        if (fields or callback) and typ!=base:
             dims = dims+[None]*(len(typ)-len(base))
-        return (dims,fields) if dims or fields else ()
+        return (dims,fields,callback) if dims or fields or callback else ()
 
     def inferred_length(self,typ,rank,start):
         typ = self.symbols.aliases.get(typ,typ)
@@ -253,6 +255,7 @@ class Parser:
 
     def atom(self,address=None):
         begin = self.i
+        start_effects = self.effects
         t = self.peek()
         if self.eat("sizeof"):
             if self.peek() in self.types or self.peek()=="(":
@@ -272,20 +275,28 @@ class Parser:
             if t in ("++","--"):
                 self.effects += 1
             val = "("+self.take()+" "+self.atom(0 if t=="&" else None)+")"
-            if t=="*" and self.last_array and self.last_array[:2]==(begin+1,self.i):
-                name,dims,fields = self.last_array[2:]
-                if dims:
-                    self.last_array = (begin,self.i,name,dims[1:],fields)
+            if self.last_array and self.last_array[:2]==(begin+1,self.i):
+                name,dims,fields,callback,designator = self.last_array[2:]
+                if t=="*" and (dims or callback):
+                    # Dereferencing a callback value yields a function, while
+                    # dereferencing a pointer to a callback yields a variable.
+                    self.last_array = (begin,self.i,name,dims[1:],fields,callback,not dims)
+                elif t=="&" and (fields or callback):
+                    depth = dims if designator else [None,*dims]
+                    self.last_array = (begin,self.i,name,depth,fields,callback,False)
+                elif t in ("++","--") and dims and dims[0] is None:
+                    self.last_array = (begin,self.i,name,dims,fields,callback,False)
             return val
-        dims,fields = (),None
+        dims,fields,callback = (),None,None
+        designator = False
         if self.eat("("):
             at = self.i
             val = "("+self.expr(address=None if address is None else address+1)+")"
             self.need(")")
             # Only propagate dimensions when the entire parenthesized
-            # expression was a direct array reference, including (grid[i]).
+            # expression was a tracked reference, including (grid[i]).
             if self.last_array and self.last_array[:2]==(at,self.i-1):
-                name,dims,fields = self.last_array[2:]
+                name,dims,fields,callback,designator = self.last_array[2:]
         elif t in self.types:
             typ = self.typ()
             if self.eat("["):
@@ -308,7 +319,7 @@ class Parser:
                 val = (val.rstrip('uU').lstrip("0") or "0")+("u" if val[-1] in "uU" else "")
         else:
             val = name = self.ident()
-            dims,fields = self.reference(name,self.i-1) or ((),None)
+            dims,fields,callback = self.reference(name,self.i-1) or ((),None,None)
         while True:
             if self.eat("("):
                 callee_end = self.i-1
@@ -322,17 +333,24 @@ class Parser:
                     self.need(")")
                 pending = self.symbols.pending
                 self.effects += 1
-                if self.inside and pending is not None and len(args)>1 and self.effects>before+1:
+                call = None
+                if (self.inside and pending is not None and callback and not dims
+                        and args and self.effects>start_effects+1):
+                    # An argument can replace the selected callback. Conversely,
+                    # evaluating a subscript on the callee can change a pure argument.
+                    call = val,args,callback
+                elif self.inside and pending is not None and len(args)>1 and self.effects>before+1:
                     a,b = self.ungroup(begin,callee_end)
                     callee = self.tokens[a][0]
                     if b==a+1 and re.fullmatch(IDENT,callee) and not any(
                             callee in scope for scope in self.scopes):
-                        # NUL cannot occur in a token. Resolve after forward declarations.
-                        val = f"\0{len(pending)}\0"
-                        pending.append((callee,args))
-                        dims,fields = (),None
-                        continue
-                val += "("+",".join(args)+")"
+                        call = callee,args,None
+                if call:
+                    # NUL cannot occur in a token. Resolve after forward declarations.
+                    val = f"\0{len(pending)}\0"
+                    pending.append(call)
+                else:
+                    val += "("+",".join(args)+")"
             elif self.eat("["):
                 start = self.i
                 val += "["+self.expr()+"]"
@@ -346,16 +364,18 @@ class Parser:
                 op,name = self.take(),self.ident()
                 val += op+name
                 if fields and len(dims)==(1 if op=="->" else 0):
-                    dims,fields = fields.get(name) or ((),None)
+                    dims,fields,callback = fields.get(name) or ((),None,None)
                     continue
             elif self.peek() in ("++","--"):
                 self.effects += 1
                 val = "("+val+self.take()+")"
+                if dims and dims[0] is None:
+                    continue
             else:
-                if dims or fields:
-                    self.last_array = (begin,self.i,name,dims,fields)
+                if dims or fields or callback:
+                    self.last_array = (begin,self.i,name,dims,fields,callback,designator)
                 return val
-            dims,fields = (),None
+            dims,fields,callback = (),None,None
 
     def expr(self,minimum=1,address=None):
         left = self.atom(address)
@@ -406,7 +426,7 @@ class Parser:
                 decl += "="+self.init()
                 if unsized:
                     # The variable shadows prior bindings during its own initializer.
-                    bounds,_ = binding
+                    bounds = binding[0]
                     bounds[0] = self.inferred_length(typ,len(dims),start)
             decls.append(storage+typ+" "+decl+";")
             if not self.eat(","):
@@ -523,6 +543,7 @@ class Parser:
         prefix = {"host":"extern ","pub":"","callback":"typedef ","":"static "}[mode]
         if mode=="callback":
             self.types[name] = name
+            self.symbols.callbacks[name] = param_types
             name = "(*"+name+")"
         elif "..." not in args:
             self.symbols.direct[name] = param_types
@@ -595,26 +616,32 @@ DEFERRED = re.compile(r"\x00([0-9]+)\x00")
 
 
 def ordered(body,symbols,aliases):
-    """Sequence effectful direct arguments in place, even in a loop or lazy branch."""
+    """Sequence effectful calls in place, even in a loop or lazy branch."""
     if "\0" not in body:
         return body
     slots = []
     def substitute(match):
-        name,values = symbols.pending[int(match[1])]
+        name,values,callback = symbols.pending[int(match[1])]
+        if callback:
+            name = DEFERRED.sub(substitute,name)
         args = [DEFERRED.sub(substitute,v) for v in values]
-        types = symbols.direct.get(name,())
+        types = symbols.callbacks[callback] if callback else symbols.direct.get(name,())
         if len(types)!=len(args):
             return name+"("+",".join(args)+")"
         temps,steps = [],[]
         # A parameter can shadow a typedef declared later in the source.
         # Use private type aliases at file scope. The final argument can stay
         # in the call because every earlier value has already been captured.
-        for typ,value in zip(types[:-1],args[:-1]):
+        def capture(typ,value):
             alias = aliases.setdefault(typ,f"ra_type{len(aliases)}")
             temp = f"ra_arg{len(slots)}"
             slots.append(alias+" "+temp+";")
-            temps.append(temp)
             steps.append(temp+"=("+value+")")
+            return temp
+        if callback:
+            name = capture(callback,name)
+        for typ,value in zip(types[:-1],args[:-1]):
+            temps.append(capture(typ,value))
         steps.append(name+"("+",".join([*temps,args[-1]])+")")
         return "("+",".join(steps)+")"
     code = DEFERRED.sub(substitute,body)

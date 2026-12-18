@@ -1,0 +1,4 @@
+Write solution.ra for Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies callback Decode(i32 a,b):i32; a global Decode radio[2]; and read():i32 which consumes one digit, sometimes replacing both decoders. Do not redeclare these.
+Export tune(i32 enabled):i32. If disabled return -1 without reading. Otherwise consume one digit, select the decoder at index digit modulo 2 after that read, and return its result on the next two digits in arrival order.
+Export area(u16 x,y):u64 returning their full product, including 65535 times 65535.

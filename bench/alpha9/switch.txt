@@ -1,0 +1,4 @@
+Write solution.ra for Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies callback Op(i32 a,b):i32; a global Op active; and pull():i32 which consumes one event and may replace active. Do not redeclare these.
+Export batch(i32 n):i32. For each of n rounds (0..8), select the active operation at the start of the round, pull two events, and apply that selected operation to them in arrival order. Return the sum of all results.
+Export low(u8 x,y):i32 returning 1 if their sum modulo 256 is below 9, otherwise 0.

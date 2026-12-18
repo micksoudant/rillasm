@@ -1,0 +1,195 @@
+{
+  "guides": {
+    "a": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i)>0;}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Prefix files with `symbols` or `context NAME...`. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--save-asm x.s` keeps listing.\nFiles share declarations. Globals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons (i32 0/1). No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nDirect fixed-arity calls `g(f(),f())` evaluate arguments left to right. Split other effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "b": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i)>0;}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Prefix files with `symbols` or `context NAME...`. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--save-asm x.s` keeps listing.\nFiles share declarations. Globals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons (i32 0/1). No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nDirect fixed-arity calls `g(f(),f())` evaluate arguments left to right. Split other effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "c": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i)>0;}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Prefix files with `symbols` or `context NAME...`. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--save-asm x.s` keeps listing.\nFiles share declarations. Globals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons (i32 0/1). No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nNamed fixed-arity calls including callbacks `g(f(),f())` evaluate callee then arguments left to right. Split other effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "d": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{if(get(i)>0)s++;}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Prefix files with `symbols` or `context NAME...`. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--save-asm x.s` keeps listing.\nFiles share declarations. Globals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons (i32 0/1). No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nFixed-arity names and callbacks on variables (including fields, elements) `g(f(),f())` evaluate callee then arguments left to right. Split other effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "e": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{if(get(i)>0)s++;}return s;}\n```\n`./rill app [symbols|context NAME...] a.ra [k.rk] [--json]` checks/queries. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o [--save-asm x.s]`.\nShared declarations. Globals first, zeroed. `keep` persists locals. Private unless `pub`. `host sin(f64 x):f64;` imports. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions/promotions. Bitwise above comparisons (i32 0/1). Unchecked indexing. `T(x)` casts, `u8(x+y)` wraps.\nFixed-arity names and variable callbacks (incl fields/elements) `g(f(),f())` evaluate callee then args left to right. Split other effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n"
+  },
+  "samples": {
+    "adispatch1": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready){return -1;}i32 a=take();return fn(a,take());}\npub span(u8 a,b):i32=a+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "adispatch2": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{\n if(!ready){return -1;}\n i32 a=take();\n i32 b=take();\n return fn(a,b);\n}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aports1": [
+      {
+        "source": "pub flush(Port* p,i32 count):i32{\n i32 s=0;\n for i:count{\n  Map f=p[i].send;\n  i32 a=gather();\n  i32 b=gather();\n  s+=f(a,b);\n }\n return s;\n}\npub alarm(u8 a,b):i32=a+b>255;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aports2": [
+      {
+        "source": "pub flush(Port* p,i32 count):i32{\n i32 sum=0;\n for i:count{\n  Map send=p[i].send;\n  i32 a=gather(),b=gather();\n  sum+=send(a,b);\n }\n return sum;\n}\npub alarm(u8 a,b):i32=i32(a)+b>255;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aradio1": [
+      {
+        "source": "pub tune(i32 enabled):i32{\n if(!enabled){return -1;}\n i32 i=read()%2;\n Decode d=radio[i];\n i32 a=read();\n return d(a,read());\n}\npub area(u16 x,y):u64=u64(x)*y;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aradio2": [
+      {
+        "source": "pub tune(i32 enabled):i32{\n  if(!enabled){return -1;}\n  Decode decode=radio[read()%2];\n  i32 a=read(),b=read();\n  return decode(a,b);\n}\npub area(u16 x,y):u64=u64(x)*y;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aswitch1": [
+      {
+        "source": "pub batch(i32 n):i32{\n i32 s=0;\n for i:n{\n  Op f=active;\n  i32 a=pull();\n  s+=f(a,pull());\n }\n return s;\n}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aswitch2": [
+      {
+        "source": "pub batch(i32 n):i32{\n i32 s=0;\n for i:n{Op op=active;i32 a=pull();i32 b=pull();s+=op(a,b);}\n return s;\n}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bdispatch1": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{\n if(!ready){return -1;}\n i32 a=take();\n i32 b=take();\n return fn(a,b);\n}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bdispatch2": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready){return -1;}i32 a=take(),b=take();return fn(a,b);}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bswitch1": [
+      {
+        "source": "pub batch(i32 n):i32{\n i32 s=0;\n for i:n{\n  Op f=active;\n  i32 a=pull();\n  i32 b=pull();\n  s+=f(a,b);\n }\n return s;\n}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "bswitch2": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{Op op=active;i32 a=pull();s+=op(a,pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cdispatch1": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready){return -1;}return fn(take(),take());}\npub span(u8 a,b):i32=a+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cdispatch2": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if !ready{return -1;}return fn(take(),take());}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"solution.ra\", \"line\": 1, \"column\": 36, \"code\": \"E_APP\", \"message\": \"Expected '(', found '!'.\", \"hint\": \"\"}}\n"
+      },
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready){return -1;}return fn(take(),take());}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cswitch1": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{s+=active(pull(),pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "cswitch2": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{s+=active(pull(),pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "ddispatch1": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{\n if(!ready)return -1;\n return fn(take(),take());\n}\npub span(u8 a,b):i32=a+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "ddispatch2": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready)return -1;return fn(take(),take());}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dradio1": [
+      {
+        "source": "pub tune(i32 enabled):i32=enabled?radio[read()%2](read(),read()):-1;\npub area(u16 x,y):u64=u64(x)*y;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dradio2": [
+      {
+        "source": "pub tune(i32 enabled):i32{if(!enabled)return -1;return radio[read()%2](read(),read());}\npub area(u16 x,y):u64=u64(x)*y;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dswitch1": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{s+=active(pull(),pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dswitch2": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{Op op=active;s+=op(pull(),pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "edispatch1": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready)return -1;return fn(take(),take());}\npub span(u8 a,b):i32=a+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "edispatch2": [
+      {
+        "source": "pub route(Mix fn,i32 ready):i32{if(!ready)return -1;return fn(take(),take());}\npub span(u8 a,b):i32=i32(a)+b;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eports1": [
+      {
+        "source": "pub flush(Port* p,i32 count):i32{\n i32 s=0;\n for i:count{s+=p[i].send(gather(),gather());}\n return s;\n}\npub alarm(u8 a,b):i32=a+b>255;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eports2": [
+      {
+        "source": "pub flush(Port* p,i32 count):i32{\n i32 sum=0;\n for i:count{sum+=p[i].send(gather(),gather());}\n return sum;\n}\npub alarm(u8 a,b):i32=a+b>255;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eradio1": [
+      {
+        "source": "pub tune(i32 enabled):i32{\n if(!enabled)return -1;\n i32 i=read()%2;\n return radio[i](read(),read());\n}\npub area(u16 x,y):u64=u64(x)*y;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eradio2": [
+      {
+        "source": "pub tune(i32 enabled):i32{\n if(!enabled)return -1;\n i32 i=read()%2;\n return radio[i](read(),read());\n}\npub area(u16 x,y):u64=u64(x)*y;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eswitch1": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{s+=active(pull(),pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eswitch2": [
+      {
+        "source": "pub batch(i32 n):i32{i32 s=0;for i:n{s+=active(pull(),pull());}return s;}\npub low(u8 x,y):i32=u8(x+y)<9;\n",
+        "reply": "PASS\n"
+      }
+    ]
+  }
+}

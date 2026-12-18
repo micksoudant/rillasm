@@ -717,3 +717,31 @@ Alpha 7 reached the first driver sooner at the median but had the slowest median
 Each build matched all six baseline artifact hashes. The game passed 111 scenarios. Native and WebAssembly agreed on 1,003,800 state values over 450,248 ticks and another 448 values in the reinitialization trace.
 
 All 156 compiler tests passed. The historical peer verifier confirmed archived samples, filter token counts and hashes, array sources and unchanged output on its controls. This round collected no new peer timings, token counts or blind agent results.
+
+## 2026-12-18 · ADR-0082 alpha 8 direct call order
+
+### Blind author trials
+
+The [experiment](../bench/alpha8/README.md) used 24 fresh sessions without project history. Each model, GPT-6.3 Astra (suffix 1) and GPT-6.2 Sol (suffix 2), attempted each task once per condition. Authors received the [brief](../bench/alpha8/brief.txt), one application guide and one task. The [harness](../bench/alpha8/verify.py) checked Linux and WebAssembly against independent Python expectations for 256 initial states. All 24 sessions eventually passed and 23 passed on the first draft.
+
+The [recorded drafts](../bench/alpha8/trials.json) and [counts](../bench/alpha8/tokens.txt) use o200k_base / cl100k_base throughout. Final source counts the last passing answer. The measured packet adds guide, standard brief, task, every draft and every submission reply, including failures. It excludes environment setup, working directory instructions, agent tool wrappers and commands, reasoning and final feedback. These are partial counts. Actual billed usage was unavailable.
+
+| Condition | First pass | Guide per session | Total final source | Total measured packets |
+|---|---:|---:|---:|---:|
+| A · Alpha 7, three tasks | 5/6 | 322 / 318 | 390 / 384 | 3,833 / 3,806 |
+| E · Alpha 8, same three tasks | 6/6 | 317 / 316 | 324 / 320 | 3,582 / 3,576 |
+| B · Explicit sequencing guide, two development tasks | 4/4 | 299 / 298 | 237 / 234 | 2,331 / 2,328 |
+| C · Ordered call prototype, same two tasks | 4/4 | 300 / 299 | 202 / 202 | 2,300 / 2,300 |
+| D · Revised compiler and comparison example, same two tasks | 4/4 | 313 / 312 | 198 / 198 | 2,348 / 2,348 |
+
+Across the six matched A and E sessions, final source fell 16.9% / 16.7% and measured packets fell 6.5% / 6.0%. The median packet fell from 636 / 631 to 605 / 602. Five of the six baseline authors passed immediately. Astra's first vault draft redeclared a supplied function. Removing only that failed draft and diagnostic gives a baseline of 3,678 / 3,652 and reduces the estimated savings to 2.6% / 2.1%.
+
+The [order](../bench/alpha8/order.txt) and [log](../bench/alpha8/log.txt) tasks informed revisions. In B versus C the ordered form reduced final source by 14.8% / 13.7%, but packet totals by only 1.3% / 1.2%. D's extra guidance cost more overall than C despite shorter answers. Authors asked about argument order, integer comparison results and cross-file visibility. The [vault](../bench/alpha8/vault.txt) task was held out from guide tuning. Its two matched packet totals fell from 1,404 / 1,393 to 1,210 / 1,204, including the sole repair. The compiler and guide changed together. A single run per model and task cannot establish a general first-pass benefit or isolate either change.
+
+### Private Archipolia 0.9.2
+
+All six reference artifact hashes changed. The new build passed 111 scenarios and the wheel check. Linux and WebAssembly agreed on 1,003,800 state values over 450,248 ticks and another 448 values in the reinitialization trace. The 16-frame vertex and uniform digest matched alpha 7 on both targets (`83071a8b41166fbe4f13bf53f7a8cff1074069c9a00d51285cd1eef02c76bea1`).
+
+The [geometry timings](../bench/alpha8/geometry.txt) used logical CPU 10 on a busy Linux x86-64 Ryzen 9 7940HS host with GCC 16 and Clang 22. Ten pairs alternated which version ran first. Each process warmed up for ten steps per view, then timed 120 calls each to `step` and `frame` in each of four views. Sum the four elapsed intervals and divide by 480. Vertex counts matched per view. Median [min–max] milliseconds per step and geometry frame were 4.320 [3.365–4.926] for alpha 7 and 4.345 [3.374–4.841] for alpha 8. The candidate won six pairs but had a 0.6% higher median. The spread leaves the direction uncertain. This excludes GPU drawing and presentation.
+
+All 159 compiler tests passed. The historical peer samples, filter token counts and hashes, array sources and unchanged control outputs verified. No fresh peer speed measurements were collected.

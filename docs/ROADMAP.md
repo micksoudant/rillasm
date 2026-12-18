@@ -2,6 +2,17 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Alpha 8 decision · 2026-12-18
+
+The [direct-call experiment](../bench/alpha8/README.md) justified specifying left-to-right argument order for named fixed-arity functions. The compiler stays in Python. Use the [agent trial protocol](AGENT-TRIALS.md) for every language change and optimization.
+
+### Next experiments
+
+1. **Portability and feedback.** Compare explicit guidance, diagnostics and typed sequencing for callbacks, variadic imports and other unsequenced expressions. Include an early return, a function imported from another unit and a negative control where reordering must never occur.
+2. **Arithmetic.** Compare explicit narrow casts with a diagnostic for likely unintended promotion. Measure correct byte wrap, wider sums and signed boundaries together. Preserve intended widening.
+3. **Agent cost.** Test unrelated larger tasks with fresh sessions, full tool transcripts, build flags and incomplete files. Compare baseline and candidate without changing the guide and compiler together. Keep the existing tasks for regression only.
+4. **Generated code.** Measure the cost of sequencing on record-heavy calls, optimized assembly and stack usage. Repeat the paired-build and native frontend profiles on another machine before deciding on a rewrite.
+
 ## Alpha 7 decision · 2026-12-18
 
 The [results](../bench/alpha7/README.md) support better recognition of existing expressions, fewer allocation costs on asset literals and stronger static checks. [ADR-0081](adr/0081-frontend-and-lanes.md) keeps the current compiler as the reference. The next choices need controlled experiments.

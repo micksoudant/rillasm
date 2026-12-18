@@ -34,6 +34,8 @@ class Symbols:
         self.aliases = {}
         self.records = {}
         self.bad_size = None
+        self.direct = {}
+        self.pending = None
 
     def finish(self):
         if self.bad_size:
@@ -53,6 +55,8 @@ class Parser:
         text = text.replace("\r\n","\n").replace("\r","\n")
         self.tokens = []
         self.i = 0
+        self.effects = 0
+        self.inside = False
         self.last_array = None
         self.last_braces = None
         pos, line, start = 0, 1, 0
@@ -265,6 +269,8 @@ class Parser:
                 self.symbols.bad_size = exc
             return "sizeof("+name+")"
         if t in ("!","~","-","+","&","*","++","--"):
+            if t in ("++","--"):
+                self.effects += 1
             val = "("+self.take()+" "+self.atom(0 if t=="&" else None)+")"
             if t=="*" and self.last_array and self.last_array[:2]==(begin+1,self.i):
                 name,dims,fields = self.last_array[2:]
@@ -305,6 +311,8 @@ class Parser:
             dims,fields = self.reference(name,self.i-1) or ((),None)
         while True:
             if self.eat("("):
+                callee_end = self.i-1
+                before = self.effects
                 args = []
                 if not self.eat(")"):
                     while True:
@@ -312,6 +320,18 @@ class Parser:
                         if not self.eat(","):
                             break
                     self.need(")")
+                pending = self.symbols.pending
+                self.effects += 1
+                if self.inside and pending is not None and len(args)>1 and self.effects>before+1:
+                    a,b = self.ungroup(begin,callee_end)
+                    callee = self.tokens[a][0]
+                    if b==a+1 and re.fullmatch(IDENT,callee) and not any(
+                            callee in scope for scope in self.scopes):
+                        # NUL cannot occur in a token. Resolve after forward declarations.
+                        val = f"\0{len(pending)}\0"
+                        pending.append((callee,args))
+                        dims,fields = (),None
+                        continue
                 val += "("+",".join(args)+")"
             elif self.eat("["):
                 start = self.i
@@ -329,6 +349,7 @@ class Parser:
                     dims,fields = fields.get(name) or ((),None)
                     continue
             elif self.peek() in ("++","--"):
+                self.effects += 1
                 val = "("+val+self.take()+")"
             else:
                 if dims or fields:
@@ -345,6 +366,8 @@ class Parser:
                     self.fail("Parenthesize consecutive comparisons.")
                 compared = True
             op = self.take()
+            if prec==1:
+                self.effects += 1
             if op=="?":
                 yes = self.expr()
                 self.need(":")
@@ -477,6 +500,7 @@ class Parser:
         self.need("(")
         params = {}
         args, typ = [], None
+        param_types = []
         if not self.eat(")"):
             while True:
                 if mode=="host" and args and self.eat("..."):
@@ -487,6 +511,7 @@ class Parser:
                 param = self.ident()
                 params[param] = self.binding(typ,[])
                 args.append(typ+" "+param)
+                param_types.append(typ)
                 if not self.eat(","):
                     break
             self.need(")")
@@ -499,10 +524,13 @@ class Parser:
         if mode=="callback":
             self.types[name] = name
             name = "(*"+name+")"
+        elif "..." not in args:
+            self.symbols.direct[name] = param_types
         sig = prefix+result+" "+name+"("+(",".join(args) or "void")+")"
         if mode in ("host","callback"):
             self.need(";")
             return sig+";",""
+        self.inside = True
         self.scopes.append(params)
         if adjacent or self.eat("="):
             value = self.expr()
@@ -511,6 +539,7 @@ class Parser:
         else:
             body = self.block()
         self.scopes.pop()
+        self.inside = False
         return sig+";",sig+body
 
     def unit(self,decls,protos,bodies):
@@ -553,30 +582,65 @@ class Parser:
                 self.need("}")
                 decls.append(mark+"enum {"+",".join(names)+"};")
             elif self.peek() in self.types:
-                bodies.append(mark+self.variables("static "))
+                bodies.append((mark,self.variables("static ")))
             else:
                 mode = self.take() if self.peek() in ("host","pub","callback") else ""
                 proto,body = self.function(mode)
                 (decls if mode=="callback" else protos).append(mark+proto)
                 if body:
-                    bodies.append(mark+body)
+                    bodies.append((mark,body))
+
+
+DEFERRED = re.compile(r"\x00([0-9]+)\x00")
+
+
+def ordered(body,symbols,aliases):
+    """Sequence effectful direct arguments in place, even in a loop or lazy branch."""
+    if "\0" not in body:
+        return body
+    slots = []
+    def substitute(match):
+        name,values = symbols.pending[int(match[1])]
+        args = [DEFERRED.sub(substitute,v) for v in values]
+        types = symbols.direct.get(name,())
+        if len(types)!=len(args):
+            return name+"("+",".join(args)+")"
+        temps,steps = [],[]
+        # A parameter can shadow a typedef declared later in the source.
+        # Use private type aliases at file scope. The final argument can stay
+        # in the call because every earlier value has already been captured.
+        for typ,value in zip(types[:-1],args[:-1]):
+            alias = aliases.setdefault(typ,f"ra_type{len(aliases)}")
+            temp = f"ra_arg{len(slots)}"
+            slots.append(alias+" "+temp+";")
+            temps.append(temp)
+            steps.append(temp+"=("+value+")")
+        steps.append(name+"("+",".join([*temps,args[-1]])+")")
+        return "("+",".join(steps)+")"
+    code = DEFERRED.sub(substitute,body)
+    return code.replace("{","{"+"".join(slots),1)
 
 
 def translate(units,kernels):
     types = TYPES.copy()
     decls = ["#include <stdint.h>\ntypedef const char *ra_str;"]
     protos, bodies = [], []
+    symbols = Symbols()
+    symbols.pending = []
     exports = set()
     for fn in kernels:
         exports.add(fn.symbol)
+        typ = emit.TYPES[fn.width]
+        forms = {"in":"const "+typ+" *","out":typ+" *","scalar":typ}
+        symbols.direct[fn.symbol] = [forms[p.role] for p in fn.params]+["uint64_t"]
         decls.append("static inline "+emit.definition(fn,"rillpriv_"))
         if not fn.output:
             exports.add("one_"+fn.name)
+            symbols.direct["one_"+fn.name] = [typ]*len(fn.params)
             args = [f"{emit.TYPES[fn.width]} a{i}" for i in range(len(fn.params))]
             values = [("&" if p.role=="in" else "")+f"a{i}" for i,p in enumerate(fn.params)]
             decls.append(f"static inline {emit.TYPES[fn.lane.width]} one_{fn.name}("
                          +",".join(args)+"){return "+fn.symbol+"("+",".join(values)+",1);}")
-    symbols = Symbols()
     for path,text in units:
         Parser(path,text,types,symbols).unit(decls,protos,bodies)
     symbols.finish()
@@ -590,4 +654,7 @@ def translate(units,kernels):
             raise exc
     if not bodies:
         raise Error("E_APP","An application needs a definition.")
-    return "\n".join(decls+protos+bodies)+"\n"
+    aliases = {}
+    code = [mark+ordered(body,symbols,aliases) for mark,body in bodies]
+    decls.extend(f"typedef {typ} {alias};" for typ,alias in aliases.items())
+    return "\n".join(decls+protos+code)+"\n"

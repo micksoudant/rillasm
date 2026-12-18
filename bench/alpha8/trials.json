@@ -1,0 +1,159 @@
+{
+  "guides": {
+    "a": "```\nrec Ship{i32 hp;f64 x,y;}\nShip fleet[8];\nplace(i32 i,f64 x,y){fleet[i]=Ship{18,x,y};}\nalive(i32 i):i32=fleet[i].hp>0;\npub main():i32{place(0,0,0);i32 n=0;for i:8{n+=alive(i);}return n!=1;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Before files add `symbols` or `context NAME...`. `--emit exe -o game` or `--emit obj -o a.o [--save-asm a.s] [--also-wasm w.o]`. Web only `--target wasm32`. `--dev` O1. Globals first, zeroed. `pub` exports, `host sin(f64 x):f64;` imports, default private. Omit void. Group by type. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `keep` persists locals. `for i=2:n{}` i32 bounds once, excludes n, braces required. `T(x)` cast, `sizeof name`. C expressions, statements, pointers, arrays, promotions. Bitwise above comparisons. No runtime bounds checks. k.rk `dot(x,y):u32=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "b": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i);}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Insert `symbols` or `context NAME...` before files. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--help` for flags.\nGlobals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons. No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nArgument order unspecified. Sequence effects left to right with `i32 a=f(),b=f();`.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "c": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i);}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Insert `symbols` or `context NAME...` before files. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--help` for flags.\nGlobals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons. No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nDirect fixed-arity functions take arguments left to right. `g(f(),f())` preserves order.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "d": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i)>0;}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Insert `symbols` or `context NAME...` before files. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--help` for flags.\nGlobals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons (i32 0/1). No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nDirect fixed-arity calls evaluate arguments left to right. `g(f(),f())` preserves order. Otherwise split effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n",
+    "e": "```\nrec P{i32 x,y;}\nP a[8];\nset(i32 i,x,y){a[i]=P{x,y};}\nget(i32 i):i32=a[i].x;\npub main():i32{i32 s=0;for i:8{s+=get(i)>0;}return s;}\n```\n`./rill app a.ra [k.rk] [--json]` checks. Prefix files with `symbols` or `context NAME...`. `--emit exe -o run` or `--emit obj -o x.o --also-wasm w.o`. `--save-asm x.s` keeps listing.\nFiles share declarations. Globals first, zeroed. `keep` persists locals. Private unless `pub`. Import `host sin(f64 x):f64;`. Omit void. i/u8,16,32,64 f32,f64,char,str,T*. `type V=f64; enum{A,B}`. `for i=2:n{}` i32 bounds once, excludes n, braces required. `sizeof name`. C expressions, pointers, arrays, promotions. Bitwise above comparisons (i32 0/1). No runtime bounds checks. `T(x)` casts, `u8(x+y)` wraps mod 256.\nDirect fixed-arity calls `g(f(),f())` evaluate arguments left to right. Split other effects.\nk.rk `dot xy=x*y` gives `one_dot(x,y)` or `rill_dot(&x,&y,1)`.\n"
+  },
+  "samples": {
+    "alog1": [
+      {
+        "source": "pub sail(i32 count):i32{\n i32 s=0;\n for i:count{i32 a=readPort();s+=leg(a,readPort());}\n return s;\n}\npub overdue(u8 delta):i32{\n i32 n=0;\n for i:8{n+=u8(logbook[i].age+delta)<logbook[i].limit;}\n return n;\n}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "alog2": [
+      {
+        "source": "pub sail(i32 count):i32{\n i32 sum=0;\n for i:count{\n  i32 from=readPort();\n  sum+=leg(from,readPort());\n }\n return sum;\n}\npub overdue(u8 delta):i32{\n i32 n=0;\n for i:8{n+=u8(logbook[i].age+delta)<logbook[i].limit;}\n return n;\n}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aorder1": [
+      {
+        "source": "pub ticket():i32{i32 a=next();i32 b=next();return join(a,b,next());}\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "aorder2": [
+      {
+        "source": "pub ticket():i32{i32 a=next(),b=next();return join(a,b,next());}\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "avault1": [
+      {
+        "source": "host draw():i32;\nhost fuse(i32 left,right):i32;\npub unlock(i32 enabled):i32{\n if(!enabled){return -1;}\n i32 a=draw(),b=draw(),c=draw(),d=draw();\n i32 l=fuse(a,b),r=fuse(c,d);\n return fuse(l,r);\n}\npub blink(u8 phase):i32=u8(phase+17)%5==0;\n",
+        "reply": "{\"ok\": false, \"error\": {\"file\": \"solution.ra\", \"line\": 1, \"column\": 6, \"code\": \"E_APP\", \"message\": \"Duplicate declaration of 'draw'.\", \"hint\": \"Keep one declaration. The first is at supplied.ra:4:1.\"}}\n"
+      },
+      {
+        "source": "pub unlock(i32 enabled):i32{\n if(!enabled){return -1;}\n i32 a=draw(),b=draw(),c=draw(),d=draw();\n i32 l=fuse(a,b),r=fuse(c,d);\n return fuse(l,r);\n}\npub blink(u8 phase):i32=u8(phase+17)%5==0;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "avault2": [
+      {
+        "source": "pub unlock(i32 enabled):i32{\n if(!enabled)return -1;\n i32 a=draw(),b=draw(),c=draw(),d=draw();\n i32 left=fuse(a,b),right=fuse(c,d);\n return fuse(left,right);\n}\npub blink(u8 phase):i32=u8(phase+17)%5==0;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "blog1": [
+      {
+        "source": "pub sail(i32 count):i32{\n i32 s=0;\n for i:count{i32 a=readPort();s+=leg(a,readPort());}\n return s;\n}\npub overdue(u8 delta):i32{\n i32 s=0;\n for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}\n return s;\n}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "blog2": [
+      {
+        "source": "pub sail(i32 count):i32{i32 s=0;for i:count{i32 a=readPort(),b=readPort();s+=leg(a,b);}return s;}\npub overdue(u8 delta):i32{i32 s=0;for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}return s;}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "border1": [
+      {
+        "source": "pub ticket():i32{i32 a=next(),b=next();return join(a,b,next());}\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "border2": [
+      {
+        "source": "pub ticket():i32{i32 a=next(),b=next(),c=next();return join(a,b,c);}\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "clog1": [
+      {
+        "source": "pub sail(i32 count):i32{\n i32 s=0;\n for i:count{s+=leg(readPort(),readPort());}\n return s;\n}\npub overdue(u8 delta):i32{\n i32 s=0;\n for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}\n return s;\n}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "clog2": [
+      {
+        "source": "pub sail(i32 count):i32{i32 s=0;for i:count{s+=leg(readPort(),readPort());}return s;}\npub overdue(u8 delta):i32{i32 s=0;for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}return s;}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "corder1": [
+      {
+        "source": "pub ticket():i32=join(next(),next(),next());\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "corder2": [
+      {
+        "source": "pub ticket():i32=join(next(),next(),next());\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dlog1": [
+      {
+        "source": "pub sail(i32 count):i32{i32 s=0;for i:count{s+=leg(readPort(),readPort());}return s;}\npub overdue(u8 delta):i32{i32 s=0;for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}return s;}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dlog2": [
+      {
+        "source": "pub sail(i32 count):i32{i32 s=0;for i:count{s+=leg(readPort(),readPort());}return s;}\npub overdue(u8 delta):i32{i32 s=0;for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}return s;}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dorder1": [
+      {
+        "source": "pub ticket():i32=join(next(),next(),next());\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "dorder2": [
+      {
+        "source": "pub ticket():i32=join(next(),next(),next());\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "elog1": [
+      {
+        "source": "pub sail(i32 count):i32{\n i32 s=0;\n for i:count{s+=leg(readPort(),readPort());}\n return s;\n}\npub overdue(u8 delta):i32{\n i32 s=0;\n for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}\n return s;\n}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "elog2": [
+      {
+        "source": "pub sail(i32 count):i32{\n i32 s=0;\n for i:count{s+=leg(readPort(),readPort());}\n return s;\n}\npub overdue(u8 delta):i32{\n i32 s=0;\n for i:8{s+=u8(logbook[i].age+delta)<logbook[i].limit;}\n return s;\n}\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eorder1": [
+      {
+        "source": "pub ticket():i32=join(next(),next(),next());\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "eorder2": [
+      {
+        "source": "pub ticket():i32=join(next(),next(),next());\npub rolled(u8 n):i32=u8(n+13)<7;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "evault1": [
+      {
+        "source": "pub unlock(i32 enabled):i32{\n if(!enabled){return -1;}\n return fuse(fuse(draw(),draw()),fuse(draw(),draw()));\n}\npub blink(u8 phase):i32=u8(phase+17)%5==0;\n",
+        "reply": "PASS\n"
+      }
+    ],
+    "evault2": [
+      {
+        "source": "pub unlock(i32 enabled):i32{\n if(!enabled){return -1;}\n i32 a=draw(),b=draw(),c=draw(),d=draw();\n return fuse(fuse(a,b),fuse(c,d));\n}\npub blink(u8 phase):i32=u8(phase+17)%5==0;\n",
+        "reply": "PASS\n"
+      }
+    ]
+  }
+}

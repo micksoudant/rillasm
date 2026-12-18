@@ -47,11 +47,34 @@ Use `P{.x=1,.y=2}` for a record value, `I[]{1,2}` for an array literal, `T(expr)
 
 From low to high, assignment, conditional, logical OR, logical AND, comparisons, bitwise OR, XOR, AND, shifts, addition and multiplication. Write `mask&4!=0` to test bit 2. Parenthesize consecutive comparisons. Assignment and conditional associate right.
 
+## Argument order since alpha 8
+
+Inside a function, direct calls to named fixed-arity functions evaluate their arguments once from left to right. This includes fixed-arity `host` imports, parenthesized function names and generated `one_` and `rill_` kernel helpers. Nested calls follow the same rule. A skipped conditional or short-circuit branch runs no calls.
+
+For example, compile these two units together with `./rill app source.ra use.ra`.
+
+```text
+// source.ra
+i32 n;
+next():i32=++n;
+pair(i32 x,y):i32=10*x+y;
+```
+
+```text
+// use.ra
+pub ticket():i32=pair(next(),next());
+pub rolled(u8 n):i32=u8(n+13)<7;
+```
+
+The first ticket is 12. Do not redeclare `next` or `pair` in the second file. Use `host` only for external definitions. Comparisons produce integer 0 or 1. Application arithmetic uses C promotions, so the cast in `rolled` narrows the sum before comparison. For `n=243` this gives 1. Without the cast, 256 would compare greater than 7. Kernels wrap at lane width.
+
+Calls through callbacks, explicitly dereferenced functions such as `(*pair)(...)` and variadic imports keep the host's argument order. Use `i32 a=next(),b=next();` then `callbackName(a,b)` for dependent calls. The declaration initializers run in source order. The direct-call rule does not sequence operands of ordinary arithmetic, assignments or aggregate initializers. Split dependent effects into statements there too.
+
 ## Compilation contract
 
 The frontend parses the source, then GCC or Clang checks lowered C11. `--emit c` exposes it for integration. Match `-std=c11 -ffp-contract=off -fwrapv -fno-builtin` in the final build. Checks use an unoptimized compile with warnings elevated, including missing returns. Optimized builds can surface additional diagnostics. JSON errors include a file and location when available. Compiler columns refer to lowered C and lines map to source statements.
 
-Use C integer promotions and conversions in applications. Signed addition, subtraction and multiplication use the toolchain's wrapping mode. Keep shifts valid, divisors nonzero, signed quotients and float-to-integer conversions representable, pointers live and array indices in range. There are no automatic bounds or lifetime checks. Initialize automatic locals. Split side effects across statements when order matters. C argument evaluation order and pointer widths can differ by target.
+Use C integer promotions and conversions in applications. Signed addition, subtraction and multiplication use the toolchain's wrapping mode. Keep shifts valid, divisors nonzero, signed quotients and float-to-integer conversions representable, pointers live and array indices in range. There are no automatic bounds or lifetime checks. Initialize automatic locals. Split side effects across statements when order matters. Outside the direct-call rule, evaluation order can differ by target. Pointer widths also vary.
 
 With `dot(x,y):u32=x*y` in a kernel file, call `one_dot(x,y)` for a single reduction lane or `rill_dot(&x,&y,1)` for the array ABI. Map kernels use the array ABI directly. Respect kernel length and aliasing rules. The application path inlines C11 kernel definitions. Standalone kernel commands retain their existing specialized assembly paths.
 

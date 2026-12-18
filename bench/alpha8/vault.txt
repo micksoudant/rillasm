@@ -1,0 +1,4 @@
+Write solution.ra for both Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies draw():i32, which consumes one digit, and fuse(i32 left,right):i32, which encodes two digits. Use these functions.
+Export unlock(i32 enabled):i32. If disabled, return -1 and consume nothing. Otherwise draw four digits. Fuse the first two in order, fuse the last two in order, then fuse the two codes in order and return the result.
+Export blink(u8 phase):i32. Return 1 when advancing phase by 17 modulo 256 reaches a multiple of 5, otherwise 0.

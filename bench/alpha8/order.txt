@@ -1,0 +1,4 @@
+Write solution.ra for both Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies next():i32 (consumes one signal) and join(i32 a,b,c):i32 (encodes three signals). Do not redeclare or replace them.
+Export ticket():i32. Consume exactly three signals and return join applied to them in arrival order.
+Export rolled(u8 n):i32. Return 1 when advancing this byte by 13 modulo 256 produces a value below 7, otherwise 0.

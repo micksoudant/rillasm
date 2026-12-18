@@ -1,0 +1,4 @@
+Write solution.ra for both Linux and WebAssembly. Minimize tokens while keeping exact behavior.
+An existing unit supplies readPort():i32 (consumes one port), leg(i32 from,to):i32 (scores a crossing) and rec Entry{u8 age,limit;} Entry logbook[8];. Do not redeclare or replace them.
+Export sail(i32 count):i32. Sum the leg scores of count consecutive pairs of consumed ports. Use the first port of each pair as from. Count is 0 through 10. Consume exactly 2*count ports.
+Export overdue(u8 delta):i32. Count logbook entries whose age after adding delta modulo 256 is less than limit. Leave the logbook unchanged.

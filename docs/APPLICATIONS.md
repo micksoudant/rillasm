@@ -82,7 +82,7 @@ take():i32{active=other;return next();}
 pub demo():i32{n=0;active=pair;return active(take(),take());}
 ```
 
-With `source.ra` above, `demo()` returns 12. The two calls to `take` leave `active` pointing to `other` for the next call. Likewise `table[next()](next(),next())` selects an entry before consuming its arguments. The index must be in bounds.
+With `source.ra` above, `demo()` returns 12. The two calls to `take` leave `active` pointing to `other` for the next call. Likewise `table[next()](next(),next())` selects an entry before consuming its arguments. The index must be in bounds. Conventional `table[i]` and the C spelling `i[table]` select the same element. Both preserve callback order and direct literal bounds checks on declared arrays. Prefer the conventional spelling in new code.
 
 For computed callees such as `factory()->send`, casts, pointer arithmetic or a conditional choice, first store the callback in a typed variable. Explicitly dereferencing a function name such as `(*pair)(...)` and calling a variadic import still use host order. Split dependent effects in those arguments, arithmetic operands, assignments and aggregate initializers. For example, `i32 a=next(),b=next();` evaluates initializers in declaration order.
 
@@ -90,7 +90,7 @@ For computed callees such as `factory()->send`, casts, pointer arithmetic or a c
 
 The frontend parses the source, then GCC or Clang checks lowered C11. `--emit c` exposes it for integration. Match `-std=c11 -ffp-contract=off -fwrapv -fno-builtin` in the final build. Checks use an unoptimized compile with warnings elevated, including missing returns. Optimized builds can surface additional diagnostics. JSON errors include a file and location when available. Compiler columns refer to lowered C and lines map to source statements.
 
-Use C integer promotions and conversions in applications. Signed addition, subtraction and multiplication use the toolchain's wrapping mode. Keep shifts valid, divisors nonzero, signed quotients and float-to-integer conversions representable, pointers live and array indices in range. There are no automatic bounds or lifetime checks. Initialize automatic locals. Split side effects across statements when order matters. Outside the call-order rules, evaluation order can differ by target. Pointer widths also vary.
+Use C integer promotions and conversions in applications. Signed addition, subtraction and multiplication use the toolchain's wrapping mode. Keep shifts valid, divisors nonzero, signed quotients and float-to-integer conversions representable, pointers live and array indices in range. Follow C11 effective type and aliasing rules. A cast does not let you read or write an integer object through a float pointer. Use correctly aligned pointers and keep pointer arithmetic within the same array or one past its end. Never dereference a one-past pointer. There are no automatic runtime bounds or lifetime checks. Initialize automatic locals. Split side effects across statements when order matters. Outside the call-order rules, evaluation order can differ by target. Pointer widths also vary.
 
 ### Integer width examples
 

@@ -1,4 +1,4 @@
-# RillASM 2.0 development grammar
+# RillASM 2.0 kernel grammar
 
 For mutable state, functions and host calls, see [applications](APPLICATIONS.md). This page describes the kernel grammar. For a standalone stdin program, an agent can start with the [stream card](../skills/rillasm/STREAM.md) alone.
 
@@ -55,7 +55,7 @@ atom        = name | number | "(" expr ")" | ("min" | "max") "(" expr "," expr "
 - Unsigned operations and sums wrap at the declared width. Shifts mask distances by width minus one. Comparisons produce 0 or 1. Counting 256 matches with a u8 sum yields zero. There is no implicit widening.
 - Unsigned `/` gives the integer quotient, rounded down, and `%` gives the remainder. Both take a positive integer literal in range, optionally parenthesized. Dynamic divisors and zero are rejected. Multiplication, division and remainder have equal precedence. `x/16` lowers to `x>>4`. After validation, division by one and constant shifts with zero masked distance disappear. In `u8->u64` the distance wraps at 64. A shift by eight still changes the result.
 - `min(a,b)` and `max(a,b)` take exactly two unsigned expressions. Both operands are checked. Ordinary names `min` and `max` stay valid. The compiler can fold constant extrema and remove clamps at proven bounds. For example, `u64=min(x*x,65025)` is the same as `u64=x*x`. The tighter `min(x*x,255)` still clamps.
-- Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use `0-x` for subtraction from zero. Check the exact literal against the maximum finite value before rounding. Conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
+- Numbers are unsigned decimal digits (leading zeros allowed), `0x` hex or `0b` binary. Floating widths also accept a decimal point and decimal exponents such as `.25` and `1e-3`. Use literals in range. Floating expressions allow only `+ - *`. Products and sums round separately. Use the [default floating-point environment](STABILITY.md#conditions-and-limits) with round-to-nearest-even and gradual underflow. Use `0-x` for subtraction from zero. Check the exact literal against the maximum finite value before rounding. Conversion uses binary64 first, then rounds to binary32 for f32. Out-of-range values are rejected. Tiny values can round to zero.
 - At least one declaration is required. The parser limits recursive expression descent to 96 and operation depth to 256. Direct emission also has a finite register budget.
 
 ## Widening sums

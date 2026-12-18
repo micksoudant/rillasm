@@ -1,0 +1,15 @@
+callback Pack(i32 x,y):i32;
+Pack ops[2];
+i32 n;
+next():i32=++n;
+pair(i32 x,y):i32=x*10+y;
+alt(i32 x,y):i32=100+x*10+y;
+pub main():i32{
+ ops[0]=pair;ops[1]=alt;
+ for i:2{
+  n=0;if(left(i)!=100*i+12||n!=2)return 1;
+  n=0;if(right(i)!=100*i+12||n!=2)return 2;
+ }
+ for a:256{for b:256{if(ring(a,b)!=((a+b)%256==7))return 3;}}
+ return 0;
+}

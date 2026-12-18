@@ -1,0 +1,1 @@
+Write one two-line RillASM .rk library. First define weighted(src,$floor,weight):u16->u64 computing the sum of (src-floor)*weight when src>floor and zero otherwise. Then define wrap($bias,!dst,data):u8 storing data*3+bias modulo 256. Preserve parameter names and order. No tools. Return only two source lines then one sentence of feedback about what was confusing.

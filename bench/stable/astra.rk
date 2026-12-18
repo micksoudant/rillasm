@@ -1,0 +1,2 @@
+weighted(src,$floor,weight):u16->u64=(src>floor)*(src-floor)*weight
+wrap($bias,!dst,data):u8:=data*3+bias

@@ -1,0 +1,2 @@
+clipped xk:=min(x,k)
+step(x,!out):f32:=x+1

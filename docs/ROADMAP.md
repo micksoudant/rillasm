@@ -1,8 +1,20 @@
-# RillASM 2.0 research roadmap
+# RillASM roadmap
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
-## Current direction · alpha 11 · 2026-12-18
+## Stable core · 2.0.0 · 2026-12-18
+
+[ADR-0086](adr/0086-stable-core.md) establishes the [2.x compatibility policy](STABILITY.md). Keep the documented language steady. New work should reduce total agent cost, remove incorrect results and improve builds and execution while preserving defined behavior. The dated alpha decisions below describe earlier experiments.
+
+| Next work | Acceptance test |
+|---|---|
+| 2.0.x correctness | Replay the frozen public tests, add a reproducer and independent oracle for each fix, and check full builds in a clean source release. |
+| Native build time | Separate process startup, parsing and GCC costs on real edit traces. Repeat against Rust object builds and verify identical semantics. |
+| Generated code | Investigate why two equally short weighted sums emit different object sizes. Measure runtime across varied data and lengths before selecting a rewrite. Repeat span and clamp comparisons with tuned peers. |
+| Agent discovery | Try unfamiliar multi-file repairs with both models. Count guide selection, compiler queries, source, commands and retries per correct solution. Compare a comparison-mask example with the current kernel card on unseen tasks. |
+| Independent evidence | Repeat on another physical CPU before generalizing speed claims. Keep open research in #46–51 distinct from the stable language commitment. |
+
+## Historical direction · alpha 11 · 2026-12-18
 
 Continue designing for new native programs. [ADR-0085](adr/0085-native-authoring.md) closes the current experiments on arithmetic guidance and command startup. No stable syntax promise, port, game workload or earlier application limits the next language change.
 

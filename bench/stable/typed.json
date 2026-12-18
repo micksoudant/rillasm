@@ -1,0 +1,65 @@
+{
+  "source": "b81b8d22cc6d3d30c63c5d8a4c874686d74fd9ac2847d95ad0131a997c441b14",
+  "types": [
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "f32",
+    "f64"
+  ],
+  "kernels": 13,
+  "lengths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    31,
+    32,
+    33,
+    63,
+    64,
+    65,
+    127,
+    128,
+    129
+  ],
+  "blocks": 8,
+  "header": "7b9ed85600a17ee10fed421ef8b222fd65b60294e30e3d499e867e7f5b91283d",
+  "caller": "65e3b73be82fcdf896a3a47aaac8ba105c00b309bf5854d62ae9a5922676e4bd",
+  "oracle": "23a593ba99d1c8f75c8b58967da3701665bd675ff83e68ab826de26e62b4cdfa",
+  "routes": {
+    "x86-64": {
+      "direct": [],
+      "assembly": "6a46d435e52b6faa449ca2dcb05102f916fb228b3186c143ebc77a2e9a37c19c",
+      "calls": 2184
+    },
+    "portable": {
+      "direct": [],
+      "assembly": "6a46d435e52b6faa449ca2dcb05102f916fb228b3186c143ebc77a2e9a37c19c",
+      "calls": 2184
+    },
+    "avx2": {
+      "direct": [
+        "gain32",
+        "rank32",
+        "paint"
+      ],
+      "assembly": "88204673ba539a3c2a61114e0f308df4a20ab035ca825b2e9c13a69be5ee8f50",
+      "calls": 2184
+    },
+    "aarch64": {
+      "direct": [],
+      "assembly": "f83c06405383eeeb97b2248f3af6f936c9a03ec470ede48d5c893cfe0e29c088",
+      "calls": 2184
+    }
+  }
+}

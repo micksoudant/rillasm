@@ -870,3 +870,19 @@ After D, review found that the example guarded only negative indices. [E](../ski
 | E | 10/10 | 158 / 158 | 802 / 800 | 4,442 / 4,444 |
 
 E saved 26.9% / 26.6% of measured tokens against A. Selection costs were excluded. The [final replay](../bench/alpha11/final.txt) on alpha 11 found identical objects for six of ten A/E pairs. E won 25/60 builds and 31/60 native runs. Sol's queue median rose from 3.16 to 3.49 ms. No consistent runtime gain. The extra 107 o200k tokens across E compared to D buy the corrections above.
+
+## 2026-12-18 · [ADR-0086](adr/0086-stable-core.md) alpha 11 and Rust
+
+The [first run on CPU 6](../bench/rust-alpha11/first/results.md) showed large swings on arrays. The [repeat on CPU 10](../bench/rust-alpha11/results.md) used the same seeded input on the same Linux Ryzen 9 7940HS with rustc 1.100.1. To reproduce either run, copy its comparison directory outside the checkout before switching to `497145b9e3c083a0791bd9f7b6019eafa52d16f4`. Follow its reproduction commands from that revision’s root. Both reports include medians and median absolute deviations.
+
+- **Streams.** On CPU 10, Rust took 3.37–4.55× as long to build the executables across six fresh builds per implementation. In 12 runs over 64 MiB + 37 bytes including launch and I/O, distance took 14.14 ± 0.90 ms in RillASM, 36.98 ± 2.12 ms with Rust iterators and 15.27 ± 0.79 ms with explicit Rust SSE2. Rust won ROT13 on CPU 10 and lost on CPU 6. All timed outputs matched Python.
+- **Native functions.** RillASM took 1.40–1.87× as long to build the five objects individually, excluding the common link. Across 20 timed batches per task on CPU 10, energy and jumps together took 0.722 ± 0.006 ms versus Rust’s 1.880 ± 0.029 ms. Span lost at 1.682 ± 0.009 versus 1.030 ± 0.007 ms. Each language passed 137,540 reference checks per run and timed checksums agreed.
+- **Arrays.** Rust had lower medians in all six baseline cells on CPU 10. AVX2 and Rust x86-64-v3 medians differed by under 4%. Target features differ and the 42 samples per cell came from six launches. Both passed the C harness.
+
+The five native files used 384 / 383 source tokens in RillASM and 673 / 683 in Rust (o200k_base / cl100k_base). These compare guide E Astra drafts with purpose-written Rust. Total agent effort, whole applications and incremental builds remain unmeasured here.
+
+## 2026-12-18 · [ADR-0086](adr/0086-stable-core.md) stable core
+
+[Replay and raw data](../bench/stable/README.md) cover four new one-shot author sessions, two per task. The two aligned callback submissions produced identical 48-token source. Both failed under alpha 11 and passed under 2.0.0. Both 38-token library solutions passed on both versions. Per-author o200k totals including the task and guide were 525 and 227 respectively, excluding feedback and formatting. No retries or tool calls. The six alternating callback builds had medians of 114.02 and 114.00 ms. Incorrect baseline output precludes a speed comparison. Kernel objects matched across versions for each submission. The 2,256 versus 1,488 byte difference between authors merits investigation.
+
+The 968-kernel operator matrix passed 993,168 calls and the typed matrix passed 8,736, including repeated calls across routes. Both held-out library implementations also passed the same C oracle with AArch64 GCC under QEMU. Replaying all 44 earlier native drafts at O1 and O3 passed. These checks cover one physical host. Scope, conditions and open research are explicit in the [2.x policy](STABILITY.md) and [roadmap](ROADMAP.md).

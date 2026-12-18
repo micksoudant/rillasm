@@ -1,6 +1,10 @@
 # RillASM 2.0
 
-**An experimental native language for coding agents.** Created by [Mick Soudant](https://github.com/micksoudant). Write the operation for one element and let the compiler generate the loop, vector instructions and tail handling.
+**A native language for coding agents, created by [Mick Soudant](https://github.com/micksoudant).** Describe one element. RillASM supplies the loop, selects vector instructions where possible and handles the tail.
+
+[**Get 2.0.0**](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0) · [2.x stability promise](docs/STABILITY.md) · [Quick start](#run-it)
+
+The documented kernel and application languages now have a stable core on Linux x86-64. The compiler emits assembly directly for selected kernels and uses a C11 toolchain for applications and other kernels.
 
 [Agent skill](skills/rillasm/SKILL.md) · [Language](docs/LANGUAGE.md) · [Demos](demos/) · [Evidence](docs/LEDGER.md) · [Roadmap](docs/ROADMAP.md) · [Apache 2.0](LICENSE)
 
@@ -12,125 +16,12 @@ This entire program converts raw grayscale pixels into four shades.
 
 That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
 
-## Alpha 11 · Faster feedback for native development
-
-For small Linux object files, start an agent with the [158-token native guide](skills/rillasm/NATIVE.md). Here is a complete example that widens before multiplying.
-
-```text
-pub energy(u16* p,i32 n):u64{
- u64 s=0;
- for i:n{s+=u64(p[i])*p[i];}
- return s;
-}
-```
-
-| Measured cost | Before | After |
-|---|---:|---:|
-| Native guide, o200k_base | 315 | **158** |
-| Ten author sessions, counted tokens | 6,077 | **4,442** |
-| Correct first attempts | 10/10 | 10/10 |
-| Fresh context query | 105.3 ms | **68.3 ms** |
-| Fresh application check | 94.8 ms | **76.8 ms** |
-
-[The study](bench/alpha11/README.md) held the compiler fixed for the author trials. Most of the **26.9%** saving came from the guide. Counts include standardized commands and replies, excluding guide selection, reasoning and tool metadata. A separate alpha 10 versus 11 comparison timed ten alternating pairs on a small Linux project without prepared bytecode. With prepared bytecode, object builds were essentially flat. See [measurements and limitations](docs/LEDGER.md).
-
-## Alpha 10 · One instruction for 16 byte differences
-
-```text
-u64=x>37?x-37:37-x
-```
-
-This program sums the absolute distance of each input byte from 37. Both baseline agents wrote `u64=(x>37)*(x-37)+(x<37)*(37-x)` instead. The compiler checks all 256 byte values and emits the same SSE2 loop for both spellings. The `psadbw` instruction computes 16 differences and two partial sums. A scalar loop handles the tail.
-
-| Same agent-written expression, Linux x86-64 | Alpha 9 | Alpha 10 |
-|---|---:|---:|
-| 16 MiB stdin, median | 17.02 ms | **3.59 ms** |
-| Fresh build, median | 105.29 ms | **48.10 ms** |
-| Executable size | 16,296 B | **4,888 B** |
-| One-byte kernel call, median | **1.45 ns** | 2.09 ns |
-
-The **4.74×** whole-program speedup applies to the comparison-mask form above on a Ryzen 9 7940HS. The shorter conditional form sped up 2.78×. A plain threshold control was essentially unchanged. See [measurements, controls and limits](bench/alpha10/README.md).
-
-For standalone stdin tasks, give an agent the [59-token stream guide](skills/rillasm/STREAM.md) on its own. For libraries use the [kernel skill](skills/rillasm/SKILL.md). For applications use the [application guide](skills/rillasm/APP.md).
-
-## Alpha 9 · Select a callback before it changes
-
-```text
-callback Map(i32 a,b):i32;
-rec Port{Map send;}
-pub flush(Port* p,i32 count):i32{
- i32 s=0;
- for i:count{s+=p[i].send(gather(),gather());}
- return s;
-}
-```
-
-Here `gather` is supplied by another file. Each iteration selects the current port’s mapping before gathering either sample, even if gathering replaces that mapping. [See the precise limits and a runnable example](docs/APPLICATIONS.md#callback-selection-since-alpha-9).
-
-| Four callback tasks × two models | Alpha 8 | Alpha 9 |
-|---|---:|---:|
-| Correct first attempts | 8/8 | 8/8 |
-| Final source tokens | 484 | **376** |
-| Guide, brief, task, drafts and replies | 4,802 | **4,678** |
-
-[Thirty fresh author sessions](bench/alpha9/README.md) tested the compiler and guides. The matched endpoints used **22.3% fewer source tokens** and **2.6% fewer counted tokens** on o200k_base. Tool wrappers, feedback and reasoning are excluded. All 24 optimized object pairs matched byte for byte across x86-64, AArch64 and WebAssembly. Median paired-target build time rose from 204 to 212 ms on a noisy host. These small tasks show a writing benefit. The generated instructions were identical.
-
-## Alpha 8 · One order across Linux and WebAssembly
-
-```text
-i32 n;
-next():i32=++n;
-pair(i32 a,b):i32=10*a+b;
-pub ticket():i32=pair(next(),next());
-```
-
-The first ticket is **12** on both targets. Before alpha 8 this expression returned 21 on native GCC and 12 on WebAssembly Clang. Named fixed-arity calls now evaluate arguments from left to right. See [the precise rule](docs/APPLICATIONS.md#argument-order-since-alpha-8) for the later callback extension and exceptions.
-
-We ran [24 fresh agent trials](bench/alpha8/README.md) with GPT-6.3 Astra and GPT-6.2 Sol. Six matched model/task pairs compared the previous release with the final candidate.
-
-| Three tasks × two models | Alpha 7 | Alpha 8 |
-|---|---:|---:|
-| Correct on first draft | 5/6 | 6/6 |
-| Final source, o200k_base | 390 | **324** |
-| Guide, brief, task, drafts and replies | 3,833 | **3,582** |
-
-The six pairs produced **12 identical object comparisons** across native and WebAssembly builds. The measured token saving falls from 6.5% to 2.6% if we remove one baseline retry. Counts exclude tool wrappers, reasoning and feedback. These small tasks give early evidence. [Game timing](docs/LEDGER.md) showed no clear speed change.
-
-## Alpha 7 · Faster source queries and byte streams
-
-A single spelling change used to move some byte reductions off the direct assembly path. The compiler now recognizes `u64=(x&128)!=0` as a high-bit count. It emits the same binary as `u64=x>127` on Linux x86-64.
-
-| [Median measurements](bench/alpha7/README.md) | Alpha 6 | Alpha 7 |
-|---|---:|---:|
-| Archipolia camera query, 20 files | 627 ms | **252 ms** |
-| Peak memory for that query | 246.7 MiB | **29.1 MiB** |
-| Public query with a 1 MiB string | 260 ms | **119 ms** |
-| High-bit count, 16 MiB | 8.47 ms | **5.28 ms** |
-| `u64=x*x%65536`, 16 MiB | 5.81 ms | **3.49 ms** |
-
-The camera query returned identical text. Both stream cases previously missed optimizations available to shorter expressions. The [full build comparison](docs/LEDGER.md) was mixed on this busy machine. The paired build had a slower median than alpha 6. Keep existing parallel scripts for speed.
-
-### One build for Linux and the browser
-
-Compile both objects from the same source and keep the assembly. The second command needs GCC and Clang with wasm32 support.
-
-```sh
-./rill app context damage bench/application/trials/ship.ra
-./rill app bench/application/trials/ship.ra --emit obj -o ship.o --save-asm ship.s --also-wasm web.o
-```
-
-See the [alpha 6 experiments](bench/alpha6/README.md) for sequential and parallel controls and the [first alpha](docs/adr/0067-alpha-mixed.md) for mixed-backend dispatch.
-
-### Read just the code you need
-
-Use `app context` to request the implementation and signatures of direct dependencies. In one blind crew-capacity edit, the supplied source fell from **10,058 to 119 tokens**. Both agents passed the same native and WebAssembly checks on their first attempt. The full guide and answers bring the measured reduction to about 20× for this task. [Results and limitations](bench/alpha5/README.md) include slower clean builds against an existing workaround and a mixed large-array result. See the [application guide](skills/rillasm/APP.md) for the syntax.
-
 ## Run it
 
 On Linux, use Python 3.10+, a POSIX shell, GNU binutils and GCC with libc development files. The compiler needs no pip packages. The native executable runs without Python. Only run trusted programs.
 
 ```sh
-git clone https://github.com/micksoudant/rillasm.git
+git clone --branch v2.0.0 --depth 1 https://github.com/micksoudant/rillasm.git
 cd rillasm
 ./rill --version
 ./rill build demos/posterize.rk -o posterize
@@ -138,7 +29,38 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.11`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+
+Run `python3 -B tests/test_stable.py -v` for the public contract checks. For an agent, choose the smallest guide that fits the task.
+
+| Task | Start with |
+|---|---|
+| Transform or sum a byte stream | [Stream](skills/rillasm/STREAM.md) |
+| Write array kernels | [Kernel](skills/rillasm/SKILL.md) |
+| Export small native functions | [Native](skills/rillasm/NATIVE.md) |
+| Build a stateful application | [Application](skills/rillasm/APP.md) |
+
+## What does one line buy you?
+
+```text
+u64=x>37?x-37:37-x
+```
+
+This complete program reads bytes and prints the sum of their distances from 37. The compiler recognizes the arithmetic and uses SSE2. Rust can also use that instruction through explicit intrinsics.
+
+| Linux x86-64 · 64 MiB + 37 bytes | Source tokens | Build | Run |
+|---|---:|---:|---:|
+| RillASM | **13** | **35.74 ms** | **14.14 ms** |
+| Rust iterator | 142 | 131.39 ms | 36.98 ms |
+| Rust with explicit SSE2 | 292 | 144.93 ms | 15.27 ms |
+
+[Two runs, sources, raw data and limitations](bench/rust-alpha11/results.md) · [Rust and Go comparisons](#how-it-compares-with-rust-and-go)
+
+These medians use alpha 11 and rustc 1.100.1 on one Ryzen 9 7940HS. The source counts use o200k_base and include explicit Rust I/O. RillASM supplies the stream driver. Total agent effort across languages remains unmeasured. Rust built all five native object files faster and won the range calculation. The ROT13 winner changed between runs.
+
+## What stays stable
+
+2.x preserves documented syntax, defined behavior, basic commands and native interfaces on Linux x86-64. [Read the contract](docs/STABILITY.md) for memory, arithmetic and toolchain requirements. [The release audit](bench/stable/README.md) includes fresh agent submissions and the fix for an indexed callback that could evaluate arguments in the wrong order.
 
 ## Count an entire stream in six source tokens
 
@@ -292,9 +214,124 @@ Medians on one Linux machine, RillASM b9347e0, rustc 1.100.1 and Go 1.27.5. Comp
 
 Counts include repeated cases across configurations. [Reproduce the measurements](docs/LEDGER.md). Broader application performance and total agent cost remain open.
 
-## Development status
+## Development history
 
-**2.0.0-alpha.11 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
+The following studies are pinned to their original compiler revisions.
+
+### Alpha 11 · Faster feedback for native development
+
+For small Linux object files, start an agent with the [158-token native guide](skills/rillasm/NATIVE.md). Here is a complete example that widens before multiplying.
+
+```text
+pub energy(u16* p,i32 n):u64{
+ u64 s=0;
+ for i:n{s+=u64(p[i])*p[i];}
+ return s;
+}
+```
+
+| Measured cost | Before | After |
+|---|---:|---:|
+| Native guide, o200k_base | 315 | **158** |
+| Ten author sessions, counted tokens | 6,077 | **4,442** |
+| Correct first attempts | 10/10 | 10/10 |
+| Fresh context query | 105.3 ms | **68.3 ms** |
+| Fresh application check | 94.8 ms | **76.8 ms** |
+
+[The study](bench/alpha11/README.md) held the compiler fixed for the author trials. Most of the **26.9%** saving came from the guide. Counts include standardized commands and replies, excluding guide selection, reasoning and tool metadata. A separate alpha 10 versus 11 comparison timed ten alternating pairs on a small Linux project without prepared bytecode. With prepared bytecode, object builds were essentially flat. See [measurements and limitations](docs/LEDGER.md).
+
+### Alpha 10 · One instruction for 16 byte differences
+
+```text
+u64=x>37?x-37:37-x
+```
+
+This program sums the absolute distance of each input byte from 37. Both baseline agents wrote `u64=(x>37)*(x-37)+(x<37)*(37-x)` instead. The compiler checks all 256 byte values and emits the same SSE2 loop for both spellings. The `psadbw` instruction computes 16 differences and two partial sums. A scalar loop handles the tail.
+
+| Same agent-written expression, Linux x86-64 | Alpha 9 | Alpha 10 |
+|---|---:|---:|
+| 16 MiB stdin, median | 17.02 ms | **3.59 ms** |
+| Fresh build, median | 105.29 ms | **48.10 ms** |
+| Executable size | 16,296 B | **4,888 B** |
+| One-byte kernel call, median | **1.45 ns** | 2.09 ns |
+
+The **4.74×** whole-program speedup applies to the comparison-mask form above on a Ryzen 9 7940HS. The shorter conditional form sped up 2.78×. A plain threshold control was essentially unchanged. See [measurements, controls and limits](bench/alpha10/README.md).
+
+For standalone stdin tasks, give an agent the [59-token stream guide](skills/rillasm/STREAM.md) on its own. For libraries use the [kernel skill](skills/rillasm/SKILL.md). For applications use the [application guide](skills/rillasm/APP.md).
+
+### Alpha 9 · Select a callback before it changes
+
+```text
+callback Map(i32 a,b):i32;
+rec Port{Map send;}
+pub flush(Port* p,i32 count):i32{
+ i32 s=0;
+ for i:count{s+=p[i].send(gather(),gather());}
+ return s;
+}
+```
+
+Here `gather` is supplied by another file. Each iteration selects the current port’s mapping before gathering either sample, even if gathering replaces that mapping. [See the precise limits and a runnable example](docs/APPLICATIONS.md#callback-selection-since-alpha-9).
+
+| Four callback tasks × two models | Alpha 8 | Alpha 9 |
+|---|---:|---:|
+| Correct first attempts | 8/8 | 8/8 |
+| Final source tokens | 484 | **376** |
+| Guide, brief, task, drafts and replies | 4,802 | **4,678** |
+
+[Thirty fresh author sessions](bench/alpha9/README.md) tested the compiler and guides. The matched endpoints used **22.3% fewer source tokens** and **2.6% fewer counted tokens** on o200k_base. Tool wrappers, feedback and reasoning are excluded. All 24 optimized object pairs matched byte for byte across x86-64, AArch64 and WebAssembly. Median paired-target build time rose from 204 to 212 ms on a noisy host. These small tasks show a writing benefit. The generated instructions were identical.
+
+### Alpha 8 · One order across Linux and WebAssembly
+
+```text
+i32 n;
+next():i32=++n;
+pair(i32 a,b):i32=10*a+b;
+pub ticket():i32=pair(next(),next());
+```
+
+The first ticket is **12** on both targets. Before alpha 8 this expression returned 21 on native GCC and 12 on WebAssembly Clang. Named fixed-arity calls now evaluate arguments from left to right. See [the precise rule](docs/APPLICATIONS.md#argument-order-since-alpha-8) for the later callback extension and exceptions.
+
+We ran [24 fresh agent trials](bench/alpha8/README.md) with GPT-6.3 Astra and GPT-6.2 Sol. Six matched model/task pairs compared the previous release with the final candidate.
+
+| Three tasks × two models | Alpha 7 | Alpha 8 |
+|---|---:|---:|
+| Correct on first draft | 5/6 | 6/6 |
+| Final source, o200k_base | 390 | **324** |
+| Guide, brief, task, drafts and replies | 3,833 | **3,582** |
+
+The six pairs produced **12 identical object comparisons** across native and WebAssembly builds. The measured token saving falls from 6.5% to 2.6% if we remove one baseline retry. Counts exclude tool wrappers, reasoning and feedback. These small tasks give early evidence. [Game timing](docs/LEDGER.md) showed no clear speed change.
+
+### Alpha 7 · Faster source queries and byte streams
+
+A single spelling change used to move some byte reductions off the direct assembly path. The compiler now recognizes `u64=(x&128)!=0` as a high-bit count. It emits the same binary as `u64=x>127` on Linux x86-64.
+
+| [Median measurements](bench/alpha7/README.md) | Alpha 6 | Alpha 7 |
+|---|---:|---:|
+| Archipolia camera query, 20 files | 627 ms | **252 ms** |
+| Peak memory for that query | 246.7 MiB | **29.1 MiB** |
+| Public query with a 1 MiB string | 260 ms | **119 ms** |
+| High-bit count, 16 MiB | 8.47 ms | **5.28 ms** |
+| `u64=x*x%65536`, 16 MiB | 5.81 ms | **3.49 ms** |
+
+The camera query returned identical text. Both stream cases previously missed optimizations available to shorter expressions. The [full build comparison](docs/LEDGER.md) was mixed on this busy machine. The paired build had a slower median than alpha 6. Keep existing parallel scripts for speed.
+
+### One build for Linux and the browser
+
+Compile both objects from the same source and keep the assembly. The second command needs GCC and Clang with wasm32 support.
+
+```sh
+./rill app context damage bench/application/trials/ship.ra
+./rill app bench/application/trials/ship.ra --emit obj -o ship.o --save-asm ship.s --also-wasm web.o
+```
+
+See the [alpha 6 experiments](bench/alpha6/README.md) for sequential and parallel controls and the [first alpha](docs/adr/0067-alpha-mixed.md) for mixed-backend dispatch.
+
+#### Read just the code you need
+
+Use `app context` to request the implementation and signatures of direct dependencies. In one blind crew-capacity edit, the supplied source fell from **10,058 to 119 tokens**. Both agents passed the same native and WebAssembly checks on their first attempt. The full guide and answers bring the measured reduction to about 20× for this task. [Results and limitations](bench/alpha5/README.md) include slower clean builds against an existing workaround and a mixed large-array result. See the [application guide](skills/rillasm/APP.md) for the syntax.
+
+## Project and license
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

@@ -1,0 +1,352 @@
+{
+  "queue": {
+    "rill": {
+      "build_ms": [
+        67.344596,
+        66.194778,
+        77.088657,
+        90.069244,
+        73.403044,
+        70.569832
+      ],
+      "runtime_ms": [
+        2.902451,
+        2.853982,
+        2.813896,
+        2.787467,
+        2.893826,
+        3.172887,
+        2.857278,
+        2.737503,
+        2.742953,
+        2.876283,
+        2.78424,
+        2.793138,
+        2.782728,
+        2.970188,
+        3.117914,
+        2.798657,
+        2.758753,
+        2.807334,
+        2.907261,
+        2.921196
+      ],
+      "source": "rec Entry{i32 tag;u64 value;}\nEntry table[8];\ni32 count;\npub clear(){count=0;}\npub add(i32 tag,u32 a,b){\n u64 value=u64(a)*b;\n for i:count{if(table[i].tag==tag){table[i].value=value;return;}}\n table[count]=Entry{tag,value};\n count+=1;\n}\npub lookup(i32 tag):u64{\n for i:count{if(table[i].tag==tag)return table[i].value;}\n return 0;\n}\n",
+      "checks": 3648
+    },
+    "rust": {
+      "build_ms": [
+        42.280037,
+        40.668366,
+        42.858067,
+        47.242396,
+        43.671386,
+        46.690226
+      ],
+      "runtime_ms": [
+        3.205398,
+        3.60796,
+        3.18,
+        3.155875,
+        2.949469,
+        3.200578,
+        3.118666,
+        3.144644,
+        3.555743,
+        3.195138,
+        3.172506,
+        3.54944,
+        3.157819,
+        3.153571,
+        3.160343,
+        3.16363,
+        3.11568,
+        3.596749,
+        3.131991,
+        3.20672
+      ],
+      "source": "static mut TABLE: [(i32,u64);8] = [(0,0);8];\nstatic mut COUNT: usize = 0;\n#[no_mangle]\npub unsafe extern \"C\" fn clear(){COUNT=0}\n#[no_mangle]\npub unsafe extern \"C\" fn add(tag:i32,a:u32,b:u32){\n    let value=a as u64*b as u64;\n    for i in 0..COUNT.min(8) {\n        if TABLE[i].0==tag {TABLE[i].1=value;return}\n    }\n    if COUNT<8 {TABLE[COUNT]=(tag,value); COUNT+=1}\n}\n#[no_mangle]\npub unsafe extern \"C\" fn lookup(tag:i32)->u64 {\n    for i in 0..COUNT.min(8) {\n        if TABLE[i].0==tag {return TABLE[i].1}\n    }\n    0\n}\n",
+      "checks": 3648
+    }
+  },
+  "energy": {
+    "rill": {
+      "build_ms": [
+        90.94429,
+        116.457448,
+        81.436561,
+        76.048236,
+        73.049735,
+        73.049104
+      ],
+      "runtime_ms": [
+        0.708212,
+        0.713012,
+        0.707441,
+        0.713112,
+        0.707001,
+        0.70685,
+        0.712611,
+        0.706941,
+        0.713583,
+        0.708223,
+        0.715015,
+        0.752566,
+        0.714154,
+        0.70686,
+        0.802038,
+        0.706941,
+        0.71196,
+        0.726948,
+        0.788803,
+        0.726838
+      ],
+      "source": "pub energy(u16* data,i32 n):u64{u64 s=0;for i:n{s+=u64(data[i])*data[i];}return s;}\npub jumps(u16* data,i32 n):i32{i32 c=0;for i=1:n{if(data[i-1]-data[i]>=300)c+=1;}return c;}\n",
+      "checks": 420
+    },
+    "rust": {
+      "build_ms": [
+        50.066041,
+        75.280791,
+        70.292824,
+        55.644973,
+        52.694492,
+        50.523367
+      ],
+      "runtime_ms": [
+        1.827103,
+        1.835629,
+        1.88994,
+        1.848524,
+        1.826251,
+        1.840968,
+        1.881054,
+        1.84694,
+        1.892686,
+        1.829057,
+        1.827884,
+        1.824929,
+        1.913254,
+        1.829207,
+        1.826533,
+        1.825791,
+        1.827373,
+        1.830359,
+        1.830759,
+        1.843293
+      ],
+      "source": "#[no_mangle]\npub unsafe extern \"C\" fn energy(p:*const u16,n:i32)->u64 {\n    if n<=0 {return 0}\n    std::slice::from_raw_parts(p,n as usize).iter().map(|&v| u64::from(v)*u64::from(v)).sum()\n}\n#[no_mangle]\npub unsafe extern \"C\" fn jumps(p:*const u16,n:i32)->i32 {\n    if n<2 {return 0}\n    std::slice::from_raw_parts(p,n as usize).windows(2).filter(|x| x[0] as i32-x[1] as i32 >= 300).count() as i32\n}\n",
+      "checks": 420
+    }
+  },
+  "span": {
+    "rill": {
+      "build_ms": [
+        67.633327,
+        64.392664,
+        60.137546,
+        60.327541,
+        59.607866,
+        73.767787
+      ],
+      "runtime_ms": [
+        1.735091,
+        1.670771,
+        1.667355,
+        1.708391,
+        1.677884,
+        1.657015,
+        1.667214,
+        1.666693,
+        1.68644,
+        1.673986,
+        1.665291,
+        1.670741,
+        1.676171,
+        1.668607,
+        1.672184,
+        1.7774,
+        1.67018,
+        1.664279,
+        1.728098,
+        1.666754
+      ],
+      "source": "pub range2(i32* p,i32 n):u64{\n if(n<2)return 0;\n i32 lo=p[0];\n i32 hi=lo;\n for i=1:n{\n  if(p[i]<lo)lo=p[i];\n  if(p[i]>hi)hi=p[i];\n }\n u64 d=u64(i64(hi)-i64(lo));\n return d*d;\n}\n",
+      "checks": 210
+    },
+    "rust": {
+      "build_ms": [
+        42.398018,
+        39.676093,
+        39.589091,
+        39.214562,
+        40.478753,
+        45.493221
+      ],
+      "runtime_ms": [
+        1.009667,
+        1.016258,
+        1.10817,
+        1.033952,
+        1.03302,
+        1.027089,
+        1.026658,
+        1.071341,
+        1.018032,
+        1.059048,
+        1.016609,
+        1.01682,
+        1.017852,
+        1.016579,
+        1.055191,
+        1.027529,
+        1.01719,
+        1.016959,
+        1.016279,
+        1.016549
+      ],
+      "source": "#[no_mangle]\npub unsafe extern \"C\" fn range2(p:*const i32,n:i32)->u64 {\n    if n<2 {return 0}\n    let s=std::slice::from_raw_parts(p,n as usize);\n    let (mut lo,mut hi)=(s[0],s[0]);\n    for &v in &s[1..] {lo=lo.min(v); hi=hi.max(v)}\n    let d=hi.abs_diff(lo) as u64;\n    d*d\n}\n",
+      "checks": 210
+    }
+  },
+  "product": {
+    "rill": {
+      "build_ms": [
+        56.92214,
+        57.807794,
+        59.591296,
+        66.142203,
+        63.916726,
+        60.919538
+      ],
+      "runtime_ms": [
+        1.839556,
+        1.821832,
+        1.887456,
+        1.819389,
+        1.850617,
+        1.815321,
+        1.825199,
+        1.817695,
+        1.904457,
+        1.83062,
+        1.822565,
+        1.813557,
+        1.817806,
+        1.843353,
+        1.822064,
+        1.862459,
+        1.823596,
+        1.93246,
+        1.845357,
+        1.932991
+      ],
+      "source": "pub cost(u16 units,price):u64=u64(units)*price;\npub gain(u16 now,prior):i32=now-prior;\npub carry(u8 a,b):i32=a+b>255;\npub rolled(u8 a,b):i32=u8(a+b)<4;\n",
+      "checks": 131200
+    },
+    "rust": {
+      "build_ms": [
+        32.659797,
+        33.670687,
+        34.143469,
+        38.947353,
+        37.187977,
+        34.675524
+      ],
+      "runtime_ms": [
+        1.832313,
+        1.842482,
+        1.839015,
+        1.82556,
+        1.822544,
+        1.844766,
+        1.880824,
+        1.816893,
+        1.818156,
+        1.859203,
+        1.852721,
+        1.843513,
+        1.862449,
+        1.830911,
+        1.825831,
+        1.819549,
+        1.894569,
+        1.829167,
+        1.864212,
+        1.833865
+      ],
+      "source": "#[no_mangle]\npub extern \"C\" fn cost(a:u16,b:u16)->u64 {a as u64*b as u64}\n#[no_mangle]\npub extern \"C\" fn gain(a:u16,b:u16)->i32 {a as i32-b as i32}\n#[no_mangle]\npub extern \"C\" fn carry(a:u8,b:u8)->i32 {a.overflowing_add(b).1 as i32}\n#[no_mangle]\npub extern \"C\" fn rolled(a:u8,b:u8)->i32 {(a.wrapping_add(b)<4) as i32}\n",
+      "checks": 131200
+    }
+  },
+  "flags": {
+    "rill": {
+      "build_ms": [
+        57.244733,
+        60.338102,
+        60.40142,
+        58.622015,
+        65.000001,
+        56.682333
+      ],
+      "runtime_ms": [
+        1.385949,
+        1.428539,
+        1.392892,
+        1.385388,
+        1.378194,
+        1.403432,
+        1.397521,
+        1.387382,
+        1.388132,
+        1.431444,
+        1.392562,
+        1.389907,
+        1.385087,
+        1.385518,
+        1.451,
+        1.38681,
+        1.384516,
+        1.431804,
+        1.437886,
+        1.381271
+      ],
+      "source": "pub flag(u32 word):i32=word&4!=0;\npub below(i32 x,u32 bound):i32=x<0||u32(x)<bound;\npub field(u8 x):u64=u64(x)<<40;\n",
+      "checks": 2062
+    },
+    "rust": {
+      "build_ms": [
+        30.569925,
+        34.409116,
+        35.662077,
+        37.131763,
+        33.438794,
+        33.437422
+      ],
+      "runtime_ms": [
+        1.422226,
+        1.385168,
+        1.412999,
+        1.385948,
+        1.421946,
+        1.383665,
+        1.384466,
+        1.439098,
+        1.390798,
+        1.376311,
+        1.467431,
+        1.390367,
+        1.436012,
+        1.377844,
+        1.37577,
+        1.390768,
+        1.391048,
+        1.385148,
+        1.382672,
+        1.471529
+      ],
+      "source": "#[no_mangle]\npub extern \"C\" fn flag(w:u32)->i32 {(w&4!=0) as i32}\n#[no_mangle]\npub extern \"C\" fn below(x:i32,b:u32)->i32 {((x as i64)<b as i64) as i32}\n#[no_mangle]\npub extern \"C\" fn field(x:u8)->u64 {(x as u64)<<40}\n",
+      "checks": 2062
+    }
+  }
+}

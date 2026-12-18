@@ -1,0 +1,68 @@
+{
+  "binary_pairs": 392,
+  "selects": 92,
+  "rejected_chains": 36,
+  "kernels": 968,
+  "lengths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    31,
+    32,
+    33,
+    63,
+    64,
+    65
+  ],
+  "thresholds": [
+    0,
+    1,
+    2,
+    7,
+    15,
+    16,
+    30,
+    31,
+    32,
+    33,
+    63,
+    64,
+    255,
+    65535,
+    65536,
+    2147483647,
+    2147483648,
+    4294967294,
+    4294967295
+  ],
+  "compact": "072b589606fde5d584863fd51d13e7de6abe93a49b84f8171a30e3cc1939a85f",
+  "header": "6f85954352213b6862d5cb4d09b53cac270c9d331ff0bcdd8fdf04cf0c8df482",
+  "caller": "fea3fc2c99a60685607351f7fb1e4b39a75d3bbc1ad02394537788ad0758e5e8",
+  "oracle": "034e583ef2a2178a64cfdc0e1e49cc031432fa3dbc026fdda5dcf0d2bc0499c8",
+  "routes": {
+    "baseline": {
+      "assembly": "b99bf45f3295fe749f9a220a05b5734b2ea70a234f0ce67e99180cae304d0026",
+      "calls": 331056,
+      "cc": "16.2.1"
+    },
+    "direct": {
+      "assembly": "0c14d218df55cd615ddcc8aa2cdc2d83797a11c25090076854d0e17d903f941e",
+      "calls": 331056,
+      "cc": "16.2.1"
+    },
+    "arm": {
+      "assembly": "3f506e407cc623a819d0f45521da4c71d3df5788845408372df28c571baf91aa",
+      "calls": 331056,
+      "cc": "16.2.0"
+    }
+  }
+}

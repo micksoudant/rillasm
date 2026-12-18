@@ -95,6 +95,14 @@ checkCallbacks():i32{
     if((&(*local))(next(),next())!=12)return 17;
     if((&*ptr)[0](next(),next())!=134)return 18;
     if((&*boxes[0].f)(next(),next())!=56)return 19;
+    n=0;
+    if(0[table](next(),next())!=12)return 20;
+    if((1)[(boxes)].f(next(),next())!=134)return 21;
+    n=0;
+    if((next()-1)[table](n,next())!=12||n!=2)return 22;
+    if(&2[table]!=&table[2])return 23;
+    if(0[ptr](next(),next())!=134)return 24;
+    if(0[table+1](3,4)!=134)return 25;
     return 0;
 }
 """
@@ -132,7 +140,7 @@ class Ordered(unittest.TestCase):
                       "process.exit(new WebAssembly.Instance(m).exports.test())")
 
     def test_callback_errors(self):
-        for bad in ("f(++n,++n,++n)", "f(++n)", "t[2](++n,++n)"):
+        for bad in ("f(++n,++n,++n)", "f(++n)", "t[2](++n,++n)", "2[t](++n,++n)", "(-1)[(t)](1,2)"):
             (self.d/"bad.ra").write_text("callback F(i32 x,y):i32;F f,t[2];i32 n;"
                                          "pub fail():i32="+bad+";")
             r = sp.run([RILL,"app","bad.ra","--json"],cwd=self.d,capture_output=True,timeout=10)

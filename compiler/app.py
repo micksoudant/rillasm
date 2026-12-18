@@ -240,8 +240,8 @@ class Parser:
             return -value
         return value
 
-    def check_index(self,name,size,start,address):
-        index = self.literal(start,self.i-1)
+    def check_index(self,name,size,start,end,address):
+        index = self.literal(start,end)
         if index is None or 0<=index<size:
             return
         # &a[N] and &(a[N]) form one-past pointers. An intervening operation
@@ -357,9 +357,18 @@ class Parser:
                 self.need("]")
                 if dims:
                     if dims[0] is not None:
-                        self.check_index(name,dims[0],start,address)
+                        self.check_index(name,dims[0],start,self.i-1,address)
                     dims = dims[1:]
                     continue
+                # C accepts i[array] as well as array[i]. Only trust a
+                # tracked reference covering the whole bracket expression.
+                if self.last_array and self.last_array[:2]==(start,self.i-1):
+                    name,dims,fields,callback,designator = self.last_array[2:]
+                    if dims:
+                        if dims[0] is not None:
+                            self.check_index(name,dims[0],begin,start-1,address)
+                        dims = dims[1:]
+                        continue
             elif self.peek() in (".","->"):
                 op,name = self.take(),self.ident()
                 val += op+name

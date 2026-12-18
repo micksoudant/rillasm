@@ -2,6 +2,21 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Alpha 7 decision · 2026-12-18
+
+The [results](../bench/alpha7/README.md) support better recognition of existing expressions, fewer allocation costs on asset literals and stronger static checks. [ADR-0081](adr/0081-frontend-and-lanes.md) keeps the current compiler as the reference. The next choices need controlled experiments.
+
+### What would justify another compiler?
+
+RillASM already compiles kernels to assembly and applications through C11. A native implementation of the compiler itself would change build and query costs. Faster generated programs require better code generation, regardless of which language implements the compiler.
+
+| Next decision | Experiment | Adoption evidence |
+|---|---|---|
+| Replace part of the Python frontend? | Measure reading, lexing, parsing, semantic checks and emission separately on a large asset project and a code-heavy project. Compare prepared, batch and fresh processes. | Prototype one native stage only if it accounts for a large fraction of elapsed time. At 25% of total latency, making that stage 4× faster can save only 18.75% overall. Require replayable source spans, diagnostic codes, ABI and output parity. |
+| Change paired builds? | Repeat on an idle second machine with generation, both drivers, assembly, linking and packaging timed separately. Include separate parallel processes, warm receipts and a single source edit. | Show repeatable end-to-end wins, bounded peak memory and correct invalidation. Retain the current option until then. |
+| Expand direct assembly? | Freeze one hot application operation, compare current output with a small typed intermediate representation and a direct implementation on two CPUs. Include scalar and vector tails and optimized peer baselines. | Require runtime gains on unseen inputs without weakening ordering, wrapping or floating-point semantics. |
+| Change syntax or the skill? | Run unseen multi-file tasks with both requested models. Count source, discovery, instructions, replies and repairs separately. | Require fewer total tokens per correct edit without sacrificing first-pass accuracy. Returning the same context faster gives no token savings. |
+
 ## Alpha 6 reassessment · 2026-12-18
 
 The [decision](adr/0080-paired-targets.md) and [measurements](../bench/alpha6/README.md) support shipping paired builds as an option. Outputs stayed identical. The new option lost to two concurrent alpha 5 invocations in all four control pairs. Warm rebuilds remain over the one-second target at the median. On real camera and grip queries, latency improved while the amount of source an agent reads stayed the same.

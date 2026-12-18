@@ -674,3 +674,46 @@ The [public probe](../bench/alpha6/public.json) measured JSON stderr for 500 unk
 For `u64=x*x/1` on 16 MiB, elapsed time including process launch fell from 7.132 [5.917–8.120] to 4.084 [3.609–5.034] ms over 12 alternating pairs on logical CPU 6. The test suite overlapped this run. Every sum matched the independent calculation. The executable shrank from 16,296 to 4,888 bytes and exactly matched alpha 5's `u64=x*x` executable. This measures a redundant division in one stream.
 
 All 120 baseline and 143 final candidate tests passed. Historical peer samples and output hashes verified. No new peer timings were collected.
+
+## 2026-12-18 · ADR-0081 alpha 7 large literals, unsigned kernels and build controls
+
+The [reproduction guide](../bench/alpha7/README.md) covers a busy Linux x86-64 host with a Ryzen 9 7940HS, Python 3.14, GCC 16 and Clang 22. Tables report median [min–max]. Each comparison used identical source across versions.
+
+### Public probes
+
+The [runner](../bench/alpha7/compare.py) alternated the order of each pair on logical CPU 10. [Samples](../bench/alpha7/public.json) include process startup and I/O.
+
+| Probe | Pairs | Alpha 6 elapsed ms | Alpha 7 elapsed ms | Median reduction |
+|---|---:|---:|---:|---:|
+| Query with a 1 MiB string | 8 | 259.51 [212.90–442.88] | 119.49 [91.66–144.59] | 54.0% |
+| High bit, `u64=(x&128)!=0` | 12 | 8.468 [7.758–10.757] | 5.281 [4.292–8.046] | 37.6% |
+| Byte energy, `u64=x*x%65536` | 12 | 5.814 [5.386–6.125] | 3.493 [3.370–4.458] | 39.9% |
+
+The query returned identical bytes. Median peak resident memory fell from 141,482 to 22,870 KiB. Each kernel processed 16 MiB of repeated byte values. All sums matched independent expectations. Both executables shrank from 16,296 to 4,888 bytes. They matched the alpha 6 binaries for `u64=x>127` and `u64=x*x` respectively. These improvements apply to equivalent expressions that previously missed the direct backend.
+
+### Private Archipolia source snapshot
+
+[Six pairs per command](../bench/alpha7/snapshot.txt) on logical CPUs 10 and 12 used 20 application units totaling 3,593,983 bytes. Query and emitted C outputs matched. The native object, assembly listing and wasm32 object also matched their alpha 6 hashes.
+
+| Command | Alpha 6 elapsed ms | Alpha 7 elapsed ms | Median child CPU ms, 6 → 7 | Median peak RSS MiB, 6 → 7 |
+|---|---:|---:|---:|---:|
+| Camera context | 626.55 [519.6–750.7] | 252.20 [229.8–341.3] | 617.45 → 246.55 | 246.7 → 29.1 |
+| Emit checked C | 901.50 [793.0–78,134.3] | 565.40 [494.1–614.7] | 825.60 → 514.30 | 247.3 → 61.6 |
+
+All pairs favored alpha 7. The slowest alpha 6 C emission used only 743 ms of child CPU in 78.13 s elapsed. The table retains that outlier. The camera query used 59.7% less median elapsed time and returned the same amount of text.
+
+### Archipolia 0.9.2 full builds
+
+[Three rotating rounds](../bench/alpha7/build.txt) on logical CPUs 4 and 6 included generation, native and WebAssembly compilation, linking and packaging. Alpha 7 used a development snapshot. The driver launch column measures elapsed time from the start of the compiler step to the first GCC or Clang wrapper, after generation.
+
+| Recipe | Elapsed s | Child CPU s | First driver launch ms |
+|---|---:|---:|---:|
+| Alpha 5 parallel processes | 8.78 [7.56–25.28] | 10.76 [10.70–11.78] | 194 [178–378] |
+| Alpha 6 paired | 12.72 [10.95–22.17] | 13.11 [10.72–15.99] | 264 [246–293] |
+| Alpha 7 paired | 14.04 [8.63–20.35] | 11.38 [10.76–16.03] | 155 [148–218] |
+
+Alpha 7 reached the first driver sooner at the median but had the slowest median full build. The assembler step alone ranged from 0.04 to 16.88 seconds across nine runs. The parallel build regression remains unresolved. Repeat under controlled load on independent hardware before changing defaults.
+
+Each build matched all six baseline artifact hashes. The game passed 111 scenarios. Native and WebAssembly agreed on 1,003,800 state values over 450,248 ticks and another 448 values in the reinitialization trace.
+
+All 156 compiler tests passed. The historical peer verifier confirmed archived samples, filter token counts and hashes, array sources and unchanged output on its controls. This round collected no new peer timings, token counts or blind agent results.

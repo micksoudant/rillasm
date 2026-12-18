@@ -97,7 +97,7 @@ def build(files,target,mode,output,selection,options,as_json):
             import app_context
             return app_context.query(units,kernels,selection,as_json)
         code = app.translate(units,[fn for _,fn in kernels])
-        if re.search(r"\?\?[=/'()!<>-]",code):
+        if app.TRIGRAPH.search(code):
             raise Error("E_INPUT","C11 trigraph in translated application.")
         return compile_c(code,target,mode,output,options)
     except Error as exc:

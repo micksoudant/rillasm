@@ -1,5 +1,4 @@
 """Application grammar. Parse expressions here, delegate ABI/type checking to C11."""
-import json
 import re
 
 import emit
@@ -10,9 +9,12 @@ TYPES = {**emit.TYPES, **{f"i{w}": f"int{w}_t" for w in (8,16,32,64)},
 OPS = ["= += -= *= /= %= |= ^= &= >>= <<=", "?", "||", "&&", *LEVELS]
 POWER = {op:i for i,group in enumerate(OPS,1) for op in group.split()}
 INTEGER = re.compile(r"(?:[0-9]+|0[xX][a-fA-F0-9]+|0[bB][01]+)[uU]?")
+TRIGRAPH = re.compile(r"\?\?[=/'()!<>-]")
 BYTE_ESCAPE = re.compile(r"""\\(?:['"?\\abfnrtv]|[0-7]{1,3}|x[0-9a-fA-F]+)""")
+# Match ordinary string contents in runs. Repeating a branch per byte
+# builds a large backtracking stack on generated asset literals.
 TOKEN = re.compile(
-    rf'''[ \t\r\n]+|//[^\n]*|"(?:[^"\\\r\n]|\\[^\n\r])*"|'(?:[^'\\\r\n]|\\[^\n\r])'|'''
+    rf'''[ \t\r\n]+|//[^\n]*|"[^"\\\r\n]*(?:\\[^\n\r][^"\\\r\n]*)*"|'(?:[^'\\\r\n]|\\[^\n\r])'|'''
     rf'''{IDENT}|(?:{NUMBER})[uU]?|\.\.\.|->|\+\+|--|>>=?|<<=?|&&|\|\||'''
     r'''[=<>!+*/%&|^-]=|[{}()\[\],.;:?+*/%&|^~!<>=-]''')
 RESERVED = set("""rec type callback enum host pub keep return for while switch case default
@@ -30,7 +32,7 @@ class Symbols:
         self.variables = set()
         self.constants = set()
         self.aliases = {}
-        self.records = set()
+        self.records = {}
         self.bad_size = None
 
     def finish(self):
@@ -41,7 +43,11 @@ class Symbols:
 class Parser:
     def __init__(self, path, text, types, symbols=None):
         self.path, self.types = path, types
-        # A binding holds array dimensions (None for unknown), or () to shadow.
+        # C line directives need UTF-8 filenames. Fixed-width octal escapes
+        # also protect quotes, controls, backslashes and trigraphs.
+        self.quoted_path = '"'+''.join(
+            f"\\{ord(c):03o}" if ord(c)<32 or c in '"?\\' else c for c in path)+'"'
+        # Bindings hold (dimensions, record fields), or () to shadow.
         self.scopes = []
         self.symbols = symbols or Symbols()
         text = text.replace("\r\n","\n").replace("\r","\n")
@@ -52,11 +58,15 @@ class Parser:
         pos, line, start = 0, 1, 0
         while pos < len(text):
             m = TOKEN.match(text,pos)
-            if not m or '\0' in m[0]:
+            word = m[0] if m else None
+            if not word or '\0' in word:
                 self.i = len(self.tokens)
                 self.tokens.append((text[pos],line,pos-start+1))
                 self.fail("Invalid token.")
-            word = m[0]
+            if word[0]=='"' and "??" in word and (tri:=TRIGRAPH.search(word)):
+                self.i = len(self.tokens)
+                self.tokens.append((tri[0],line,pos-start+tri.start()+1))
+                self.fail("C11 trigraph in string.",hint="Escape a question mark with \\?.")
             if not word.isspace() and not word.startswith("//"):
                 self.tokens.append((word,line,pos-start+1))
             if "\n" in word:
@@ -72,7 +82,7 @@ class Parser:
         raise exc
 
     def mark(self):
-        return f'\n#line {self.tokens[self.i][1]} {json.dumps(self.path)}\n'
+        return f'\n#line {self.tokens[self.i][1]} {self.quoted_path}\n'
 
     def peek(self,n=0):
         return self.tokens[self.i+n][0]
@@ -131,6 +141,20 @@ class Parser:
         # An empty list lowers to {0}. Keep only the outer initializer's shape.
         self.last_braces = max(1,len(items)),braced
         return "{"+(",".join(items) or "0")+"}"
+
+    def canonical(self,typ):
+        base = typ.rstrip("*")
+        return self.symbols.aliases.get(base,base)+typ[len(base):]
+
+    def binding(self,typ,dims):
+        # A pointer to a record adds an index step with no known bound.
+        # Keep the declared dimensions first for arrays of pointers.
+        typ = self.canonical(typ)
+        base = typ.rstrip("*")
+        fields = self.symbols.records.get(base)
+        if fields and typ!=base:
+            dims = dims+[None]*(len(typ)-len(base))
+        return (dims,fields) if dims or fields else ()
 
     def inferred_length(self,typ,rank,start):
         typ = self.symbols.aliases.get(typ,typ)
@@ -241,8 +265,13 @@ class Parser:
                 self.symbols.bad_size = exc
             return "sizeof("+name+")"
         if t in ("!","~","-","+","&","*","++","--"):
-            return "("+self.take()+" "+self.atom(0 if t=="&" else None)+")"
-        dims = ()
+            val = "("+self.take()+" "+self.atom(0 if t=="&" else None)+")"
+            if t=="*" and self.last_array and self.last_array[:2]==(begin+1,self.i):
+                name,dims,fields = self.last_array[2:]
+                if dims:
+                    self.last_array = (begin,self.i,name,dims[1:],fields)
+            return val
+        dims,fields = (),None
         if self.eat("("):
             at = self.i
             val = "("+self.expr(address=None if address is None else address+1)+")"
@@ -250,7 +279,7 @@ class Parser:
             # Only propagate dimensions when the entire parenthesized
             # expression was a direct array reference, including (grid[i]).
             if self.last_array and self.last_array[:2]==(at,self.i-1):
-                name,dims = self.last_array[2:]
+                name,dims,fields = self.last_array[2:]
         elif t in self.types:
             typ = self.typ()
             if self.eat("["):
@@ -273,7 +302,7 @@ class Parser:
                 val = (val.rstrip('uU').lstrip("0") or "0")+("u" if val[-1] in "uU" else "")
         else:
             val = name = self.ident()
-            dims = self.reference(name,self.i-1)
+            dims,fields = self.reference(name,self.i-1) or ((),None)
         while True:
             if self.eat("("):
                 args = []
@@ -292,16 +321,20 @@ class Parser:
                     if dims[0] is not None:
                         self.check_index(name,dims[0],start,address)
                     dims = dims[1:]
-                continue
+                    continue
             elif self.peek() in (".","->"):
-                val += self.take()+self.ident()
+                op,name = self.take(),self.ident()
+                val += op+name
+                if fields and len(dims)==(1 if op=="->" else 0):
+                    dims,fields = fields.get(name) or ((),None)
+                    continue
             elif self.peek() in ("++","--"):
                 val = "("+val+self.take()+")"
             else:
-                if dims:
-                    self.last_array = (begin,self.i,name,dims)
+                if dims or fields:
+                    self.last_array = (begin,self.i,name,dims,fields)
                 return val
-            dims = ()
+            dims,fields = (),None
 
     def expr(self,minimum=1,address=None):
         left = self.atom(address)
@@ -321,7 +354,7 @@ class Parser:
                 left = f"({left} {op} {rhs})"
         return left
 
-    def variables(self,storage="",field=False,single=False):
+    def variables(self,storage="",fields=None,single=False):
         typ = self.typ()
         decls = []
         while True:
@@ -338,17 +371,20 @@ class Parser:
                               "Use a length of at least 1.")
                 dims.append(size)
                 self.need("]")
-            if not field:
-                if self.scopes:
-                    self.scopes[-1][name] = dims
-                else:
-                    self.declare(name,at,dims)
+            binding = self.binding(typ,dims)
+            if fields is not None:
+                fields[name] = binding
+            elif self.scopes:
+                self.scopes[-1][name] = binding
+            else:
+                self.declare(name,at,binding)
             if self.eat("="):
                 start = self.i
                 decl += "="+self.init()
                 if unsized:
                     # The variable shadows prior bindings during its own initializer.
-                    dims[0] = self.inferred_length(typ,len(dims),start)
+                    bounds,_ = binding
+                    bounds[0] = self.inferred_length(typ,len(dims),start)
             decls.append(storage+typ+" "+decl+";")
             if not self.eat(","):
                 break
@@ -449,7 +485,7 @@ class Parser:
                 if typ is None or self.peek() in self.types:
                     typ = self.typ()
                 param = self.ident()
-                params[param] = ()
+                params[param] = self.binding(typ,[])
                 args.append(typ+" "+param)
                 if not self.eat(","):
                     break
@@ -491,11 +527,11 @@ class Parser:
                 self.need("{")
                 if self.peek()=="}":
                     self.fail("A record needs fields.")
-                fields = []
+                fields,members = [],{}
                 while not self.eat("}"):
-                    fields.append(self.variables(field=True))
+                    fields.append(self.variables(fields=members))
                 self.types[name] = name
-                self.symbols.records.add(name)
+                self.symbols.records[name] = members
                 decls.append(mark+"typedef struct {"+"".join(fields)+"} "+name+";")
             elif self.eat("type"):
                 name = self.ident()
@@ -503,7 +539,7 @@ class Parser:
                 typ = self.typ()
                 self.need(";")
                 self.types[name] = name
-                self.symbols.aliases[name] = self.symbols.aliases.get(typ,typ)
+                self.symbols.aliases[name] = self.canonical(typ)
                 decls.append(mark+"typedef "+typ+" "+name+";")
             elif self.eat("enum"):
                 self.need("{")

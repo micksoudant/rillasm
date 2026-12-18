@@ -68,7 +68,7 @@ For one pair of bytes equal to 255, `d(x,y):u8=x*y` returns 1 and `d(x,y):u8->u6
 
 `u64=EXPR` declares `main(x):u8->u64=EXPR`. Each input byte x contributes one u64 term. The driver adds block sums modulo 2⁶⁴, including short reads and the last partial block. At EOF it writes one unsigned decimal number and a newline. Empty input prints `0` followed by a newline. A read error aborts without printing a partial total. Write failure yields a nonzero exit. The [native](../compiler/sum.s) and [portable](../compiler/sum.c) drivers share this contract. The standalone form and the byte map below each declare main, so a file can use only one.
 
-`u64=x>127` counts bytes above 127. `u64=x` adds all input bytes. `u64=x*x` sums their squares. The existing u8 sum in a library still wraps modulo 256.
+`u64=x>127` counts bytes above 127. `u64=x` adds all input bytes. `u64=x*x` sums their squares. For unsigned inputs, `a>b?1:0` simplifies to `a>b` and `a>b?0:1` to `a<=b`. A widened byte's high bit can be tested with `(x&128)!=0`. Since a byte square is at most 65,025, `x*x%65536` preserves exactly the square in a u64 stream. The compiler checks both branches before simplifying. The existing u8 sum in a library still wraps modulo 256.
 
 
 `:=EXPR` declares `main(x,!out):u8:=EXPR`. For example, `:=x^255` inverts every input byte. This fixed interface and the named entry point cannot coexist in one file. Use the named form when preserving custom argument names under `--against`.

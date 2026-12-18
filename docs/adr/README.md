@@ -35,3 +35,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0078](0078-faster-checks.md) | Avoid discarded machine code during application checks | Accepted |
 | [ADR-0079](0079-application-iteration.md) | Improve application iteration and test baseline SSE2 extrema | Accepted |
 | [ADR-0080](0080-paired-targets.md) | Build two targets together and preserve direct kernels through identity operations | Accepted |
+| [ADR-0081](0081-frontend-and-lanes.md) | Reduce literal parsing costs, check record members and simplify unsigned lanes | Accepted |

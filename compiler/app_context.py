@@ -133,14 +133,18 @@ class Index(app.Parser):
                 prefix = kind+"*"*(first-a-1)+" "
                 for i,j in parts(w,first,b-1):
                     k = self.globals[i]
-                    sig = prefix+self.source(i,k)
-                    if j>k and j-k<=4 and not w[k+1].startswith('"') and len(self.source(k,j))<=48:
-                        sig += self.source(k,j)
-                        k = j
+                    decl = self.source(i,k)
+                    sig = prefix+(w[i]+" " if decl.startswith("/*") else "")+decl
+                    if j>k and j-k<=4 and not w[k+1].startswith('"'):
+                        init = self.source(k,j)
+                        if len(init)<=48 and not init.startswith("/*"):
+                            sig += init
+                            k = j
                     refs = {kind}|self.refs(i,k)
                     source = uses = None
                     if w[i] in targets:
-                        source = prefix+self.source(i,j)+";"
+                        fragment = self.source(i,j)
+                        source = sig+" "+fragment if fragment.startswith("/*") else prefix+fragment+";"
                         uses = refs | self.refs(k,j)
                     yield self.entry(i,"global",sig+";",source,uses,refs)
             else:
@@ -157,6 +161,8 @@ class Index(app.Parser):
                                  sig,source,uses,refs,a)
 
     def entry(self,i,kind,sig,source,refs,signature_refs=None,start=None):
+        if sig.startswith("/*"):
+            sig = self.words[i]+" "+sig
         row = dict(name=self.words[i],file=self.path,line=self.tokens[i if start is None else start][1],
                    kind=kind,signature=sig)
         return row,source,refs,refs if signature_refs is None else signature_refs
@@ -219,8 +225,9 @@ def query(units,kernels,name,as_json):
             targets.append(dict(row,source=source))
             refs.update(uses)
             if not as_json:
-                if row["kind"]=="enum" and source.startswith("/*"):
-                    source = row["signature"]+" "+source
+                if source.startswith("/*"):
+                    signature = row["signature"]
+                    source = signature if signature.endswith(source) else signature+" "+source
                 elif row["kind"]=="enum":
                     group = row["file"],row["line"],source
                     if group in shown_enums:

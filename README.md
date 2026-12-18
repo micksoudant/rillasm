@@ -12,9 +12,21 @@ This entire program converts raw grayscale pixels into four shades.
 
 That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
 
-The [first 2.0 alpha](docs/adr/0067-alpha-mixed.md) preserves optimized stream code when a file grows. On the [mixed energy benchmark](bench/review/README.md), adding another function used to disable the vector loop. The two versions now emit identical machine code for that loop.
+## Alpha 7 · Faster source queries and byte streams
 
-## Alpha 6 · One build for Linux and the browser
+A single spelling change used to move some byte reductions off the direct assembly path. The compiler now recognizes `u64=(x&128)!=0` as a high-bit count. It emits the same binary as `u64=x>127` on Linux x86-64.
+
+| [Median measurements](bench/alpha7/README.md) | Alpha 6 | Alpha 7 |
+|---|---:|---:|
+| Archipolia camera query, 20 files | 627 ms | **252 ms** |
+| Peak memory for that query | 246.7 MiB | **29.1 MiB** |
+| Public query with a 1 MiB string | 260 ms | **119 ms** |
+| High-bit count, 16 MiB | 8.47 ms | **5.28 ms** |
+| `u64=x*x%65536`, 16 MiB | 5.81 ms | **3.49 ms** |
+
+The camera query returned identical text. Both stream cases previously missed optimizations available to shorter expressions. The [full build comparison](docs/LEDGER.md) was mixed on this busy machine. The paired build had a slower median than alpha 6. Keep existing parallel scripts for speed.
+
+### One build for Linux and the browser
 
 Compile both objects from the same source and keep the assembly. The second command needs GCC and Clang with wasm32 support.
 
@@ -23,15 +35,7 @@ Compile both objects from the same source and keep the assembly. The second comm
 ./rill app bench/application/trials/ship.ra --emit obj -o ship.o --save-asm ship.s --also-wasm web.o
 ```
 
-| [Alpha 6 measurements](bench/alpha6/README.md) | Alpha 5 | Alpha 6 |
-|---|---:|---:|
-| Archipolia 0.9.2 full build, sequential alpha 5, median of five | 11.02 s | **6.84 s** |
-| Same build, reversed order, median of five | 10.10 s | **8.27 s** |
-| Both already parallel, median of four | **9.53 s** | 10.70 s |
-| 16 MiB byte energy with redundant `/1`, median of twelve | 7.13 ms | **4.08 ms** |
-| JSON diagnostic for 500 unknown names on one line | 1,751,029 B | **198 B** |
-
-All six game artifacts matched byte for byte. Builds used two logical CPUs on one busy Linux host. If your build already runs the two compilers in parallel, keep that setup for speed. Warm rebuilds were mixed. The energy example now emits the same binary as `u64=x*x`. [Full results](docs/LEDGER.md) include CPU time, ranges and limitations.
+See the [alpha 6 experiments](bench/alpha6/README.md) for sequential and parallel controls and the [first alpha](docs/adr/0067-alpha-mixed.md) for mixed-backend dispatch.
 
 ### Read just the code you need
 
@@ -50,7 +54,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.6`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.7`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -206,7 +210,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.6 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
+**2.0.0-alpha.7 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

@@ -37,6 +37,7 @@ TOKEN = re.compile(rf"[ \t]+|{IDENT}|{NUMBER}|<<|>>|<=|>=|==|!=|.")
 # Bitwise operators bind more tightly than comparisons.
 LEVELS = ("== != < <= > >=", "|", "^", "&", "<< >>", "+ -", "* / %")
 POWER = {op:i for i,group in enumerate(LEVELS,1) for op in group.split()}
+INVERSE = {"==":"!=","!=":"==","<":">=",">=":"<",">":"<=","<=":">"}
 SELECT_HINT = "Use one unsigned comparison before ?. For a flag use x!=0?x:0."
 
 
@@ -182,6 +183,18 @@ def folded(op, t, x, y):
     return Lane("const",t,value=operation(x,y) & ((1<<width)-1))
 
 
+def upper_bound(x,input_type):
+    # Inputs are zero-extended before arithmetic. Products can still wrap.
+    full = (1<<int(x.width[1:]))-1
+    if input_type!=x.width:
+        high = (1<<int(input_type[1:]))-1
+        if x.kind in ("load","scalar"):
+            return high
+        if x.kind=="*" and all(y.kind in ("load","scalar") for y in x.args):
+            return min(full,high*high)
+    return full
+
+
 def extrema(op,t,a,b,input_type):
     if a==b:
         return a
@@ -190,15 +203,7 @@ def extrema(op,t,a,b,input_type):
     if b.kind=="const":
         if b.value==0:
             return b if op=="min" else a
-        # Widening changes the lane width, but inputs retain a narrower range.
-        bound = (1<<int(t[1:]))-1
-        if input_type!=t:
-            high = (1<<int(input_type[1:]))-1
-            if a.kind in ("load","scalar"):
-                bound = high
-            elif a.kind=="*" and all(x.kind in ("load","scalar") for x in a.args):
-                bound = min(bound,high*high)
-        if b.value>=bound:
+        if b.value>=upper_bound(a,input_type):
             return a if op=="min" else b
     return Lane(op,t,(a,b))
 
@@ -218,8 +223,35 @@ def simplify(node, line, input_type, depth=0):
                 return b if a.value else args[2]
             if b==args[2]:
                 return b
+            if b.kind==args[2].kind=="const":
+                if (b.value,args[2].value)==(1,0):
+                    return a
+                if (b.value,args[2].value)==(0,1):
+                    return Lane(INVERSE[a.kind],t,a.args)
         elif a.kind==b.kind=="const":
             return folded(op,t,a.value,b.value)
+        if op=="-" and b.kind=="const" and b.value==0:
+            return a
+        if op=="&":
+            x,mask = (b,a) if a.kind=="const" else (a,b)
+            # Every bit up to the bound must survive, even when the bound
+            # itself has holes (e.g. 255*255 == 0xfe01).
+            if mask.kind=="const":
+                bits = (1<<upper_bound(x,input_type).bit_length())-1
+                if mask.value & bits == bits:
+                    return x
+        if op in ("==","!=") and input_type!=t:
+            test,c = (b,a) if a.kind=="const" else (a,b)
+            if test.kind=="&" and c.kind=="const":
+                x,mask = test.args
+                if x.kind=="const":
+                    x,mask = mask,x
+                # The top input bit is set iff the widened input reaches its value.
+                high = 1<<(int(input_type[1:])-1)
+                if (x.kind in ("load","scalar") and mask.kind=="const" and
+                        mask.value==high and c.value in (0,high)):
+                    positive = (op=="==") == (c.value==high)
+                    return Lane(">=" if positive else "<",t,(x,mask))
         # /1 already lowers to >>0. Mask by the computation width, even
         # when the input is narrower (e.g. u8->u64 keeps x<<8).
         if op in ("<<",">>") and b.kind=="const" and (b.value & (int(t[1:])-1))==0:

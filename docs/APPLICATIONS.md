@@ -61,7 +61,7 @@ Select `portable` (default host), `x86-64`, `avx2` or `aarch64` with the appropr
 
 GCC checks can stop after writing intermediate code to the null device. This avoids generating unused machine instructions. The compiler falls back to the full check when it recognizes unavailable LTO options. The WebAssembly check and optimized build paths are unchanged. Keep `-fno-builtin` for arbitrary host bindings. The Linux game specifically opts into standard C library behavior in its final host compilation because its math functions have that contract.
 
-## Alpha 5 development loop
+## Development loop
 
 Query source before choosing what to read. Run these from the checkout.
 
@@ -74,14 +74,18 @@ Query source before choosing what to read. Run these from the checkout.
 
 `symbols` lists declarations. `context` takes one or more exact names followed by all input files in build order. It returns the requested declarations and direct dependencies, following types and constants in signatures. Calls show signatures. Query the callee by name for its body. Plain text strips indentation and line comments from requested source. JSON includes file, line, signature, kind and source on targets, plus dependency records. Newlines normalize to LF. Grouped globals are presented individually. The index omits long strings (over 128 characters including quotes), large brace initializers (span over 512) and very large fragments (over 16,384 after elision). Omission markers are for reading only. Kernel entries show the callable ABI. These are parser queries. Run a check for target diagnostics and type errors. Batch accepts both queries and returns structured results by default.
 
+Plain output shows shared enum source once. Dependencies follow the requested value, including any earlier constant that determines an implicit value. For long groups the index can display an individual value relative to its last explicit predecessor. JSON retains one entry per requested name. Queries can inspect incomplete projects with unresolved names.
+
 ### Build once
 
 ```sh
 ./rill app game.ra --emit obj -o game.o --save-asm game.s
 ./rill app game.ra --dev --emit exe -o preview
-./rill app game.ra --emit obj -o game.o --save-asm game.s --reuse native.receipt
+./rill app game.ra --emit obj -o game.o --save-asm game.s --also-wasm web.o --reuse both.receipt
 ./rill app game.ra --target wasm32 --emit obj -o web.o --reuse web.receipt
 ```
+
+Use `--also-wasm web.o` with native `--emit obj -o game.o` to parse once and compile both targets concurrently. GCC handles the native target and Clang handles wasm32. Link each object with its own tools. Both builds use the same optimization mode. With `--reuse` the entire pair shares a receipt. A change to either toolchain, preprocessed program or output invalidates the pair. For lower peak resource use or independent invalidation, issue separate builds with distinct receipts. A single native build needs no Clang.
 
 `--save-asm` assembles the exact native listing it saves. Use distinct regular output paths. Files are staged beside their destinations. Failure before publication leaves the old files intact. If a later rename fails, the driver attempts to restore prior outputs. A group of file renames has no crash or concurrent writer guarantee.
 
@@ -93,7 +97,8 @@ Use a new receipt after changing a compiler installation, wrapper behavior or sh
 
 ### Source diagnostics
 
-- A direct literal index into a named array with explicit positive literal dimensions must fit. `i32 a[6];` allows `a[5]` and the one-past address `&a[6]`. It rejects a read of `a[6]` before target selection. This includes grouped and multidimensional direct accesses. Computed expressions, inferred sizes, unsigned negation, member arrays and pointer aliases remain unchecked. Validate dynamic indices in the application.
+- Direct literal dimensions must be positive. Direct literal indices into named arrays must fit known dimensions. `i32 a[6];` allows `a[5]` and the one-past address `&a[6]`. It rejects a read of `a[6]` before target selection. This includes grouped and multidimensional direct accesses. For `i32 a[]={1,2};` the inferred length is two. A byte string includes its terminating zero and counts UTF-8 bytes and ordinary byte escapes. Inference also covers fully braced rows and records. Computed expressions, ambiguous brace elision, universal escapes, potentially wrapping unsigned negation, member arrays and pointer aliases can escape checking. Validate dynamic indices in the application.
+- Declare names in the supplied files, including `host` imports. A missing name now reports the first use even if the C headers define a macro with that name. Avoid header macro names in declarations. Long diagnostic messages are clipped after 768 characters and the compiler suppresses long C source excerpts. For backend errors use the reported file and line. The column refers to generated C.
 - Place globals before their readers. A later global produces a hint pointing to its declaration. Function calls can refer forward. A second global, function or host declaration of the same name is an error, even if an earlier compiler merged it.
 - `sizeof name` requires a visible variable. `pub data():i32*=&a[0];` is accepted. Adjacent `*=` stays compound multiplication in expressions.
 - For a WebAssembly object, explicitly list exports when linking. For example, with `pub sum(i32 a,b):i32=a+b;` use `wasm-ld --no-entry --export=sum web.o -o web.wasm`. Verify imports and exports in the host and replay identical actions on native and browser builds. Large zero-filled buffers can inflate intermediate objects. Report final download size and runtime memory separately.

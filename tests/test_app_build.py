@@ -190,3 +190,88 @@ exec "$REAL_CC" "$@"
         self.cli(*self.build,"--reuse","missing/../record",ok=False)
         self.assertEqual(old,[p.read_bytes() for p in self.paths[:2]])
         self.assertFalse((self.d/"record").exists())
+
+    def test_paired_paths(self):
+        for args in (["add.ra"],[*self.build,"--target","wasm32"],
+                     [*self.build,"--also-wasm","duplicate"]):
+            self.assertEqual(self.cli(*args,"--also-wasm","web.o",ok=False),"E_USAGE")
+        os.link(self.src,self.d/"hard")
+        for path in ("app.o","./app.s","receipt","hard","run.ra"):
+            self.assertEqual(self.cli(*self.reuse,"--also-wasm",path,ok=False),"E_PATH")
+        self.assertFalse(any(f.exists() for f in self.paths))
+
+    def test_paired_failure(self):
+        self.cli(*self.reuse)
+        web = self.d/"web.o"
+        web.write_bytes(b"old")
+        self.paths.append(web)
+        clang = self.d/"clang"
+        clang.write_text("""#!/bin/sh
+for last in "$@"; do
+    if [ "$last" = "-E" ]; then exit 0; fi
+done
+echo partial > "$last"
+echo 'run.ra:1:3: error: wasm failure' >&2
+exit 1
+""")
+        clang.chmod(0o700)
+        old = self.stamp()
+        before = set(self.d.iterdir())
+        env = dict(os.environ,PATH=str(self.d)+os.pathsep+os.environ["PATH"])
+        self.assertEqual(self.cli(*self.reuse,"--also-wasm","web.o",env=env,ok=False),"E_CC")
+        self.assertEqual(self.stamp(),old)
+        self.assertEqual(web.read_bytes(),b"old")
+        self.assertEqual(set(self.d.iterdir()),before)
+
+    @unittest.skipUnless(shutil.which("clang"),"requires Clang")
+    def test_two_targets(self):
+        if b"wasm32" not in sp.check_output(["clang","--print-targets"]):
+            self.skipTest("Clang lacks wasm32 support")
+        web = self.d/"web.o"
+        self.paths.append(web)
+        args = [*self.reuse,"--also-wasm","web.o"]
+        for flags in ([],["--dev"]):
+            self.cli(*args,*flags)
+            old = self.stamp()
+            self.cli(*args,*flags)
+            self.assertEqual(self.stamp(),old)
+            for target,out in (("portable",self.paths[0]),("wasm32",web)):
+                self.cli(*self.build[:5],"solo.o","--target",target,*flags)
+                self.assertEqual(out.read_bytes(),(self.d/"solo.o").read_bytes())
+            saved = web.read_bytes()
+            web.write_bytes(b"partial")
+            self.cli(*args,*flags)
+            self.assertEqual(web.read_bytes(),saved)
+        # A change in the wasm preprocessor alone invalidates the pair.
+        env = dict(os.environ,CPATH=str(self.d))
+        h = self.d/"stdint.h"
+        h.write_text("#include_next <stdint.h>\n")
+        self.cli(*args,env=env)
+        old = self.stamp()
+        h.write_text(h.read_text()+"#ifdef __wasm__\nint extra;\n#endif\n")
+        self.cli(*args,env=env)
+        self.assertNotEqual(self.stamp(),old)
+        task = ["app",*self.build[:6],"--also-wasm","batch.o"]
+        sp.run([RILL,"batch"],input=json.dumps(task)+"\n",text=True,cwd=self.d,
+               capture_output=True,check=True,timeout=15)
+        self.assertEqual((self.d/"batch.o").read_bytes()[:4],b"\0asm")
+
+    def test_worker_failure_in_batch(self):
+        # Exercise the JSON protocol even if a thread cannot be created.
+        script = """
+import cli,threading,sys
+def fail(self):
+    raise RuntimeError("no threads")
+threading.Thread.start = fail
+sys.exit(cli.main(["batch"]))
+"""
+        tasks = [["app",*self.build,"--also-wasm","web.o"],["app","add.ra"]]
+        import sys
+        env = dict(os.environ,PYTHONPATH=str(RILL.parent/"compiler"))
+        p = sp.run([sys.executable,"-B","-c",script],env=env,cwd=self.d,
+                   input="".join(json.dumps(a)+"\n" for a in tasks),
+                   text=True,capture_output=True,timeout=10)
+        error,ok = map(json.loads,p.stdout.splitlines())
+        self.assertEqual(error["error"]["code"],"E_TOOLCHAIN")
+        self.assertTrue(ok["ok"])
+        self.assertFalse(any(f.exists() for f in self.paths))

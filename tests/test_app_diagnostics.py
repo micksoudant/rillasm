@@ -132,3 +132,40 @@ class AppDiagnostics(unittest.TestCase):
             self.app(src+"\nf():u32=sizeof X;",error=(0,2,16))
         self.app("f():u32=sizeof X;type X=i32;",error=(0,1,16))
         self.app("f(i32 x):i32{return sizeof x;} pub g():i32{i32 f;return sizeof f;}")
+
+    def test_deep_second_file(self):
+        src = "\ng():i32="+"("*2000+"1"+")"*2000+";"
+        Path(self.d/"valid.ra").write_text("f(){}")
+        Path(self.d/"deep.ra").write_text(src)
+        for args in ([],["symbols"],["context","g"]):
+            p = sp.run([RILL,"app",*args,"valid.ra","deep.ra","--json"],cwd=self.d,
+                       capture_output=True,text=True,timeout=10)
+            error = json.loads(p.stderr)["error"]
+            self.assertEqual((error["code"],error["file"],error["line"]),("E_APP","deep.ra",2))
+            self.assertIn("nesting",error["message"])
+
+    def test_large_diagnostics(self):
+        tasks = []
+        for source,code in (('pub main():i32=0;\n"'+'ab'*50000+'"',"E_APP"),
+                            ('pub main():i32{'+''.join(f'z{n}=1;' for n in range(500))+'}',"E_APP"),
+                            ('f(i32 x){}\npub main():i32{'+'f();'*500+'return 0;}',"E_CC")):
+            path = self.d/f"case{len(tasks)}.ra"
+            path.write_text(source)
+            task = ["app",path.name]
+            for flags in ([],["--json"]):
+                p = sp.run([RILL,*task,*flags],cwd=self.d,text=True,capture_output=True,timeout=10)
+                self.assertEqual(p.returncode,1)
+                self.assertLess(len(p.stderr),1100)
+                self.assertIn(code,p.stderr)
+                if flags:
+                    err = json.loads(p.stderr)["error"]
+                    self.assertEqual(err["file"],path.name)
+                    self.assertEqual(err["line"],1 if "z0" in source else 2)
+            tasks.append(json.dumps(task))
+        batch = sp.run([RILL,"batch"],cwd=self.d,input="\n".join(tasks)+"\n",
+                       text=True,capture_output=True,timeout=10)
+        self.assertEqual(batch.returncode,1)
+        self.assertEqual(len(batch.stdout.splitlines()),3)
+        for line in batch.stdout.splitlines():
+            self.assertLess(len(line),1100)
+            self.assertFalse(json.loads(line)["ok"])

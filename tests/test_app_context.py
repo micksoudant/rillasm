@@ -46,6 +46,16 @@ class Context(unittest.TestCase):
         self.assertEqual(plain,'// a.ra:1\npub\nf(i32 x):i32{\n\nstr s="  // a  b  ";\nreturn x+ +x;\n}\n')
         self.assertEqual(self.lookup(body,"f")["targets"][0]["source"],body)
 
+    def test_dependency_comments_only_removed_in_plain_text(self):
+        sig = "host log( // logger\n    str s);"
+        units = [("a.ra",sig+'f(){log("//");}')]
+        for name in (None,"f"):
+            plain = query(units,[],name,False)
+            self.assertIn("host log(\nstr s);",plain)
+            self.assertNotIn("logger",plain)
+        self.assertIn('log("//")',plain)
+        self.assertEqual(self.lookup(units[0][1],"f")["dependencies"][0]["signature"],sig)
+
     def test_scope_and_fields(self):
         src = """i32 x,y,z,i,j,k,n,m;
                  rec R{i32 x;} R r;
@@ -73,6 +83,38 @@ class Context(unittest.TestCase):
         self.assertEqual(self.lookup(src,"b")["targets"][0]["source"],"P b={.x=Y,.y=X};")
         self.assertIn("i32 grid[X][2],count;",query([("a.ra",src)],[],"f",False))
 
+    def test_enum_value_dependencies_and_shared_source(self):
+        group = "enum{A=10,B,C=A+1,D=2}"
+        src = group+"f():i32=D;"
+        self.assertEqual(self.dependencies(src,"f"),{"D"})
+        self.assertEqual(self.dependencies(src,"B"),{"A"})
+        self.assertEqual(self.dependencies(src,("C","D")),{"A"})
+        plain = query([("a.ra",src)],[],("C","D"),False)
+        self.assertEqual(plain,"// a.ra:1\n"+group+"\n")
+        rows = self.lookup(src,("C","D"))["targets"]
+        self.assertEqual([r["source"] for r in rows],[group,group])
+
+    def test_long_enum_carries_explicit_and_implicit_values(self):
+        for size in (300,17000):
+            group = "enum{First,Second,Base=Second+7,Next,Last,"+" "*size+"Other=First}"
+            src = group+"i32 a[Last];"
+            rows = self.lookup(src,"a")["dependencies"]
+            self.assertEqual([r["signature"] for r in rows],
+                             ["enum{Second=1}","enum{Base=Second+7}","enum{Last=Base+2}"])
+            plain = query([("a.ra",src)],[],"Last",False)
+            self.assertIn("Last",plain)
+            if size>16384:
+                self.assertIn("omitted",plain)
+                self.assertIn("Base=Second+7",plain)
+            else:
+                self.assertEqual(plain,"// a.ra:1\n"+group+"\n")
+
+    def test_long_enum_anchor(self):
+        for value in (" "*17000+"1","1"+" "*17000+"+ 1"):
+            src = "enum{A="+value+",B} f():i32=B;"
+            row = self.lookup(src,"f")["dependencies"][0]
+            self.assertTrue(row["signature"].startswith("enum{A="))
+
     def test_forward_calls_callbacks_and_types(self):
         src = """type T=i32;rec P{T value;}callback Fn(P* p);
                  Fun(Fn call){call(ptr());}
@@ -93,6 +135,19 @@ class Context(unittest.TestCase):
         self.assertEqual((rows[1]["file"],rows[1]["line"]),("lib.rk",2))
         self.assertIn("rill_dot(u8* x,u8 k,u64 count):u64",query([("a.ra",src)],fns,None,False))
         self.assertNotIn("one_fill",query([("a.ra",src)],fns,None,False))
+
+    def test_kernel_count_name_is_distinct(self):
+        kernels = parse("f(count,$count_):u32=count+count_")
+        rows = self.lookup("",None,kernels=kernels)["symbols"]
+        self.assertEqual([r["signature"] for r in rows],
+                         ["rill_f(u32* count,u32 count_,u64 count__):u32",
+                          "one_f(u32 count,u32 count_):u32"])
+
+    def test_division_next_to_omitted_data(self):
+        text = 'i32 n;f():i32=3/"'+"5"*130+'"[0]+n;'
+        expected = "f():i32=3/ /* 132 chars omitted */[0]+n;"
+        self.assertEqual(self.lookup(text,"f")["targets"][0]["source"],expected)
+        self.assertIn(expected,query([("a.ra",text)],[],"f",False))
 
     def test_data_omission_including_requested_targets(self):
         blob = "deadbeef"*30000
@@ -122,3 +177,10 @@ class Context(unittest.TestCase):
         with self.assertRaises(Error) as caught:
             self.lookup("f(){}","f",[("bad.ra","\ng(){@}")])
         self.assertEqual((caught.exception.file,caught.exception.line),("bad.ra",2))
+
+    def test_deep_input_reports_the_offending_file(self):
+        text = "\ng():i32="+"("*sys.getrecursionlimit()+"1;"
+        with self.assertRaises(Error) as caught:
+            self.lookup("f(){}","f",[("bad.ra",text)])
+        self.assertEqual((caught.exception.code,caught.exception.file,caught.exception.line),
+                         ("E_APP","bad.ra",2))

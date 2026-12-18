@@ -639,3 +639,38 @@ An independent early GCC probe compared O1 with O3 on the same game source. Medi
 The revised [application skill](../skills/rillasm/APP.md) costs 322/320 tokens, down from 325/323. A third fresh agent used just this guide and `app symbols` to add a timer function to two unseen files, emitting an object and assembly in one command on the first attempt. A separate native caller verified zero and negative steps, eight timers, signed extremes, expiration and repeated ticks. This trial had no control arm. The request for array length support is queued for measurement.
 
 After restoring the AVX2 diagnostic hint, all 120 repository tests passed. `python3 -B bench/peers/verify.py` verified historical samples and unchanged default output. Review, trials and benchmarks used local copies. No isolated game kit upgrade was made.
+
+## 2026-12-18 · ADR-0080 alpha 6 builds, diagnostics and queries
+
+### Archipolia 0.9.2
+
+The [build experiments](../bench/alpha6/README.md) compare alpha 5's separate native and WebAssembly invocations with alpha 6's `--also-wasm`. Both saved native assembly, generated assets, linked the game, replay tool and WebAssembly module, and packaged the browser build. Each series used five alternating pairs per mode on logical CPUs 4 and 6 of a busy shared host. The repeat reversed the pair order. Each series excludes two preparation builds. Times are median [min–max] seconds.
+
+| Series and mode | Alpha 5 elapsed | Alpha 6 elapsed | Alpha 5 child CPU | Alpha 6 child CPU |
+|---|---:|---:|---:|---:|
+| First, uncached | 11.018 [10.542–12.175] | 6.842 [5.359–8.280] | 10.780 [10.385–12.035] | 9.108 [6.932–10.505] |
+| Repeat, uncached | 10.104 [7.836–13.046] | 8.267 [5.043–10.023] | 9.860 [7.729–12.759] | 10.918 [6.655–12.590] |
+| First, receipt hits | 1.116 [1.100–1.121] | 1.018 [0.972–1.065] | 1.094 [1.083–1.100] | 1.002 [0.956–1.047] |
+| Repeat, receipt hits | 1.873 [1.751–1.968] | 1.845 [1.773–1.916] | 1.807 [1.681–1.868] | 1.707 [1.653–1.816] |
+
+Alpha 6 finished sooner in all ten uncached pairs. Median elapsed time fell 37.9% in the [first series](../bench/alpha6/build.txt) and 18.2% in the [repeat](../bench/alpha6/repeat.txt). Median child CPU time fell 15.5% then rose 10.7%. Parallel compilation and variable load make CPU savings uncertain. Receipt hits were faster in five pairs then two. Both objects and native assembly kept their modification times on every hit. Every build matched all six baseline artifact hashes.
+
+A [separate control](../bench/alpha6/parallel.txt) ran the two alpha 5 processes concurrently. Across four uncached pairs, elapsed time was 9.527 [9.227–10.115] s for parallel alpha 5 and 10.702 [9.862–12.237] s for paired alpha 6. Child CPU time was 12.719 [12.028–13.118] and 12.550 [12.435–12.920] s respectively. Alpha 6 lost all four elapsed comparisons, with a 12.3% higher median. The experiment does not isolate a cause. Keep existing parallel builds for speed pending replication.
+
+The private game passed 111 checks and the wheel test. Native and WebAssembly agreed on 1,003,800 state values over 450,248 ticks. Full vertex and uniform hashes matched over 16 frames. Rasterization and frame times remain unmeasured.
+
+### Source queries
+
+Ten alternating pairs on Archipolia 0.8.7 measured in-process wall time with source already loaded, excluding CLI startup and file I/O. On the unpinned shared host, camera fell from 67.60 [65.4–71.8] to 62.65 [60.5–64.7] ms and grip from 67.95 [67.0–70.4] to 63.20 [62.0–64.1] ms after skipping unrequested bodies during source extraction. The parser still visits every declaration.
+
+Camera, grip and the 0.9.2 crew query stayed byte-identical at 1,692, 4,741 and 119 o200k_base tokens respectively. JSON symbol lists and combined all-target results matched for 330 and 348 declarations. For `enum{A=10,B,C=A+1,D=2} f():i32=D;` in `a.ra`, printing the shared enum once cut `context C D` from 57 to 20 tokens. This synthetic case gives no estimate of agent savings.
+
+One fresh agent received the checkout application guide, two source files and compiler access. The first draft of `due.ra` compiled to native object, assembly and WebAssembly object in one invocation. The [pilot](../bench/alpha6/pilot.py) checked two queries after each of 1,000 updates on both targets against a Python oracle, seed 631. All matched. Including newlines, o200k_base / cl100k_base counts were 322/318 for the guide (previously 322/320), 13/13 for `store.ra`, 17/18 for `schedule.ra` and 56/57 for the answer. This single trial measures neither total task cost nor transfer.
+
+### Public checks
+
+The [public probe](../bench/alpha6/public.json) measured JSON stderr for 500 unknown names, one long misplaced token and 500 wrong-arity calls. Sizes fell from 1,751,029 to 198 bytes, 100,143 to 161 and 1,102,645 to 656 respectively.
+
+For `u64=x*x/1` on 16 MiB, elapsed time including process launch fell from 7.132 [5.917–8.120] to 4.084 [3.609–5.034] ms over 12 alternating pairs on logical CPU 6. The test suite overlapped this run. Every sum matched the independent calculation. The executable shrank from 16,296 to 4,888 bytes and exactly matched alpha 5's `u64=x*x` executable. This measures a redundant division in one stream.
+
+All 120 baseline and 143 final candidate tests passed. Historical peer samples and output hashes verified. No new peer timings were collected.

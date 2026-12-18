@@ -77,7 +77,12 @@ class Index(app.Parser):
                 pieces.append(self.text[cursor:pos])
                 i = self.omit.get(i,i+1)
                 cursor = self.offset(i-1)+len(self.words[i-1])
+                # Don't turn a division next to the marker into a // comment.
+                if self.text[pos-1:pos]=="/":
+                    pieces.append(" ")
                 pieces.append(f"/* {cursor-pos} chars omitted */")
+                if self.text[cursor:cursor+1]=="/":
+                    pieces.append(" ")
             else:
                 i += 1
         pieces.append(self.text[cursor:end])
@@ -89,18 +94,38 @@ class Index(app.Parser):
         return {name for i in range(a,b) if (name:=self.uses.get(i)) and
                 name not in app.TYPES}
 
-    def entries(self):
+    def enum_entries(self,a,b):
+        source = self.source(a,b)
+        project = len(source)>256 or source.startswith("/*")
+        w = self.words
+        anchor = None
+        for n,(i,j) in enumerate(parts(w,a+2,b-1)):
+            sig = source
+            if j>i+1:
+                # A new explicit value breaks the dependency on earlier members.
+                anchor = w[i],n
+                refs = self.refs(i,j)
+                if project:
+                    value = self.source(i+2,j)
+                    sig = f"enum{{{w[i]}={value}}}"
+            else:
+                refs = {anchor[0]} if anchor else set()
+                if project:
+                    value = f"{anchor[0]}+{n-anchor[1]}" if anchor else str(n)
+                    sig = f"enum{{{w[i]}={value}}}"
+            yield self.entry(i,"enum",sig,source,refs,start=a)
+
+    def entries(self,targets):
         self.unit([],[],[])
         self.starts.append(self.i)
         w = self.words
         for a,b in zip(self.starts,self.starts[1:]):
             kind = w[a]
-            if kind in ("rec","type","enum"):
-                names = [a+1] if kind!="enum" else [i for i,_ in parts(w,a+2,b-1)]
-                source,refs = self.source(a,b),self.refs(a,b)
-                for i in names:
-                    sig = "enum "+w[i] if kind=="enum" and len(source)>256 else source
-                    yield self.entry(i,kind,sig,source,refs,start=a)
+            if kind=="enum":
+                yield from self.enum_entries(a,b)
+            elif kind in ("rec","type"):
+                source = self.source(a,b)
+                yield self.entry(a+1,kind,source,source,self.refs(a,b),start=a)
             elif kind not in ("pub","host","callback") and w[a+1]!="(":
                 first = a+1
                 while w[first]=="*":
@@ -112,15 +137,24 @@ class Index(app.Parser):
                     if j>k and j-k<=4 and not w[k+1].startswith('"') and len(self.source(k,j))<=48:
                         sig += self.source(k,j)
                         k = j
-                    yield self.entry(i,"global",sig+";",prefix+self.source(i,j)+";",
-                                     {kind}|self.refs(i,j),{kind}|self.refs(i,k))
+                    refs = {kind}|self.refs(i,k)
+                    source = uses = None
+                    if w[i] in targets:
+                        source = prefix+self.source(i,j)+";"
+                        uses = refs | self.refs(k,j)
+                    yield self.entry(i,"global",sig+";",source,uses,refs)
             else:
                 i = a + (kind in ("pub","host","callback"))
                 end = w.index(")",i+2,b)
                 stop = next(j for j in range(end+1,b) if w[j] in ("=","*=","{",";"))
                 sig = self.source(a,stop+(w[stop]==";"))+("*" if w[stop]=="*=" else "")
+                refs = self.refs(a,stop)
+                source = uses = None
+                if w[i] in targets:
+                    source = self.source(a,b)
+                    uses = refs | self.refs(stop,b)
                 yield self.entry(i,kind if kind in ("host","callback") else "function",
-                                 sig,self.source(a,b),self.refs(a,b),self.refs(a,stop),a)
+                                 sig,source,uses,refs,a)
 
     def entry(self,i,kind,sig,source,refs,signature_refs=None,start=None):
         row = dict(name=self.words[i],file=self.path,line=self.tokens[i if start is None else start][1],
@@ -133,7 +167,11 @@ def kernel_entries(path,fn):
         array = name==fn.symbol
         args = [fn.width+("* " if array and p.role!="scalar" else " ")+p.name for p in fn.params]
         if array:
-            args.append("u64 count")
+            count = "count"
+            params = {p.name for p in fn.params}
+            while count in params:
+                count += "_"
+            args.append("u64 "+count)
         sig = name+"("+",".join(args)+")"+("" if fn.output else ":"+fn.lane.width)
         yield dict(name=name,file=path,line=fn.line,kind="kernel",signature=sig),sig,set(),set()
 
@@ -146,6 +184,7 @@ def compact(source):
 
 def query(units,kernels,name,as_json):
     index,types = {},app.TYPES.copy()
+    names = dict.fromkeys([name] if isinstance(name,str) else name or ())
 
     def add(entries):
         for entry in entries:
@@ -162,25 +201,32 @@ def query(units,kernels,name,as_json):
         add(kernel_entries(path,fn))
     symbols = app.Symbols()
     for path,text in units:
-        add(Index(path,text,types,symbols).entries())
+        add(Index(path,text,types,symbols).entries(names))
 
     symbols.finish()
     lines = []
+    shown_enums = set()
     if name is None:
         rows = [entry[0] for entry in index.values()]
         reply = dict(ok=True,symbols=rows)
     else:
         targets = []
-        names = dict.fromkeys([name] if isinstance(name,str) else name)
         refs = set()
         for key in names:
             if key not in index:
                 raise Error("E_SYMBOL",f"Unknown symbol {key!r}.")
             row,source,uses,_ = index[key]
             targets.append(dict(row,source=source))
-            if not as_json:
-                lines.extend([f"// {row['file']}:{row['line']}",compact(source)])
             refs.update(uses)
+            if not as_json:
+                if row["kind"]=="enum" and source.startswith("/*"):
+                    source = row["signature"]+" "+source
+                elif row["kind"]=="enum":
+                    group = row["file"],row["line"],source
+                    if group in shown_enums:
+                        continue
+                    shown_enums.add(group)
+                lines.extend([f"// {row['file']}:{row['line']}",compact(source)])
         # Follow types and constants in signatures without walking into function bodies.
         pending = list(refs)
         while pending:
@@ -198,14 +244,19 @@ def query(units,kernels,name,as_json):
     seen = set()
     for row in rows:
         path = row["file"]
+        if row["kind"]=="enum" and (path,row["line"],index[row["name"]][1]) in shown_enums:
+            continue
         if path!=last:
             lines.append("// "+path)
             last = path
-        line = f"{row['line']} {row['signature']}"
+        signature = row["signature"]
+        if "//" in signature or "\n" in signature:
+            signature = compact(signature)
+        line = f"{row['line']} {signature}"
         if (path,line) in seen:
             continue
         seen.add((path,line))
-        prefix,_,decl = row["signature"].partition(" ")
+        prefix,_,decl = signature.partition(" ")
         key = (path,row["line"],prefix) if row["kind"]=="global" else None
         if key and key==group:
             lines[-1] = lines[-1][:-1]+","+decl

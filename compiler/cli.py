@@ -4,7 +4,7 @@ import sys
 from core import Error, parse
 import emit
 
-VERSION = "RillASM 2.0.0-alpha.5"
+VERSION = "RillASM 2.0.0-alpha.6"
 HELP = VERSION + """
   rill check|header|c|asm FILE.rk [-o FILE] [--against BASE.rk] [--json]
   rill header FILE.rk --inline       static inline C11 definitions
@@ -292,15 +292,18 @@ def main(argv,job=False):
     except (Error,OSError,ValueError,RecursionError) as exc:
         e = exc if isinstance(exc,Error) else Error("E_INPUT",str(exc))
         path = getattr(e,"file",path)
+        message = str(e)
+        if argv[0]=="app" and len(message)>768:
+            message = message[:768]+f" ... [{len(message)-768} characters omitted]"
         if "--json" in argv or job:
             import json
             reply = dict(ok=False,error=dict(file=path,line=e.line,column=e.column,
-                                             code=e.code,message=str(e),hint=e.hint))
+                                             code=e.code,message=message,hint=e.hint))
             if job:
                 return reply
             print(json.dumps(reply),file=sys.stderr)
         else:
-            print(f"{path}:{e.line}:{e.column} {e.code} {e} {e.hint}".rstrip(),file=sys.stderr)
+            print(f"{path}:{e.line}:{e.column} {e.code} {message} {e.hint}".rstrip(),file=sys.stderr)
         return 2 if e.code=="E_USAGE" else 1
 
 

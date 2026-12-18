@@ -1,0 +1,1 @@
+pub ring(i32 i,t,n){bells[i]=Bell{t,n};}

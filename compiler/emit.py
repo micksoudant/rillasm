@@ -30,7 +30,7 @@ def signature(fn,prefix=""):
 def header(funcs, inline=False):
     if inline:
         return "#pragma once\n#include <stdint.h>\n" + "".join("static inline "+definition(f,"rillpriv_") for f in funcs)
-    return "#include <stdint.h>\n" + "".join(signature(f)+";\n" for f in funcs)
+    return "#include <stdint.h>\n" + "".join(signature(f,"rillpriv_")+";\n" for f in funcs)
 
 
 def definition(fn,prefix=""):

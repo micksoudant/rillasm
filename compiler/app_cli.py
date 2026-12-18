@@ -20,6 +20,7 @@ HELP = """Usage: rill app [OPTIONS] FILE.ra ... [FILE.rk ...]
   --target portable|x86-64|avx2|aarch64|wasm32   portable is the default
   -o FILE   required for obj and exe. Link wasm32 objects with wasm-ld.
   --save-asm FILE   also keep assembly when emitting a native object
+  --also-wasm FILE  build a wasm32 object alongside a native object
   --dev             quicker code generation at -O1 for asm, obj or exe
   --reuse FILE      trusted private receipt for unchanged object builds
   --json    structured diagnostics and check result
@@ -36,7 +37,7 @@ def arguments(argv):
             continue
         if arg=="--dev" and arg not in options:
             options[arg] = True
-        elif arg in ("--emit","--target","-o","--save-asm","--reuse"):
+        elif arg in ("--emit","--target","-o","--save-asm","--also-wasm","--reuse"):
             value = next(it,None)
             if not value or value.startswith("-") or arg in options:
                 raise Error("E_USAGE",f"Expected one value for {arg}.")
@@ -56,8 +57,9 @@ def arguments(argv):
         if options.keys()-{"-o"} or (query=="context" and not names):
             raise Error("E_USAGE","Use app symbols FILES or app context NAME... FILES.")
         return files,query,target,output,tuple(names) or None,options
-    if "--save-asm" in options and (mode!="obj" or target=="wasm32"):
-        raise Error("E_USAGE","Use --save-asm FILE with native --emit obj.")
+    for flag in ("--save-asm","--also-wasm"):
+        if flag in options and (mode!="obj" or target=="wasm32"):
+            raise Error("E_USAGE",f"Use {flag} FILE with native --emit obj.")
     if "--reuse" in options and mode!="obj":
         raise Error("E_USAGE","Use --reuse FILE with --emit obj.")
     if "--dev" in options and mode not in ("asm","obj","exe"):
@@ -125,12 +127,12 @@ def publish(staged):
         raise
 
 
-def compile_c(code,target,mode,output,options):
+def command(target,mode,options):
     if target=="wasm32":
         cmd = ["clang","--target=wasm32","-ffreestanding","-nostdlib","-O3","-std=c11",
-               "-ffp-contract=off"]
+               "-ffp-contract=off","-fno-caret-diagnostics","-ferror-limit=4"]
     else:
-        cmd = [emit.cc(target),*emit.c_flags(target)]
+        cmd = [emit.cc(target),*emit.c_flags(target),"-fno-diagnostics-show-caret","-fmax-errors=4"]
     cmd.extend(["-fwrapv","-fno-builtin","-Werror","-Wreturn-type","-Wwrite-strings","-Wpointer-sign",
                 "-Wsequence-point","-x","c","-"])
     if mode in ("check","c"):
@@ -139,14 +141,23 @@ def compile_c(code,target,mode,output,options):
     elif "--dev" in options:
         cmd[cmd.index("-O3")] = "-O1"
 
-    def invoke(*args,assembler=False):
+    return cmd
+
+
+def compile_c(code,target,mode,output,options):
+    cmd = command(target,mode,options)
+    web = options.get("--also-wasm")
+    webcmd = command("wasm32","obj",options) if web else None
+
+    def invoke(*args,assembler=False,driver=cmd):
         try:
-            driver = [cmd[0],*emit.FLAGS[target]] if assembler else cmd
+            if assembler:
+                driver = [cmd[0],*emit.FLAGS[target]]
             p = subprocess.run([*driver,*args],input=None if assembler else code,
                                text=True,capture_output=True,
                                env=dict(os.environ,LC_ALL="C"))
         except OSError as exc:
-            raise Error("E_TOOLCHAIN",f"Cannot run {cmd[0]}: {exc}") from None
+            raise Error("E_TOOLCHAIN",f"Cannot run {driver[0]}: {exc}") from None
         if p.returncode:
             # #line preserves application paths and lines. Columns refer to lowered C.
             loc = re.search(r"^(.+?):([0-9]+):([0-9]+): (?:fatal )?error:",p.stderr,re.M)
@@ -179,8 +190,13 @@ def compile_c(code,target,mode,output,options):
     receipt = options.get("--reuse")
     if receipt:
         import app_reuse
-        key = app_reuse.key(cmd,target,bool(assembly),code,invoke("-E"))
-        if app_reuse.matches(receipt,key,[output]+([assembly] if assembly else [])):
+        def build_key():
+            key = app_reuse.key(cmd,target,bool(assembly),code,invoke("-E"))
+            if web:
+                key += app_reuse.key(webcmd,"wasm32",False,code,invoke("-E",driver=webcmd))
+            return key
+        key = build_key()
+        if app_reuse.matches(receipt,key,[p for p in (output,assembly,web) if p]):
             return
     with ExitStack() as stack:
         staged = []
@@ -192,14 +208,30 @@ def compile_c(code,target,mode,output,options):
             return src
 
         obj = stage(output)
-        if assembly:
-            asm = stage(assembly)
-            invoke("-S","-o",asm)
-            invoke("-x","assembler","-c",asm,"-o",obj,assembler=True)
+        asm = stage(assembly) if assembly else None
+
+        def native():
+            if asm:
+                invoke("-S","-o",asm)
+                invoke("-x","assembler","-c",asm,"-o",obj,assembler=True)
+            else:
+                invoke("-c" if mode=="obj" else "-lm","-o",obj)
+
+        if web:
+            # Join both drivers before releasing staging directories on any error.
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                webobj = stage(web)
+                try:
+                    pending = pool.submit(invoke,"-c","-o",webobj,driver=webcmd)
+                except RuntimeError as exc:
+                    raise Error("E_TOOLCHAIN",f"Cannot start wasm32 worker: {exc}") from None
+                native()
+                pending.result()
         else:
-            invoke("-c" if mode=="obj" else "-lm","-o",obj)
+            native()
         if receipt:
-            if key!=app_reuse.key(cmd,target,bool(assembly),code,invoke("-E")):
+            if key!=build_key():
                 raise Error("E_CHANGED","Build dependencies changed during compilation. Retry.")
             record = app_reuse.record(key,[src for src,_ in staged])
             with open(stage(receipt),"w",encoding="ascii") as f:
@@ -216,7 +248,7 @@ def run(argv,job):
     if job and not query and mode!="check" and not output:
         raise Error("E_USAGE","Batch requires paths for emitted files.")
     paths = []
-    for path in (output,options.get("--save-asm"),options.get("--reuse")):
+    for path in (output,options.get("--save-asm"),options.get("--also-wasm"),options.get("--reuse")):
         if path:
             protect(path,files+[prev for prev in paths if os.path.exists(prev)])
             if any(os.path.realpath(path)==os.path.realpath(prev) for prev in paths):

@@ -2,6 +2,21 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Alpha 6 reassessment · 2026-12-18
+
+The [decision](adr/0080-paired-targets.md) and [measurements](../bench/alpha6/README.md) support shipping paired builds as an option. Outputs stayed identical. The new option lost to two concurrent alpha 5 invocations in all four control pairs. Warm rebuilds remain over the one-second target at the median. On real camera and grip queries, latency improved while the amount of source an agent reads stayed the same.
+
+### Alpha 7 priorities
+
+| Order | Experiment | Decision rule |
+|---|---|---|
+| 1 · Correctness · #46, #51 | Test record member arrays, aliases, wrapping indices, nested aggregates and one-past addresses against independent native and WebAssembly expectations. Generate valid programs before mutating them. | Keep every reduced failure. Require matching results for defined behavior, no false rejection of valid pointers and no stale output after errors. |
+| 2 · Build cost · #47, #50 | Time a changed source, a changed asset and an unchanged build separately. Break down generation, parsing, preprocessing, compilation, linking and packaging. Investigate the parallel control loss with per-target timestamps, a second machine and peak memory measurements. | Only cache a measured bottleneck. Prove invalidation on content, flags and tool changes. Recheck the one-second warm target and publish CPU losses. |
+| 3 · Agent cost · #48, #50 | Run new multi-file repairs with incomplete input, ambiguous names and missing callers. Compare query output with search and full files. Count prompts, tool calls, diagnostics and retries. | Require lower median total cost per correct solution without lower first-pass success. Repeat with Astra and Sol when available. |
+| 4 · Runtime · #47, #49 | Test missed vector paths on previously unseen expressions and a fused pixel pipeline. Compare direct, GCC, Rust and Go with identical inputs and independent oracles. Profile game geometry, upload and GPU work separately. | Require correct tails, preserved ABI and wins beyond redundant identities. Keep backend defaults until replicated on another CPU. |
+
+Defer syntax expansion, persistent services and embedded asset formats until these trials establish a need. Preserve the existing game kit as a control. The next release can be evaluated on isolated copies before migration.
+
 ## Alpha 5 reassessment · 2026-12-18
 
 The [alpha 5 decision](adr/0079-application-iteration.md) and [evidence](../bench/alpha5/README.md) set the priorities below. Older experiments and proposals follow for comparison. Treat 100× as a stretch target for a named workload. Measure task success, total agent cost, builds and runtime independently.

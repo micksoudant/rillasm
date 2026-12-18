@@ -220,6 +220,10 @@ def simplify(node, line, input_type, depth=0):
                 return b
         elif a.kind==b.kind=="const":
             return folded(op,t,a.value,b.value)
+        # /1 already lowers to >>0. Mask by the computation width, even
+        # when the input is narrower (e.g. u8->u64 keeps x<<8).
+        if op in ("<<",">>") and b.kind=="const" and (b.value & (int(t[1:])-1))==0:
+            return a
         if op in ("min","max"):
             return extrema(op,t,a,b,input_type)
         # Unsigned arithmetic is modular, so subtraction can cancel either addend.

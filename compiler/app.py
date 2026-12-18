@@ -10,6 +10,7 @@ TYPES = {**emit.TYPES, **{f"i{w}": f"int{w}_t" for w in (8,16,32,64)},
 OPS = ["= += -= *= /= %= |= ^= &= >>= <<=", "?", "||", "&&", *LEVELS]
 POWER = {op:i for i,group in enumerate(OPS,1) for op in group.split()}
 INTEGER = re.compile(r"(?:[0-9]+|0[xX][a-fA-F0-9]+|0[bB][01]+)[uU]?")
+BYTE_ESCAPE = re.compile(r"""\\(?:['"?\\abfnrtv]|[0-7]{1,3}|x[0-9a-fA-F]+)""")
 TOKEN = re.compile(
     rf'''[ \t\r\n]+|//[^\n]*|"(?:[^"\\\r\n]|\\[^\n\r])*"|'(?:[^'\\\r\n]|\\[^\n\r])'|'''
     rf'''{IDENT}|(?:{NUMBER})[uU]?|\.\.\.|->|\+\+|--|>>=?|<<=?|&&|\|\||'''
@@ -27,6 +28,9 @@ class Symbols:
         self.globals = {}
         self.unresolved = {}
         self.variables = set()
+        self.constants = set()
+        self.aliases = {}
+        self.records = set()
         self.bad_size = None
 
     def finish(self):
@@ -44,6 +48,7 @@ class Parser:
         self.tokens = []
         self.i = 0
         self.last_array = None
+        self.last_braces = None
         pos, line, start = 0, 1, 0
         while pos < len(text):
             m = TOKEN.match(text,pos)
@@ -85,15 +90,19 @@ class Parser:
         self.i += 1
         return True
 
+    def found(self):
+        t = self.peek()
+        return repr(t or "end of file") if len(t)<=128 else f"<{len(t)}-character token>"
+
     def need(self,t):
         if not self.eat(t):
-            self.fail(f"Expected {t!r}, found {self.peek() or 'end of file'!r}.")
+            self.fail(f"Expected {t!r}, found {self.found()}.")
 
     def ident(self):
         t = self.peek()
         if (not re.fullmatch(IDENT,t) or t in RESERVED or t in self.types or
                 t.startswith(("__","ra_","rillpriv_"))):
-            self.fail(f"Expected name, found {t!r}.")
+            self.fail(f"Expected name, found {self.found()}.")
         return self.take()
 
     def typ(self):
@@ -108,16 +117,43 @@ class Parser:
         if not self.eat("{"):
             return self.expr()
         items = []
+        braced = True
         while not self.eat("}"):
             key = ""
             if self.eat("."):
                 key = "."+self.ident()+"="
                 self.need("=")
+            braced = braced and self.peek()=="{"
             items.append(key+self.init())
             if not self.eat(","):
                 self.need("}")
                 break
+        # An empty list lowers to {0}. Keep only the outer initializer's shape.
+        self.last_braces = max(1,len(items)),braced
         return "{"+(",".join(items) or "0")+"}"
+
+    def inferred_length(self,typ,rank,start):
+        typ = self.symbols.aliases.get(typ,typ)
+        end = self.i
+        count = None
+        if self.tokens[start][0]=="{":
+            count,braced = self.last_braces
+            # With brace elision a single row or record can consume several items.
+            if rank>1 or typ in self.symbols.records:
+                return count if braced else None
+            start += 1
+            end -= 1
+            if self.tokens[end-1][0]==",":
+                end -= 1
+        if rank==1 and typ in ("char","int8_t","uint8_t"):
+            start,end = self.ungroup(start,end)
+            word = self.tokens[start][0]
+            if end==start+1 and word.startswith('"'):
+                # Byte escapes contribute one byte each. Leave universal character
+                # names and unknown escapes to C. Include the terminating zero.
+                plain = BYTE_ESCAPE.sub("x",word[1:-1])
+                return None if "\\" in plain else len(plain.encode("utf-8"))+1
+        return count
 
     def reference(self,name,at):
         for scope in reversed(self.scopes):
@@ -125,6 +161,8 @@ class Parser:
                 return scope[name]
         if name in self.symbols.globals:
             return self.symbols.globals[name][0]
+        if name in self.symbols.constants:
+            return ()
         if name not in self.symbols.unresolved:
             _,line,col = self.tokens[at]
             self.symbols.unresolved[name] = self.path,line,col
@@ -165,7 +203,7 @@ class Parser:
         raw = word.rstrip("uU")
         decimal = raw[:2].lower() not in ("0x","0b")
         value = int(raw,10 if decimal else 0)
-        if sign=="-":
+        if sign=="-" and value:
             # Unary minus on an unsigned integer may wrap to a valid small index.
             if raw!=word or (not decimal and 2**31<=value<2**32) or value>=2**63:
                 return None
@@ -290,19 +328,27 @@ class Parser:
             at = self.i
             decl = name = self.ident()
             dims = []
+            unsized = self.peek()=="[" and self.peek(1)=="]"
             while self.eat("["):
                 start = self.i
                 decl += "["+("" if self.peek()=="]" else self.expr())+"]"
                 size = self.literal(start,self.i)
-                dims.append(size if size is not None and size>0 else None)
+                if size is not None and size<=0:
+                    self.fail(f"Array length for {name!r} must be positive.",start,
+                              "Use a length of at least 1.")
+                dims.append(size)
                 self.need("]")
             if not field:
                 if self.scopes:
-                    self.scopes[-1][name] = tuple(dims)
+                    self.scopes[-1][name] = dims
                 else:
-                    self.declare(name,at,tuple(dims))
+                    self.declare(name,at,dims)
             if self.eat("="):
+                start = self.i
                 decl += "="+self.init()
+                if unsized:
+                    # The variable shadows prior bindings during its own initializer.
+                    dims[0] = self.inferred_length(typ,len(dims),start)
             decls.append(storage+typ+" "+decl+";")
             if not self.eat(","):
                 break
@@ -432,6 +478,12 @@ class Parser:
         return sig+";",sig+body
 
     def unit(self,decls,protos,bodies):
+        try:
+            self.declarations(decls,protos,bodies)
+        except RecursionError:
+            self.fail("Application nesting is too deep.")
+
+    def declarations(self,decls,protos,bodies):
         while self.peek():
             mark = self.mark()
             if self.eat("rec"):
@@ -443,6 +495,7 @@ class Parser:
                 while not self.eat("}"):
                     fields.append(self.variables(field=True))
                 self.types[name] = name
+                self.symbols.records.add(name)
                 decls.append(mark+"typedef struct {"+"".join(fields)+"} "+name+";")
             elif self.eat("type"):
                 name = self.ident()
@@ -450,6 +503,7 @@ class Parser:
                 typ = self.typ()
                 self.need(";")
                 self.types[name] = name
+                self.symbols.aliases[name] = self.symbols.aliases.get(typ,typ)
                 decls.append(mark+"typedef "+typ+" "+name+";")
             elif self.eat("enum"):
                 self.need("{")
@@ -457,6 +511,7 @@ class Parser:
                 while True:
                     name = self.ident()
                     names.append(name+("="+self.expr() if self.eat("=") else ""))
+                    self.symbols.constants.add(name)
                     if not self.eat(","):
                         break
                 self.need("}")
@@ -475,9 +530,12 @@ def translate(units,kernels):
     types = TYPES.copy()
     decls = ["#include <stdint.h>\ntypedef const char *ra_str;"]
     protos, bodies = [], []
+    exports = set()
     for fn in kernels:
+        exports.add(fn.symbol)
         decls.append("static inline "+emit.definition(fn,"rillpriv_"))
         if not fn.output:
+            exports.add("one_"+fn.name)
             args = [f"{emit.TYPES[fn.width]} a{i}" for i in range(len(fn.params))]
             values = [("&" if p.role=="in" else "")+f"a{i}" for i,p in enumerate(fn.params)]
             decls.append(f"static inline {emit.TYPES[fn.lane.width]} one_{fn.name}("
@@ -486,6 +544,14 @@ def translate(units,kernels):
     for path,text in units:
         Parser(path,text,types,symbols).unit(decls,protos,bodies)
     symbols.finish()
+    # Context queries can cover partial projects. Only translation requires
+    # every name to resolve without relying on headers in the generated C.
+    for name,(path,line,col) in symbols.unresolved.items():
+        if name not in symbols.globals and name not in symbols.constants and name not in exports:
+            exc = Error("E_APP",f"Unknown name {name!r}.",line,col,
+                        "Include its source file or declare external functions with host.")
+            exc.file = path
+            raise exc
     if not bodies:
         raise Error("E_APP","An application needs a definition.")
     return "\n".join(decls+protos+bodies)+"\n"

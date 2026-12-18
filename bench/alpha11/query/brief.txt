@@ -1,0 +1,8 @@
+Use only the three shell commands below in your assigned directory. No other references, tools, files, network or agents. Read once with the exact commands
+cat SKILL.md task.txt
+./context
+Submit up to three drafts using this exact command format with your complete program in place of SOURCE
+./submit <<'EOF'
+SOURCE
+EOF
+It compiles and tests without exposing the harness. Stop at PASS or after the third submission. Briefly report what you relied on, what was unclear and one improvement you want. Omit your code from the report.

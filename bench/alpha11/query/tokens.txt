@@ -1,0 +1,18 @@
+o200k_base id guide brief task context source commands reply measured
+basedelta1 144 114 44 39 11 26 2 369
+basedelta2 144 114 44 39 11 26 2 369
+baserate1 144 114 46 43 18 33 2 382
+baserate2 144 114 46 43 18 33 2 382
+newdelta1 144 114 44 39 11 26 2 369
+newdelta2 144 114 44 39 11 26 2 369
+newrate1 144 114 46 43 18 33 2 382
+newrate2 144 114 46 43 19 34 2 383
+cl100k_base id guide brief task context source commands reply measured
+basedelta1 144 114 44 40 11 26 2 370
+basedelta2 144 114 44 40 11 26 2 370
+baserate1 144 114 46 44 18 33 2 383
+baserate2 144 114 46 44 18 33 2 383
+newdelta1 144 114 44 40 11 26 2 370
+newdelta2 144 114 44 40 11 26 2 370
+newrate1 144 114 46 44 18 33 2 383
+newrate2 144 114 46 44 19 34 2 384

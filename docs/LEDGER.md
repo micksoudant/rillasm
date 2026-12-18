@@ -821,3 +821,52 @@ In twelve alternating [kernel pairs](../bench/alpha10/kernel.c) the mask program
 For [held-out B and C answers](../bench/alpha10/guides.json), C won 12 of 24 build pairs and 21 of 40 runtime pairs on 4 MiB. Even Astra's identical clip binaries took 4.16 [2.70–5.51] versus 4.61 [4.05–5.43] ms. No consistent speed benefit follows from the guide.
 
 All 162 tests passed. Archived peer samples, filter tokens and hashes, array sources and unchanged control outputs verified. No fresh peer timings were collected.
+
+## 2026-12-18 · [ADR-0085](adr/0085-native-authoring.md) alpha 11 native authoring
+
+### Guide trials
+
+GPT-6.3 Astra (1) and GPT-6.2 Sol (2) each attempted every assigned task once in fresh sessions. The initial [four guides](../bench/alpha11/trials.json) used alpha 10 (`5b9c38d`). Product, energy and queue informed revisions. [Span](../bench/alpha11/span.txt) stayed unseen until D was frozen.
+
+[Tokens](../bench/alpha11/tokens.txt) use o200k_base / cl100k_base. Packets include the guide, brief, task, [reconstructed commands](../bench/alpha11/count.cjs) containing submissions, and replies. Setup, tool wrappers, reasoning and feedback are excluded. Billed usage was unavailable.
+
+| Guide | First pass | Guide per session | Total source | Total packets |
+|---|---:|---:|---:|---:|
+| A · Original application guide | 8/8 | 315 / 312 | 761 / 759 | 4,927 / 4,903 |
+| B · Condensed | 8/8 | 185 / 184 | 757 / 755 | 3,883 / 3,875 |
+| C · Promotion examples, excluding span | 6/6 | 214 / 213 | 540 / 538 | 3,078 / 3,072 |
+| D · Tiny experimental guide | 8/8 | 144 / 144 | 719 / 717 | 3,517 / 3,517 |
+
+Across eight matched sessions D saved 28.6% / 28.3% over A. The shorter guide accounted for 97% of both savings. On span the two authors used 173 source tokens in total under either guide and tokenizer. D omitted bitwise precedence and its example lacked an upper bound check.
+
+All 30 answers passed the [native oracle](../bench/alpha11/verify.py) at O1 and O3. In six alternating [replays](../bench/alpha11/replay.txt) per answer, D won 26 of 48 matched O3 object builds and 18 of 48 [runtime](../bench/alpha11/native.c) comparisons against A. Product and span object hashes matched throughout. Sol's energy object grew from 2,040 to 2,056 bytes. The sample shows no consistent speed benefit from the guide.
+
+### CLI latency
+
+In [eight separate sessions](../bench/alpha11/query/trials.json), both versions supplied D and identical context for delta and rate. All passed first try and each answer produced identical objects across versions. [Packets including context](../bench/alpha11/query/tokens.txt) totaled 1,502 / 1,506 on alpha 10 and 1,503 / 1,507 on alpha 11. Authors did not have to discover the query.
+
+Linux x86-64, Ryzen 9 7940HS logical CPU 10, GCC 16.2.1, Python 3.14.10. The [alpha 10 profile](../bench/alpha11/build.txt) of Astra's D energy answer found median translation of 0.31 ms over eight trials. Checking took 113.35 ms without local bytecode, 85.77 ms after `prepare` and 26.87 ms per check in prepared batches of eight.
+
+The [CLI comparison](../bench/alpha11/query/timing.txt) used rate, ten alternating pairs per command and identical outputs. Times are median [min–max] elapsed ms per fresh process. Cold means no local compiler bytecode.
+
+| Command | Alpha 10 cold | Alpha 11 cold | Alpha 10 prepared | Alpha 11 prepared |
+|---|---:|---:|---:|---:|
+| Context | 105.265 [73.592–121.141] | 68.276 [55.570–81.204] | 51.502 [32.685–64.050] | 30.760 [20.783–33.203] |
+| Check | 94.842 [69.766–146.891] | 76.848 [60.872–83.225] | 48.496 [46.609–52.727] | 40.141 [39.164–42.809] |
+| Object | 104.054 [101.134–110.848] | 97.911 [90.472–112.243] | 56.045 [54.027–59.034] | 56.233 [53.781–58.840] |
+
+Alpha 11 won every context, JSON context, symbols, check and diagnostic pair. Prepared object time rose 0.3% despite winning six pairs. These small units leave full application builds unmeasured.
+
+All 163 tests passed. Archived peer samples, filter tokens and hashes, array sources and unchanged control outputs verified. No fresh peer timings were collected.
+
+### Reviewed native card and independent holdout
+
+After D, review found that the example guarded only negative indices. [E](../skills/rillasm/NATIVE.md) checks both bounds, specifies comparison precedence and shows a private expression-bodied helper. Ten new E sessions and four additional A/D sessions bring the guide experiment to 44. The [flags task](../bench/alpha11/flags.txt) remained unseen until E was frozen. All passed first try. Both E authors guarded negative inputs for the mixed-sign test. Both requested more guidance on conversions.
+
+| All five tasks × two authors | First pass | Guide tokens | Final source | Counted tokens |
+|---|---:|---:|---:|---:|
+| A | 10/10 | 315 / 312 | 867 / 867 | 6,077 / 6,051 |
+| D | 10/10 | 144 / 144 | 835 / 833 | 4,335 / 4,337 |
+| E | 10/10 | 158 / 158 | 802 / 800 | 4,442 / 4,444 |
+
+E saved 26.9% / 26.6% of measured tokens against A. Selection costs were excluded. The [final replay](../bench/alpha11/final.txt) on alpha 11 found identical objects for six of ten A/E pairs. E won 25/60 builds and 31/60 native runs. Sol's queue median rose from 3.16 to 3.49 ms. No consistent runtime gain. The extra 107 o200k tokens across E compared to D buy the corrections above.

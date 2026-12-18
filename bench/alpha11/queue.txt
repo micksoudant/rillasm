@@ -1,0 +1,1 @@
+Write a minimal Linux RillASM .ra unit. Export clear(), add(i32 tag,u32 a,b), and lookup(i32 tag):u64. Hold at most 8 outstanding distinct tags. Each add associates a tag with the exact unsigned product of a and b, replacing any previous value for it. Lookup returns 0 for missing tags. Clear empties the table. Tags may be negative or zero. The caller respects capacity.

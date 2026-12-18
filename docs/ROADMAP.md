@@ -2,7 +2,18 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
-## Current direction · alpha 10 · 2026-12-18
+## Current direction · alpha 11 · 2026-12-18
+
+Continue designing for new native programs. [ADR-0085](adr/0085-native-authoring.md) closes the current experiments on arithmetic guidance and command startup. No stable syntax promise, port, game workload or earlier application limits the next language change.
+
+| Open decision | Evidence needed before building on it |
+|---|---|
+| Should the compiler choose instructions or supply automatic project context? | Fresh agents complete unfamiliar multi-file edits from a real brief. Compare search and context options while charging selection, flags, retrieval, errors and retries. The supplied-guide trial saved 163.5 o200k tokens per session on average. Measure whether discovery consumes that saving. |
+| Should widths or diagnostics change? | Collect silent errors on unfamiliar mixed-sign and conversion tasks with hidden tests. Compare typed diagnostics and explicit width syntax against the short native card with deliberate wrapping and widening controls. |
+| Should the compiler move out of Python? | Split source loading, typing, code generation, process startup, native compilation and linking on representative edit traces. Compare checked bytecode and batch operation. Prototype a replacement only for a measured bottleneck. |
+| Should code generation specialize by buffer length? | Repeat randomized length and alignment tests on a second CPU. Include single-byte calls, full streams and code size. The current unrolling experiment changes direction across lengths. |
+
+## Alpha 10 decision · 2026-12-18
 
 Keep the native-first criteria from [ADR-0083](adr/0083-callback-order.md). The [byte-distance study](../bench/alpha10/README.md) demonstrated a native speedup for expressions agents already wrote. Test other finite-domain rewrites only against measured misses. Avoid growing the instruction guide to teach optimizer patterns.
 

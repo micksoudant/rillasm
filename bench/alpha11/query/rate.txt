@@ -1,0 +1,1 @@
+Complete quote's missing helper with the shortest valid .ra code. The helper takes two u16 dimensions and a u32 base and returns an exact u64 area plus base. Define only the private helper. The unit is supplied.

@@ -1,5 +1,4 @@
 """Read-only application index. The parser supplies declaration and expression boundaries."""
-import json
 import re
 
 import app
@@ -246,6 +245,7 @@ def query(units,kernels,name,as_json):
         rows = [v[0] for k,v in index.items() if k in refs and k not in names]
         reply = dict(ok=True,targets=targets,dependencies=rows)
     if as_json:
+        import json
         return json.dumps(reply,separators=(",",":"))+"\n"
     last = group = None
     seen = set()

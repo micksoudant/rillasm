@@ -1,15 +1,10 @@
 """Compile ordered application units and optional checked kernels without running them."""
-from contextlib import ExitStack
-import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 
 from cli import protect, source
 from core import Error, parse
-import edits
 import emit
 
 HELP = """Usage: rill app [OPTIONS] FILE.ra ... [FILE.rk ...]
@@ -145,6 +140,7 @@ def command(target,mode,options):
 
 
 def compile_c(code,target,mode,output,options):
+    import subprocess
     cmd = command(target,mode,options)
     web = options.get("--also-wasm")
     webcmd = command("wasm32","obj",options) if web else None
@@ -198,6 +194,8 @@ def compile_c(code,target,mode,output,options):
         key = build_key()
         if app_reuse.matches(receipt,key,[p for p in (output,assembly,web) if p]):
             return
+    from contextlib import ExitStack
+    import tempfile
     with ExitStack() as stack:
         staged = []
         def stage(path):
@@ -256,11 +254,14 @@ def run(argv,job):
             paths.append(path)
     text = build(files,target,mode,output,names,options,"--json" in argv or (job and not output))
     if mode=="check" and "--json" in argv:
+        import json
         text = json.dumps(dict(ok=True))+"\n"
     if text is not None:
         if output:
+            import edits
             edits.write(output,text)
         elif job and query:
+            import json
             return json.loads(text)
         elif not job:
             sys.stdout.write(text)

@@ -1,0 +1,50 @@
+{
+  "basedelta1": {
+    "task": "delta",
+    "context": "// unit.ra:3\npub readDiff(Reading* r):i32=delta(r->newer,r->old);\n// unit.ra\n1 rec Reading{u16 old,newer;}\n",
+    "source": "delta(u16 a,b):i32=a-b;\n",
+    "reply": "PASS\n"
+  },
+  "basedelta2": {
+    "task": "delta",
+    "context": "// unit.ra:3\npub readDiff(Reading* r):i32=delta(r->newer,r->old);\n// unit.ra\n1 rec Reading{u16 old,newer;}\n",
+    "source": "delta(u16 n,o):i32=n-o;\n",
+    "reply": "PASS\n"
+  },
+  "baserate1": {
+    "task": "rate",
+    "context": "// unit.ra:3\npub quote(Rate* r):u64=amount(r->w,r->h,r->base);\n// unit.ra\n1 rec Rate{u16 w,h;u32 base;}\n",
+    "source": "amount(u16 w,h,u32 b):u64=u64(w)*h+b;\n",
+    "reply": "PASS\n"
+  },
+  "baserate2": {
+    "task": "rate",
+    "context": "// unit.ra:3\npub quote(Rate* r):u64=amount(r->w,r->h,r->base);\n// unit.ra\n1 rec Rate{u16 w,h;u32 base;}\n",
+    "source": "amount(u16 w,h,u32 b):u64=u64(w)*h+b;\n",
+    "reply": "PASS\n"
+  },
+  "newdelta1": {
+    "task": "delta",
+    "context": "// unit.ra:3\npub readDiff(Reading* r):i32=delta(r->newer,r->old);\n// unit.ra\n1 rec Reading{u16 old,newer;}\n",
+    "source": "delta(u16 a,b):i32=a-b;\n",
+    "reply": "PASS\n"
+  },
+  "newdelta2": {
+    "task": "delta",
+    "context": "// unit.ra:3\npub readDiff(Reading* r):i32=delta(r->newer,r->old);\n// unit.ra\n1 rec Reading{u16 old,newer;}\n",
+    "source": "delta(u16 n,o):i32=n-o;\n",
+    "reply": "PASS\n"
+  },
+  "newrate1": {
+    "task": "rate",
+    "context": "// unit.ra:3\npub quote(Rate* r):u64=amount(r->w,r->h,r->base);\n// unit.ra\n1 rec Rate{u16 w,h;u32 base;}\n",
+    "source": "amount(u16 w,h,u32 b):u64=u64(w)*h+b;\n",
+    "reply": "PASS\n"
+  },
+  "newrate2": {
+    "task": "rate",
+    "context": "// unit.ra:3\npub quote(Rate* r):u64=amount(r->w,r->h,r->base);\n// unit.ra\n1 rec Rate{u16 w,h;u32 base;}\n",
+    "source": "amount(u16 w,h,u32 base):u64=u64(w)*h+base;\n",
+    "reply": "PASS\n"
+  }
+}

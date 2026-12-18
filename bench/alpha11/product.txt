@@ -1,0 +1,1 @@
+Write a minimal Linux RillASM .ra unit. Export cost(u16 units,price):u64 for the full unsigned product. Export gain(u16 now,prior):i32 for now minus prior, possibly negative. Export carry(u8 a,b):i32 indicating a sum above 255. Export rolled(u8 a,b):i32 indicating a sum below 4 after byte wrap. Indicators are 0 or 1.

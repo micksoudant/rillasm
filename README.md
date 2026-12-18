@@ -12,6 +12,28 @@ This entire program converts raw grayscale pixels into four shades.
 
 That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
 
+## Alpha 11 · Faster feedback for native development
+
+For small Linux object files, start an agent with the [158-token native guide](skills/rillasm/NATIVE.md). Here is a complete example that widens before multiplying.
+
+```text
+pub energy(u16* p,i32 n):u64{
+ u64 s=0;
+ for i:n{s+=u64(p[i])*p[i];}
+ return s;
+}
+```
+
+| Measured cost | Before | After |
+|---|---:|---:|
+| Native guide, o200k_base | 315 | **158** |
+| Ten author sessions, counted tokens | 6,077 | **4,442** |
+| Correct first attempts | 10/10 | 10/10 |
+| Fresh context query | 105.3 ms | **68.3 ms** |
+| Fresh application check | 94.8 ms | **76.8 ms** |
+
+[The study](bench/alpha11/README.md) held the compiler fixed for the author trials. Most of the **26.9%** saving came from the guide. Counts include standardized commands and replies, excluding guide selection, reasoning and tool metadata. A separate alpha 10 versus 11 comparison timed ten alternating pairs on a small Linux project without prepared bytecode. With prepared bytecode, object builds were essentially flat. See [measurements and limitations](docs/LEDGER.md).
+
 ## Alpha 10 · One instruction for 16 byte differences
 
 ```text
@@ -116,7 +138,7 @@ printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
 printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
 ```
 
-Expect `RillASM 2.0.0-alpha.10`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0-alpha.11`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
 
 ## Count an entire stream in six source tokens
 
@@ -272,7 +294,7 @@ Counts include repeated cases across configurations. [Reproduce the measurements
 
 ## Development status
 
-**2.0.0-alpha.10 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
+**2.0.0-alpha.11 is a prerelease.** The kernel grammar covers maps, sums and byte streams. Applications add control flow, records, state and calls. Separate module interfaces remain open. The syntax can change.
 
 [ADR-0052](docs/adr/0052-clean-slate.md) starts a separate language on main. The [prototype archive](https://github.com/micksoudant/rillasm/tree/archive/prototype) preserves the old compiler, application portfolio, agent trials and benchmarks. Its `.rill` source and project files are outside 2.0. No migration or compatibility mode is included.
 

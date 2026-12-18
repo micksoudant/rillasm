@@ -1,0 +1,1 @@
+Write a minimal Linux RillASM .ra unit. Export flag(u32 word):i32 indicating whether bit 2 is set (mask 4). Export below(i32 x,u32 bound):i32 indicating whether x is mathematically less than bound, including negative x. Both indicators return 0 or 1. Export field(u8 x):u64 shifting x left 40 places exactly.

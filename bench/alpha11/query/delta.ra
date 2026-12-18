@@ -1,0 +1,3 @@
+rec Reading{u16 old,newer;}
+hidden(i32 x):i32=x;
+pub readDiff(Reading* r):i32=delta(r->newer,r->old);

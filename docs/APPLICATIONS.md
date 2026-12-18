@@ -1,6 +1,8 @@
 # Applications in RillASM 2.0
 
-Use [the application skill](../skills/rillasm/APP.md) for a short example. Keep [kernels](LANGUAGE.md) for regular work over arrays. Use an application when the program needs state, control flow, records or a host interface.
+For a small native object task, start with [NATIVE.md](../skills/rillasm/NATIVE.md). For CLI choices, callbacks, imports or kernel calls, use [APP.md](../skills/rillasm/APP.md). Pick one before loading instructions.
+
+Keep [kernels](LANGUAGE.md) for regular work over arrays. Use an application when the program needs state, control flow, records or a host interface.
 
 Save this as `game.ra`.
 
@@ -89,6 +91,19 @@ For computed callees such as `factory()->send`, casts, pointer arithmetic or a c
 The frontend parses the source, then GCC or Clang checks lowered C11. `--emit c` exposes it for integration. Match `-std=c11 -ffp-contract=off -fwrapv -fno-builtin` in the final build. Checks use an unoptimized compile with warnings elevated, including missing returns. Optimized builds can surface additional diagnostics. JSON errors include a file and location when available. Compiler columns refer to lowered C and lines map to source statements.
 
 Use C integer promotions and conversions in applications. Signed addition, subtraction and multiplication use the toolchain's wrapping mode. Keep shifts valid, divisors nonzero, signed quotients and float-to-integer conversions representable, pointers live and array indices in range. There are no automatic bounds or lifetime checks. Initialize automatic locals. Split side effects across statements when order matters. Outside the call-order rules, evaluation order can differ by target. Pointer widths also vary.
+
+### Integer width examples
+
+For `u8` and `u16` inputs the promoted operand type is `i32`. A return type converts the result after evaluation. Choose the calculation width before an operation that needs it.
+
+| Goal | Expression | Boundary |
+|---|---|---|
+| Keep byte carry | `a+b` | 255 + 255 gives 510 |
+| Wrap the same sum | `u8(a+b)` | 254 |
+| Multiply two `u16` values exactly | `u64(a)*b` | 65,535 squared gives 4,294,836,225. Casting the product comes too late. |
+| Compare `i32 x` to `u32 bound` mathematically | `i64(x)<i64(bound)` | −1 is below every unsigned bound |
+| Square the span of signed `i32` values | `u64 d=u64(i64(hi)-lo);return d*d;` | Widen before subtracting and square unsigned |
+| Shift a byte by 40 bits | `u64(x)<<40` | The left operand must be wide enough before the shift |
 
 With `dot(x,y):u32=x*y` in a kernel file, call `one_dot(x,y)` for a single reduction lane or `rill_dot(&x,&y,1)` for the array ABI. Map kernels use the array ABI directly. Respect kernel length and aliasing rules. The application path inlines C11 kernel definitions. Standalone kernel commands retain their existing specialized assembly paths.
 

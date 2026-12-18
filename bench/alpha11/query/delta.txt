@@ -1,0 +1,1 @@
+Complete readDiff's missing helper with the shortest valid .ra code. The helper takes two u16 readings and returns the signed i32 change from old to newer. Define only the private helper. The unit is supplied.

@@ -1,0 +1,3 @@
+rec Rate{u16 w,h;u32 base;}
+hidden(u16 x):u16=x;
+pub quote(Rate* r):u64=amount(r->w,r->h,r->base);

@@ -1082,3 +1082,7 @@ RILL_REFERENCE=/path/to/v2.1.0 python3 -B bench/byte-review/test.py -v
 ```
 
 Across all 256 byte inputs, the evaluator matched independent oracles for 144 generated expressions and four demos. Native objects also matched the four demo oracles. Both Chromium reports passed input and typed view checks. Runtime, token cost and human review benefits remain unmeasured.
+
+## 2026-12-20 · Visual byte review · [ADR-0094](adr/0094-visual-review.md)
+
+On Linux x86-64, the review changes based on `8c828bd` passed all 181 suite tests and seven [standalone tests](../bench/byte-review/test.py) with `v2.1.0` as the native reference. All seven [browser runs](../bench/byte-review/browser_test.py) passed in Chromium 159.0.8154.58. At both 375 px and 1280 px, the [checks](../bench/byte-review/browser_test.js) verified the ROT13 result and selected path for all 256 input bytes. Performance, token cost and human review benefits remain unmeasured.

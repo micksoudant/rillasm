@@ -2,193 +2,51 @@
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-<title>RillASM · Byte review</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f5f4;color:#142e32;font:16px/1.5 system-ui,sans-serif}
-main{width:min(1140px,94%);margin:32px auto}
-header,nav,.row,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #cad6d6}
-.brand{font-weight:780;letter-spacing:-.7px;font-size:23px}
-.brand b{color:#05765f}
-.tag,small{font:650 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.2px;color:#466167}
-h1{font-size:clamp(26px,4vw,40px);margin:25px 0 0;letter-spacing:-1.3px}
-p{margin:5px 0 14px;color:#486268}
-button,input{font:inherit;border:1px solid #bccbca;background:white;color:inherit;border-radius:8px;padding:6px 12px}
-button{cursor:pointer;font-size:14px;font-weight:600}
-button:hover,button[aria-pressed=true]{background:#123d40;color:white}
-input[type=number]{width:85px}
-input[type=range]{accent-color:#05765f;flex:1;min-width:120px;padding:0}
-.tools{margin:22px 0;padding:16px 18px;background:#dfece7;border-radius:12px}
-nav{margin:0 0 16px}
-#charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,445px),1fr));gap:16px}
-article{min-width:0;background:white;border-radius:14px;border:1px solid #d5dfdd;padding:clamp(12px,2vw,24px)}
-code,pre,td{font:14px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
-pre{margin:12px 0;background:#102e33;color:#d4ffea;padding:14px;border-radius:8px}
-strong{font-size:28px;letter-spacing:-1px}
-.result{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.result strong{color:#00634e;overflow-wrap:anywhere}
-.tree{margin-top:16px}
-.branch{border-left:2px solid #c9ded8;padding:5px 0 0 14px;margin-left:10px}
-.node{background:#e8f4ef;border:1px solid #c3ded5;border-radius:8px;padding:9px 12px;margin:4px 0}
-.node small{display:block;color:#03644e;margin:2px 0 6px}
-.inactive .node{color:#647378;background:#f4f6f6;border-color:#dbe1e1;border-style:dashed}
-.inactive small{color:#647378}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:7px 4px;border-bottom:1px solid #dce5e4}
-td:last-child{font-weight:bold;text-align:right;color:#03644e}
-th{font-size:13px;color:#486268}
-details,footer{margin-top:18px;font-size:14px;color:#486268}
-summary{cursor:pointer}
-details code{display:block;margin-top:8px;font-size:12px}
-#changes{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto}
-#changes:empty{display:none}
-</style>
+<title>RillASM · Visual review</title>
+<style>@STYLE@</style>
 <main>
-<header><span class="brand">Rill<b>ASM</b></span><span class="tag">Byte review / 01</span></header>
-<h1 id="title"></h1>
-<p id="intro"></p>
+<header>
+<div class="brand"><svg width="29" height="29" viewBox="0 0 29 29" aria-hidden="true"><rect width="29" height="29" rx="8" fill="#075a50"/><path d="M7 8h9a5 5 0 0 1 0 10h-5m1-5 9 10" stroke="#baf4d3" fill="none" stroke-width="3"/></svg>RillASM</div>
+<span class="tag">Visual review</span><span class="mode" id="mode"></span>
+</header>
+<section class="heading">
+<div><h1 id="title"></h1><p id="intro"></p></div>
+<div id="example" hidden><label class="tag" for="message">Try ASCII text</label>
+<div class="inline"><input id="message" maxlength="24" value="Rill!" spellcheck="false"><span>→</span><output id="translated" for="message"></output></div></div>
+</section>
 <div id="changes"></div>
-<div class="tools">
+<div class="controls">
 <label for="byte">Input byte</label><input id="byte" type="number" min="0" max="255" step="1">
 <input id="slider" aria-label="Select input byte" type="range" min="0" max="255">
-<div class="row" id="samples"></div>
+<div class="inline" id="samples"></div>
 </div>
-<nav aria-label="Detail level"><button id="flow">Decision tree</button><button id="steps">Typed steps</button></nav>
-<section id="charts" aria-live="polite"></section>
-<footer>These values come from the simplified expression for each possible byte. Dashed boxes show unselected alternatives in the tree.
-A decision can compile without a machine branch. Source locations cover the whole declaration.
-No generated program runs in this page.
-<details><summary>Build fingerprints</summary><code id="fingerprints"></code></details></footer>
+<div class="layout">
+<article>
+<nav aria-label="Detail level"><button id="flow">Flowchart</button><button id="explain">Walkthrough</button><button id="steps">Typed steps</button></nav>
+<div id="charts"></div>
+</article>
+<aside>
+<section class="result">
+<div class="tag" id="resultTitle"></div>
+<div id="values" aria-live="polite"></div>
+<div id="reason"></div>
+</section>
+<section class="plot">
+<h2 id="plotTitle"></h2>
+<p id="summary"></p>
+<div id="legend"></div>
+<div id="graph"></div>
+<div id="axis">Input byte</div>
+<p class="hint">Select a point or use the slider to follow a different input.</p>
+</section>
+</aside>
+</div>
+<section id="sources"></section>
+<footer>These diagrams show simplified logic. The compiler may have inverted or removed a test. A choice here can compile without a machine branch.
+<details><summary>Source and build fingerprints</summary><p>These are embedded snapshots. Verify the source hash if your file has changed.</p><code id="fingerprints"></code></details></footer>
 </main>
 <script type="application/json" id="data">@DOCUMENT@</script>
 <script>
-"use strict";
-const byId = id => document.getElementById(id);
-const report = JSON.parse(byId("data").textContent);
-const comparing = report.programs.length === 2;
-const mapping = report.programs[0].mode === "map";
-let byte = report.changes[0] ?? 82;
-let steps = false;
-
-function element(tag, text, style) {
-    const item = document.createElement(tag);
-    if (text !== undefined) item.textContent = text;
-    if (style) item.className = style;
-    return item;
-}
-
-function display(value) {
-    const n = Number(value);
-    return n >= 32 && n <= 126 ? value + "  ‘" + String.fromCharCode(n) + "’" : value;
-}
-
-function formula(nodes, id, references = false) {
-    const {op, literal, edges} = nodes[id];
-    const child = i => references ? "#" + i : formula(nodes, i);
-    if (op === "const" || op === "load") return literal;
-    if (op === "select") return "(" + child(edges.condition) + " ? " + child(edges.true) + " : " + child(edges.false) + ")";
-    const a = child(edges.left), b = child(edges.right);
-    if (op === "min" || op === "max") return op + "(" + a + ", " + b + ")";
-    return "(" + a + " " + op + " " + b + ")";
-}
-
-function tree(nodes, id, label) {
-    const {op, edges, values} = nodes[id];
-    const group = element("div");
-    const box = element("div", undefined, "node");
-    group.append(box);
-    if (op !== "select") {
-        box.append(element("small", label + " · #" + id), element("code", formula(nodes, id) + " → " + values[byte]));
-        return group;
-    }
-    const pass = nodes[edges.condition].values[byte] !== "0";
-    box.append(element("small", label + " · test #" + edges.condition),
-               element("code", formula(nodes, edges.condition) + " → " + pass));
-    for (const choice of [true, false]) {
-        const selected = choice === pass;
-        const branch = tree(nodes, edges[choice], choice ? "Yes" : "No");
-        branch.className = selected ? "branch" : "branch inactive";
-        group.append(branch);
-    }
-    return group;
-}
-
-function table(nodes) {
-    const table = element("table");
-    const header = table.insertRow();
-    for (const text of ["ID", "Type", "Expression", "Value"]) header.append(element("th", text));
-    for (const n of nodes) {
-        const row = table.insertRow();
-        for (const text of ["#" + n.id, n.width, formula(nodes, n.id, true), n.values[byte]]) {
-            row.append(element("td", text));
-        }
-    }
-    return table;
-}
-
-function draw() {
-    byId("byte").value = byId("slider").value = byte;
-    byId("steps").setAttribute("aria-pressed", steps);
-    byId("flow").setAttribute("aria-pressed", !steps);
-    for (const b of document.querySelectorAll("button[data-byte]")) {
-        b.setAttribute("aria-pressed", Number(b.dataset.byte) === byte);
-    }
-    byId("charts").replaceChildren();
-    report.programs.forEach((p, index) => {
-        const card = element("article");
-        const label = comparing ? ["Before", "After"][index] : "Source";
-        card.append(element("small", label + " / main · line " + p.line), element("pre", p.source.trimEnd()));
-        const result = element("div", undefined, "result");
-        const value = p.nodes[p.root].values[byte];
-        result.append(element("span", mapping ? "Output byte · " + p.output : "Contribution to sum"),
-                      element("strong", mapping ? display(value) : value));
-        card.append(result, element("p", "Simplified expression · source tests may have changed or disappeared."));
-        if (steps) {
-            card.append(element("p", "All operands, including unselected ones. Arithmetic wraps at the listed width."));
-            card.append(table(p.nodes));
-        } else {
-            const diagram = tree(p.nodes, p.root, "Result");
-            diagram.className = "tree";
-            card.append(diagram);
-        }
-        const detail = element("details");
-        detail.append(element("summary", "Source SHA-256"), element("code", p.sha256));
-        card.append(detail);
-        byId("charts").append(card);
-    });
-}
-
-function choose(n) {
-    if (Number.isInteger(n) && n >= 0 && n <= 255) {
-        byte = n;
-        draw();
-    }
-}
-
-function shortcut(id, n) {
-    const button = element("button", display(String(n)));
-    if (id === "changes") {
-        const [before, after] = report.programs.map(p => p.nodes[p.root].values[n]);
-        button.textContent = "Byte " + n + " · " + before + " → " + after;
-    }
-    button.dataset.byte = n;
-    button.onclick = () => choose(n);
-    byId(id).append(button);
-}
-byId("title").textContent = comparing ? report.changes.length + " of 256 inputs changed" :
-                            mapping ? "Trace a byte through main" : "Trace a byte into the sum";
-byId("intro").textContent = (comparing ? "Comparing embedded source snapshots. " : "") +
-    (mapping ? "Each input produces one byte. Arithmetic wraps modulo 256." :
-    "Each byte widens to u64 before arithmetic. Arithmetic and sums wrap modulo 2⁶⁴.");
-byId("fingerprints").textContent = ["parser", "evaluator", "generator", "renderer"]
-    .map(name => name + " SHA-256 " + report[name + "_sha256"]).join("\n");
-for (const n of report.changes) shortcut("changes", n);
-for (const n of [33, 65, 82, 127]) shortcut("samples", n);
-byId("byte").onchange = e => { choose(e.target.valueAsNumber); e.target.value = byte; };
-byId("slider").oninput = e => choose(e.target.valueAsNumber);
-byId("flow").onclick = () => { steps = false; draw(); };
-byId("steps").onclick = () => { steps = true; draw(); };
-draw();
+@SCRIPT@
 </script>
 </html>

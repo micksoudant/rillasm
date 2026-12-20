@@ -36,7 +36,11 @@ Also offer a plain-text equivalent and a **change view**. Given two revisions, l
 
 ## Try a compiler-derived byte review
 
-The [Rust experiment](../../bench/byte-review/README.md) generates an offline decision tree, typed steps and an exact comparison from a single byte stream entry point. The current parser supplies simplified operations and whole-line locations. See [ADR-0093](../adr/0093-byte-review.md) for the distinction between those values and the original source decisions.
+The [Rust experiment](../../bench/byte-review/README.md) links a [flowchart, walkthrough and plot](../adr/0094-visual-review.md) to typed steps for one byte stream entry point. Try an input and compare two versions offline. The current parser supplies simplified operations and whole-line locations. See [ADR-0093](../adr/0093-byte-review.md) for the distinction between those values and the original source decisions.
+
+### Next human review trial
+
+Give readers unfamiliar with RillASM two equivalent sets of short review tasks in counterbalanced order. Supply the source and a language reference in both conditions. Add the page in one condition. Ask each person to predict an output, find a planted boundary mistake and give a counterexample without agent help. Include a correct program to measure false alarms. Record first-answer accuracy, time to a correct answer, incorrect explanations and skipped tasks separately. Require at least equal accuracy and fewer seconds per correct review before claiming a benefit. Use unseen programs to check whether the result transfers.
 
 ## Try the hand-authored example
 

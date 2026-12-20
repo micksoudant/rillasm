@@ -57,6 +57,13 @@ def inspect_program(source, evaluator):
                 input=kernel.params[0].name, output=kernel.output)
 
 
+def renderer():
+    template = (HERE / "review.html.in").read_text(encoding="utf-8")
+    style = (HERE / "style.css").read_text(encoding="utf-8")
+    script = (HERE / "review.js").read_text(encoding="utf-8")
+    return template.replace("@STYLE@", style).replace("@SCRIPT@", script)
+
+
 def document(sources, evaluator):
     programs = [inspect_program(source, evaluator) for source in sources]
     changes = []
@@ -68,7 +75,7 @@ def document(sources, evaluator):
     return dict(schema="rillasm.byte-review.1", programs=programs, changes=changes,
                 stage="checked-and-simplified", locations="whole-declaration-line",
                 generator_sha256=digest(Path(__file__).read_bytes()),
-                renderer_sha256=digest((HERE / "review.html.in").read_bytes()),
+                renderer_sha256=digest(renderer().encode()),
                 parser_sha256=digest(Path(core.__file__).read_bytes()),
                 evaluator_sha256=digest(Path(evaluator).read_bytes()))
 
@@ -78,8 +85,7 @@ def render(doc, fmt):
     if fmt == "json":
         return data
     if fmt == "html":
-        template = (HERE / "review.html.in").read_text(encoding="utf-8")
-        return template.replace("@DOCUMENT@", data.replace("<", "\\u003c"))
+        return renderer().replace("@DOCUMENT@", data.replace("<", "\\u003c"))
     lines = ["Checked and simplified. Whole-line locations. Values for inputs 0 through 255."]
     lines.append("Arithmetic wraps at each width. Sum inputs widen to u64 before arithmetic.")
     for p in doc["programs"]:

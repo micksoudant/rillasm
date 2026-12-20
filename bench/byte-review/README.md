@@ -15,7 +15,14 @@ python3 -B bench/byte-review/review.py --evaluator "$work/evaluate" demos/count.
 printf '%s\n' "$work"
 ```
 
-Open the HTML files offline. In the first, choose 82 to follow R to E. Switch to **Typed steps** to inspect both selected and unselected values. The decision tree expands outer selections. A selection inside an arithmetic operand stays in its formula. In the comparison, only byte 127 changes its contribution, from 0 to 1. Use `--format text` or `--format json` for scriptable output.
+Open the HTML files in a modern browser. All interactions work offline. In the first report, enter `Hello!` to get `Uryyb!`. The text example uses the same lookup table as the plot. Angle brackets show the decimal value of a byte outside printable ASCII. On a single sum report, enter comma-separated decimal bytes to see their total.
+
+- **Flowchart** follows the solid path for the selected byte. Try 82 (R), 65 (A) and 33 (!). Click a box to choose its first reachable input. Counts tell you how many possible inputs reach that box. Simple expressions show their operands and results directly.
+- **Walkthrough** shows the values needed for this result and explains the arithmetic. A choice inside a larger calculation can be omitted from the outer tree. The chart flags those omissions.
+- **Typed steps** lists every operation, including unselected alternatives. Match a step number to the corresponding box or calculation.
+- **Plot** shows one point per byte per program. Click a column or use the slider to inspect exact values. Nearby points can overlap. In the comparison only byte 127 changes its contribution, from 0 to 1.
+
+Use `--format text` or `--format json` for scriptable output.
 
 Reports contain the full source snapshots. Verify the SHA-256 fingerprints before applying a report to a working file. Rebuild stale reports. There is no live connection to the working tree.
 
@@ -32,7 +39,7 @@ const 127
 ```
 
 3. Rust builds a 256-element table per node. A load enumerates every possible byte and a literal repeats one value. Each binary operation wraps to the declared width. A select chooses between already computed alternatives. All operations are pure. The last row holds the results. The review tool never compiles or runs the supplied RillASM program.
-4. The adapter stores values as decimal strings to preserve every u64 bit in a browser. The JSON schema is experimental. It includes the source, typed edges, tables, results by root ID, changes, and fingerprints for the parser, renderer, adapter and evaluator binary. Reuse identical tools and input bytes for byte-identical reports. The [offline renderer](review.html.in) derives both views from those tables.
+4. The adapter stores values as decimal strings to preserve every u64 bit in a browser. The JSON schema is experimental. It includes the source, typed edges, tables, results by root ID, changes, and fingerprints for the parser, renderer, adapter and evaluator binary. Reuse identical tools and input bytes for byte-identical reports. The [offline renderer](review.js) derives all views from those tables. Its fingerprint covers the complete template including JavaScript and CSS.
 
 Storage scales with 256 times the number of nodes. Prefer small inputs. This is a local review aid for trusted projects. It does not sandbox the evaluator or authenticate a supplied report.
 
@@ -47,3 +54,10 @@ RILL_REFERENCE="$work/reference" python3 -B bench/byte-review/test.py -v
 ```
 
 Without RILL_REFERENCE, tests use the current checkout for the native comparison. See [ADR-0093](../../docs/adr/0093-byte-review.md) for results, limits and follow-up work.
+
+
+With Chromium available as `chromium`, replay the optional [browser checks](browser_test.js) on temporary local copies. See [ADR-0094](../../docs/adr/0094-visual-review.md) for the scope.
+
+```sh
+python3 -B bench/byte-review/browser_test.py --evaluator "$work/evaluate"
+```

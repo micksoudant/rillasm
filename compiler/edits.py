@@ -13,8 +13,10 @@ def signatures(text, funcs, only=None):
         funcs = [f for f in funcs if f.name==only]
         if not funcs:
             raise Error("E_EDIT",f"Unknown target {only}.")
-    lines = EOL.split(text)
-    return "".join(lines[2*(f.line-1)].partition("=")[0].lstrip(" \t")+"=\n" for f in funcs)
+    # parse() has rejected every separator except CR, LF and CRLF.
+    # Unlike a patch, a signature needs no copy of the line endings.
+    lines = text.splitlines()
+    return "".join(lines[f.line-1].partition("=")[0].lstrip(" \t")+"=\n" for f in funcs)
 
 
 def apply(text, funcs, patch, only=None):

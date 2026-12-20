@@ -1,0 +1,6 @@
+[
+  "Passed on the first submission. `sig` confirmed the missing `->u32` widening. The ABI error named the function but omitted the expected signature. Showing it inline would save a lookup.",
+  "Passed on the first submission. I copied the frozen signature from `E_ABI` and kept `qty*rate`. The diagnostic made the repair clear, while the quick reference’s “widens first” left the operand and result widths implicit. One annotated `u8->u32` example would clarify the syntax.",
+  "Passed on the first submission. The `E_ABI` diagnostic gave the exact signature, and the widening example confirmed how to keep the calculation. No confusion or lookup needed. A suggested replacement line could save a little typing.",
+  "Trial 4 passed on the first submission. I used the `sig` lookup to restore `subtotal`’s frozen `u8->u32` interface and kept `qty*rate`. The `E_ABI` diagnostic identified the affected declaration but omitted the expected signature. Including it in the diagnostic would save a lookup."
+]

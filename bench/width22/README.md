@@ -41,3 +41,35 @@ python3 -B replay.py
 | Accepted with 1 MiB whitespace | 39.87 (35.34–52.60) | 37.56 (36.15–47.52) |
 
 The whitespace stress case exposed extra cost in splitting the baseline. Retain the first measurements for the follow-up. There is no claim of faster builds.
+
+## Follow-up · 2026-12-21
+
+The initial checkpoint is `67c7a6b`. Its hash manifest applies at that commit. The revised compiler drops the baseline after comparing signatures and splits validated source without capturing separators when looking up a declaration. Patch application still preserves the exact line endings. All eight original transcripts replayed unchanged. See [final samples](optimized.json) for the repeated measurements. The two runs had different host load. Compare variants within a run.
+
+| Command | 2.1.0 median ms (range) | Revised candidate median ms (range) |
+|---|---|---|
+| Rejected check | 40.27 (33.49–54.31) | 40.75 (36.04–54.83) |
+| Separate signature | 36.80 (29.66–87.54) | 35.51 (29.34–53.41) |
+| Accepted check | 40.64 (32.72–56.80) | 39.42 (33.57–63.62) |
+| Native object | 109.28 (92.79–129.86) | 108.06 (86.13–126.07) |
+| Rejected with 1 MiB whitespace | 48.32 (39.81–73.68) | 43.82 (38.73–53.48) |
+| Accepted with 1 MiB whitespace | 37.62 (34.59–42.95) | 38.87 (34.59–47.48) |
+
+A [new frozen task](confirm/plan.md) asked four fresh authors to preserve a scalar product while restoring a widening sum. Its baseline has mixed CR, LF and CRLF endings and 1 MiB of padding. The broker saved drafts before compilation. All four passed on their first submission, with the same 15-token line. The two controls requested sig and both candidate authors skipped it. No exclusions or timeouts. [Feedback](confirm/feedback.json) included requests for a worked example and a suggested replacement line. Neither was adopted. Retire this task too.
+
+| Model | Control ID → candidate ID | Recovery o200k / cl100k | Including feedback o200k / cl100k |
+|---|---|---|---|
+| GPT-6.3 Astra | 1 → 3 | 325 / 323 → 315 / 313 | 364 / 362 → 360 / 357 |
+| GPT-6.2 Sol | 4 → 2 | 325 / 323 → 315 / 313 | 391 / 388 → 379 / 376 |
+
+[Verification](confirm/verify.py) checks all [requests](confirm/events.json), draft identity, generated files, the [oracle](confirm/oracle.c) across lengths 0–257 and 18 rates, and a deliberately narrowed product. The object was identical at 2,552 bytes. The [isolated extraction](confirm/result.json) of a single signature from this already parsed input took 5.19 ms (4.53–6.49) versus 0.81 ms (0.54–1.51) at the median of 20 alternating pairs after one warmup. This measures a specific helper on a synthetic stress case. It excludes file reads, parsing, startup and code generation. Ordinary rejection and padded success medians rose slightly in the end-to-end rerun. Ranges overlap for every command. There is still an extra scan to produce the hint on mismatch.
+
+Reproduce from this directory at the follow-up commit. Use the same dependencies as above with js-tiktoken available to Node. Check timings for variation and compare artifact hashes on the same toolchain.
+
+```sh
+python3 -B replay.py
+cd confirm
+sha256sum -c SHA256SUMS
+node < ../tokens.cjs | cmp - costs.json
+python3 -B verify.py
+```

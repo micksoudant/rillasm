@@ -4,7 +4,7 @@
 
 ## Release gates for 2.1–2.4 · 2026-12-20
 
-[ADR-0088](adr/0088-release-gates.md) sets the order for [milestone 10](https://github.com/micksoudant/rillasm/milestone/10). The [2.1 decision](adr/0090-batch-client.md) adds an optional guide and Python batch client. See the [release notes](releases/2.1.0.md), [author study](../bench/matched21/README.md), [profile](../bench/build21/README.md) and [build trial](../bench/batch21/README.md). After verifying 2.1 publication, advance to 2.2. Continue defect triage throughout.
+[ADR-0088](adr/0088-release-gates.md) sets the order for [milestone 10](https://github.com/micksoudant/rillasm/milestone/10). The [2.1 decision](adr/0090-batch-client.md) adds an optional guide and Python batch client. See the [release notes](releases/2.1.0.md), [author study](../bench/matched21/README.md), [profile](../bench/build21/README.md) and [build trial](../bench/batch21/README.md). The current engineering target is 2.2. Continue defect triage throughout.
 
 | Release | Evidence required to ship |
 |---|---|
@@ -14,6 +14,14 @@
 | 2.4 · Reuse and application performance | Test a shared module or library in two independent non-game programs. Verify exported ABI, dependency invalidation and results. Profile parsing through linking, runtime, emitted instructions and vector tails before changing a backend. Require a replicated benefit over existing composition on held-out work with matched optimized peers and measured size and memory costs. Prefer existing syntax. |
 
 For each version, preserve the [2.x contract](STABILITY.md) and its unchanged 2.0 fixtures. Run the full suite and affected experiments from the proposed release. Block silent wrong code. Require [fresh author trials](AGENT-TRIALS.md), independent review, a separate recorder’s [ledger](LEDGER.md) entry, indexed decision and release notes. Keep failed attempts, raw samples, missing telemetry and unresolved regressions visible. Verify pushed main and each fresh release tag against the tested commit before proceeding. No performance generalization from a single host.
+
+### 2.2 progress · 2026-12-21
+
+[ADR-0097](adr/0097-interface-repair.md) improves recovery from a changed kernel interface. [Three repairs](../bench/width22/README.md) preserved native output and saved a signature lookup. This covers one diagnostic. Leave 2.2 unreleased pending the following work.
+
+1. Reduce suspected arithmetic or ordering failures to public, standalone inputs. Check expected values independently, including mixed widths, boundary coordinates and state before and after a save round trip. Agreement between two backends alone can miss a shared error in the program.
+2. Classify bounds and lifetime failures against the documented guarantees. Keep a passing near miss beside each rejection and document remaining caller obligations.
+3. Re-run the compatibility and native tests on the release candidate. Preserve failed attempts and unresolved regressions in the release evidence.
 
 ### Compiler migration to Rust
 

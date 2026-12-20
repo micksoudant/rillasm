@@ -258,6 +258,7 @@ def main(argv,job=False):
             baseline = parse(baseline_text)
             path = a.file
             check_interface(funcs,baseline,baseline_text)
+            del baseline_text, baseline
         if a.command=="edit":
             import edits
             path = a.patch

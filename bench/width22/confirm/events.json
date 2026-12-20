@@ -1,0 +1,70 @@
+[
+  [
+    {
+      "action": "start",
+      "request": "python3 work/confirm/desk.py 1 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nRestore the frozen subtotal interface. Keep its new quantity times rate calculation. Leave flag untouched.\nedit.rk\nflag(x):u8->u32=x==255\nsubtotal(qty,$rate):u8=qty*rate\nedit.rk:2:1 E_ABI Changed interface for subtotal.\n",
+      "done": false
+    },
+    {
+      "action": "sig",
+      "request": "python3 work/confirm/desk.py 1 sig",
+      "reply": "subtotal(qty,$rate):u8->u32=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/confirm/desk.py 1 send 'subtotal(qty,$rate):u8->u32=qty*rate'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/confirm/desk.py 2 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nRestore the frozen subtotal interface. Keep its new quantity times rate calculation. Leave flag untouched.\nedit.rk\nflag(x):u8->u32=x==255\nsubtotal(qty,$rate):u8=qty*rate\nedit.rk:2:1 E_ABI Changed interface for subtotal. Expected subtotal(qty,$rate):u8->u32=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/confirm/desk.py 2 send 'subtotal(qty,$rate):u8->u32=qty*rate'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/confirm/desk.py 3 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nRestore the frozen subtotal interface. Keep its new quantity times rate calculation. Leave flag untouched.\nedit.rk\nflag(x):u8->u32=x==255\nsubtotal(qty,$rate):u8=qty*rate\nedit.rk:2:1 E_ABI Changed interface for subtotal. Expected subtotal(qty,$rate):u8->u32=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/confirm/desk.py 3 send 'subtotal(qty,$rate):u8->u32=qty*rate'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/confirm/desk.py 4 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nRestore the frozen subtotal interface. Keep its new quantity times rate calculation. Leave flag untouched.\nedit.rk\nflag(x):u8->u32=x==255\nsubtotal(qty,$rate):u8=qty*rate\nedit.rk:2:1 E_ABI Changed interface for subtotal.\n",
+      "done": false
+    },
+    {
+      "action": "sig",
+      "request": "python3 work/confirm/desk.py 4 sig",
+      "reply": "subtotal(qty,$rate):u8->u32=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/confirm/desk.py 4 send 'subtotal(qty,$rate):u8->u32=qty*rate'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ]
+]

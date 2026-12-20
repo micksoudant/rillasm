@@ -1104,3 +1104,20 @@ Using only selected explorer screenshots, one fresh AI reviewer playing a first-
 In the [frozen trial](../bench/width22/plan.md), four fresh agents used v2.1.0 (`24f30e3`) and four saw the expected declaration prefix in `E_ABI`. After a forced failure, [all eight](../bench/width22/events.json) fixed the interface on their first submission. Separate `sig` requests fell from 4/4 to 0/4. [Visible recovery tokens](../bench/width22/costs.json) per agent fell from 330 to 318 for widening and 341 to 330 for the map holdout (o200k_base), or 327 to 315 and 339 to 328 (cl100k_base). Submitted lines stayed at 13 and 17 tokens. Including [feedback](../bench/width22/feedback.json), four-session totals fell from 1,579 to 1,537 and 1,566 to 1,526 respectively. These two repairs exclude hidden reasoning and transport costs and cannot establish how often errors occur.
 
 All 187 suite tests passed. The [Linux x86-64 replay](../bench/width22/native.json) produced identical headers, C and objects per task. The C oracle passed at both `-O0` and `-O3` and rejected both incorrect variants. Across ten samples per arm, median object build time was 76.82 ms (72.73–89.28) versus 77.44 ms (71.92–93.80). With 1 MiB of padding on the reference, the first candidate **slowed failing checks by 23.3%**, from 36.14 ms (34.81–46.82) to 44.55 ms (42.98–49.83). Program runtime was unmeasured. Evaluate the follow-up optimization separately.
+
+## 2026-12-21 · Optimized signature extraction and repeat trial · [ADR-0097](adr/0097-interface-repair.md)
+
+The [optimized replay](../bench/width22/optimized.json) reproduced all eight original sessions on Linux x86-64. The table compares v2.1.0 (`24f30e3`) with the combined diagnostic and line splitting change. Each cell gives median wall ms per command (minimum–maximum) across ten samples. The padded failure took 9.3% less time in this pairing. Ordinary failures took 1.2% longer and padded successes took 3.3% longer.
+
+| Command | v2.1.0 | Optimized |
+|---|---:|---:|
+| Failing check | 40.27 (33.49–54.30) | 40.75 (36.04–54.83) |
+| `sig` | 36.80 (29.66–87.54) | 35.51 (29.34–53.41) |
+| Passing check | 40.64 (32.72–56.80) | 39.42 (33.57–63.62) |
+| Object build | 109.28 (92.79–129.86) | 108.06 (86.13–126.07) |
+| Padded failing check | 48.32 (39.81–73.68) | 43.82 (38.73–53.48) |
+| Padded passing check | 37.62 (34.59–42.95) | 38.87 (34.59–47.48) |
+
+In the [new subtotal trial](../bench/width22/confirm/plan.md), [four fresh agents](../bench/width22/confirm/events.json) restored the widening scalar reduction on their first submission. Both baseline agents requested `sig`. Neither candidate agent did. [Visible recovery tokens](../bench/width22/confirm/costs.json) per agent fell from 325 to 315 (o200k_base) and 323 to 313 (cl100k_base). Each submitted line cost 15 tokens. Including feedback, two-session totals fell from 755 to 739 and 750 to 733 respectively.
+
+[Signature extraction alone](../bench/width22/confirm/result.json) used the same parsed reference with mixed line endings and 1 MiB of padding. After one warmup, 20 samples per version in alternating order gave medians of 5.19 ms (4.53–6.49) and 0.81 ms (0.54–1.51). All three repairs produced identical headers, C and objects across versions and passed the independent C oracles. All 188 suite tests passed in 45.347 s. Program runtime was unmeasured.

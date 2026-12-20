@@ -1,0 +1,86 @@
+{
+  "o200k_base": [
+    {
+      "id": 1,
+      "instruction": 96,
+      "commands": 50,
+      "replies": 179,
+      "recovery": 325,
+      "comment": 39,
+      "total": 364,
+      "submittedLine": 15
+    },
+    {
+      "id": 2,
+      "instruction": 96,
+      "commands": 39,
+      "replies": 180,
+      "recovery": 315,
+      "comment": 64,
+      "total": 379,
+      "submittedLine": 15
+    },
+    {
+      "id": 3,
+      "instruction": 96,
+      "commands": 39,
+      "replies": 180,
+      "recovery": 315,
+      "comment": 45,
+      "total": 360,
+      "submittedLine": 15
+    },
+    {
+      "id": 4,
+      "instruction": 96,
+      "commands": 50,
+      "replies": 179,
+      "recovery": 325,
+      "comment": 66,
+      "total": 391,
+      "submittedLine": 15
+    }
+  ],
+  "cl100k_base": [
+    {
+      "id": 1,
+      "instruction": 96,
+      "commands": 50,
+      "replies": 177,
+      "recovery": 323,
+      "comment": 39,
+      "total": 362,
+      "submittedLine": 15
+    },
+    {
+      "id": 2,
+      "instruction": 96,
+      "commands": 39,
+      "replies": 178,
+      "recovery": 313,
+      "comment": 63,
+      "total": 376,
+      "submittedLine": 15
+    },
+    {
+      "id": 3,
+      "instruction": 96,
+      "commands": 39,
+      "replies": 178,
+      "recovery": 313,
+      "comment": 44,
+      "total": 357,
+      "submittedLine": 15
+    },
+    {
+      "id": 4,
+      "instruction": 96,
+      "commands": 50,
+      "replies": 177,
+      "recovery": 323,
+      "comment": 65,
+      "total": 388,
+      "submittedLine": 15
+    }
+  ]
+}

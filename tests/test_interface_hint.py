@@ -58,6 +58,13 @@ class InterfaceHint(unittest.TestCase):
                    "clip(!o,x,$k):u32:=max(x,k)\ndot(y,x):u32=x+y")
         self.invoke("check","edit.rk","--against","base.rk",status=0)
 
+    def test_sig_mixed_endings(self):
+        self.files(" \rfirst a=a\r\n\n\tsecond(x):u8->u32=x\rthird xk:=x+k","")
+        result = self.invoke("sig","base.rk",status=0)
+        self.assertEqual(result.stdout,"first a=\nsecond(x):u8->u32=\nthird xk:=\n")
+        result = self.invoke("sig","base.rk","--only","second",status=0)
+        self.assertEqual(result.stdout,"second(x):u8->u32=\n")
+
     def test_long_prefix(self):
         for length in (160,161):
             prefix = "q(x):u8" + " "*(length-8) + "="

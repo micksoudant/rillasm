@@ -1,0 +1,3 @@
+# Follow-up · 2026-12-21
+
+Compare v2.1.0 to the final combined hint and line splitting change. Follow the [original protocol](../plan.md) for IDs 1–4 with a new scalar reduction, one unrelated control, mixed line endings and 1 MiB of padding. Freeze the same broker with its directory name substituted. Save drafts before checking. Require all four solutions to pass the C oracle, fewer recovery tokens with the hint on both encodings and identical native artifacts across versions. Replay the two retired cases as regression checks. Report paired command latency separately from the isolated cost of extracting signatures. No tuning on this case.

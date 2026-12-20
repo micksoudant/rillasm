@@ -23,3 +23,9 @@ The [frozen author study and raw measurements](../../bench/width22/README.md) sh
 ## Consequences
 
 The change helps only callers that supply a reference. It cannot catch arithmetic mistakes with the same signature. The hint is a prefix and may require corresponding operand renaming. Only diagnostic text changes. This study covers one narrow 2.2 gate. It establishes no general speed, code size or correctness advantage. Keep the release pending.
+
+### 2026-12-21 · Recheck the cost of extracting a declaration
+
+Use splitlines for signature display only. The parser rejects every line separator except CR, LF and CRLF, and a final blank line cannot contain a declaration. Keep the existing capture of line endings for byte-preserving edits. Drop the parsed baseline and source after comparison. Storing a prefix in every kernel would add overhead to successful builds, including callers that never request signatures. The additional scan now occurs only on demand.
+
+The [follow-up](../../bench/width22/README.md#follow-up--2026-12-21) repeated all eight transcripts, enrolled four fresh authors on a third case and measured extraction separately. Both new control authors needed the lookup and both candidate authors skipped it. The padded rejection regression did not recur in the second comparison, though ordinary failures and padded successes had slightly higher medians. Process timings were noisy. Adopt the diagnostic for the measured recovery benefit. Keep testing large references. The 188-test suite and all three native comparisons passed. The [roadmap](../ROADMAP.md) retains the other 2.2 gates and prioritizes independent behavior checks for errors that a signature comparison cannot see.

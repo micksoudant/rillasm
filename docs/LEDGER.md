@@ -1049,3 +1049,25 @@ The module won 32/32 same-task, same-model script comparisons with 37.5–43.9% 
 Both tasks met the planned gates for an optional Python client. The timing advantage includes process reuse. This trial leaves comparison with a handwritten persistent caller, discovery without a supplied interface, long-lived memory use and transfer to other hosts open. Retire both briefs.
 
 **Production replays.** Independent review led to a [first correction](../bench/batch21/guarded.json) that prevents reuse after an interrupted exchange. The [final client](../rillbuild.py) also drains late replies during cleanup to avoid a broken pipe in the child. All five [client tests](../tests/test_batch_client.py) passed. Both replays used the same eight scripts and a copied, unprepared v2.0.0 launcher and compiler. In the [final replay](../bench/batch21/final.json), the recorded client SHA-256 matched the reviewed file (`05d08eaf446c…`). Complete script medians were 161.13–173.34 ms with the module versus 267.87–272.77 ms with separate calls, 36.0–40.9% lower across matched pairs with 32/32 wins. All five reference hashes matched across all three runs. Use the final replay for timing. The original symlink run had greater variation, and these runs cannot isolate the cost of the corrections.
+
+## 2026-12-20 · Installation preparation for 2.3 · #51
+
+The [archive replay and platform matrix](../bench/install23/README.md) cover one native Linux x86-64 host, GerbOS (Arch Linux, kernel 7.3.8-arch1-1) on a Ryzen 9 7940HS with GNU tar 1.35, Python 3.14.10, GCC 16.2.1, binutils 2.47 and glibc 2.44. The [first run](../bench/install23/first.log) used a fresh v2.1.0 archive (`24f30e3`). Three further pairs used [the tag](../bench/install23/baseline.log) directly and [a relocated install](../bench/install23/installed.log) after removing its extracted source. Staged tree `18676f2f9dda54ab4e06b4a614f22d9b6a3351df` adds the installer, replay, C caller, first log and tests to `8c88eaf`. Both versions report 2.1.0.
+
+Times are wall ms per process. Repeat columns give minimum–maximum under concurrent test suite load. These samples establish reproducibility on this host and cannot isolate performance changes.
+
+| Step | First run | Tag × 3 | Installer tree × 3 |
+|---|---:|---:|---:|
+| Extract archive | 13.485 | 13.139–17.781 | 10.757–14.696 |
+| Install copy | — | — | 164.888–221.679 |
+| Check | 50.268 | 36.902–51.370 | 38.045–44.320 |
+| Build executable | 81.154 | 54.428–74.317 | 54.552–59.912 |
+| Run counter | 1.945 | 1.141–1.666 | 0.455–2.363 |
+| Emit header | 39.082 | 39.330–52.738 | 36.136–43.363 |
+| Emit object | 66.812 | 40.034–53.573 | 55.884–57.290 |
+| Compile and link C caller | 63.641 | 50.836–61.463 | 47.022–56.315 |
+| Run caller | 2.367 | 0.961–2.625 | 0.906–1.579 |
+
+All seven native runs printed `2` and passed the [C oracle](../bench/install23/caller.c) at zero, lengths 1–33 and 65,535–65,537. Hiding GCC consistently produced exit 1 and `E_TOOLCHAIN` with no object. All three installed copies also cross-built both programs with AArch64 GCC 16.2.0 and passed under QEMU 11.1.4. Native ARM64, Windows and macOS remain untested. The [2.x guarantee](STABILITY.md) stays limited to Linux x86-64. This parallel preparation leaves 2.2 pending and the release order unchanged.
+
+**After review.** The [additional pair](../bench/install23/review.log) checks the generated declaration directly with C11 _Generic. Both the tag and relocated package passed again on Linux x86-64. The installed copy also passed the AArch64 cross-build and both emulated runs. The earlier intervals above exclude this pair. The new negative control removes the prototype from the test header and confirms the caller fails to compile. See [ADR-0092](adr/0092-installation.md) for the suite rerun.

@@ -1,0 +1,108 @@
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source staged tree
+   10.757 ms  exit 0  tar -xf source.tar -C source
+Installer SHA-256 7d7c15c6c2c576fd7c540cfd6d2d9744e152e15d69d6d8ab5a696e0b3ab58d3e
+  164.888 ms  exit 0  python3 -IB source/tools/install.py package
+RillASM 2.1.0
+   38.552 ms  exit 0  rill --version
+RillASM 2.1.0
+   38.045 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   54.552 ms  exit 0  rill build count.rk -o count
+    1.269 ms  exit 0  ./count
+2
+   42.781 ms  exit 0  rill header count.rk -o count.h
+   57.111 ms  exit 0  rill obj count.rk -o count.o
+   47.600 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    1.120 ms  exit 0  ./caller
+counts OK
+   68.106 ms  exit 1  moved/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+aarch64-linux-gnu-gcc (GCC) 16.2.0
+qemu-aarch64 version 11.1.4
+  150.568 ms  exit 0  rill build count.rk --target aarch64 -o arm-count
+  109.259 ms  exit 0  rill obj count.rk --target aarch64 -o arm-count.o
+   63.749 ms  exit 0  aarch64-linux-gnu-gcc -std=c11 -Werror caller.c arm-count.o -o arm-caller
+   29.648 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-count
+2
+   20.569 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-caller
+counts OK
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source staged tree
+   14.696 ms  exit 0  tar -xf source.tar -C source
+Installer SHA-256 7d7c15c6c2c576fd7c540cfd6d2d9744e152e15d69d6d8ab5a696e0b3ab58d3e
+  221.679 ms  exit 0  python3 -IB source/tools/install.py package
+RillASM 2.1.0
+   39.033 ms  exit 0  rill --version
+RillASM 2.1.0
+   44.320 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   59.157 ms  exit 0  rill build count.rk -o count
+    0.455 ms  exit 0  ./count
+2
+   36.136 ms  exit 0  rill header count.rk -o count.h
+   57.290 ms  exit 0  rill obj count.rk -o count.o
+   47.022 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    0.906 ms  exit 0  ./caller
+counts OK
+   49.493 ms  exit 1  moved/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+aarch64-linux-gnu-gcc (GCC) 16.2.0
+qemu-aarch64 version 11.1.4
+  156.131 ms  exit 0  rill build count.rk --target aarch64 -o arm-count
+   87.573 ms  exit 0  rill obj count.rk --target aarch64 -o arm-count.o
+   73.422 ms  exit 0  aarch64-linux-gnu-gcc -std=c11 -Werror caller.c arm-count.o -o arm-caller
+   32.392 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-count
+2
+   23.601 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-caller
+counts OK
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source staged tree
+   13.706 ms  exit 0  tar -xf source.tar -C source
+Installer SHA-256 7d7c15c6c2c576fd7c540cfd6d2d9744e152e15d69d6d8ab5a696e0b3ab58d3e
+  167.691 ms  exit 0  python3 -IB source/tools/install.py package
+RillASM 2.1.0
+   36.750 ms  exit 0  rill --version
+RillASM 2.1.0
+   38.263 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   59.912 ms  exit 0  rill build count.rk -o count
+    2.363 ms  exit 0  ./count
+2
+   43.363 ms  exit 0  rill header count.rk -o count.h
+   55.884 ms  exit 0  rill obj count.rk -o count.o
+   56.315 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    1.579 ms  exit 0  ./caller
+counts OK
+   50.947 ms  exit 1  moved/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+aarch64-linux-gnu-gcc (GCC) 16.2.0
+qemu-aarch64 version 11.1.4
+  169.354 ms  exit 0  rill build count.rk --target aarch64 -o arm-count
+   91.849 ms  exit 0  rill obj count.rk --target aarch64 -o arm-count.o
+   65.950 ms  exit 0  aarch64-linux-gnu-gcc -std=c11 -Werror caller.c arm-count.o -o arm-caller
+   25.600 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-count
+2
+   23.172 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-caller
+counts OK

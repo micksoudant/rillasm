@@ -1,0 +1,60 @@
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source 24f30e352ab249df53eeafa299f51aaca4d95492
+   10.654 ms  exit 0  tar -xf source.tar -C source
+   29.573 ms  exit 0  rill --version
+RillASM 2.1.0
+   29.357 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   38.704 ms  exit 0  rill build count.rk -o count
+    0.617 ms  exit 0  ./count
+2
+   29.081 ms  exit 0  rill header count.rk -o count.h
+   35.894 ms  exit 0  rill obj count.rk -o count.o
+   33.635 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    0.852 ms  exit 0  ./caller
+counts OK
+   32.061 ms  exit 1  source/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source staged tree
+   11.036 ms  exit 0  tar -xf source.tar -C source
+Installer SHA-256 7d7c15c6c2c576fd7c540cfd6d2d9744e152e15d69d6d8ab5a696e0b3ab58d3e
+  126.680 ms  exit 0  python3 -IB source/tools/install.py package
+RillASM 2.1.0
+   28.254 ms  exit 0  rill --version
+RillASM 2.1.0
+   28.735 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   40.220 ms  exit 0  rill build count.rk -o count
+    0.321 ms  exit 0  ./count
+2
+   28.614 ms  exit 0  rill header count.rk -o count.h
+   37.232 ms  exit 0  rill obj count.rk -o count.o
+   36.213 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    0.850 ms  exit 0  ./caller
+counts OK
+   33.541 ms  exit 1  moved/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+aarch64-linux-gnu-gcc (GCC) 16.2.0
+qemu-aarch64 version 11.1.4
+  117.159 ms  exit 0  rill build count.rk --target aarch64 -o arm-count
+   69.155 ms  exit 0  rill obj count.rk --target aarch64 -o arm-count.o
+   40.661 ms  exit 0  aarch64-linux-gnu-gcc -std=c11 -Werror caller.c arm-count.o -o arm-caller
+   15.764 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-count
+2
+   17.140 ms  exit 0  qemu-aarch64-static -L sysroot ./arm-caller
+counts OK

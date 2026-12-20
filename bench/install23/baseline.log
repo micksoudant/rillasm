@@ -1,0 +1,72 @@
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source 24f30e352ab249df53eeafa299f51aaca4d95492
+   14.777 ms  exit 0  tar -xf source.tar -C source
+   38.803 ms  exit 0  rill --version
+RillASM 2.1.0
+   43.399 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   54.428 ms  exit 0  rill build count.rk -o count
+    1.141 ms  exit 0  ./count
+2
+   42.841 ms  exit 0  rill header count.rk -o count.h
+   40.034 ms  exit 0  rill obj count.rk -o count.o
+   61.463 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    2.625 ms  exit 0  ./caller
+counts OK
+   53.281 ms  exit 1  source/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source 24f30e352ab249df53eeafa299f51aaca4d95492
+   17.781 ms  exit 0  tar -xf source.tar -C source
+   37.391 ms  exit 0  rill --version
+RillASM 2.1.0
+   51.370 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   61.508 ms  exit 0  rill build count.rk -o count
+    1.666 ms  exit 0  ./count
+2
+   52.738 ms  exit 0  rill header count.rk -o count.h
+   51.637 ms  exit 0  rill obj count.rk -o count.o
+   51.240 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    0.961 ms  exit 0  ./caller
+counts OK
+   46.969 ms  exit 1  source/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'
+GerbOS (Arch Linux) 7.3.8-arch1-1 x86_64
+AMD Ryzen 9 7940HS w/ Radeon 780M Graphics
+tar (GNU tar) 1.35
+Python 3.14.10
+gcc (GCC) 16.2.1 20260810
+GNU assembler (GNU Binutils) 2.47
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Source 24f30e352ab249df53eeafa299f51aaca4d95492
+   13.139 ms  exit 0  tar -xf source.tar -C source
+   66.286 ms  exit 0  rill --version
+RillASM 2.1.0
+   36.902 ms  exit 0  rill check count.rk --json
+{"ok": true, "abi": {"main": "uint64_t rill_main(const uint8_t *restrict v_x, uint64_t count)"}}
+   74.317 ms  exit 0  rill build count.rk -o count
+    1.349 ms  exit 0  ./count
+2
+   39.330 ms  exit 0  rill header count.rk -o count.h
+   53.573 ms  exit 0  rill obj count.rk -o count.o
+   50.836 ms  exit 0  gcc -std=c11 -Werror caller.c count.o -o caller
+    1.026 ms  exit 0  ./caller
+counts OK
+   41.747 ms  exit 1  source/rill obj count.rk --backend gcc -o absent.o
+count.rk:1:1 E_TOOLCHAIN Cannot run gcc: [Errno 2] No such file or directory: 'gcc'

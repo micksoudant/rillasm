@@ -42,6 +42,8 @@ Expect **3, 0, 1, 0**. The single-byte probes check 126 and 127. The [other stre
 
 Run the [included checker](tools/check_counter.py) with `python3 -B tools/check_counter.py inclusive.rk` for all byte values and a block boundary. [Report a reproducible problem](CONTRIBUTING.md) with the version, command, expected result and actual output. Omit private prompts and logs.
 
+On main, the [optional local installer and platform matrix](bench/install23/README.md) cover a movable Linux x86-64 copy. The v2.1.0 tag runs directly from source as shown above.
+
 Run `python3 -B tests/test_stable.py -v` for the public contract checks. For an agent, choose the smallest guide that fits the task.
 
 | Task | Start with |

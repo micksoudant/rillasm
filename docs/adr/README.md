@@ -41,3 +41,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0084](0084-byte-distance.md) | Prove byte distances and route stream tasks to a smaller guide | Accepted |
 | [ADR-0085](0085-native-authoring.md) | Shorten native author instructions and defer unused compiler imports | Accepted |
 | [ADR-0086](0086-stable-core.md) | Preserve the 2.x core and publish the first stable 2.0 release | Accepted |
+| [ADR-0087](0087-outreach.md) | Preserve the public version history and measure first-use costs alongside outreach | Accepted |

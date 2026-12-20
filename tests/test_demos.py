@@ -2,6 +2,7 @@
 from pathlib import Path
 import random
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -28,6 +29,23 @@ class DemoTests(unittest.TestCase):
             with self.subTest(demo=name):
                 source = ROOT / "demos" / (name + ".rk")
                 self.assertEqual(self.invoke(RILL, "run", source, data=data), table)
+
+    def test_public_counter_edit(self):
+        checker = ROOT / "tools/check_counter.py"
+        data = bytes((0, 127, 128, 255))
+        self.assertEqual(self.invoke(RILL, "run", ROOT/"demos/count.rk", data=data), b"2\n")
+        with tempfile.TemporaryDirectory(prefix="counter trial ") as d:
+            src = Path(d)/"inclusive.rk"
+            for rule in ("x>=127", "x>126"):
+                src.write_text("u64="+rule+"\n")
+                out = self.invoke(sys.executable, checker, src, "--rill", RILL)
+                self.assertEqual(out.splitlines()[1:], [b"sample 3", b"126 0", b"127 1",
+                                 b"empty 0", b"all bytes 129", b"tail 33025"])
+            for rule in ("x>127", "x>=126", "x==127?3:0"):
+                src.write_text("u64="+rule+"\n")
+                r = subprocess.run([sys.executable, checker, src], capture_output=True, timeout=30)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn(b"expected", r.stderr)
 
     def test_native_filters(self):
         data = random.Random(147).randbytes(2**20 + 37)

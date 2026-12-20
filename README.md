@@ -8,28 +8,37 @@ The documented kernel and application languages now have a stable core on Linux 
 
 [Agent skill](skills/rillasm/SKILL.md) · [Language](docs/LANGUAGE.md) · [Demos](demos/) · [Evidence](docs/LEDGER.md) · [Roadmap](docs/ROADMAP.md) · [Apache 2.0](LICENSE)
 
-This entire program converts raw grayscale pixels into four shades.
-
-```text
-:=(x>>6)*85
-```
-
-That's **8 source tokens** including the newline on both tested tokenizers. A leading `:=` maps each input byte `x` to one output byte. The compiler supplies the stream driver. The expression selects the top two bits of each pixel and scales them to 0, 85, 170 or 255.
-
 ## Run it
 
-On Linux, use Python 3.10+, a POSIX shell, GNU binutils and GCC with libc development files. The compiler needs no pip packages. The native executable runs without Python. Only run trusted programs.
+How many of the bytes 0, 127, 128 and 255 are greater than 127? Here is the whole program.
+
+```text
+u64=x>127
+```
+
+On Linux x86-64, use Git, Python 3.10+, a POSIX shell, GNU binutils and GCC with libc development headers. The compiler needs no pip packages. Native programs run without Python. Only run trusted code.
 
 ```sh
 git clone --branch v2.0.0 --depth 1 https://github.com/micksoudant/rillasm.git
 cd rillasm
 ./rill --version
-./rill build demos/posterize.rk -o posterize
-printf '\000\077\100\177\200\277\300\377' | ./posterize | od -An -tu1
-printf 'Hello, RillASM!\n' | ./rill run demos/rot13.rk
+printf '\000\177\200\377' | ./rill run demos/count.rk
 ```
 
-Expect `RillASM 2.0.0`, the eight values `0 0 85 85 170 170 255 255` and `Uryyb, EvyyNFZ!`. [Both demos](demos/README.md) process binary streams with bounded memory.
+Expect `RillASM 2.0.0` and **2**. The shell sends raw bytes. Only 128 and 255 match. The compiler supplies the input loop and adds one for each match.
+
+**Try one edit.** Give your agent the [stream guide](skills/rillasm/STREAM.md) and `demos/count.rk`. Ask it to write a new `inclusive.rk` that counts bytes **at least** 127. Keep the original unchanged. Review the program before running it.
+
+```sh
+printf '\000\177\200\377' | ./rill run inclusive.rk
+printf '\176' | ./rill run inclusive.rk
+printf '\177' | ./rill run inclusive.rk
+./rill run inclusive.rk </dev/null
+```
+
+Expect **3, 0, 1, 0**. The single-byte probes check 126 and 127. The [other stream demos](demos/README.md) include grayscale filtering and summing squares.
+
+For extra checks, save [check_counter.py](tools/check_counter.py) from main alongside the release launcher and run `python3 check_counter.py inclusive.rk --rill ./rill`. This optional checker was added after the release. [Report a reproducible problem](CONTRIBUTING.md) with the version, command, expected result and actual output. Omit private prompts and logs.
 
 Run `python3 -B tests/test_stable.py -v` for the public contract checks. For an agent, choose the smallest guide that fits the task.
 
@@ -39,6 +48,10 @@ Run `python3 -B tests/test_stable.py -v` for the public contract checks. For an 
 | Write array kernels | [Kernel](skills/rillasm/SKILL.md) |
 | Export small native functions | [Native](skills/rillasm/NATIVE.md) |
 | Build a stateful application | [Application](skills/rillasm/APP.md) |
+
+## Does shorter code save an agent tokens?
+
+In a [four-session pilot](bench/author-cost/README.md), two models solved the same native task in RillASM and Rust. All four drafts passed. RillASM used 131 source tokens versus Rust’s 217. Counting visible prompts and replies, including a RillASM guide, reversed the result to 830 versus 597 on o200k_base. Rust built both objects faster. Runtime varied by author. [The next study](docs/ROADMAP.md) will measure the cost of finding instructions and making subsequent edits.
 
 ## What does one line buy you?
 
@@ -330,6 +343,10 @@ See the [alpha 6 experiments](bench/alpha6/README.md) for sequential and paralle
 #### Read just the code you need
 
 Use `app context` to request the implementation and signatures of direct dependencies. In one blind crew-capacity edit, the supplied source fell from **10,058 to 119 tokens**. Both agents passed the same native and WebAssembly checks on their first attempt. The full guide and answers bring the measured reduction to about 20× for this task. [Results and limitations](bench/alpha5/README.md) include slower clean builds against an existing workaround and a mixed large-array result. See the [application guide](skills/rillasm/APP.md) for the syntax.
+
+## Why 2.0?
+
+The [1.x releases](https://github.com/micksoudant/rillasm/releases/tag/v1.0.0) preserve our Python-inspired prototype. Version 2.0.0 is the first stable release of the redesigned language. Use the guides from the same checkout as the compiler.
 
 ## Project and license
 

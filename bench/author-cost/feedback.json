@@ -1,0 +1,6 @@
+{
+  "astra.ra": "I relied on the example and promotion rules, but block-local declarations were unclear and a loop example with a temporary would help.",
+  "sol.ra": "I relied on the supplied export syntax and integer promotions, inferred that a `u16` parameter follows the C ABI, and would clarify that with a C interoperability example.",
+  "astra.rs": "I relied on the pointer and length guarantees, found no ambiguity in the arithmetic, and would add a boundary test for x = 65535 and k = 0.",
+  "sol.rs": "I relied on the stated pointer and length guarantees, the intended CPU target features were unspecified, and benchmarking the optimized object on the deployment CPU would guide further tuning."
+}

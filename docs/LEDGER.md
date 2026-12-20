@@ -886,3 +886,16 @@ The five native files used 384 / 383 source tokens in RillASM and 673 / 683 in R
 [Replay and raw data](../bench/stable/README.md) cover four new one-shot author sessions, two per task. The two aligned callback submissions produced identical 48-token source. Both failed under alpha 11 and passed under 2.0.0. Both 38-token library solutions passed on both versions. Per-author o200k totals including the task and guide were 525 and 227 respectively, excluding feedback and formatting. No retries or tool calls. The six alternating callback builds had medians of 114.02 and 114.00 ms. Incorrect baseline output precludes a speed comparison. Kernel objects matched across versions for each submission. The 2,256 versus 1,488 byte difference between authors merits investigation.
 
 The 968-kernel operator matrix passed 993,168 calls and the typed matrix passed 8,736, including repeated calls across routes. Both held-out library implementations also passed the same C oracle with AArch64 GCC under QEMU. Replaying all 44 earlier native drafts at O1 and O3 passed. These checks cover one physical host. Scope, conditions and open research are explicit in the [2.x policy](STABILITY.md) and [roadmap](ROADMAP.md).
+
+## 2026-12-20 · [ADR-0087](adr/0087-outreach.md) native authoring pilot
+
+GPT-6.3 Astra and GPT-6.2 Sol each submitted one fresh `toll` draft per language without tools or repairs. All four passed 384 held-out C checks each, including input preservation. Independent [replay](../bench/author-cost/README.md) reproduced the object hashes and token counts and rejected both faulty controls (skipped equality and 32-bit square truncation).
+
+Across both authors, RillASM 2.0.0 used 131 source tokens versus Rust 2021’s 217 on both encodings. Only RillASM received a guide. Counting each prompt and reply including feedback raised totals to 830 / 831 versus 597 / 598 (o200k_base / cl100k_base). Reasoning and billed usage were unavailable.
+
+On Linux x86-64, Ryzen 9 7940HS logical CPU 10, each model had six alternating object build pairs excluding linking and twelve paired batches of 2,048 calls on 4,096 samples. Times are median ± MAD in ms. Rust built faster for both authors. Runtime results differed by author. One task leaves guide reuse and wider performance untested.
+
+| Author | RillASM build | Rust build | RillASM batch | Rust batch |
+|---|---:|---:|---:|---:|
+| Astra | 56.61 ± 0.32 | 36.85 ± 0.16 | 3.62 ± 0.02 | 3.67 ± 0.02 |
+| Sol | 59.50 ± 0.54 | 41.13 ± 0.17 | 4.51 ± 0.02 | 2.62 ± 0.02 |

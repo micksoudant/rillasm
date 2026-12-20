@@ -1,0 +1,11 @@
+pub toll(u16* p,i32 n,u16 k):u64{
+    u64 total=0;
+    for i:n{
+        i32 d=p[i]-k+1;
+        if(d>0){
+            u64 t=u64(d);
+            total+=t*t;
+        }
+    }
+    return total;
+}

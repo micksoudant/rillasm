@@ -2,6 +2,32 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Engineering and outreach · 2026-12-20
+
+[ADR-0087](adr/0087-outreach.md) ties the first outreach campaign to practical engineering work. The 1.x releases preserve the earlier prototype. **2.0.0 is the first stable release of the redesigned language on Linux x86-64.** The [2.x promise](STABILITY.md) stays in force. A release number does not demonstrate adoption or performance.
+
+| Stage | Engineering | What readers can try or verify |
+|---|---|---|
+| 2.0.x · now | Reproduce reported defects, protect defined behavior and keep the original fixtures passing. | [Run a four-byte counter](../README.md#run-it), ask an agent to change its boundary, then check the expression independently. |
+| 2.1 · first use and repeat edits | Measure guide discovery, multi-file changes, clean builds and incremental builds. Test smaller instructions and targeted context separately. | Reproduce [the first cost study](../bench/author-cost/README.md). Publish matched tasks, failures, sources, tools, versions, raw samples and limitations. |
+| Next · safety and distribution | Prioritize recurring diagnostics and memory errors. Validate packaging and native targets independently before extending support. | Turn a reported problem into a tested fix. Document which systems actually ran the release. |
+| Later · larger applications | Evaluate module interfaces and reusable libraries on actual programs. Profile vectorization and build bottlenecks before adopting a new backend. | Rebuild a representative application, compare like-for-like work and invite independent replication on different hardware. |
+
+### First field trial
+
+The proposed 14-day pilot starts with the first approved outreach activity. Try the agent exercise first, then a tutorial on widening. Track **5** distinct external first runs with version, command and result, **3** people completing their own independently checked edits, **2** returning for a different task on a later day and **1** distinct external contribution such as a reproducible issue or regression test. These are goals. Exclude our own tests, copied answers and duplicate reports. Keep reports voluntary, exclude personal information and leave unknown counts unknown.
+
+Outreach records which step failed. Engineering reproduces with version, target, command, input and expected versus actual output. Pause an affected demonstration on a confirmed compiler error, add a reproducer and an unaffected control, and prioritize a patch. Prioritize a setup or documentation obstacle after two independent reports. Review on days 7 and 14, recording reproduction status, verified revision, released version and next retest separately. Follow [the contribution guide](../CONTRIBUTING.md).
+
+### Decision for 2.1
+
+The [one-task pilot](../bench/author-cost/README.md) found smaller source and higher first-use token cost. The next test asks when guide discovery or reuse changes the outcome. Keep published exercises and all exposed pilot tasks out of the blind pool.
+
+1. Freeze unseen matched work before recruitment. Cover a new implementation, a multi-file repair, a handoff and a subsequent edit in the same project. Include a width boundary, an unrelated control and hidden negative tests. Record task hashes, tool versions, model assignments, stopping limits, CPU, build flags and permissions.
+2. Run fresh Astra and Sol sessions for RillASM 2.0.0 and optimized Rust. Give both languages the same discovery options and count what authors actually request. Evaluate a separate RillASM candidate against 2.0.0, varying one factor at a time. Follow the [agent trial protocol](AGENT-TRIALS.md).
+3. Report first-use cost separately from cumulative cost after follow-up edits. Divide all measured tokens, including discovery, tool I/O, failures and repairs, by correct solutions. Report zero successes without a ratio. Publish both tokenizers, missing telemetry, first-pass accuracy, elapsed time, memory, object size, build and execution distributions.
+4. Prefer lower cost per correct solution on unseen work with no loss of correctness or first-pass reliability. Investigate runtime and build regressions separately. Keep the existing behavior when evidence is inconclusive. Require independent hardware evidence before generalizing speed claims.
+
 ## Stable core · 2.0.0 · 2026-12-18
 
 [ADR-0086](adr/0086-stable-core.md) establishes the [2.x compatibility policy](STABILITY.md). Keep the documented language steady. New work should reduce total agent cost, remove incorrect results and improve builds and execution while preserving defined behavior. The dated alpha decisions below describe earlier experiments.

@@ -1,0 +1,184 @@
+{
+  "rill": "RillASM 2.0.0",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25) (Arch Linux rust 1:1.100.1-1)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.7",
+  "gcc": "16.2.1",
+  "python": "3.14.10",
+  "cpu": "model name\t: AMD Ryzen 9 7940HS w/ Radeon 780M Graphics",
+  "affinity": [
+    10
+  ],
+  "tokens": {
+    "o200k_base": {
+      "astra.ra/prompt": 318,
+      "astra.ra/source": 63,
+      "astra.ra/reply": 90,
+      "sol.ra/prompt": 318,
+      "sol.ra/source": 68,
+      "sol.ra/reply": 104,
+      "astra.rs/prompt": 155,
+      "astra.rs/source": 100,
+      "astra.rs/reply": 136,
+      "sol.rs/prompt": 155,
+      "sol.rs/source": 117,
+      "sol.rs/reply": 151
+    },
+    "cl100k_base": {
+      "astra.ra/prompt": 318,
+      "astra.ra/source": 63,
+      "astra.ra/reply": 90,
+      "sol.ra/prompt": 318,
+      "sol.ra/source": 68,
+      "sol.ra/reply": 105,
+      "astra.rs/prompt": 155,
+      "astra.rs/source": 100,
+      "astra.rs/reply": 136,
+      "sol.rs/prompt": 155,
+      "sol.rs/source": 117,
+      "sol.rs/reply": 152
+    }
+  },
+  "hashes": {
+    "task.txt": "3aa8f1a0e32b3296464544116e60e6575fc636e3f738df14d2e76d908a276aaa",
+    "plan.txt": "3c6b7c6879499e4385e339a12d271157da02601c8c7a1ee66a08eead130a505d",
+    "check.c": "36e0104d131c5b9449a09273dfa02af41343c075f971f348714175fcff84e992",
+    "NATIVE.md": "07fc48934f040bcc5635254ef635c54c99ce5c1fdfb41b4c7a7ed02e7bfec9fe"
+  },
+  "results": {
+    "astra.ra": {
+      "build_ms": {
+        "median": 56.6132655,
+        "mad": 0.3246654999999947,
+        "samples": [
+          57.376483,
+          57.248572,
+          56.598438,
+          56.173028,
+          56.404172,
+          56.628093
+        ]
+      },
+      "batch_ms": {
+        "median": 3.6207745,
+        "mad": 0.01808900000000002,
+        "samples": [
+          3.604279,
+          3.641198,
+          3.615079,
+          3.62647,
+          3.59419,
+          3.626811,
+          3.640457,
+          3.686243,
+          3.596134,
+          3.629035,
+          3.595192,
+          3.612213
+        ]
+      },
+      "object_bytes": 1072,
+      "sha256": "fce0ba0ab9ae4c65e1f591cee7ec0d06125c705e900d5b3ea39e2cfc9c0bb8ca"
+    },
+    "astra.rs": {
+      "build_ms": {
+        "median": 36.8498165,
+        "mad": 0.1611229999999999,
+        "samples": [
+          36.771399,
+          37.150161,
+          36.822135,
+          36.521498,
+          36.877498,
+          37.093645
+        ]
+      },
+      "batch_ms": {
+        "median": 3.672878,
+        "mad": 0.016781000000000157,
+        "samples": [
+          3.700911,
+          3.624146,
+          3.517266,
+          3.692063,
+          3.675613,
+          3.659152,
+          3.6793,
+          3.697764,
+          3.661777,
+          3.695481,
+          3.658501,
+          3.670143
+        ]
+      },
+      "object_bytes": 1176,
+      "sha256": "24b2e05b7554eb51dde12529a3a49ebb0c308fd5bebfbcc2fb7a685c7b8ef33c"
+    },
+    "sol.ra": {
+      "build_ms": {
+        "median": 59.504187,
+        "mad": 0.5414015000000028,
+        "samples": [
+          58.836949,
+          59.088622,
+          59.230207,
+          59.778167,
+          62.459049,
+          62.047656
+        ]
+      },
+      "batch_ms": {
+        "median": 4.5085395,
+        "mad": 0.01772800000000041,
+        "samples": [
+          4.488693,
+          4.521975,
+          4.507367,
+          4.520472,
+          4.532745,
+          4.544797,
+          4.497338,
+          4.455771,
+          4.509712,
+          4.554866,
+          4.49293,
+          4.46643
+        ]
+      },
+      "object_bytes": 1040,
+      "sha256": "8a98df8a8dab9afd5f16d99dbd7a1ac5a824572d09d8a5e4f2d099d759e2180a"
+    },
+    "sol.rs": {
+      "build_ms": {
+        "median": 41.1323795,
+        "mad": 0.17101099999999647,
+        "samples": [
+          41.35055,
+          40.95177,
+          40.970967,
+          41.064181,
+          42.247287,
+          41.200578
+        ]
+      },
+      "batch_ms": {
+        "median": 2.6210245,
+        "mad": 0.020137499999999697,
+        "samples": [
+          2.63714,
+          2.598177,
+          2.734232,
+          2.6109,
+          2.742427,
+          2.610489,
+          2.813622,
+          2.630377,
+          2.762025,
+          2.603597,
+          2.611672,
+          2.588699
+        ]
+      },
+      "object_bytes": 1232,
+      "sha256": "53cae7a878c6c994af5a181457b1acc1c171a8c6071398ebd80c65da97feabf3"
+    }
+  }
+}

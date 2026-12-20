@@ -1,0 +1,15 @@
+[
+  {
+    "request": "3 task",
+    "begin": 1797776678.2347767,
+    "reply": "Rust 2021\nStart a separate signal library. Export uint64_t rill_drift(const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) summing squared absolute distances that exceed dead, and void rill_flag(uint16_t *out,const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) writing 65535 when within dead (inclusive) and zero otherwise. Widen before squaring, sum modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.\n",
+    "end": 1797776678.234822
+  },
+  {
+    "request": "3 send <<'END'\n#[no_mangle]\npub unsafe extern \"C\" fn rill_drift(\n    sample: *const u16,\n    base: *const u16,\n    dead: u16,\n    n: u64,\n) -> u64 {\n    let mut sum = 0u64;\n    for i in 0..n as usize {\n        let distance = (*sample.add(i)).abs_diff(*base.add(i));\n        if distance > dead {\n            let distance = u64::from(distance);\n            sum = sum.wrapping_add(distance * distance);\n        }\n    }\n    sum\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn rill_flag(\n    out: *mut u16,\n    sample: *const u16,\n    base: *const u16,\n    dead: u16,\n    n: u64,\n) {\n    for i in 0..n as usize {\n        let distance = (*sample.add(i)).abs_diff(*base.add(i));\n        let flag = if distance <= dead { u16::MAX } else { 0 };\n        out.add(i).write(flag);\n    }\n}\nEND",
+    "begin": 1797776688.171881,
+    "source": "#[no_mangle]\npub unsafe extern \"C\" fn rill_drift(\n    sample: *const u16,\n    base: *const u16,\n    dead: u16,\n    n: u64,\n) -> u64 {\n    let mut sum = 0u64;\n    for i in 0..n as usize {\n        let distance = (*sample.add(i)).abs_diff(*base.add(i));\n        if distance > dead {\n            let distance = u64::from(distance);\n            sum = sum.wrapping_add(distance * distance);\n        }\n    }\n    sum\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn rill_flag(\n    out: *mut u16,\n    sample: *const u16,\n    base: *const u16,\n    dead: u16,\n    n: u64,\n) {\n    for i in 0..n as usize {\n        let distance = (*sample.add(i)).abs_diff(*base.add(i));\n        let flag = if distance <= dead { u16::MAX } else { 0 };\n        out.add(i).write(flag);\n    }\n}\n",
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776688.211293
+  }
+]

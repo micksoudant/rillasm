@@ -45,13 +45,16 @@ Run `python3 -B tests/test_stable.py -v` for the public contract checks. For an 
 | Task | Start with |
 |---|---|
 | Transform or sum a byte stream | [Stream](skills/rillasm/STREAM.md) |
+| Write unsigned array kernels for a given C signature | [ABI](skills/rillasm/ABI.md) alone |
 | Write array kernels | [Kernel](skills/rillasm/SKILL.md) |
 | Export small native functions | [Native](skills/rillasm/NATIVE.md) |
 | Build a stateful application | [Application](skills/rillasm/APP.md) |
 
 ## Does shorter code save an agent tokens?
 
-In a [four-session pilot](bench/author-cost/README.md), two models solved the same native task in RillASM and Rust. All four drafts passed. RillASM used 131 source tokens versus Rust’s 217. Counting visible prompts and replies, including a RillASM guide, reversed the result to 830 versus 597 on o200k_base. Rust built both objects faster. Runtime varied by author. [The next study](docs/ROADMAP.md) will measure the cost of finding instructions and making subsequent edits.
+In a [four-session pilot](bench/author-cost/README.md), two models solved the same native task in RillASM and Rust. All four drafts passed. RillASM used 131 source tokens versus Rust’s 217. Counting visible prompts and replies, including a RillASM guide, reversed the result to 830 versus 597 on o200k_base. Rust built both objects faster. Runtime varied by author.
+
+In a [two-file study](bench/matched21/README.md), agents could request instructions and source. The optional ABI guide cost 269 visible o200k_base tokens per correct stage versus 385.7 for the general kernel guide and 432.5 for Rust. Rust cost least on first use and built faster. The [reserved task](bench/matched21/signal/README.md) also favored the ABI guide for author cost. In both tests one Sol session with the general guide repeated the export prefix. These are small samples with full-file submissions.
 
 ## What does one line buy you?
 

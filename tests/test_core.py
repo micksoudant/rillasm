@@ -85,6 +85,15 @@ class Cli(unittest.TestCase):
         self.assertFalse(p.stdout if code else p.stderr)
         return p.stderr if code else p.stdout
 
+    def test_abi_card(self):
+        guide = (ROOT/"skills/rillasm/ABI.md").read_text()
+        self.assertEqual(guide, (ROOT/"bench/matched21/frozen/short").read_text())
+        source = "\n".join(guide.splitlines()[:2])
+        header = self.call("header", "-", src=source)
+        self.assertIn("uint64_t rill_dot(", header)
+        self.assertIn("void rill_cut(", header)
+        self.assertNotIn("rill_rill_", header)
+
     def test_error_locations(self):
         def diag(data):
             return json.loads(self.call("check","-","--json",src=data,code=1))["error"]

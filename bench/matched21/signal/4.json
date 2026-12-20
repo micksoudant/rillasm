@@ -1,0 +1,21 @@
+[
+  {
+    "request": "4 task",
+    "begin": 1797776686.1083815,
+    "reply": "RillASM 2.0.0 kernels (.rk)\nStart a separate signal library. Export uint64_t rill_drift(const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) summing squared absolute distances that exceed dead, and void rill_flag(uint16_t *out,const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) writing 65535 when within dead (inclusive) and zero otherwise. Widen before squaring, sum modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.\n",
+    "end": 1797776686.1084301
+  },
+  {
+    "request": "4 guide",
+    "begin": 1797776688.3592029,
+    "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\n",
+    "end": 1797776688.3592312
+  },
+  {
+    "request": "4 send <<'END'\ndrift(a,b,$k):u16->u64=(a-b)*(a-b)*((a>b+k)+(b>a+k))\nflag(!o,a,b,$k):u16:=65535*(((a-b)*(a>=b)+(b-a)*(b>a))<=k)\nEND",
+    "begin": 1797776693.185558,
+    "source": "drift(a,b,$k):u16->u64=(a-b)*(a-b)*((a>b+k)+(b>a+k))\nflag(!o,a,b,$k):u16:=65535*(((a-b)*(a>=b)+(b-a)*(b>a))<=k)\n",
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776693.243236
+  }
+]

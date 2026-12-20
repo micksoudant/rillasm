@@ -1,0 +1,15 @@
+[
+  {
+    "request": "6 task",
+    "begin": 1797776705.3763626,
+    "reply": "Rust 2021\nStart a separate signal library. Export uint64_t rill_drift(const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) summing squared absolute distances that exceed dead, and void rill_flag(uint16_t *out,const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) writing 65535 when within dead (inclusive) and zero otherwise. Widen before squaring, sum modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.\n",
+    "end": 1797776705.376421
+  },
+  {
+    "request": "6 send <<'END'\n#[no_mangle]\npub unsafe extern \"C\" fn rill_drift(sample: *const u16, base: *const u16, dead: u16, n: u64) -> u64 {\n    let mut sum = 0u64;\n    for i in 0..n as usize {\n        let d = (*sample.add(i)).abs_diff(*base.add(i));\n        if d > dead {\n            sum = sum.wrapping_add(u64::from(d) * u64::from(d));\n        }\n    }\n    sum\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn rill_flag(out: *mut u16, sample: *const u16, base: *const u16, dead: u16, n: u64) {\n    for i in 0..n as usize {\n        let d = (*sample.add(i)).abs_diff(*base.add(i));\n        *out.add(i) = if d <= dead { u16::MAX } else { 0 };\n    }\n}\nEND",
+    "begin": 1797776711.808445,
+    "source": "#[no_mangle]\npub unsafe extern \"C\" fn rill_drift(sample: *const u16, base: *const u16, dead: u16, n: u64) -> u64 {\n    let mut sum = 0u64;\n    for i in 0..n as usize {\n        let d = (*sample.add(i)).abs_diff(*base.add(i));\n        if d > dead {\n            sum = sum.wrapping_add(u64::from(d) * u64::from(d));\n        }\n    }\n    sum\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn rill_flag(out: *mut u16, sample: *const u16, base: *const u16, dead: u16, n: u64) {\n    for i in 0..n as usize {\n        let d = (*sample.add(i)).abs_diff(*base.add(i));\n        *out.add(i) = if d <= dead { u16::MAX } else { 0 };\n    }\n}\n",
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776711.8513193
+  }
+]

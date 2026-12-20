@@ -1,6 +1,6 @@
 # Does an optional kernel card help across edits?
 
-The focused guide cost 2,152 visible tokens for eight correct stages on o200k_base. The v2.0.0 guide cost 2,314 for six. Two failed stages came from the same author repeating an export prefix. Optimized Rust cost 3,460 for eight. Rust used the fewest tokens for first use and built both clean and changed projects faster. Keep the existing guide until a separate test establishes transfer.
+The focused guide cost 2,152 visible tokens for eight correct stages on o200k_base. The v2.0.0 guide cost 2,314 for six. Two failed stages came from the same author repeating an export prefix. Optimized Rust cost 3,460 for eight. Rust used the fewest tokens for first use and built both clean and changed projects faster. The [reserved task](signal/README.md) later supported offering the focused guide for explicit C signatures.
 
 ## Experiment
 
@@ -44,7 +44,7 @@ Clean builds compile both stage-three files in separate processes with fresh out
 
 ## Replay
 
-From the repository root with trusted sources, Linux x86-64, GCC, GNU binutils, Python 3.10+, rustc, Node and js-tiktoken 1.0.21 available, select an allowed logical CPU. Keep Python assertions enabled. The holdout has only a digest here until retired.
+From the repository root with trusted sources, Linux x86-64, GCC, GNU binutils, Python 3.10+, rustc, Node and js-tiktoken 1.0.21 available, select an allowed logical CPU. Keep Python assertions enabled. Both projects are now retired.
 
 ```sh
 set -eu
@@ -53,7 +53,7 @@ git archive 9c8048e15d1af2e76d3ac4cb506dab647fba0b2c rill compiler | tar -xC "$d
 export RILL="$d/rill"
 cd bench/matched21
 sha256sum SHA256SUMS
-grep -v '  frozen/holdout$' SHA256SUMS | sha256sum -c -
+sha256sum -c SHA256SUMS
 sh frozen/check.sh
 python3 -B replay.py
 python3 -B tokens.py > "$d/costs.json"

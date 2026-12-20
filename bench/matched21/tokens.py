@@ -43,17 +43,18 @@ def session(sid):
                 guides=sum("guide" in e.get("get",[]) for e in events),rows=rows)
 
 
-sessions = [session(i) for i in range(1,13)]
-counts = count([s for data in sessions for _,_,s in data["rows"]])
-index = 0
-for data in sessions:
-    stages = data["stages"] = {}
-    for stage,key,_ in data.pop("rows"):
-        values = stages.setdefault(stage,{})
-        for encoding, sizes in counts.items():
-            detail = values.setdefault(encoding,{"total":0})
-            detail[key] = detail.get(key,0)+sizes[index]
-            if key!="source":
-                detail["total"]+=sizes[index]
-        index+=1
-print(json.dumps(sessions,indent=2))
+if __name__ == "__main__":
+    sessions = [session(i) for i in range(1,13)]
+    counts = count([s for data in sessions for _,_,s in data["rows"]])
+    index = 0
+    for data in sessions:
+        stages = data["stages"] = {}
+        for stage,key,_ in data.pop("rows"):
+            values = stages.setdefault(stage,{})
+            for encoding, sizes in counts.items():
+                detail = values.setdefault(encoding,{"total":0})
+                detail[key] = detail.get(key,0)+sizes[index]
+                if key!="source":
+                    detail["total"]+=sizes[index]
+            index+=1
+    print(json.dumps(sessions,indent=2))

@@ -1,0 +1,8 @@
+{
+"1":"I relied on the guide for export syntax and widening, was unsure how comparisons behaved in arithmetic, and would add a short example showing comparison results used as 0/1 masks.",
+"2":"I relied on the guide’s widening and unsigned wrap rules, but an absolute-difference example would have clarified how to handle subtraction when the sample is smaller.",
+"3":"I relied on the C signatures and Rust’s `abs_diff` and `wrapping_add`, found the threshold rules clear, and would specify the target pointer width explicitly.",
+"4":"I relied on the guide’s widening and wrapping rules, guessed that comparisons return 0 or 1, and would add a short example confirming that behavior.",
+"5":"I relied on the guide for export naming, scalar arguments, and widening, and would add a worked example that makes clear when subtraction widens inside a conditional reduction.",
+"6":"I relied on Rust’s `abs_diff` and `wrapping_add` without the guide, found the task clear, and would add an example at the inclusive threshold."
+}

@@ -934,3 +934,40 @@ Rust cost less on first use at 336.5 / 336.5 per correct stage versus 343 / 340 
 | 12 · Astra, Rust | 80.54 ± 1.05 | 44.51 ± 1.04 | 1.64 ± 0.08 | 2,944 |
 
 Rust built faster and emitted smaller objects. Median child peak RSS across clean and edited builds was 160,634–161,528 KiB for Rust versus 45,036–45,944 KiB for RillASM. Unchanged checks took 53–68 µs by median for an external two-file comparison with fixed tools and flags, excluding build-system startup. Both focused batches trailed the original group. The two focused recipients produced identical objects, as did the Rust pair, so timing differences within each pair illustrate noise. Investigate mask versus conditional code and profile build stages before attributing these results to guidance or compiler design.
+
+## 2026-12-20 · [ADR-0088](adr/0088-release-gates.md) signal holdout
+
+Six fresh GPT-6.2 Sol and GPT-6.3 Astra sessions followed the [frozen plan](../bench/matched21/signal/plan) on the [reserved brief](../bench/matched21/frozen/holdout). Each wrote two exports in one file, summing squared distances above a threshold and flagging distances within it. The compiler, three guide options, host and accounting rules stayed the same as in the first trial. All four RillASM authors requested the guide. Neither Rust author did. The [C oracle](../bench/matched21/signal/oracle.c) checks 14 lengths through 65,537, nine thresholds, input preservation and output guards. The positive control passed. All five [mutants](../bench/matched21/signal/controls.c) failed as expected on threshold equality, narrow squaring, wrapped subtraction or an overrun.
+
+All six compiled first try without retries. [Session 1](../bench/matched21/signal/1.json) repeated the earlier naming mistake, exporting `rill_rill_drift` and `rill_rill_flag`. Count its full cost and exclude it from performance comparisons. The other five passed signature, symbol and oracle checks. [Replay](../bench/matched21/signal/run.py) reproduced token counts, the failed exports, all valid object hashes, disassembly and checksum. Values below are o200k_base / cl100k_base. Visible cost includes source once through the submission.
+
+| Guide | First and final passes | Source total | Guide request and reply total | Sol visible | Astra visible | Visible per correct answer |
+|---|---:|---:|---:|---:|---:|---:|
+| 2.0.0 | 1/2 | 136 / 135 | 224 / 222 | 491 / 488 | 468 / 466 | 959 / 954 |
+| Focused | 2/2 | 134 / 130 | 150 / 146 | 441 / 436 | 439 / 434 | 440 / 435 |
+| Rust | 2/2 | 449 / 447 | 0 / 0 | 526 / 525 | 507 / 506 | 516.5 / 515.5 |
+
+The focused guide met the planned cost and correctness criteria on both projects. Here it saved 79 / 84 visible tokens across both authors (8.2% / 8.8%), including 74 / 76 from retrieval. One failed baseline answer accounts for most of the difference per success. Broker sessions took 5.97–12.53 seconds. [Feedback](../bench/matched21/signal/feedback.json) again raised comparison masks. Focused authors wanted examples of subtraction and widening. Retire this brief. Neither project tests discovery outside the supplied menu or transfer to stream programs.
+
+[Native results](../bench/matched21/signal/results.json) show median ± MAD across six rotating, reverse-paired rounds after a warmup on logical CPU 10. Fresh object builds exclude linking. Each batch executes 1,024 drift and flag pairs over 4,096 elements.
+
+| Session | Build ms | Batch ms | Peak child RSS KiB | Object bytes |
+|---|---:|---:|---:|---:|
+| 2 · Astra, focused | 53.872 ± 0.602 | 3.201 ± 0.005 | 45,580 ± 18 | 1,584 |
+| 3 · Sol, Rust | 45.790 ± 3.624 | 1.781 ± 0.006 | 160,670 ± 78 | 2,184 |
+| 4 · Astra, original | 52.831 ± 0.855 | 3.848 ± 0.012 | 45,324 ± 12 | 1,576 |
+| 5 · Sol, focused | 54.538 ± 1.279 | 3.202 ± 0.013 | 45,590 ± 40 | 1,584 |
+| 6 · Astra, Rust | 41.413 ± 0.651 | 1.787 ± 0.009 | 160,742 ± 48 | 2,184 |
+
+Both focused authors submitted identical source. The Rust pair produced identical objects despite different source. Focused builds took longer and emitted eight extra bytes versus the single valid original. Focused batches ran faster here, reversing the earlier project’s ordering. Rust led all valid RillASM drafts in build and batch time at higher memory and object size. Only three distinct valid objects on one machine limit conclusions about generated code.
+
+### Isolating the earlier billing slowdown
+
+The [object swap](../bench/matched21/crossover.py) rebuilt the exact stage 4 objects from sessions 7 and 8, checked hashes and linked all four combinations. All passed the same oracle and checksum. [Sixteen rotating, reverse-paired samples](../bench/matched21/crossover.json) per combination after warmup on CPU 10 gave these batch times in ms (median ± MAD).
+
+| Bill | Session 7 credits | Session 8 credits |
+|---|---:|---:|
+| 7 · comparison mask | 1.046 ± 0.009 | 0.992 ± 0.014 |
+| 8 · conditional | 1.595 ± 0.011 | 1.541 ± 0.009 |
+
+Changing only bill from 7 to 8 added 0.549 ms with either credits object. Changing only credits from 7 to 8 saved about 0.054 ms with either bill. A separate replay confirmed the ordering. Investigate these billing expressions before considering a compiler rewrite rule. The guide decision is limited to offering the tested [kernel card](../bench/matched21/frozen/short) unchanged as optional `skills/rillasm/ABI.md` for C exports. Keep the general guide in place.

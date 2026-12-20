@@ -1,0 +1,21 @@
+[
+  {
+    "request": "2 task",
+    "begin": 1797776670.539403,
+    "reply": "RillASM 2.0.0 kernels (.rk)\nStart a separate signal library. Export uint64_t rill_drift(const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) summing squared absolute distances that exceed dead, and void rill_flag(uint16_t *out,const uint16_t *sample,const uint16_t *base,uint16_t dead,uint64_t n) writing 65535 when within dead (inclusive) and zero otherwise. Widen before squaring, sum modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.\n",
+    "end": 1797776670.5394588
+  },
+  {
+    "request": "2 guide",
+    "begin": 1797776673.1905236,
+    "reply": "dot(a,b):u16->u64=a*b\ncut(!dst,x,$k):u16:=min(x,k)\n= sum, := map. -> widens before math. Unsigned wraps. Comparisons 0/1. x>y?x:y. Prefix exports rill_ automatically. Count implicit.\n",
+    "end": 1797776673.1905518
+  },
+  {
+    "request": "2 send <<'END'\ndrift(sample,base,$dead):u16->u64=(sample>base?sample-base:base-sample)>dead?(sample-base)*(sample-base):0\nflag(!out,sample,base,$dead):u16:=(sample>base?sample-base:base-sample)>dead?0:65535\nEND",
+    "begin": 1797776676.8185632,
+    "source": "drift(sample,base,$dead):u16->u64=(sample>base?sample-base:base-sample)>dead?(sample-base)*(sample-base):0\nflag(!out,sample,base,$dead):u16:=(sample>base?sample-base:base-sample)>dead?0:65535\n",
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776676.8752112
+  }
+]

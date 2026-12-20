@@ -971,3 +971,43 @@ The [object swap](../bench/matched21/crossover.py) rebuilt the exact stage 4 obj
 | 8 · conditional | 1.595 ± 0.011 | 1.541 ± 0.009 |
 
 Changing only bill from 7 to 8 added 0.549 ms with either credits object. Changing only credits from 7 to 8 saved about 0.054 ms with either bill. A separate replay confirmed the ordering. Investigate these billing expressions before considering a compiler rewrite rule. The guide decision is limited to offering the tested [kernel card](../bench/matched21/frozen/short) unchanged as optional `skills/rillasm/ABI.md` for C exports. Keep the general guide in place.
+
+## 2026-12-20 · [ADR-0089](adr/0089-build-profile.md) object build stages
+
+The [driver](../bench/build21/run.py) exported v2.0.0 (`9c8048e`) twice on Linux x86-64, Ryzen 9 7940HS CPU 10, Python 3.14.10 and GCC 16.2.1. One export used the default launcher. The other ran `./rill prepare` once (57.42 ms, one observation, excluded below). Each [sample](../bench/build21/samples.json) rebuilt both stage 3 objects from matched recipients 7 or 8, then rebuilt only the preselected stage 4 credits file while retaining bill. The driver checked both object hashes and ran the C oracle after each stage. Stage 4 hashes also matched the original study.
+
+Median ± MAD in ms over eight rotating, reverse-paired rounds after a warmup. Separate commands launch one process per object. Each batch launches a new process per stage, taking two requests for the clean build and one for the edit. Timings exclude writing source files, selecting changes, linking and verification. Clean means no prior output objects. Filesystem caches could remain warm.
+
+| Recipient and compiler | Clean separate | Clean batch | Edit separate | Edit batch |
+|---|---:|---:|---:|---:|
+| 7 · default | 114.52 ± 8.45 | 87.23 ± 4.48 | 62.11 ± 4.00 | 61.41 ± 2.78 |
+| 8 · default | 118.73 ± 10.26 | 85.43 ± 1.74 | 61.42 ± 4.63 | 64.70 ± 5.94 |
+| 7 · prepared | 97.48 ± 0.75 | 84.15 ± 8.55 | 55.59 ± 4.20 | 55.44 ± 3.48 |
+| 8 · prepared | 97.31 ± 3.18 | 84.72 ± 8.16 | 53.38 ± 2.14 | 55.44 ± 2.94 |
+
+Batching reduced clean medians by 23.8–28.0% by default and 12.9–13.7% after preparation. It won 31 of 32 clean comparisons but only 7 of 32 single-file edits. Recipient 8’s median edit cost rose 5.3% by default and 3.9% prepared. No change detection or unchanged build was timed.
+
+[Separate instrumented invocations](../bench/build21/trace.py) bypassed the shell launcher and timed one object each. Across the six recipient and file combinations per compiler, median frontend imports took 13.02–14.89 ms by default and 6.47–7.44 ms prepared. Across both configurations, importing subprocess took 3.78–5.00 ms, reading source 0.031–0.041 ms, parsing and checking 0.140–0.208 ms, C emission 0.018–0.032 ms and the GCC call 26.09–33.44 ms. Subtracting recorded stages from each traced elapsed time left 8.83–10.40 ms by median unclassified, including process overhead and instrumentation. These traces cannot isolate interpreter startup or predict a Rust frontend gain.
+
+Next, test whether keeping one existing `batch` process across the full sequence saves time after charging launch, requests and replies. Verify outputs and failures before recommending reuse. This profile covers two versions of one small project on one host and leaves peak memory and runtime changes unmeasured.
+
+### One process across the build sequence
+
+The [sequence driver](../bench/build21/sequence.py) ran six object requests in five phases on the same host and pinned compiler without preparation. Build both files, recompile unchanged credits, edit credits, submit malformed credits and repair it. Each requested output was removed first. Padding and resetting the modification time kept size and timestamp fixed through the edits. All 320 successful requests across 64 measured sequences produced the expected objects. Both hashes and the C oracle passed after each successful phase. All 64 malformed requests failed without leaving a credits object. The live process returned a successful repair reply and still exited 1 at EOF because a prior job failed.
+
+[Eight rotating, reverse-paired rounds](../bench/build21/sequence.json) after warmup, ms. Phase columns give medians. The last column gives the median ± MAD of per-round sums. Separate commands start a process per object. Restart starts a batch per phase. Live starts one batch during the clean phase and charges shutdown to repair. Times include request and response handling and exclude source writes, file removal, linking and verification between phases.
+
+| Recipient and mode | Clean | Unchanged rebuild | Edit | Malformed | Repair | Sequence |
+|---|---:|---:|---:|---:|---:|---:|
+| 7 · separate | 110.44 | 57.03 | 59.52 | 22.22 | 59.61 | 309.66 ± 7.30 |
+| 7 · restart | 89.13 | 62.15 | 60.31 | 24.10 | 61.46 | 296.12 ± 14.48 |
+| 7 · live | 77.40 | 29.19 | 32.86 | 0.23 | 39.49 | 177.26 ± 1.94 |
+| 8 · separate | 109.76 | 56.99 | 59.59 | 22.57 | 58.35 | 309.66 ± 4.92 |
+| 8 · restart | 86.97 | 58.72 | 61.69 | 26.46 | 64.64 | 297.19 ± 6.51 |
+| 8 · live | 79.22 | 29.18 | 31.89 | 0.22 | 36.22 | 178.67 ± 4.27 |
+| 9 · rustc | 79.33 | 43.82 | 44.31 | 14.14 | 44.45 | 226.38 ± 5.11 |
+| 12 · rustc | 78.53 | 43.18 | 44.28 | 14.25 | 44.60 | 225.59 ± 6.50 |
+
+Keeping the batch open cut total medians 42.3–42.8% versus separate commands and 39.9–40.1% versus restarting per phase. Both comparisons held in every paired round. Subtracting the failed phase from each observed sequence still gave medians of 177.00–178.46 ms live versus 287.18–287.54 ms separate. The unchanged request really recompiled the file. The gain depends on sharing process state across requests, with no object cache or change detector.
+
+Optimized rustc 1.100.1 used a fresh process per object and beat both nonpersistent RillASM modes on total time. The two Rust sources produced identical object pairs at each stage. Live RillASM had lower total medians against this peer setup. No persistent or incremental Rust peer, long-running service, memory growth or independent host was tested. The malformed cases exercise different language diagnostics. Measure adoption costs with fresh authors before changing guidance.

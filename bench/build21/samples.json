@@ -1,0 +1,2158 @@
+{
+  "pin": "9c8048e15d1af2e76d3ac4cb506dab647fba0b2c",
+  "affinity": [
+    10
+  ],
+  "python": "3.14.10",
+  "gcc": "16.2.1",
+  "cpu": "model name\t: AMD Ryzen 9 7940HS w/ Radeon 780M Graphics",
+  "orders": [
+    [
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ]
+    ],
+    [
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ]
+    ],
+    [
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ]
+    ],
+    [
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ]
+    ],
+    [
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ]
+    ],
+    [
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ]
+    ],
+    [
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ]
+    ],
+    [
+      [
+        8,
+        "prepared",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "trace"
+      ]
+    ],
+    [
+      [
+        8,
+        "fresh",
+        "trace"
+      ],
+      [
+        8,
+        "fresh",
+        "batch"
+      ],
+      [
+        8,
+        "fresh",
+        "single"
+      ],
+      [
+        7,
+        "prepared",
+        "trace"
+      ],
+      [
+        7,
+        "prepared",
+        "batch"
+      ],
+      [
+        7,
+        "prepared",
+        "single"
+      ],
+      [
+        7,
+        "fresh",
+        "trace"
+      ],
+      [
+        7,
+        "fresh",
+        "batch"
+      ],
+      [
+        7,
+        "fresh",
+        "single"
+      ],
+      [
+        8,
+        "prepared",
+        "trace"
+      ],
+      [
+        8,
+        "prepared",
+        "batch"
+      ],
+      [
+        8,
+        "prepared",
+        "single"
+      ]
+    ]
+  ],
+  "samples": {
+    "7_fresh_single": [
+      {
+        "3": 116.160358,
+        "4": 59.757631
+      },
+      {
+        "3": 171.34406,
+        "4": 89.621616
+      },
+      {
+        "3": 166.326481,
+        "4": 94.684103
+      },
+      {
+        "3": 197.857673,
+        "4": 91.100613
+      },
+      {
+        "3": 106.009604,
+        "4": 57.839568
+      },
+      {
+        "3": 107.547371,
+        "4": 64.456542
+      },
+      {
+        "3": 106.130954,
+        "4": 59.623374
+      },
+      {
+        "3": 112.87812199999999,
+        "4": 58.365775
+      }
+    ],
+    "7_fresh_batch": [
+      {
+        "3": 86.954625,
+        "4": 59.063583
+      },
+      {
+        "3": 124.119674,
+        "4": 77.962344
+      },
+      {
+        "3": 137.482855,
+        "4": 90.699172
+      },
+      {
+        "3": 122.616386,
+        "4": 105.428596
+      },
+      {
+        "3": 80.290431,
+        "4": 58.188721
+      },
+      {
+        "3": 85.205573,
+        "4": 59.755241
+      },
+      {
+        "3": 85.658672,
+        "4": 59.646649
+      },
+      {
+        "3": 87.499194,
+        "4": 63.065844
+      }
+    ],
+    "7_fresh_trace": [
+      {
+        "3_bill_frontend_import": 12.946438,
+        "3_bill_process_import": 3.916393,
+        "3_bill_read": 0.036308,
+        "3_bill_parse_check": 0.1229,
+        "3_bill_emit_c": 0.01628,
+        "3_bill_gcc": 27.765398,
+        "3_bill_remaining": 10.408444000000003,
+        "3_bill_total": 55.212161,
+        "3_credits_frontend_import": 12.723932,
+        "3_credits_process_import": 3.679481,
+        "3_credits_read": 0.039303,
+        "3_credits_parse_check": 0.16074,
+        "3_credits_emit_c": 0.024125,
+        "3_credits_gcc": 28.958439,
+        "3_credits_remaining": 9.085440000000006,
+        "3_credits_total": 54.67146,
+        "4_credits_frontend_import": 13.013193,
+        "4_credits_process_import": 4.045896,
+        "4_credits_read": 0.041218,
+        "4_credits_parse_check": 0.204783,
+        "4_credits_emit_c": 0.0321,
+        "4_credits_gcc": 33.117165,
+        "4_credits_remaining": 9.834398999999998,
+        "4_credits_total": 60.288754
+      },
+      {
+        "3_bill_frontend_import": 15.61042,
+        "3_bill_process_import": 5.773116,
+        "3_bill_read": 0.05887,
+        "3_bill_parse_check": 0.213589,
+        "3_bill_emit_c": 0.024566,
+        "3_bill_gcc": 40.261646,
+        "3_bill_remaining": 13.189744000000005,
+        "3_bill_total": 75.131951,
+        "3_credits_frontend_import": 15.632141,
+        "3_credits_process_import": 6.250047,
+        "3_credits_read": 0.061314,
+        "3_credits_parse_check": 0.299891,
+        "3_credits_emit_c": 0.039053,
+        "3_credits_gcc": 42.917001,
+        "3_credits_remaining": 12.510183999999995,
+        "3_credits_total": 77.709631,
+        "4_credits_frontend_import": 19.255215,
+        "4_credits_process_import": 3.638894,
+        "4_credits_read": 0.030487,
+        "4_credits_parse_check": 0.193122,
+        "4_credits_emit_c": 0.031549,
+        "4_credits_gcc": 33.759197,
+        "4_credits_remaining": 13.204050000000002,
+        "4_credits_total": 70.112514
+      },
+      {
+        "3_bill_frontend_import": 15.634455,
+        "3_bill_process_import": 5.237133,
+        "3_bill_read": 0.042299,
+        "3_bill_parse_check": 0.182582,
+        "3_bill_emit_c": 0.025237,
+        "3_bill_gcc": 46.197606,
+        "3_bill_remaining": 12.19915300000001,
+        "3_bill_total": 79.518465,
+        "3_credits_frontend_import": 23.937712,
+        "3_credits_process_import": 5.905112,
+        "3_credits_read": 0.042389,
+        "3_credits_parse_check": 0.194974,
+        "3_credits_emit_c": 0.030397,
+        "3_credits_gcc": 30.896385,
+        "3_credits_remaining": 13.296514000000002,
+        "3_credits_total": 74.303483,
+        "4_credits_frontend_import": 15.3908,
+        "4_credits_process_import": 5.204322,
+        "4_credits_read": 0.042119,
+        "4_credits_parse_check": 0.309579,
+        "4_credits_emit_c": 0.049472,
+        "4_credits_gcc": 42.666584,
+        "4_credits_remaining": 11.556289999999997,
+        "4_credits_total": 75.219166
+      },
+      {
+        "3_bill_frontend_import": 20.246369,
+        "3_bill_process_import": 5.969463,
+        "3_bill_read": 0.047409,
+        "3_bill_parse_check": 0.220042,
+        "3_bill_emit_c": 0.030016,
+        "3_bill_gcc": 35.091038,
+        "3_bill_remaining": 16.240759999999995,
+        "3_bill_total": 77.845097,
+        "3_credits_frontend_import": 15.598759,
+        "3_credits_process_import": 5.774618,
+        "3_credits_read": 0.044764,
+        "3_credits_parse_check": 0.220823,
+        "3_credits_emit_c": 0.034775,
+        "3_credits_gcc": 47.719563,
+        "3_credits_remaining": 11.207356999999988,
+        "3_credits_total": 80.600659,
+        "4_credits_frontend_import": 13.376123,
+        "4_credits_process_import": 5.861821,
+        "4_credits_read": 0.040967,
+        "4_credits_parse_check": 0.241081,
+        "4_credits_emit_c": 0.03758,
+        "4_credits_gcc": 40.690159,
+        "4_credits_remaining": 11.806676999999993,
+        "4_credits_total": 72.054408
+      },
+      {
+        "3_bill_frontend_import": 12.351206,
+        "3_bill_process_import": 3.5455,
+        "3_bill_read": 0.03198,
+        "3_bill_parse_check": 0.145953,
+        "3_bill_emit_c": 0.020198,
+        "3_bill_gcc": 24.630809,
+        "3_bill_remaining": 8.958803000000003,
+        "3_bill_total": 49.684449,
+        "3_credits_frontend_import": 11.84025,
+        "3_credits_process_import": 3.477272,
+        "3_credits_read": 0.028142,
+        "3_credits_parse_check": 0.141645,
+        "3_credits_emit_c": 0.022823,
+        "3_credits_gcc": 28.068237,
+        "3_credits_remaining": 9.135655,
+        "3_credits_total": 52.714024,
+        "4_credits_frontend_import": 12.144149,
+        "4_credits_process_import": 3.60406,
+        "4_credits_read": 0.028884,
+        "4_credits_parse_check": 0.173404,
+        "4_credits_emit_c": 0.030968,
+        "4_credits_gcc": 31.253093,
+        "4_credits_remaining": 8.802469000000002,
+        "4_credits_total": 56.037027
+      },
+      {
+        "3_bill_frontend_import": 13.584873,
+        "3_bill_process_import": 4.182271,
+        "3_bill_read": 0.03217,
+        "3_bill_parse_check": 0.146093,
+        "3_bill_emit_c": 0.019987,
+        "3_bill_gcc": 25.789566,
+        "3_bill_remaining": 8.865158999999998,
+        "3_bill_total": 52.620119,
+        "3_credits_frontend_import": 12.7813,
+        "3_credits_process_import": 3.701853,
+        "3_credits_read": 0.033874,
+        "3_credits_parse_check": 0.179075,
+        "3_credits_emit_c": 0.025588,
+        "3_credits_gcc": 29.517928,
+        "3_credits_remaining": 9.195003,
+        "3_credits_total": 55.434621,
+        "4_credits_frontend_import": 13.025988,
+        "4_credits_process_import": 3.949365,
+        "4_credits_read": 0.03203,
+        "4_credits_parse_check": 0.202759,
+        "4_credits_emit_c": 0.034465,
+        "4_credits_gcc": 31.814602,
+        "4_credits_remaining": 9.526624999999996,
+        "4_credits_total": 58.585834
+      },
+      {
+        "3_bill_frontend_import": 13.601985,
+        "3_bill_process_import": 3.849158,
+        "3_bill_read": 0.042359,
+        "3_bill_parse_check": 0.199813,
+        "3_bill_emit_c": 0.036348,
+        "3_bill_gcc": 28.204462,
+        "3_bill_remaining": 9.183102999999996,
+        "3_bill_total": 55.117228,
+        "3_credits_frontend_import": 13.523689,
+        "3_credits_process_import": 4.876278,
+        "3_credits_read": 0.053931,
+        "3_credits_parse_check": 0.241382,
+        "3_credits_emit_c": 0.037651,
+        "3_credits_gcc": 31.87191,
+        "3_credits_remaining": 10.079518,
+        "3_credits_total": 60.684359,
+        "4_credits_frontend_import": 11.980613,
+        "4_credits_process_import": 3.553785,
+        "4_credits_read": 0.028323,
+        "4_credits_parse_check": 0.182231,
+        "4_credits_emit_c": 0.03258,
+        "4_credits_gcc": 33.067096,
+        "4_credits_remaining": 9.364491999999998,
+        "4_credits_total": 58.20912
+      },
+      {
+        "3_bill_frontend_import": 12.361196,
+        "3_bill_process_import": 3.499514,
+        "3_bill_read": 0.039263,
+        "3_bill_parse_check": 0.146945,
+        "3_bill_emit_c": 0.018785,
+        "3_bill_gcc": 28.756976,
+        "3_bill_remaining": 9.073226999999996,
+        "3_bill_total": 53.895906,
+        "3_credits_frontend_import": 14.044293,
+        "3_credits_process_import": 3.600273,
+        "3_credits_read": 0.029545,
+        "3_credits_parse_check": 0.145843,
+        "3_credits_emit_c": 0.023574,
+        "3_credits_gcc": 28.710519,
+        "3_credits_remaining": 9.697192999999999,
+        "3_credits_total": 56.25124,
+        "4_credits_frontend_import": 12.31563,
+        "4_credits_process_import": 3.420857,
+        "4_credits_read": 0.027662,
+        "4_credits_parse_check": 0.177282,
+        "4_credits_emit_c": 0.030618,
+        "4_credits_gcc": 33.948684,
+        "4_credits_remaining": 9.138609000000002,
+        "4_credits_total": 59.059342
+      }
+    ],
+    "7_prepared_single": [
+      {
+        "3": 126.259231,
+        "4": 63.327415
+      },
+      {
+        "3": 128.657528,
+        "4": 70.191312
+      },
+      {
+        "3": 137.179595,
+        "4": 73.75686
+      },
+      {
+        "3": 97.212564,
+        "4": 51.435933
+      },
+      {
+        "3": 96.792588,
+        "4": 52.766212
+      },
+      {
+        "3": 96.657809,
+        "4": 51.325738
+      },
+      {
+        "3": 97.157094,
+        "4": 55.742769
+      },
+      {
+        "3": 97.740285,
+        "4": 55.428151
+      }
+    ],
+    "7_prepared_batch": [
+      {
+        "3": 100.153636,
+        "4": 80.740636
+      },
+      {
+        "3": 97.779399,
+        "4": 74.708519
+      },
+      {
+        "3": 120.021922,
+        "4": 77.389463
+      },
+      {
+        "3": 74.396569,
+        "4": 51.448587
+      },
+      {
+        "3": 80.210151,
+        "4": 54.190244
+      },
+      {
+        "3": 76.800645,
+        "4": 55.679008
+      },
+      {
+        "3": 77.178203,
+        "4": 55.199343
+      },
+      {
+        "3": 88.082053,
+        "4": 52.470309
+      }
+    ],
+    "7_prepared_trace": [
+      {
+        "3_bill_frontend_import": 8.79224,
+        "3_bill_process_import": 5.369741,
+        "3_bill_read": 0.041147,
+        "3_bill_parse_check": 0.164278,
+        "3_bill_emit_c": 0.021771,
+        "3_bill_gcc": 36.025754,
+        "3_bill_remaining": 12.670351000000004,
+        "3_bill_total": 63.085282,
+        "3_credits_frontend_import": 9.474456,
+        "3_credits_process_import": 5.579513,
+        "3_credits_read": 0.041477,
+        "3_credits_parse_check": 0.201677,
+        "3_credits_emit_c": 0.031098,
+        "3_credits_gcc": 43.478851,
+        "3_credits_remaining": 12.832507,
+        "3_credits_total": 71.639579,
+        "4_credits_frontend_import": 8.691232,
+        "4_credits_process_import": 5.982878,
+        "4_credits_read": 0.043341,
+        "4_credits_parse_check": 0.271197,
+        "4_credits_emit_c": 0.043902,
+        "4_credits_gcc": 44.068554,
+        "4_credits_remaining": 11.687161999999994,
+        "4_credits_total": 70.788266
+      },
+      {
+        "3_bill_frontend_import": 8.480989,
+        "3_bill_process_import": 7.445923,
+        "3_bill_read": 0.049392,
+        "3_bill_parse_check": 0.201427,
+        "3_bill_emit_c": 0.02662,
+        "3_bill_gcc": 41.961465,
+        "3_bill_remaining": 15.058357,
+        "3_bill_total": 73.224173,
+        "3_credits_frontend_import": 6.64228,
+        "3_credits_process_import": 3.835453,
+        "3_credits_read": 0.029706,
+        "3_credits_parse_check": 0.138249,
+        "3_credits_emit_c": 0.022351,
+        "3_credits_gcc": 38.283707,
+        "3_credits_remaining": 15.785196999999997,
+        "3_credits_total": 64.736943,
+        "4_credits_frontend_import": 7.001532,
+        "4_credits_process_import": 4.711801,
+        "4_credits_read": 0.033442,
+        "4_credits_parse_check": 0.197519,
+        "4_credits_emit_c": 0.030778,
+        "4_credits_gcc": 39.551188,
+        "4_credits_remaining": 11.653973,
+        "4_credits_total": 63.180233
+      },
+      {
+        "3_bill_frontend_import": 13.406841,
+        "3_bill_process_import": 4.935779,
+        "3_bill_read": 0.051416,
+        "3_bill_parse_check": 0.196026,
+        "3_bill_emit_c": 0.022903,
+        "3_bill_gcc": 35.437576,
+        "3_bill_remaining": 14.048138000000002,
+        "3_bill_total": 68.098679,
+        "3_credits_frontend_import": 10.094486,
+        "3_credits_process_import": 6.641289,
+        "3_credits_read": 0.066545,
+        "3_credits_parse_check": 0.255678,
+        "3_credits_emit_c": 0.033773,
+        "3_credits_gcc": 48.245135,
+        "3_credits_remaining": 14.440642999999994,
+        "3_credits_total": 79.777549,
+        "4_credits_frontend_import": 10.65299,
+        "4_credits_process_import": 6.605351,
+        "4_credits_read": 0.051737,
+        "4_credits_parse_check": 0.308737,
+        "4_credits_emit_c": 0.047168,
+        "4_credits_gcc": 44.268349,
+        "4_credits_remaining": 14.884343999999999,
+        "4_credits_total": 76.818676
+      },
+      {
+        "3_bill_frontend_import": 6.249015,
+        "3_bill_process_import": 3.724014,
+        "3_bill_read": 0.028223,
+        "3_bill_parse_check": 0.113112,
+        "3_bill_emit_c": 0.016491,
+        "3_bill_gcc": 24.958702,
+        "3_bill_remaining": 8.704276,
+        "3_bill_total": 43.793833,
+        "3_credits_frontend_import": 6.205995,
+        "3_credits_process_import": 3.873173,
+        "3_credits_read": 0.030056,
+        "3_credits_parse_check": 0.142547,
+        "3_credits_emit_c": 0.022572,
+        "3_credits_gcc": 28.64272,
+        "3_credits_remaining": 8.952721000000004,
+        "3_credits_total": 47.869784,
+        "4_credits_frontend_import": 6.298739,
+        "4_credits_process_import": 3.826025,
+        "4_credits_read": 0.032371,
+        "4_credits_parse_check": 0.184004,
+        "4_credits_emit_c": 0.031189,
+        "4_credits_gcc": 30.935428,
+        "4_credits_remaining": 8.456189999999992,
+        "4_credits_total": 49.763946
+      },
+      {
+        "3_bill_frontend_import": 6.507538,
+        "3_bill_process_import": 4.055854,
+        "3_bill_read": 0.033132,
+        "3_bill_parse_check": 0.128049,
+        "3_bill_emit_c": 0.016721,
+        "3_bill_gcc": 25.39075,
+        "3_bill_remaining": 8.649707,
+        "3_bill_total": 44.781751,
+        "3_credits_frontend_import": 6.311743,
+        "3_credits_process_import": 3.974362,
+        "3_credits_read": 0.147075,
+        "3_credits_parse_check": 0.172333,
+        "3_credits_emit_c": 0.022803,
+        "3_credits_gcc": 30.130283,
+        "3_credits_remaining": 8.772273000000006,
+        "3_credits_total": 49.530872,
+        "4_credits_frontend_import": 6.959444,
+        "4_credits_process_import": 4.944907,
+        "4_credits_read": 0.033092,
+        "4_credits_parse_check": 0.199974,
+        "4_credits_emit_c": 0.031389,
+        "4_credits_gcc": 31.542324,
+        "4_credits_remaining": 8.788162999999997,
+        "4_credits_total": 52.499293
+      },
+      {
+        "3_bill_frontend_import": 6.341307,
+        "3_bill_process_import": 3.720287,
+        "3_bill_read": 0.028894,
+        "3_bill_parse_check": 0.113182,
+        "3_bill_emit_c": 0.016782,
+        "3_bill_gcc": 25.157524,
+        "3_bill_remaining": 8.486048000000004,
+        "3_bill_total": 43.864024,
+        "3_credits_frontend_import": 6.600593,
+        "3_credits_process_import": 4.404176,
+        "3_credits_read": 0.03199,
+        "3_credits_parse_check": 0.161692,
+        "3_credits_emit_c": 0.024286,
+        "3_credits_gcc": 29.121576,
+        "3_credits_remaining": 8.758949000000001,
+        "3_credits_total": 49.103262,
+        "4_credits_frontend_import": 6.445333,
+        "4_credits_process_import": 3.91444,
+        "4_credits_read": 0.03199,
+        "4_credits_parse_check": 0.17681,
+        "4_credits_emit_c": 0.030346,
+        "4_credits_gcc": 31.513128,
+        "4_credits_remaining": 8.901336,
+        "4_credits_total": 51.013383
+      },
+      {
+        "3_bill_frontend_import": 6.995701,
+        "3_bill_process_import": 4.238245,
+        "3_bill_read": 0.033142,
+        "3_bill_parse_check": 0.137647,
+        "3_bill_emit_c": 0.017062,
+        "3_bill_gcc": 26.790338,
+        "3_bill_remaining": 8.920373000000005,
+        "3_bill_total": 47.132508,
+        "3_credits_frontend_import": 6.80255,
+        "3_credits_process_import": 4.738411,
+        "3_credits_read": 0.033593,
+        "3_credits_parse_check": 0.161732,
+        "3_credits_emit_c": 0.024225,
+        "3_credits_gcc": 30.135974,
+        "3_credits_remaining": 9.740034000000001,
+        "3_credits_total": 51.636519,
+        "4_credits_frontend_import": 6.586146,
+        "4_credits_process_import": 4.11198,
+        "4_credits_read": 0.034645,
+        "4_credits_parse_check": 0.191678,
+        "4_credits_emit_c": 0.03174,
+        "4_credits_gcc": 32.456794,
+        "4_credits_remaining": 9.147865999999993,
+        "4_credits_total": 52.560849
+      },
+      {
+        "3_bill_frontend_import": 6.880897,
+        "3_bill_process_import": 4.048752,
+        "3_bill_read": 0.032691,
+        "3_bill_parse_check": 0.142267,
+        "3_bill_emit_c": 0.018575,
+        "3_bill_gcc": 25.354282,
+        "3_bill_remaining": 8.988095999999999,
+        "3_bill_total": 45.46556,
+        "3_credits_frontend_import": 6.696352,
+        "3_credits_process_import": 4.060674,
+        "3_credits_read": 0.030687,
+        "3_credits_parse_check": 0.134151,
+        "3_credits_emit_c": 0.022112,
+        "3_credits_gcc": 28.896807,
+        "3_credits_remaining": 8.693705999999999,
+        "3_credits_total": 48.534489,
+        "4_credits_frontend_import": 6.75919,
+        "4_credits_process_import": 3.88229,
+        "4_credits_read": 0.031809,
+        "4_credits_parse_check": 0.178434,
+        "4_credits_emit_c": 0.029264,
+        "4_credits_gcc": 32.239328,
+        "4_credits_remaining": 12.420527,
+        "4_credits_total": 55.540842
+      }
+    ],
+    "8_fresh_single": [
+      {
+        "3": 118.89285699999999,
+        "4": 80.150403
+      },
+      {
+        "3": 151.04364800000002,
+        "4": 87.699561
+      },
+      {
+        "3": 165.381443,
+        "4": 89.694693
+      },
+      {
+        "3": 107.62783999999999,
+        "4": 57.319254
+      },
+      {
+        "3": 108.10653400000001,
+        "4": 56.28455
+      },
+      {
+        "3": 118.557451,
+        "4": 58.982176
+      },
+      {
+        "3": 118.908007,
+        "4": 63.86688
+      },
+      {
+        "3": 108.82448099999999,
+        "4": 57.309239
+      }
+    ],
+    "8_fresh_batch": [
+      {
+        "3": 120.710506,
+        "4": 98.291175
+      },
+      {
+        "3": 120.872701,
+        "4": 138.841041
+      },
+      {
+        "3": 106.246314,
+        "4": 91.546085
+      },
+      {
+        "3": 85.188108,
+        "4": 60.566667
+      },
+      {
+        "3": 83.944192,
+        "4": 57.133337
+      },
+      {
+        "3": 83.863564,
+        "4": 64.052667
+      },
+      {
+        "3": 85.662999,
+        "4": 65.338202
+      },
+      {
+        "3": 83.502509,
+        "4": 60.374601
+      }
+    ],
+    "8_fresh_trace": [
+      {
+        "3_bill_frontend_import": 19.211604,
+        "3_bill_process_import": 4.66867,
+        "3_bill_read": 0.050655,
+        "3_bill_parse_check": 0.223508,
+        "3_bill_emit_c": 0.024987,
+        "3_bill_gcc": 41.497125,
+        "3_bill_remaining": 15.414994000000007,
+        "3_bill_total": 81.091543,
+        "3_credits_frontend_import": 23.960844,
+        "3_credits_process_import": 5.420987,
+        "3_credits_read": 0.040757,
+        "3_credits_parse_check": 0.21919,
+        "3_credits_emit_c": 0.034595,
+        "3_credits_gcc": 46.313282,
+        "3_credits_remaining": 12.681540999999996,
+        "3_credits_total": 88.671196,
+        "4_credits_frontend_import": 15.287707,
+        "4_credits_process_import": 5.879384,
+        "4_credits_read": 0.055294,
+        "4_credits_parse_check": 0.314167,
+        "4_credits_emit_c": 0.047078,
+        "4_credits_gcc": 52.278886,
+        "4_credits_remaining": 11.114232000000001,
+        "4_credits_total": 84.976748
+      },
+      {
+        "3_bill_frontend_import": 14.769046,
+        "3_bill_process_import": 4.006562,
+        "3_bill_read": 0.051096,
+        "3_bill_parse_check": 0.243906,
+        "3_bill_emit_c": 0.027983,
+        "3_bill_gcc": 31.808318,
+        "3_bill_remaining": 19.316349999999993,
+        "3_bill_total": 70.223261,
+        "3_credits_frontend_import": 20.102229,
+        "3_credits_process_import": 5.940298,
+        "3_credits_read": 0.045274,
+        "3_credits_parse_check": 0.252322,
+        "3_credits_emit_c": 0.037139,
+        "3_credits_gcc": 39.401137,
+        "3_credits_remaining": 12.360514000000009,
+        "3_credits_total": 78.138913,
+        "4_credits_frontend_import": 15.240999,
+        "4_credits_process_import": 3.950587,
+        "4_credits_read": 0.045365,
+        "4_credits_parse_check": 0.265487,
+        "4_credits_emit_c": 0.044073,
+        "4_credits_gcc": 43.708121,
+        "4_credits_remaining": 15.415103000000002,
+        "4_credits_total": 78.669735
+      },
+      {
+        "3_bill_frontend_import": 19.147315,
+        "3_bill_process_import": 4.320038,
+        "3_bill_read": 0.035056,
+        "3_bill_parse_check": 0.197991,
+        "3_bill_emit_c": 0.024646,
+        "3_bill_gcc": 35.986512,
+        "3_bill_remaining": 16.103741,
+        "3_bill_total": 75.815299,
+        "3_credits_frontend_import": 20.636299,
+        "3_credits_process_import": 6.325067,
+        "3_credits_read": 0.061775,
+        "3_credits_parse_check": 2.772755,
+        "3_credits_emit_c": 0.062487,
+        "3_credits_gcc": 46.319965,
+        "3_credits_remaining": 12.443067999999997,
+        "3_credits_total": 88.621416,
+        "4_credits_frontend_import": 19.442066,
+        "4_credits_process_import": 6.549567,
+        "4_credits_read": 0.049313,
+        "4_credits_parse_check": 0.292417,
+        "4_credits_emit_c": 0.042158,
+        "4_credits_gcc": 42.110394,
+        "4_credits_remaining": 15.851850999999996,
+        "4_credits_total": 84.337766
+      },
+      {
+        "3_bill_frontend_import": 12.253112,
+        "3_bill_process_import": 3.684851,
+        "3_bill_read": 0.034334,
+        "3_bill_parse_check": 0.138239,
+        "3_bill_emit_c": 0.017092,
+        "3_bill_gcc": 27.902436,
+        "3_bill_remaining": 9.178112999999996,
+        "3_bill_total": 53.208177,
+        "3_credits_frontend_import": 12.363008,
+        "3_credits_process_import": 3.349694,
+        "3_credits_read": 0.02691,
+        "3_credits_parse_check": 0.129292,
+        "3_credits_emit_c": 0.023344,
+        "3_credits_gcc": 31.432748,
+        "3_credits_remaining": 8.858906000000005,
+        "3_credits_total": 56.183902,
+        "4_credits_frontend_import": 12.42856,
+        "4_credits_process_import": 3.750693,
+        "4_credits_read": 0.031839,
+        "4_credits_parse_check": 0.18173,
+        "4_credits_emit_c": 0.028824,
+        "4_credits_gcc": 31.682906,
+        "4_credits_remaining": 9.162845000000004,
+        "4_credits_total": 57.267397
+      },
+      {
+        "3_bill_frontend_import": 12.648142,
+        "3_bill_process_import": 3.462264,
+        "3_bill_read": 0.028914,
+        "3_bill_parse_check": 0.125855,
+        "3_bill_emit_c": 0.023454,
+        "3_bill_gcc": 25.1125,
+        "3_bill_remaining": 9.563874000000006,
+        "3_bill_total": 50.965003,
+        "3_credits_frontend_import": 12.240509,
+        "3_credits_process_import": 3.456844,
+        "3_credits_read": 0.029305,
+        "3_credits_parse_check": 0.135964,
+        "3_credits_emit_c": 0.023674,
+        "3_credits_gcc": 28.30561,
+        "3_credits_remaining": 9.075260999999998,
+        "3_credits_total": 53.267167,
+        "4_credits_frontend_import": 12.437357,
+        "4_credits_process_import": 3.78068,
+        "4_credits_read": 0.036949,
+        "4_credits_parse_check": 0.200154,
+        "4_credits_emit_c": 0.032531,
+        "4_credits_gcc": 31.641939,
+        "4_credits_remaining": 9.505906000000003,
+        "4_credits_total": 57.635516
+      },
+      {
+        "3_bill_frontend_import": 12.235029,
+        "3_bill_process_import": 4.175438,
+        "3_bill_read": 0.031278,
+        "3_bill_parse_check": 0.150401,
+        "3_bill_emit_c": 0.020118,
+        "3_bill_gcc": 26.591095,
+        "3_bill_remaining": 8.987065999999999,
+        "3_bill_total": 52.190425,
+        "3_credits_frontend_import": 13.14981,
+        "3_credits_process_import": 3.74342,
+        "3_credits_read": 0.036147,
+        "3_credits_parse_check": 0.184014,
+        "3_credits_emit_c": 0.024416,
+        "3_credits_gcc": 29.932023,
+        "3_credits_remaining": 9.739051999999994,
+        "3_credits_total": 56.808882,
+        "4_credits_frontend_import": 12.724605,
+        "4_credits_process_import": 3.67956,
+        "4_credits_read": 0.035587,
+        "4_credits_parse_check": 0.216094,
+        "4_credits_emit_c": 0.030507,
+        "4_credits_gcc": 32.367697,
+        "4_credits_remaining": 9.095087000000007,
+        "4_credits_total": 58.149137
+      },
+      {
+        "3_bill_frontend_import": 16.643012,
+        "3_bill_process_import": 3.970054,
+        "3_bill_read": 0.033363,
+        "3_bill_parse_check": 0.156453,
+        "3_bill_emit_c": 0.018355,
+        "3_bill_gcc": 29.387395,
+        "3_bill_remaining": 10.23657,
+        "3_bill_total": 60.445202,
+        "3_credits_frontend_import": 14.02119,
+        "3_credits_process_import": 3.975104,
+        "3_credits_read": 0.031669,
+        "3_credits_parse_check": 0.167614,
+        "3_credits_emit_c": 0.024456,
+        "3_credits_gcc": 31.377726,
+        "3_credits_remaining": 10.065802000000005,
+        "3_credits_total": 59.663561,
+        "4_credits_frontend_import": 13.800116,
+        "4_credits_process_import": 3.772875,
+        "4_credits_read": 0.030958,
+        "4_credits_parse_check": 0.187361,
+        "4_credits_emit_c": 0.029315,
+        "4_credits_gcc": 33.579113,
+        "4_credits_remaining": 9.071584000000001,
+        "4_credits_total": 60.471322
+      },
+      {
+        "3_bill_frontend_import": 15.015539,
+        "3_bill_process_import": 4.161452,
+        "3_bill_read": 0.043482,
+        "3_bill_parse_check": 0.197519,
+        "3_bill_emit_c": 0.024686,
+        "3_bill_gcc": 26.487662,
+        "3_bill_remaining": 9.769168999999998,
+        "3_bill_total": 55.699509,
+        "3_credits_frontend_import": 12.835542,
+        "3_credits_process_import": 3.645618,
+        "3_credits_read": 0.037581,
+        "3_credits_parse_check": 0.17099,
+        "3_credits_emit_c": 0.024726,
+        "3_credits_gcc": 29.842987,
+        "3_credits_remaining": 9.894931,
+        "3_credits_total": 56.452375,
+        "4_credits_frontend_import": 14.830804,
+        "4_credits_process_import": 3.739493,
+        "4_credits_read": 0.030688,
+        "4_credits_parse_check": 0.172092,
+        "4_credits_emit_c": 0.029055,
+        "4_credits_gcc": 31.067566,
+        "4_credits_remaining": 9.251638,
+        "4_credits_total": 59.121336
+      }
+    ],
+    "8_prepared_single": [
+      {
+        "3": 143.40783900000002,
+        "4": 78.183064
+      },
+      {
+        "3": 140.42767700000002,
+        "4": 74.211339
+      },
+      {
+        "3": 131.204514,
+        "4": 68.813998
+      },
+      {
+        "3": 97.281462,
+        "4": 54.879221
+      },
+      {
+        "3": 93.52613,
+        "4": 51.435864
+      },
+      {
+        "3": 97.329233,
+        "4": 51.873222
+      },
+      {
+        "3": 96.722679,
+        "4": 51.704797
+      },
+      {
+        "3": 94.728964,
+        "4": 51.035697
+      }
+    ],
+    "8_prepared_batch": [
+      {
+        "3": 109.322362,
+        "4": 75.346531
+      },
+      {
+        "3": 100.487573,
+        "4": 76.881802
+      },
+      {
+        "3": 107.867606,
+        "4": 77.484942
+      },
+      {
+        "3": 86.683815,
+        "4": 57.423338
+      },
+      {
+        "3": 78.689146,
+        "4": 52.372495
+      },
+      {
+        "3": 78.429031,
+        "4": 53.451223
+      },
+      {
+        "3": 74.682926,
+        "4": 52.628966
+      },
+      {
+        "3": 82.754672,
+        "4": 53.094908
+      }
+    ],
+    "8_prepared_trace": [
+      {
+        "3_bill_frontend_import": 8.595483,
+        "3_bill_process_import": 6.423341,
+        "3_bill_read": 0.047729,
+        "3_bill_parse_check": 0.243866,
+        "3_bill_emit_c": 0.031439,
+        "3_bill_gcc": 44.965051,
+        "3_bill_remaining": 11.273168999999996,
+        "3_bill_total": 71.580078,
+        "3_credits_frontend_import": 10.101439,
+        "3_credits_process_import": 7.120555,
+        "3_credits_read": 0.046607,
+        "3_credits_parse_check": 0.212738,
+        "3_credits_emit_c": 0.03744,
+        "3_credits_gcc": 46.006788,
+        "3_credits_remaining": 17.570124,
+        "3_credits_total": 81.095691,
+        "4_credits_frontend_import": 7.975574,
+        "4_credits_process_import": 5.62027,
+        "4_credits_read": 0.034715,
+        "4_credits_parse_check": 0.201186,
+        "4_credits_emit_c": 0.030738,
+        "4_credits_gcc": 40.865875,
+        "4_credits_remaining": 12.963759999999994,
+        "4_credits_total": 67.692118
+      },
+      {
+        "3_bill_frontend_import": 9.723943,
+        "3_bill_process_import": 6.333263,
+        "3_bill_read": 0.066465,
+        "3_bill_parse_check": 0.244267,
+        "3_bill_emit_c": 0.028524,
+        "3_bill_gcc": 41.960172,
+        "3_bill_remaining": 8.483140000000006,
+        "3_bill_total": 66.839774,
+        "3_credits_frontend_import": 7.264113,
+        "3_credits_process_import": 4.029585,
+        "3_credits_read": 0.03193,
+        "3_credits_parse_check": 0.144951,
+        "3_credits_emit_c": 0.023064,
+        "3_credits_gcc": 34.360792,
+        "3_credits_remaining": 13.112177000000003,
+        "3_credits_total": 58.966612,
+        "4_credits_frontend_import": 7.625158,
+        "4_credits_process_import": 5.62602,
+        "4_credits_read": 0.034996,
+        "4_credits_parse_check": 0.202609,
+        "4_credits_emit_c": 0.035276,
+        "4_credits_gcc": 44.041844,
+        "4_credits_remaining": 13.099274999999999,
+        "4_credits_total": 70.665178
+      },
+      {
+        "3_bill_frontend_import": 8.427048,
+        "3_bill_process_import": 5.808342,
+        "3_bill_read": 0.065443,
+        "3_bill_parse_check": 0.268111,
+        "3_bill_emit_c": 0.03258,
+        "3_bill_gcc": 47.570143,
+        "3_bill_remaining": 12.325868999999997,
+        "3_bill_total": 74.497536,
+        "3_credits_frontend_import": 9.515182,
+        "3_credits_process_import": 6.582348,
+        "3_credits_read": 0.0591,
+        "3_credits_parse_check": 0.279512,
+        "3_credits_emit_c": 0.039344,
+        "3_credits_gcc": 33.816264,
+        "3_credits_remaining": 13.869447000000008,
+        "3_credits_total": 64.161197,
+        "4_credits_frontend_import": 7.835753,
+        "4_credits_process_import": 5.605783,
+        "4_credits_read": 0.040957,
+        "4_credits_parse_check": 0.255758,
+        "4_credits_emit_c": 0.040806,
+        "4_credits_gcc": 65.587785,
+        "4_credits_remaining": 10.639765000000011,
+        "4_credits_total": 90.006607
+      },
+      {
+        "3_bill_frontend_import": 8.194143,
+        "3_bill_process_import": 5.430685,
+        "3_bill_read": 0.047639,
+        "3_bill_parse_check": 0.21427,
+        "3_bill_emit_c": 0.033623,
+        "3_bill_gcc": 27.856691,
+        "3_bill_remaining": 10.677205,
+        "3_bill_total": 52.454256,
+        "3_credits_frontend_import": 6.357388,
+        "3_credits_process_import": 4.991765,
+        "3_credits_read": 0.050554,
+        "3_credits_parse_check": 0.287017,
+        "3_credits_emit_c": 0.035877,
+        "3_credits_gcc": 31.473654,
+        "3_credits_remaining": 8.819291,
+        "3_credits_total": 52.015546,
+        "4_credits_frontend_import": 6.591666,
+        "4_credits_process_import": 4.267781,
+        "4_credits_read": 0.041728,
+        "4_credits_parse_check": 0.208099,
+        "4_credits_emit_c": 0.03225,
+        "4_credits_gcc": 33.547352,
+        "4_credits_remaining": 8.737038000000005,
+        "4_credits_total": 53.425914
+      },
+      {
+        "3_bill_frontend_import": 6.165309,
+        "3_bill_process_import": 3.736848,
+        "3_bill_read": 0.030777,
+        "3_bill_parse_check": 0.134601,
+        "3_bill_emit_c": 0.017633,
+        "3_bill_gcc": 25.533587,
+        "3_bill_remaining": 8.730898000000003,
+        "3_bill_total": 44.349653,
+        "3_credits_frontend_import": 6.170319,
+        "3_credits_process_import": 4.058489,
+        "3_credits_read": 0.035096,
+        "3_credits_parse_check": 0.161832,
+        "3_credits_emit_c": 0.024215,
+        "3_credits_gcc": 28.634655,
+        "3_credits_remaining": 8.616101999999998,
+        "3_credits_total": 47.700708,
+        "4_credits_frontend_import": 6.178894,
+        "4_credits_process_import": 3.690341,
+        "4_credits_read": 0.028553,
+        "4_credits_parse_check": 0.158126,
+        "4_credits_emit_c": 0.027221,
+        "4_credits_gcc": 31.281004,
+        "4_credits_remaining": 8.400669,
+        "4_credits_total": 49.764808
+      },
+      {
+        "3_bill_frontend_import": 6.686123,
+        "3_bill_process_import": 3.88743,
+        "3_bill_read": 0.031439,
+        "3_bill_parse_check": 0.127428,
+        "3_bill_emit_c": 0.016731,
+        "3_bill_gcc": 26.580094,
+        "3_bill_remaining": 8.995700999999997,
+        "3_bill_total": 46.324946,
+        "3_credits_frontend_import": 6.251219,
+        "3_credits_process_import": 4.104726,
+        "3_credits_read": 0.041137,
+        "3_credits_parse_check": 0.223488,
+        "3_credits_emit_c": 0.029565,
+        "3_credits_gcc": 29.041377,
+        "3_credits_remaining": 8.935649999999995,
+        "3_credits_total": 48.627162,
+        "4_credits_frontend_import": 6.744311,
+        "4_credits_process_import": 4.420115,
+        "4_credits_read": 0.047599,
+        "4_credits_parse_check": 0.189905,
+        "4_credits_emit_c": 0.029104,
+        "4_credits_gcc": 32.200344,
+        "4_credits_remaining": 8.742229000000002,
+        "4_credits_total": 52.373607
+      },
+      {
+        "3_bill_frontend_import": 6.197259,
+        "3_bill_process_import": 3.778445,
+        "3_bill_read": 0.029745,
+        "3_bill_parse_check": 0.137246,
+        "3_bill_emit_c": 0.016681,
+        "3_bill_gcc": 25.22447,
+        "3_bill_remaining": 8.386294,
+        "3_bill_total": 43.77014,
+        "3_credits_frontend_import": 6.511005,
+        "3_credits_process_import": 3.947091,
+        "3_credits_read": 0.029656,
+        "3_credits_parse_check": 0.147737,
+        "3_credits_emit_c": 0.022843,
+        "3_credits_gcc": 29.821917,
+        "3_credits_remaining": 8.706490000000002,
+        "3_credits_total": 49.186739,
+        "4_credits_frontend_import": 6.373328,
+        "4_credits_process_import": 4.162524,
+        "4_credits_read": 0.039163,
+        "4_credits_parse_check": 0.18726,
+        "4_credits_emit_c": 0.031428,
+        "4_credits_gcc": 31.822747,
+        "4_credits_remaining": 8.662450999999997,
+        "4_credits_total": 51.278901
+      },
+      {
+        "3_bill_frontend_import": 6.319617,
+        "3_bill_process_import": 4.564556,
+        "3_bill_read": 0.033092,
+        "3_bill_parse_check": 0.136876,
+        "3_bill_emit_c": 0.017793,
+        "3_bill_gcc": 25.837346,
+        "3_bill_remaining": 8.534149999999997,
+        "3_bill_total": 45.44343,
+        "3_credits_frontend_import": 6.429483,
+        "3_credits_process_import": 3.791991,
+        "3_credits_read": 0.034224,
+        "3_credits_parse_check": 0.140012,
+        "3_credits_emit_c": 0.023213,
+        "3_credits_gcc": 30.025267,
+        "3_credits_remaining": 8.989370999999998,
+        "3_credits_total": 49.433561,
+        "4_credits_frontend_import": 6.605863,
+        "4_credits_process_import": 3.971837,
+        "4_credits_read": 0.033333,
+        "4_credits_parse_check": 0.174396,
+        "4_credits_emit_c": 0.027802,
+        "4_credits_gcc": 31.628315,
+        "4_credits_remaining": 8.910874,
+        "4_credits_total": 51.35242
+      }
+    ]
+  },
+  "prepare_ms": 57.417002,
+  "median_mad": {
+    "7_fresh_single": {
+      "3": [
+        114.51924,
+        8.448960999999997
+      ],
+      "4": [
+        62.1070865,
+        4.004415000000002
+      ]
+    },
+    "7_fresh_batch": {
+      "3": [
+        87.2269095,
+        4.478907500000005
+      ],
+      "4": [
+        61.4105425,
+        2.784390499999997
+      ]
+    },
+    "7_fresh_trace": {
+      "3_bill_frontend_import": [
+        13.593429,
+        1.2372280000000009
+      ],
+      "3_bill_process_import": [
+        4.049332,
+        0.5268249999999997
+      ],
+      "3_bill_read": [
+        0.040781,
+        0.0055505
+      ],
+      "3_bill_parse_check": [
+        0.1647635,
+        0.026929999999999996
+      ],
+      "3_bill_emit_c": [
+        0.022382,
+        0.0032259999999999997
+      ],
+      "3_bill_gcc": [
+        28.480719,
+        3.2705315000000006
+      ],
+      "3_bill_remaining": [
+        9.7957735,
+        0.8837924999999984
+      ],
+      "3_bill_total": [
+        55.164694499999996,
+        4.012410499999994
+      ],
+      "3_credits_frontend_import": [
+        13.783991,
+        1.4374135
+      ],
+      "3_credits_process_import": [
+        4.2890654999999995,
+        0.7502929999999994
+      ],
+      "3_credits_read": [
+        0.040846,
+        0.0091365
+      ],
+      "3_credits_parse_check": [
+        0.1870245,
+        0.037489999999999996
+      ],
+      "3_credits_emit_c": [
+        0.0279925,
+        0.004794
+      ],
+      "3_credits_gcc": [
+        30.2071565,
+        1.5806954999999991
+      ],
+      "3_credits_remaining": [
+        9.8883555,
+        0.7778079999999967
+      ],
+      "3_credits_total": [
+        58.4677995,
+        4.7750574999999955
+      ],
+      "4_credits_frontend_import": [
+        13.0195905,
+        0.7897009999999991
+      ],
+      "4_credits_process_import": [
+        3.7941295,
+        0.24605549999999998
+      ],
+      "4_credits_read": [
+        0.0312585,
+        0.0032660000000000015
+      ],
+      "4_credits_parse_check": [
+        0.1979405,
+        0.018183999999999992
+      ],
+      "4_credits_emit_c": [
+        0.032339999999999994,
+        0.0015469999999999946
+      ],
+      "4_credits_gcc": [
+        33.438181,
+        1.0670409999999997
+      ],
+      "4_credits_remaining": [
+        9.680511999999997,
+        0.7099729999999944
+      ],
+      "4_credits_total": [
+        59.674048,
+        2.550974499999999
+      ]
+    },
+    "7_prepared_single": {
+      "3": [
+        97.47642450000001,
+        0.7512260000000097
+      ],
+      "4": [
+        55.58546,
+        4.204624499999998
+      ]
+    },
+    "7_prepared_batch": {
+      "3": [
+        84.146102,
+        8.547494999999998
+      ],
+      "4": [
+        55.439175500000005,
+        3.4797275000000027
+      ]
+    },
+    "7_prepared_trace": {
+      "3_bill_frontend_import": [
+        6.938299000000001,
+        0.6431380000000009
+      ],
+      "3_bill_process_import": [
+        4.1470495,
+        0.4248989999999997
+      ],
+      "3_bill_read": [
+        0.033137,
+        0.004578499999999999
+      ],
+      "3_bill_parse_check": [
+        0.139957,
+        0.025548
+      ],
+      "3_bill_emit_c": [
+        0.0178185,
+        0.0012125000000000018
+      ],
+      "3_bill_gcc": [
+        26.090544,
+        1.0324310000000025
+      ],
+      "3_bill_remaining": [
+        8.954234500000002,
+        0.3863570000000003
+      ],
+      "3_bill_total": [
+        46.299034000000006,
+        2.470105500000006
+      ],
+      "3_credits_frontend_import": [
+        6.669316,
+        0.2454035000000001
+      ],
+      "3_credits_process_import": [
+        4.232424999999999,
+        0.37811199999999934
+      ],
+      "3_credits_read": [
+        0.0327915,
+        0.0029105000000000016
+      ],
+      "3_credits_parse_check": [
+        0.161712,
+        0.021313999999999986
+      ],
+      "3_credits_emit_c": [
+        0.023514,
+        0.0010525000000000014
+      ],
+      "3_credits_gcc": [
+        30.133128499999998,
+        1.3633649999999982
+      ],
+      "3_credits_remaining": [
+        9.346377500000003,
+        0.6200500000000027
+      ],
+      "3_credits_total": [
+        50.583695500000005,
+        2.381559000000003
+      ],
+      "4_credits_frontend_import": [
+        6.859317000000001,
+        0.34357750000000076
+      ],
+      "4_credits_process_import": [
+        4.4118905,
+        0.5313085
+      ],
+      "4_credits_read": [
+        0.033267000000000005,
+        0.0013275000000000023
+      ],
+      "4_credits_parse_check": [
+        0.1945985,
+        0.013379500000000003
+      ],
+      "4_credits_emit_c": [
+        0.031289,
+        0.0007269999999999967
+      ],
+      "4_credits_gcc": [
+        32.348061,
+        1.1237830000000013
+      ],
+      "4_credits_remaining": [
+        10.400919499999997,
+        1.556169999999998
+      ],
+      "4_credits_total": [
+        54.050845499999994,
+        3.662180999999997
+      ]
+    },
+    "8_fresh_single": {
+      "3": [
+        118.725154,
+        10.259646500000002
+      ],
+      "4": [
+        61.424528,
+        4.627633500000002
+      ]
+    },
+    "8_fresh_batch": {
+      "3": [
+        85.4255535,
+        1.7425170000000065
+      ],
+      "4": [
+        64.6954345,
+        5.941465500000007
+      ]
+    },
+    "8_fresh_trace": {
+      "3_bill_frontend_import": [
+        14.8922925,
+        2.4416655
+      ],
+      "3_bill_process_import": [
+        4.084007,
+        0.17499200000000004
+      ],
+      "3_bill_read": [
+        0.034695000000000004,
+        0.004599000000000004
+      ],
+      "3_bill_parse_check": [
+        0.176986,
+        0.032666
+      ],
+      "3_bill_emit_c": [
+        0.024050000000000002,
+        0.002434499999999999
+      ],
+      "3_bill_gcc": [
+        28.644915500000003,
+        2.660328
+      ],
+      "3_bill_remaining": [
+        10.0028695,
+        0.9202800000000018
+      ],
+      "3_bill_total": [
+        58.0723555,
+        6.4946415
+      ],
+      "3_credits_frontend_import": [
+        13.5855,
+        1.2837414999999996
+      ],
+      "3_credits_process_import": [
+        3.859262,
+        0.4559930000000003
+      ],
+      "3_credits_read": [
+        0.036864,
+        0.006376999999999999
+      ],
+      "3_credits_parse_check": [
+        0.177502,
+        0.041613
+      ],
+      "3_credits_emit_c": [
+        0.024591000000000002,
+        0.0010820000000000014
+      ],
+      "3_credits_gcc": [
+        31.405237,
+        2.3309384999999985
+      ],
+      "3_credits_remaining": [
+        9.980366500000002,
+        1.0132830000000013
+      ],
+      "3_credits_total": [
+        58.2362215,
+        3.5106869999999972
+      ],
+      "4_credits_frontend_import": [
+        14.31546,
+        1.2815509999999994
+      ],
+      "4_credits_process_import": [
+        3.7767774999999997,
+        0.06725099999999973
+      ],
+      "4_credits_read": [
+        0.036268,
+        0.005445000000000002
+      ],
+      "4_credits_parse_check": [
+        0.208124,
+        0.031213000000000005
+      ],
+      "4_credits_emit_c": [
+        0.031519,
+        0.0025794999999999985
+      ],
+      "4_credits_gcc": [
+        32.973405,
+        1.6186524999999996
+      ],
+      "4_credits_remaining": [
+        9.378772000000001,
+        0.29543649999999744
+      ],
+      "4_credits_total": [
+        59.796329,
+        2.3448724999999975
+      ]
+    },
+    "8_prepared_single": {
+      "3": [
+        97.30534750000001,
+        3.1778005000000107
+      ],
+      "4": [
+        53.3762215,
+        2.140440999999999
+      ]
+    },
+    "8_prepared_batch": {
+      "3": [
+        84.7192435,
+        8.16326500000001
+      ],
+      "4": [
+        55.4372805,
+        2.9365500000000004
+      ]
+    },
+    "8_prepared_trace": {
+      "3_bill_frontend_import": [
+        7.440133,
+        1.1379329999999999
+      ],
+      "3_bill_process_import": [
+        4.9976205,
+        1.164683
+      ],
+      "3_bill_read": [
+        0.0403655,
+        0.009257499999999998
+      ],
+      "3_bill_parse_check": [
+        0.175758,
+        0.04474349999999999
+      ],
+      "3_bill_emit_c": [
+        0.0231585,
+        0.006452499999999998
+      ],
+      "3_bill_gcc": [
+        27.2183925,
+        1.8393639999999998
+      ],
+      "3_bill_remaining": [
+        8.8632995,
+        0.4285824999999974
+      ],
+      "3_bill_total": [
+        49.389601,
+        5.329704499999998
+      ],
+      "3_credits_frontend_import": [
+        6.470244,
+        0.2594750000000001
+      ],
+      "3_credits_process_import": [
+        4.0816075000000005,
+        0.2120665000000006
+      ],
+      "3_credits_read": [
+        0.0381165,
+        0.007323499999999998
+      ],
+      "3_credits_parse_check": [
+        0.187285,
+        0.040941000000000005
+      ],
+      "3_credits_emit_c": [
+        0.02689,
+        0.003936500000000001
+      ],
+      "3_credits_gcc": [
+        30.749460499999998,
+        1.9114444999999982
+      ],
+      "3_credits_remaining": [
+        8.962510499999997,
+        0.30121449999999683
+      ],
+      "3_credits_total": [
+        50.7245535,
+        2.5606185000000004
+      ],
+      "4_credits_frontend_import": [
+        6.6750869999999995,
+        0.3989759999999998
+      ],
+      "4_credits_process_import": [
+        4.343948,
+        0.5128590000000002
+      ],
+      "4_credits_read": [
+        0.0370795,
+        0.0038119999999999994
+      ],
+      "4_credits_parse_check": [
+        0.19554549999999998,
+        0.010419499999999998
+      ],
+      "4_credits_emit_c": [
+        0.031083,
+        0.0026299999999999987
+      ],
+      "4_credits_gcc": [
+        32.873847999999995,
+        1.4191884999999953
+      ],
+      "4_credits_remaining": [
+        8.8265515,
+        0.29499150000000185
+      ],
+      "4_credits_total": [
+        52.8997605,
+        2.3779059999999994
+      ]
+    }
+  }
+}

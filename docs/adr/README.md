@@ -43,3 +43,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0086](0086-stable-core.md) | Preserve the 2.x core and publish the first stable 2.0 release | Accepted |
 | [ADR-0087](0087-outreach.md) | Preserve the public version history and measure first-use costs alongside outreach | Accepted |
 | [ADR-0088](0088-release-gates.md) | Gate 2.1 through 2.4 on matched trials, correctness, native installation and application evidence | Accepted |
+| [ADR-0089](0089-build-profile.md) | Profile Python and GCC and test process reuse across real edits | Accepted |

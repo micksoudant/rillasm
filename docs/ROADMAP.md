@@ -2,6 +2,28 @@
 
 [Milestone](https://github.com/micksoudant/rillasm/milestone/10) · [Decision](adr/0052-clean-slate.md) · [Ledger](LEDGER.md)
 
+## Release gates for 2.1–2.4 · 2026-12-20
+
+[ADR-0088](adr/0088-release-gates.md) sets the order for [milestone 10](https://github.com/micksoudant/rillasm/milestone/10). These are pending decisions. Continue 2.0.x defect triage throughout.
+
+| Release | Evidence required to ship |
+|---|---|
+| 2.1 · Agent effort and builds | Run the [matched study](#decision-for-21) against the original tag and optimized Rust. On fresh work and a separate holdout, require lower visible tokens per correct solution on both encodings for a guide change, without fewer first-pass or eventual successes. Report discovery, first use, handoff and cumulative edits separately by model. For build changes demonstrate repeatable clean or edited-build savings against the same source, check unchanged and invalidated outputs, and explain any losses. |
+| 2.2 · Correctness and diagnostics | Reproduce and classify bounds, lifetime, width and evaluation-order failures. For each fix require a reduced regression, an independent oracle for defined results, differential replay across optimization levels and a valid near miss. For diagnostic improvements show fresh authors recover without newly rejecting valid code. Document remaining unsafe cases. |
+| 2.3 · Installation and portability | From a clean source release verify install, check, native build, link and execution with a C caller and negative cases. Publish a matrix with OS, CPU, toolchain, logs and failures for Linux x86-64, Windows, macOS and ARM64 where available. Require a real native pass for every advertised host. Label cross-build, emulation and untested cells separately. |
+| 2.4 · Reuse and application performance | Test a shared module or library in two independent non-game programs. Verify exported ABI, dependency invalidation and results. Profile parsing through linking, runtime, emitted instructions and vector tails before changing a backend. Require a replicated benefit over existing composition on held-out work with matched optimized peers and measured size and memory costs. Prefer existing syntax. |
+
+For each version, preserve the [2.x contract](STABILITY.md) and its unchanged 2.0 fixtures. Run the full suite and affected experiments from the proposed release. Block silent wrong code. Require [fresh author trials](AGENT-TRIALS.md), independent review, a separate recorder’s [ledger](LEDGER.md) entry, indexed decision and release notes. Keep failed attempts, raw samples, missing telemetry and unresolved regressions visible. Verify pushed main and each fresh release tag against the tested commit before proceeding. No performance generalization from a single host.
+
+### Compiler migration to Rust
+
+The destination is a highly readable Rust compiler. RillASM programs stay compact for agents. The migration can span releases. Preserve the Python compiler as a runnable differential reference and keep its default path until a replacement qualifies.
+
+1. In 2.1, measure startup, loading, checking, emission and external tools separately. Pin reference outputs, failures and public interfaces. Distinguish Rust as a peer language from Rust as the compiler implementation.
+2. Port one bounded stage behind an opt-in comparison path. Use idiomatic types, descriptive names, small modules and explicit error handling. Document invariants and review for clarity. Prefer safe Rust and justify any unsafe boundary.
+3. Compare each increment with Python and independent oracles on valid, malformed and generated cases. Cover source spans, diagnostic codes, ABI, ordering, arithmetic and object behavior. Keep reduced disagreements. Resolve specification conflicts before switching.
+4. Repeat clean and incremental builds, peak memory, runtime, emitted code and fresh author tests on representative applications. Include the cost of building and installing the compiler itself. Switch defaults only after parity, measured tradeoffs and a tested rollback. Retain the pinned Python reference for regression testing.
+
 ## Engineering and outreach · 2026-12-20
 
 [ADR-0087](adr/0087-outreach.md) ties the first outreach campaign to practical engineering work. The 1.x releases preserve the earlier prototype. **2.0.0 is the first stable release of the redesigned language on Linux x86-64.** The [2.x promise](STABILITY.md) stays in force. A release number does not demonstrate adoption or performance.

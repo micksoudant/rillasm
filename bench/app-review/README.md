@@ -34,3 +34,15 @@ python3 -B bench/app-review/browser_test.py
 ```
 
 The latter check uses Chromium with a temporary local profile. The [byte viewer](../byte-review/README.md) provides stepping, logical buffers, simplification and the reader exercise.
+
+## Role-play a release review
+
+```sh
+python3 -B bench/app-review/explore.py --roleplay > combat-review.html
+```
+
+Open the file offline. You are the game designer reviewing a fictional report of combat stutter. Explore **Used by**, choose the function involved in a duel, predict the hull after a hit and decide what to tell the team. Both decisions lead to a debrief. **Exit to explorer** restores your previous declaration and navigation history. The exercise stores no responses and makes no network requests.
+
+The exercise uses the recorded timings by default. Add `--native` for line mapping or `--measure` to replace the recorded trial with a local benchmark. Matching demo reports with a timing table also offer a **Role-play a combat review** button. The scenario is tied to specific versions of the demo files. If those change, recheck the narrative, graph, answer and tests before updating the expected hashes in [explore.py](explore.py).
+
+See [ADR-0096](../../docs/adr/0096-roleplay.md) for the simulated review that motivated the labels. The fictional player report is part of the exercise. No frame stutter was measured.

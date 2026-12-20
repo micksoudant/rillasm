@@ -162,9 +162,21 @@ def build(files, cwd, native=False, measure=False):
     return report
 
 
+def supports_case(report):
+    """The authored exercise depends on these exact combat and test definitions."""
+    expected = {
+        "app/api.ra": "3ced625d7b3f35828121b086f61417d4a65401883783a195942a7d3b2cf27fb2",
+        "app/voyage.ra": "db47386653dd023bba8b35e567001f6ce45e3223c85bbd87be8db8f65a511630",
+        "rules.rk": "b255472777b870e0beaba4c356cdc59ff3b99b4621c4047e1e26ccbc8889526c",
+    }
+    return "trial" in report and all(report["hashes"].get(k) == v for k, v in expected.items())
+
+
 def render(report):
     template = (HERE / "app.html.in").read_text()
     script = (HERE / "app.js").read_text()
+    if supports_case(report):
+        script += "\n" + (HERE / "roleplay.js").read_text()
     style = (HERE.parent / "byte-review/style.css").read_text()
     data = json.dumps(report, separators=(",", ":"), sort_keys=True).replace("<", "\\u003c")
     return template.replace("@STYLE@", style).replace("@SCRIPT@", script).replace("@DATA@", data)
@@ -177,8 +189,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--measure", action="store_true", help="run the bundled rules microbenchmark")
     mode.add_argument("--recorded", action="store_true", help="include the recorded rules trial")
+    parser.add_argument("--roleplay", action="store_true", help="start the bundled combat review simulation")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.roleplay and not args.measure:
+        args.recorded = True
     if args.files and (args.measure or args.recorded):
         parser.error("timings apply only to the bundled demo")
     if args.files and (len(set(args.files)) != len(args.files) or not any(f.endswith(".ra") for f in args.files)
@@ -194,6 +209,10 @@ def main():
                     trial["harness_sha256"] != sha((HERE / "rules.c").read_bytes())):
                 raise ValueError("the recorded trial has stale inputs")
             report["trial"] = trial
+        if args.roleplay:
+            if not supports_case(report):
+                raise ValueError("the review exercise needs the matching Last Berth sources")
+            report["start_case"] = True
         print(json.dumps(report, sort_keys=True) if args.json else render(report))
     except (OSError, ValueError, core.Error, subprocess.CalledProcessError) as error:
         parser.error(str(error))

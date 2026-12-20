@@ -1,6 +1,6 @@
 "use strict";
 const byId = id => document.getElementById(id);
-const {symbols, sources, hashes, native, trial} = JSON.parse(byId("data").textContent);
+const {symbols, sources, hashes, native, trial, start_case} = JSON.parse(byId("data").textContent);
 const names = Object.keys(symbols);
 const historyStack = [];
 let current;
@@ -57,6 +57,12 @@ function show(name, remember=true) {
     byId("otherTitle").textContent = rest.length + " other declarations · " + row.unresolved.length + " unresolved names";
     byId("location").textContent = row.file + " · line " + row.line;
     byId("signature").textContent = row.signature;
+    const helper = row.kind === "kernel" ? name : uses.find(k => symbols[k].kind === "kernel" && k.startsWith("one_"));
+    const rule = helper?.replace(/^(one_|rill_)/, "");
+    const alias = byId("alias");
+    alias.hidden = !helper || symbols["one_"+rule]?.kind !== "kernel";
+    alias.textContent = alias.hidden ? "" : rule + " is the rule. one_" + rule +
+        " evaluates one input set. rill_" + rule + " processes an array.";
     byId("guide").textContent = "Select a source line to inspect its attribution.";
     const lines = byId("lines");
     lines.replaceChildren();
@@ -72,6 +78,7 @@ function show(name, remember=true) {
         if (size > best) { best = size; selected = n; }
     }
     selectLine(row.file, selected);
+    document.dispatchEvent(new Event("selection-changed"));
     lines.scrollTop = Math.max(0,lines.children[selected-row.line].offsetTop - lines.firstChild.offsetTop - 60);
 }
 function heatmap() {
@@ -85,7 +92,7 @@ function heatmap() {
     let slowest;
     for (const [name,row] of Object.entries(samples)) {
         const tr = table.insertRow();
-        tr.append(item("th",name.replace("rill_","")));
+        tr.append(item("th",name));
         for (const size of sizes) {
             const cell = row[size];
             const button = item("button",cell.median.toFixed(3));

@@ -35,21 +35,42 @@ select{max-width:100%;font-size:16px;background:white;color:var(--ink);padding:8
 #raw{font-size:14px;white-space:pre-wrap}
 details{margin-top:14px}
 @media(max-width:740px){.grid{grid-template-columns:1fr;gap:0}#network{grid-template-columns:1fr 18px 1fr 18px 1fr;padding:9px}#network button{font-size:12px;padding:6px 3px}.center{font-size:14px}.panel{padding:12px}.link{font-size:16px}#heat button{font-size:13px}}
+#brief{background:#103e39;color:#fff;padding:clamp(16px,3vw,28px);border-radius:16px;margin:18px 0}
+#brief h1{font-size:clamp(23px,3vw,31px);margin:12px 0 6px}
+#brief h1:focus{outline:none}
+#brief p{color:#e1f4ec;max-width:80ch}
+#brief .tag{color:#afeacb}
+#brief .inline{margin-top:14px}
+#brief .caseHeader{justify-content:space-between;margin-top:0}
+#brief button{background:#c9f3d9;color:#103e39;border-color:transparent}
+#brief .secondary{color:white;background:#22544e}
+#brief button:enabled:hover{background:#fff;color:#103e39}
+#brief input{max-width:100%;width:120px;color:#103e39}
+#brief #feedback:not(:empty){border-left:3px solid #ffc482;padding-left:12px;color:#ffdfb4;margin-top:14px}
+#beginCase{margin-top:14px;background:#10483f;color:white}
+#alias{color:var(--green);font-weight:550}
+#signature,#sourceText,#raw{overflow-wrap:anywhere}
+#network>div,.grid>section{min-width:0}
+#heat th{overflow-wrap:anywhere}
+@media(max-width:540px){#heat th{font-size:11px}#heat button{padding:9px 1px}#timing{padding:12px}}
 </style>
 <main>
 <header><div class="brand">RillASM</div><span class="tag">Application explorer</span><span class="mode" id="count"></span></header>
+<section id="brief" hidden></section>
+<div id="intro">
 <h1>Follow a function through the program</h1>
 <p>Choose a reference to move one level. Arrows show names used in the source. They do not predict call order or resolve indirect calls.</p>
+<button id="beginCase" hidden>Role-play a combat review →</button></div>
 <nav><button id="back">← Back</button><select id="focus" aria-label="Declaration"></select><div id="shortcuts" class="inline"></div></nav>
 <section id="network" class="panel"></section>
 <details id="extras"><summary id="otherTitle"></summary><div id="others"></div></details>
-<div class="grid">
-<section class="panel"><div id="location" class="tag"></div><h2 id="signature"></h2><p id="guide"></p><div id="lines"></div></section>
+<div class="grid" id="codeGrid">
+<section class="panel"><div id="location" class="tag"></div><h2 id="signature"></h2><p id="alias" hidden></p><p id="guide"></p><div id="lines"></div></section>
 <section class="panel"><div class="tag" id="mapping"></div><h2 id="lineTitle"></h2><p id="sourceText"></p><pre id="assembly"></pre><p id="limitations"></p></section>
 </div>
 <section class="panel" id="timing" hidden><div class="tag">Separate native benchmark · Linux x86-64</div>
 <h2>Game rules · median nanoseconds per element</h2>
-<p>Darker cells took longer. Choose a cell for its spread and all nine raw samples. Each column gives the number of array elements per call.</p>
+<p>These array timings do not measure frame time. Darker cells took longer. Choose a cell for its spread and all nine raw samples. Each column gives the number of array elements per call.</p>
 <div id="heat"></div><div id="raw"></div>
 <p id="hardware"></p><p>These are isolated array kernels. The game uses scalar helpers. These measurements cannot establish frame time or rank gameplay bottlenecks.</p></section>
 <footer><details><summary>Build fingerprints and attribution limits</summary><code id="info"></code></details></footer>

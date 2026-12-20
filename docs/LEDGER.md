@@ -1094,3 +1094,7 @@ The [six experiments](../bench/app-review/PLAN.md) extend `ae9010c`. On Linux x8
 The [separate array kernels](../bench/app-review/rules.c) ran on a Ryzen 9 7940HS. At 262,144 elements, median ns per element (minimum–maximum) across nine samples of 16 calls each were `fare` 0.2608 (0.1929–0.2885), `mend` 0.2957 (0.2356–0.3635) and `strike` 0.6335 (0.4377–0.9504). The [raw samples](../bench/app-review/trial.json) also cover 31 and 4,096 elements.
 
 One additional browser run verified scoring in the offline reader exercise using synthetic answers. Ten browser runs passed in total. No human participants were tested. These numbers establish neither faster gameplay nor a comprehension benefit.
+
+## 2026-12-20 · First-time game designer simulation · [ADR-0096](adr/0096-roleplay.md)
+
+Using only selected explorer screenshots, one fresh AI reviewer playing a first-time game designer correctly predicted 12 hull remaining from 18 hull, 14 power and 8 guard. The reviewer flagged confusion between combat’s `strike`, its helper `one_strike` and the array benchmark `rill_strike`, and withheld a performance verdict pending frame profiling. All 181 suite tests and seven [application tests](../bench/app-review/test.py) passed on changes based on `2d882d9`, including the compiled `one_strike` example. The simulation provides no human data or evidence of a speedup.

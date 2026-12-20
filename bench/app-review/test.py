@@ -55,6 +55,29 @@ class Application(unittest.TestCase):
         with self.assertRaises(ValueError):
             e.match_text(b"same length",b"same lengtH")
 
+    def test_case(self):
+        self.assertFalse(e.supports_case(self.report))
+        trial = json.loads((e.HERE / "trial.json").read_text())
+        recorded = dict(self.report, trial=trial)
+        self.assertTrue(e.supports_case(recorded))
+        self.assertIn("function beginCase()",e.render(recorded))
+        symbols = self.report["symbols"]
+        self.assertIn("strike",symbols["duelTick"]["refs"])
+        self.assertIn("one_strike",symbols["strike"]["refs"])
+        for path in ["app/api.ra", "app/voyage.ra", "rules.rk"]:
+            changed = dict(recorded, hashes={**recorded["hashes"], path:"modified"})
+            self.assertFalse(e.supports_case(changed))
+            self.assertNotIn("function beginCase()",e.render(changed))
+
+    def test_hit(self):
+        # Check the scenario with the actual generated scalar helper.
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            (path/"rules.rk").write_bytes((e.DEMO/"rules.rk").read_bytes())
+            (path/"hit.ra").write_text("pub main():i32=one_strike(18,14,8)!=12;")
+            e.run(e.RILL,"app","hit.ra","rules.rk","--emit","exe","-o","hit",cwd=path)
+            e.run(path/"hit",cwd=path)
+
     def test_timings(self):
         trial = json.loads((e.HERE / "trial.json").read_text())
         self.assertEqual(trial["rules_sha256"],self.report["hashes"]["rules.rk"])

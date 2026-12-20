@@ -1,0 +1,43 @@
+# Restoring a fixed interface after a width change
+
+The [frozen plan](plan.md) compares the original 2.1.0 error against an appended prefix from the supplied baseline. The starting files are syntactically valid but disagree with a frozen contract. Each participant sees the same short skill, failed check and optional signature command. They cannot see the previous expression. The first example requires widening before multiplying. The second requires a byte map with a scalar and the original parameter order.
+
+## Observations
+
+Eight fresh sessions, one author per model, case and variant. Both groups produced four correct first repairs in four submissions. Every baseline author looked up the signature. Every candidate author used the diagnostic directly. No retries, exclusions or missing sessions. The agent instructions limited access by protocol. The trial does not measure discovery in an unrestricted environment.
+
+| Task | Model | Control ID → candidate ID | Recovery o200k / cl100k | Including feedback o200k / cl100k |
+|---|---|---|---|---|
+| Sum | GPT-6.3 Astra | 1 → 3 | 330 / 327 → 318 / 315 | 375 / 372 → 373 / 370 |
+| Sum | GPT-6.2 Sol | 4 → 2 | 330 / 327 → 318 / 315 | 394 / 390 → 382 / 379 |
+| Map | GPT-6.3 Astra | 7 → 5 | 341 / 339 → 330 / 328 | 395 / 392 → 371 / 369 |
+| Map | GPT-6.2 Sol | 6 → 8 | 341 / 339 → 330 / 328 | 415 / 412 → 411 / 408 |
+
+The recovery saving of 46 tokens in each encoding comes from avoiding a command. Each corrected line cost the same in both variants. A shorter invocation or previously known contract could eliminate the advantage. [Feedback](feedback.json) included requests for the expected interface, clearer widening and wrapping explanations and a clearer label for the prefix. These are hypotheses. No guide change follows from this sample.
+
+[Events](events.json) record normalized public requests and exact broker output in ID order. [Counts](costs.json) use js-tiktoken 1.0.21, counting each request and response separately, the [prompt](prompt) with ID substituted and its final newline removed, and the final author report. Exclude shell quoting variations, progress messages, system context, hidden reasoning, provider replay and transport. No billing estimates or author elapsed times are available. The [broker](desk.py) logs after each response, so a process interruption could lose a submission. Retire both briefs.
+
+## Replay
+
+From this directory at the original experiment commit with full Git history, Python 3, Node, js-tiktoken, GCC and tar on Linux x86-64, run the following.
+
+```sh
+sha256sum -c SHA256SUMS
+node tokens.cjs | cmp - costs.json
+python3 -B replay.py
+```
+
+[Replay](replay.py) uses a private temporary directory and the full pinned 2.1.0 commit. It replays every recorded request, checks replies and identical final files within each case, compares emitted headers, C and native objects across versions, and links a [C caller](oracle.c) to the emitted C at O0 and O3 and to each native object. It checks lengths 0–257 and rejects calculations with a narrowed product or a cap applied before wrapping. Two objects were 1,912 and 2,184 bytes. Identical machine code gives no evidence of improved runtime.
+
+[Native samples](native.json) include ten alternating order measurements after one warmup per command and variant. Each pair is wall time in ms and child peak RSS in KiB from wait4. The Python parent can set an RSS floor. The process is unpinned. Variance and import costs limit interpretation. These timings concern the sum task only.
+
+| Command | 2.1.0 median ms (range) | Initial candidate median ms (range) |
+|---|---|---|
+| Rejected check | 33.06 (27.81–43.97) | 32.81 (27.74–36.61) |
+| Separate signature | 29.93 (28.23–41.96) | 31.38 (27.54–53.11) |
+| Accepted check | 31.78 (29.45–40.16) | 30.51 (28.30–43.52) |
+| Native object | 76.82 (72.73–89.28) | 77.44 (71.92–93.80) |
+| Rejected with 1 MiB whitespace | 36.14 (34.81–46.82) | 44.55 (42.98–49.83) |
+| Accepted with 1 MiB whitespace | 39.87 (35.34–52.60) | 37.56 (36.15–47.52) |
+
+The whitespace stress case exposed extra cost in splitting the baseline. Retain the first measurements for the follow-up. There is no claim of faster builds.

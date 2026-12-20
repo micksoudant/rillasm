@@ -88,11 +88,24 @@ def arguments(argv):
     return a
 
 
-def check_interface(funcs, baseline):
-    old = {f.name:f.signature for f in baseline}
+def check_interface(funcs, baseline, baseline_text=None):
+    old = {f.name:f for f in baseline}
     for f in funcs:
-        if old.pop(f.name,None)!=f.signature:
-            raise Error("E_ABI",f"Changed interface for {f.name}.",f.line)
+        expected = old.pop(f.name,None)
+        if expected is None:
+            raise Error("E_ABI",f"Unexpected declaration for {f.name}.",f.line)
+        if expected.signature != f.signature:
+            hint = ""
+            if baseline_text is not None:
+                # Use the caller's spelling, including scalar markers and widening.
+                # Only request the declaration on failure. Never echo the body.
+                from edits import signatures
+                prefix = signatures(baseline_text,[expected]).rstrip()
+                if len(prefix) <= 160:
+                    hint = "Expected "+prefix
+                else:
+                    hint = "Use sig on the baseline for the expected declaration."
+            raise Error("E_ABI",f"Changed interface for {f.name}.",f.line,hint=hint)
     if old:
         raise Error("E_ABI","Missing declaration for "+next(iter(old))+".")
 
@@ -241,9 +254,10 @@ def main(argv,job=False):
         funcs = parse(text)
         if a.against:
             path = a.against
-            baseline = parse(source(path))
+            baseline_text = source(path)
+            baseline = parse(baseline_text)
             path = a.file
-            check_interface(funcs,baseline)
+            check_interface(funcs,baseline,baseline_text)
         if a.command=="edit":
             import edits
             path = a.patch

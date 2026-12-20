@@ -1,0 +1,138 @@
+[
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 1 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA sensor edit passed syntax checking. Restore the frozen interface of moments and keep the new sum-of-squares expression. Leave parity untouched.\nedit.rk\nparity(x):u8=x&1\nmoments(sample):u16=sample*sample\nedit.rk:2:1 E_ABI Changed interface for moments.\n",
+      "done": false
+    },
+    {
+      "action": "sig",
+      "request": "python3 work/width22/desk.py 1 sig",
+      "reply": "moments(sample):u16->u64=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 1 send 'moments(sample):u16->u64=sample*sample'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 2 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA sensor edit passed syntax checking. Restore the frozen interface of moments and keep the new sum-of-squares expression. Leave parity untouched.\nedit.rk\nparity(x):u8=x&1\nmoments(sample):u16=sample*sample\nedit.rk:2:1 E_ABI Changed interface for moments. Expected moments(sample):u16->u64=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 2 send 'moments(sample):u16->u64=sample*sample'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 3 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA sensor edit passed syntax checking. Restore the frozen interface of moments and keep the new sum-of-squares expression. Leave parity untouched.\nedit.rk\nparity(x):u8=x&1\nmoments(sample):u16=sample*sample\nedit.rk:2:1 E_ABI Changed interface for moments. Expected moments(sample):u16->u64=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 3 send 'moments(sample):u16->u64=sample*sample'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 4 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA sensor edit passed syntax checking. Restore the frozen interface of moments and keep the new sum-of-squares expression. Leave parity untouched.\nedit.rk\nparity(x):u8=x&1\nmoments(sample):u16=sample*sample\nedit.rk:2:1 E_ABI Changed interface for moments.\n",
+      "done": false
+    },
+    {
+      "action": "sig",
+      "request": "python3 work/width22/desk.py 4 sig",
+      "reply": "moments(sample):u16->u64=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 4 send 'moments(sample):u16->u64=sample*sample'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 5 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA packing edit passed syntax checking. Restore the frozen interface of pack and keep its new capped-add expression. Leave pulse untouched.\nedit.rk\npack(!dst,src,bias):u16:=min(src+bias,223)\npulse(a):u8->u32=a>0\nedit.rk:1:1 E_ABI Changed interface for pack. Expected pack(src,$bias,!dst):u8:=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 5 send 'pack(src,$bias,!dst):u8:=min(src+bias,223)'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 6 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA packing edit passed syntax checking. Restore the frozen interface of pack and keep its new capped-add expression. Leave pulse untouched.\nedit.rk\npack(!dst,src,bias):u16:=min(src+bias,223)\npulse(a):u8->u32=a>0\nedit.rk:1:1 E_ABI Changed interface for pack.\n",
+      "done": false
+    },
+    {
+      "action": "sig",
+      "request": "python3 work/width22/desk.py 6 sig",
+      "reply": "pack(src,$bias,!dst):u8:=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 6 send 'pack(src,$bias,!dst):u8:=min(src+bias,223)'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 7 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA packing edit passed syntax checking. Restore the frozen interface of pack and keep its new capped-add expression. Leave pulse untouched.\nedit.rk\npack(!dst,src,bias):u16:=min(src+bias,223)\npulse(a):u8->u32=a>0\nedit.rk:1:1 E_ABI Changed interface for pack.\n",
+      "done": false
+    },
+    {
+      "action": "sig",
+      "request": "python3 work/width22/desk.py 7 sig",
+      "reply": "pack(src,$bias,!dst):u8:=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 7 send 'pack(src,$bias,!dst):u8:=min(src+bias,223)'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ],
+  [
+    {
+      "action": "start",
+      "request": "python3 work/width22/desk.py 8 start",
+      "reply": "---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\nA packing edit passed syntax checking. Restore the frozen interface of pack and keep its new capped-add expression. Leave pulse untouched.\nedit.rk\npack(!dst,src,bias):u16:=min(src+bias,223)\npulse(a):u8->u32=a>0\nedit.rk:1:1 E_ABI Changed interface for pack. Expected pack(src,$bias,!dst):u8:=\n",
+      "done": false
+    },
+    {
+      "action": "send",
+      "request": "python3 work/width22/desk.py 8 send 'pack(src,$bias,!dst):u8:=min(src+bias,223)'",
+      "reply": "ok\n",
+      "done": true
+    }
+  ]
+]

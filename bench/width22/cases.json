@@ -1,0 +1,14 @@
+[
+  {
+    "task": "A sensor edit passed syntax checking. Restore the frozen interface of moments and keep the new sum-of-squares expression. Leave parity untouched.",
+    "name": "moments",
+    "base": "parity(x):u8=x&1\nmoments(sample):u16->u64=sample\n",
+    "edit": "parity(x):u8=x&1\nmoments(sample):u16=sample*sample\n"
+  },
+  {
+    "task": "A packing edit passed syntax checking. Restore the frozen interface of pack and keep its new capped-add expression. Leave pulse untouched.",
+    "name": "pack",
+    "base": "pack(src,$bias,!dst):u8:=src\npulse(a):u8->u32=a>0\n",
+    "edit": "pack(!dst,src,bias):u16:=min(src+bias,223)\npulse(a):u8->u32=a>0\n"
+  }
+]

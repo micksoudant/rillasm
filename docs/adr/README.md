@@ -51,3 +51,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0094](0094-visual-review.md) | Explain byte programs with linked diagrams and exact examples | Accepted |
 | [ADR-0095](0095-review-tools.md) | Test six review tools against byte programs and a native application | Accepted |
 | [ADR-0096](0096-roleplay.md) | Role-play a human release review in the application explorer | Accepted |
+| [ADR-0097](0097-interface-repair.md) | Show the expected kernel declaration when a fixed interface changes | Accepted |

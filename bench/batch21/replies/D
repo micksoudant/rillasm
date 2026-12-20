@@ -1,0 +1,12 @@
+from rillbuild import batch
+
+
+def build(changes):
+    results = []
+    with batch() as job:
+        for src, dst in changes:
+            reply = job("obj", src, "-o", dst)
+            results.append(reply["ok"])
+    return results
+END
+I relied on the supplied interface, found the call syntax clear, and would like explicit confirmation that the context remains usable after a rejection.

@@ -1,0 +1,23 @@
+import json
+import os
+import subprocess
+import tempfile
+
+
+def rebuild(jobs):
+    results = []
+    for src, dst in jobs:
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(dst) or ".") as tmp:
+            obj = os.path.join(tmp, "build.o")
+            p = subprocess.run(
+                ["./rill", "obj", src, "-o", obj, "--json"],
+                capture_output=True,
+            )
+            if p.returncode:
+                results.append(json.loads(p.stderr)["error"]["code"])
+            else:
+                os.replace(obj, dst)
+                results.append(None)
+    return results
+END
+I relied on the supplied JSON format and staged each output because the interface left failure handling for existing files unclear, so I would document whether the compiler replaces outputs atomically.

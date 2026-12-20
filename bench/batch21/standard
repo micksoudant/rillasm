@@ -1,0 +1,2 @@
+p=subprocess.run(["./rill","obj",src,"-o",dst,"--json"],capture_output=True)
+p.returncode 0 means success. On failure json.loads(p.stderr)["error"]["code"]. Paths relative to working directory.

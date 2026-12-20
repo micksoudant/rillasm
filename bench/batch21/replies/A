@@ -1,0 +1,14 @@
+import subprocess
+
+
+def build(changes):
+    results = []
+    for src, dst in changes:
+        p = subprocess.run(
+            ["./rill", "obj", src, "-o", dst, "--json"],
+            capture_output=True,
+        )
+        results.append(p.returncode == 0)
+    return results
+END
+I relied on the documented exit status, found the interface clear, and would welcome an example showing whether a rejected build leaves a previous object in place.

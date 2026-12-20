@@ -1,0 +1,25 @@
+import json
+import os
+import subprocess
+import tempfile
+
+
+def rebuild(jobs):
+    results = []
+    for src, dst in jobs:
+        output_dir = os.path.dirname(dst) or "."
+        with tempfile.TemporaryDirectory(dir=output_dir) as staging:
+            staged_output = os.path.relpath(os.path.join(staging, "object.o"))
+            process = subprocess.run(
+                ["./rill", "obj", src, "-o", staged_output, "--json"],
+                capture_output=True,
+            )
+            if process.returncode == 0:
+                os.replace(staged_output, dst)
+                results.append(None)
+            else:
+                results.append(json.loads(process.stderr)["error"]["code"])
+    return results
+
+END
+I relied on the supplied exit status and diagnostic format, found the compiler’s behavior toward existing outputs unspecified, and would like the CLI to document whether it preserves them on failure.

@@ -1,0 +1,4 @@
+from rillbuild import batch
+with batch() as job:
+    reply=job("obj",src,"-o",dst)
+One context across edits. reply["ok"] boolean. On failure reply["error"]["code"]. Paths relative to working directory.

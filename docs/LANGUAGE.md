@@ -1,4 +1,4 @@
-# RillASM 2.0 kernel grammar
+# RillASM 2.x kernel grammar
 
 For mutable state, functions and host calls, see [applications](APPLICATIONS.md). This page describes the kernel grammar. For a standalone stdin program, an agent can start with the [stream card](../skills/rillasm/STREAM.md) alone.
 
@@ -155,6 +155,24 @@ JOBS
 ```
 
 `prepare`, `run` and nested batches are rejected. The compiler shares only process setup and imports. Each file is read and checked again.
+
+### Python build scripts
+
+In 2.1, a Python script at the checkout root can import [rillbuild](../rillbuild.py) and share a compiler process across sequential requests. Run it from the project directory and keep the working directory fixed. The launcher is resolved beside the module. Each argument is a string or text path. Use the same file-based commands as batch mode.
+
+```python
+from rillbuild import batch
+
+with batch() as job:
+    for source, output in changes:
+        reply = job("obj", source, "-o", output)
+        if not reply["ok"]:
+            print(source, reply["error"]["code"])
+```
+
+Each call waits for a reply. Only use the output after success. A rejected object input leaves the previous object in place. You can correct the file and call again in the same context. Closing the context accounts for earlier failed requests. Unexpected process status or broken communication raises an exception. Discard the context after interruption, check affected outputs and start a fresh batch. The compiler may have finished an interrupted job.
+
+Keep source, output and tool paths trusted and distinct. Use one caller at a time. This optional helper does no file watching or change detection. It starts a compiler even for an empty context. See the [complete example](releases/2.1.0.md#try-it) and [measured scripts](../bench/batch21/README.md).
 
 ### Opt-in baseline clamp
 

@@ -1,0 +1,22 @@
+import os
+import tempfile
+from rillbuild import batch
+
+
+def rebuild(jobs):
+    results = []
+    with batch() as job:
+        for source, output in jobs:
+            directory = os.path.dirname(output) or "."
+            with tempfile.TemporaryDirectory(dir=directory) as work:
+                temporary = os.path.join(work, "result.o")
+                reply = job("obj", source, "-o", temporary)
+                if reply["ok"]:
+                    os.replace(temporary, output)
+                    results.append(None)
+                else:
+                    results.append(reply["error"]["code"])
+    return results
+
+END
+I relied on the supplied batch interface and used temporary outputs because failure behavior was unclear, so I would document whether failed builds preserve existing files.

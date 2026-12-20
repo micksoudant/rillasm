@@ -1,0 +1,13 @@
+from rillbuild import batch
+
+
+def build(changes):
+    results = []
+    with batch() as job:
+        for source, object_path in changes:
+            reply = job("obj", source, "-o", object_path)
+            results.append(reply["ok"])
+    return results
+
+END
+I relied on each job call finishing before the iterable advances, and I would clarify whether a rejected request leaves the batch usable.

@@ -1,4 +1,4 @@
-# RillASM 2.0 evidence ledger
+# RillASM 2.x evidence ledger
 
 ## 2026-12-17 · 2.0.0-dev baseline
 
@@ -1011,3 +1011,41 @@ The [sequence driver](../bench/build21/sequence.py) ran six object requests in f
 Keeping the batch open cut total medians 42.3–42.8% versus separate commands and 39.9–40.1% versus restarting per phase. Both comparisons held in every paired round. Subtracting the failed phase from each observed sequence still gave medians of 177.00–178.46 ms live versus 287.18–287.54 ms separate. The unchanged request really recompiled the file. The gain depends on sharing process state across requests, with no object cache or change detector.
 
 Optimized rustc 1.100.1 used a fresh process per object and beat both nonpersistent RillASM modes on total time. The two Rust sources produced identical object pairs at each stage. Live RillASM had lower total medians against this peer setup. No persistent or incremental Rust peer, long-running service, memory growth or independent host was tested. The malformed cases exercise different language diagnostics. Measure adoption costs with fresh authors before changing guidance.
+
+## 2026-12-20 · [ADR-0090](adr/0090-batch-client.md) Python callers for repeated builds
+
+The [frozen trial](../bench/batch21/plan) compared Python calling the [standard CLI](../bench/batch21/standard) once per object with an [optional module](../bench/batch21/candidate) sharing one existing `./rill batch` process per context. Both used the same unprepared v2.0.0 compiler at `9c8048e`. Each task and interface had one fresh GPT-6.3 Astra and one GPT-6.2 Sol author. The first task requested a Boolean per job. The reserved task required diagnostic codes and preservation of earlier outputs. All eight first drafts passed. No tools or retries.
+
+[Token counts](../bench/batch21/counts.json) are o200k_base / cl100k_base. Visible cost includes the supplied task, interface, instructions and complete reply with feedback. Source is a subtotal. Discovery, hidden reasoning, system messages, service overhead, operator time and billed usage were outside the measurement.
+
+| Task and interface | Drafts | Source total | Visible total | Visible per correct answer |
+|---|---|---:|---:|---:|
+| Boolean · CLI | A, C | 132 / 130 | 540 / 534 | 270 / 267 |
+| Boolean · module | B, D | 114 / 112 | 516 / 510 | 258 / 255 |
+| Diagnostics · CLI | E, G | 276 / 275 | 707 / 706 | 353.5 / 353 |
+| Diagnostics · module | F, H | 252 / 252 | 682 / 682 | 341 / 341 |
+
+The module’s prompt cost three extra tokens on each encoding. Complete visible cost per correct answer fell by 12 / 12 tokens on the first task and 12.5 / 12 on the holdout. Both first-task module authors [asked](../bench/batch21/replies/) whether a rejection leaves the process usable. All four holdout authors staged outputs before replacing them and wanted clearer failure guarantees.
+
+Independent replay reproduced counts, both passing [controls](../bench/batch21/controls.py) and eight expected failures for stale, aborting, misreporting and eager callers. Each draft passed the [oracle](../bench/batch21/oracle.py) on an empty iterator and seven sequential requests including repeated paths, spaces, fixed timestamps, invalid divisors or widths and recovery. The [C caller](../bench/batch21/caller.c) checked lengths 0–35. Earlier outputs survived the tested errors. Other failure modes remain unverified.
+
+### Complete scripts and request intervals
+
+[Raw samples](../bench/batch21/results.json) cover eight rotating, reverse-paired rounds after a warmup on Linux x86-64, Ryzen 9 7940HS CPU 10, Python 3.14.10 and GCC 16.2.1. Values are median ± MAD in ms. [Complete script time](../bench/batch21/replay.py) includes fresh Python startup, imports, process launch, source writes, object snapshots and shutdown. The [request intervals](../bench/batch21/timed.py) sum time while the iterator yields each job. They exclude caller setup and teardown, including opening and closing the shared context, and omit iterator file I/O. Only successful builds were timed.
+
+| Draft and caller | Two clean requests | Three edit requests | Complete script |
+|---|---:|---:|---:|
+| A · Astra CLI | 111.63 ± 11.20 | 174.10 ± 4.06 | 308.37 ± 19.71 |
+| D · Astra module | 71.64 ± 3.47 | 69.28 ± 3.87 | 172.99 ± 8.81 |
+| C · Sol CLI | 105.85 ± 8.99 | 151.82 ± 5.83 | 273.45 ± 10.16 |
+| B · Sol module | 71.36 ± 5.03 | 66.10 ± 2.65 | 164.70 ± 4.40 |
+| G · Astra CLI | 109.18 ± 8.84 | 166.77 ± 5.13 | 300.42 ± 28.83 |
+| F · Astra module | 70.96 ± 3.82 | 71.19 ± 4.17 | 187.72 ± 9.29 |
+| E · Sol CLI | 106.83 ± 4.72 | 154.19 ± 6.13 | 290.92 ± 15.68 |
+| H · Sol module | 70.84 ± 3.24 | 70.41 ± 4.52 | 179.90 ± 8.49 |
+
+The module won 32/32 same-task, same-model script comparisons with 37.5–43.9% lower medians. Median child peak RSS ranged from 43,808 to 43,818 KiB for CLI scripts and 43,808 to 43,820 KiB for module scripts. `wait4` reports a peak. Combined process-tree memory was unmeasured. All 320 timed objects matched their respective CLI reference hashes (1,296–1,320 bytes). Replay confirmed all five outputs for every author against the C caller. Identical artifacts establish equivalent generated code here. Native runtime was not timed.
+
+Both tasks met the planned gates for an optional Python client. The timing advantage includes process reuse. This trial leaves comparison with a handwritten persistent caller, discovery without a supplied interface, long-lived memory use and transfer to other hosts open. Retire both briefs.
+
+**Production replays.** Independent review led to a [first correction](../bench/batch21/guarded.json) that prevents reuse after an interrupted exchange. The [final client](../rillbuild.py) also drains late replies during cleanup to avoid a broken pipe in the child. All five [client tests](../tests/test_batch_client.py) passed. Both replays used the same eight scripts and a copied, unprepared v2.0.0 launcher and compiler. In the [final replay](../bench/batch21/final.json), the recorded client SHA-256 matched the reviewed file (`05d08eaf446c…`). Complete script medians were 161.13–173.34 ms with the module versus 267.87–272.77 ms with separate calls, 36.0–40.9% lower across matched pairs with 32/32 wins. All five reference hashes matched across all three runs. Use the final replay for timing. The original symlink run had greater variation, and these runs cannot isolate the cost of the corrections.

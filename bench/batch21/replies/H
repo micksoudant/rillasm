@@ -1,0 +1,23 @@
+import os
+import tempfile
+
+from rillbuild import batch
+
+
+def rebuild(jobs):
+    results = []
+    with batch() as job:
+        for source, output in jobs:
+            parent = os.path.dirname(output) or "."
+            with tempfile.TemporaryDirectory(dir=parent) as staging:
+                staged_output = os.path.relpath(os.path.join(staging, "object.o"))
+                reply = job("obj", source, "-o", staged_output)
+                if reply["ok"]:
+                    os.replace(staged_output, output)
+                    results.append(None)
+                else:
+                    results.append(reply["error"]["code"])
+    return results
+
+END
+I relied on each job returning after compilation finished, was unsure whether a failed job could modify its destination, and would like the interface to document whether output replacement is atomic.

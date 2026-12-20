@@ -1,0 +1,15 @@
+import subprocess
+
+
+def build(changes):
+    results = []
+    for src, dst in changes:
+        process = subprocess.run(
+            ["./rill", "obj", src, "-o", dst, "--json"],
+            capture_output=True,
+        )
+        results.append(process.returncode == 0)
+    return results
+
+END
+I relied on the compiler’s return code, was unsure whether I was expected to read the JSON error code, and would clarify whether callers need anything beyond the boolean result.

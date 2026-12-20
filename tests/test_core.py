@@ -142,7 +142,7 @@ class Cli(unittest.TestCase):
             (d/"t").symlink_to("rill")
             (d/"demo.rk").write_text("main(x,!out):u8:=255-x")
             self.assertEqual(sp.check_output([d/"t","run","demo.rk"],cwd=d,input=b"\x00\xff"),b"\xff\x00")
-            self.assertEqual(sp.check_output([d/"rill","--version"],cwd=d),b"RillASM 2.0.0\n")
+            self.assertEqual(sp.check_output([d/"rill","--version"],cwd=d),b"RillASM 2.1.0\n")
 
     @unittest.skipUnless(Path("/dev/full").exists(), "Linux output failure test")
     def test_output_failure(self):

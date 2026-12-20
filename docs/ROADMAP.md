@@ -4,7 +4,7 @@
 
 ## Release gates for 2.1–2.4 · 2026-12-20
 
-[ADR-0088](adr/0088-release-gates.md) sets the order for [milestone 10](https://github.com/micksoudant/rillasm/milestone/10). These are pending decisions. Continue 2.0.x defect triage throughout.
+[ADR-0088](adr/0088-release-gates.md) sets the order for [milestone 10](https://github.com/micksoudant/rillasm/milestone/10). The [2.1 decision](adr/0090-batch-client.md) adds an optional guide and Python batch client. See the [release notes](releases/2.1.0.md), [author study](../bench/matched21/README.md), [profile](../bench/build21/README.md) and [build trial](../bench/batch21/README.md). After verifying 2.1 publication, advance to 2.2. Continue defect triage throughout.
 
 | Release | Evidence required to ship |
 |---|---|

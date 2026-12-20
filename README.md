@@ -1,12 +1,14 @@
-# RillASM 2.0
+# RillASM 2.1
 
 **A native language for coding agents, created by [Mick Soudant](https://github.com/micksoudant).** Describe one element. RillASM supplies the loop, selects vector instructions where possible and handles the tail.
 
-[**Get 2.0.0**](https://github.com/micksoudant/rillasm/releases/tag/v2.0.0) · [2.x stability promise](docs/STABILITY.md) · [Quick start](#run-it)
+[**Get 2.1.0**](https://github.com/micksoudant/rillasm/releases/tag/v2.1.0) · [2.x stability promise](docs/STABILITY.md) · [Quick start](#run-it)
 
 The documented kernel and application languages now have a stable core on Linux x86-64. The compiler emits assembly directly for selected kernels and uses a C11 toolchain for applications and other kernels.
 
 [Agent skill](skills/rillasm/SKILL.md) · [Language](docs/LANGUAGE.md) · [Demos](demos/) · [Evidence](docs/LEDGER.md) · [Roadmap](docs/ROADMAP.md) · [Apache 2.0](LICENSE)
+
+See the [2.1 release notes](docs/releases/2.1.0.md) for the optional ABI guide and [Python batch client](docs/LANGUAGE.md#python-build-scripts).
 
 ## Run it
 
@@ -19,13 +21,13 @@ u64=x>127
 On Linux x86-64, use Git, Python 3.10+, a POSIX shell, GNU binutils and GCC with libc development headers. The compiler needs no pip packages. Native programs run without Python. Only run trusted code.
 
 ```sh
-git clone --branch v2.0.0 --depth 1 https://github.com/micksoudant/rillasm.git
+git clone --branch v2.1.0 --depth 1 https://github.com/micksoudant/rillasm.git
 cd rillasm
 ./rill --version
 printf '\000\177\200\377' | ./rill run demos/count.rk
 ```
 
-Expect `RillASM 2.0.0` and **2**. The shell sends raw bytes. Only 128 and 255 match. The compiler supplies the input loop and adds one for each match.
+Expect `RillASM 2.1.0` and **2**. The shell sends raw bytes. Only 128 and 255 match. The compiler supplies the input loop and adds one for each match.
 
 **Try one edit.** Give your agent the [stream guide](skills/rillasm/STREAM.md) and `demos/count.rk`. Ask it to write a new `inclusive.rk` that counts bytes **at least** 127. Keep the original unchanged. Review the program before running it.
 
@@ -38,7 +40,7 @@ printf '\177' | ./rill run inclusive.rk
 
 Expect **3, 0, 1, 0**. The single-byte probes check 126 and 127. The [other stream demos](demos/README.md) include grayscale filtering and summing squares.
 
-For extra checks, save [check_counter.py](tools/check_counter.py) from main alongside the release launcher and run `python3 check_counter.py inclusive.rk --rill ./rill`. This optional checker was added after the release. [Report a reproducible problem](CONTRIBUTING.md) with the version, command, expected result and actual output. Omit private prompts and logs.
+Run the [included checker](tools/check_counter.py) with `python3 -B tools/check_counter.py inclusive.rk` for all byte values and a block boundary. [Report a reproducible problem](CONTRIBUTING.md) with the version, command, expected result and actual output. Omit private prompts and logs.
 
 Run `python3 -B tests/test_stable.py -v` for the public contract checks. For an agent, choose the smallest guide that fits the task.
 

@@ -1,0 +1,58 @@
+[
+  {
+    "stage": 1,
+    "next": 1,
+    "begin": 1797776225.2344055,
+    "request": "4 task",
+    "reply": "RillASM 2.0.0 kernels (.rk)\nCreate bill. C ABI uint64_t rill_bill(const uint16_t *q,const uint16_t *p,uint16_t k,uint64_t n). Sum q times (p plus k), widening before arithmetic. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM. No other exports in bill.\n",
+    "end": 1797776225.2344093
+  },
+  {
+    "stage": 1,
+    "next": 1,
+    "begin": 1797776226.737627,
+    "request": "4 get guide",
+    "get": [
+      "guide"
+    ],
+    "reply": "guide\n---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\n\n",
+    "end": 1797776226.737649
+  },
+  {
+    "stage": 1,
+    "next": 2,
+    "begin": 1797776229.2508304,
+    "request": "4 send <<'END'\n@bill\nrill_bill(q,p,$k):u16->u64=q*(p+k)\nEND",
+    "files": {
+      "credits": "rebate(!o,x,$k):u16:=(x>=k)*(x-k)\naudit(x):u16->u64=x*7\n",
+      "bill": "rill_bill(q,p,$k):u16->u64=(q>=k)*q*(p+k)\n"
+    },
+    "built": true,
+    "reply": "Compiled\nRepair both bill and credits. Preserve all signatures and audit. Billing now waives the entire term for q below k, otherwise retain q times (p plus k). Rebate should write x minus k floored at zero per element. No changes to inputs.\n",
+    "end": 1797776229.3644383
+  },
+  {
+    "stage": 2,
+    "next": 2,
+    "begin": 1797776231.04508,
+    "request": "4 get credits",
+    "get": [
+      "credits"
+    ],
+    "reply": "credits\nrebate(!o,x,$k):u16:=x-k\naudit(x):u16->u64=x*7\n\n",
+    "end": 1797776231.0450873
+  },
+  {
+    "stage": 2,
+    "next": 3,
+    "begin": 1797776235.4297698,
+    "request": "4 send <<'END'\n@bill\nrill_bill(q,p,$k):u16->u64=(q>=k)*q*(p+k)\n@credits\nrebate(!o,x,$k):u16:=(x>=k)*(x-k)\naudit(x):u16->u64=x*7\nEND",
+    "files": {
+      "credits": "rebate(!o,x,$k):u16:=(x>=k)*(x-k)\naudit(x):u16->u64=x*7\n",
+      "bill": "rill_bill(q,p,$k):u16->u64=(q>=k)*q*(p+k)\n"
+    },
+    "built": true,
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776235.5429673
+  }
+]

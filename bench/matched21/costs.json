@@ -1,0 +1,634 @@
+[
+  {
+    "arm": "original",
+    "model": "Astra",
+    "seconds": 12.449597835540771,
+    "guides": 1,
+    "stages": {
+      "1": {
+        "o200k_base": {
+          "total": 377,
+          "instruction": 131,
+          "task": 9,
+          "brief": 87,
+          "get": 10,
+          "discovery": 105,
+          "send": 33,
+          "source": 16,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 375,
+          "instruction": 131,
+          "task": 9,
+          "brief": 86,
+          "get": 10,
+          "discovery": 104,
+          "send": 33,
+          "source": 16,
+          "compiler": 2
+        }
+      },
+      "2": {
+        "o200k_base": {
+          "total": 217,
+          "brief": 52,
+          "get": 11,
+          "discovery": 46,
+          "send": 72,
+          "source": 52,
+          "compiler": 4,
+          "feedback": 32
+        },
+        "cl100k_base": {
+          "total": 216,
+          "brief": 52,
+          "get": 11,
+          "discovery": 46,
+          "send": 71,
+          "source": 51,
+          "compiler": 4,
+          "feedback": 32
+        }
+      }
+    }
+  },
+  {
+    "arm": "short",
+    "model": "Sol",
+    "seconds": 9.14635705947876,
+    "guides": 1,
+    "stages": {
+      "1": {
+        "o200k_base": {
+          "total": 346,
+          "instruction": 131,
+          "task": 9,
+          "brief": 87,
+          "get": 11,
+          "discovery": 73,
+          "send": 33,
+          "source": 16,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 343,
+          "instruction": 131,
+          "task": 9,
+          "brief": 86,
+          "get": 11,
+          "discovery": 71,
+          "send": 33,
+          "source": 16,
+          "compiler": 2
+        }
+      },
+      "2": {
+        "o200k_base": {
+          "total": 224,
+          "brief": 52,
+          "get": 11,
+          "discovery": 46,
+          "send": 72,
+          "source": 52,
+          "compiler": 4,
+          "feedback": 39
+        },
+        "cl100k_base": {
+          "total": 223,
+          "brief": 52,
+          "get": 11,
+          "discovery": 46,
+          "send": 71,
+          "source": 51,
+          "compiler": 4,
+          "feedback": 39
+        }
+      }
+    }
+  },
+  {
+    "arm": "rust",
+    "model": "Astra",
+    "seconds": 14.636559247970581,
+    "guides": 0,
+    "stages": {
+      "1": {
+        "o200k_base": {
+          "total": 330,
+          "instruction": 131,
+          "task": 9,
+          "brief": 79,
+          "send": 109,
+          "source": 92,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 331,
+          "instruction": 131,
+          "task": 9,
+          "brief": 79,
+          "send": 110,
+          "source": 93,
+          "compiler": 2
+        }
+      },
+      "2": {
+        "o200k_base": {
+          "total": 561,
+          "brief": 52,
+          "get": 11,
+          "discovery": 217,
+          "send": 247,
+          "source": 227,
+          "compiler": 4,
+          "feedback": 30
+        },
+        "cl100k_base": {
+          "total": 567,
+          "brief": 52,
+          "get": 11,
+          "discovery": 220,
+          "send": 250,
+          "source": 230,
+          "compiler": 4,
+          "feedback": 30
+        }
+      }
+    }
+  },
+  {
+    "arm": "original",
+    "model": "Sol",
+    "seconds": 10.3085618019104,
+    "guides": 1,
+    "stages": {
+      "1": {
+        "o200k_base": {
+          "total": 379,
+          "instruction": 131,
+          "task": 9,
+          "brief": 87,
+          "get": 10,
+          "discovery": 105,
+          "send": 35,
+          "source": 18,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 377,
+          "instruction": 131,
+          "task": 9,
+          "brief": 86,
+          "get": 10,
+          "discovery": 104,
+          "send": 35,
+          "source": 18,
+          "compiler": 2
+        }
+      },
+      "2": {
+        "o200k_base": {
+          "total": 204,
+          "brief": 52,
+          "get": 10,
+          "discovery": 28,
+          "send": 74,
+          "source": 54,
+          "compiler": 4,
+          "feedback": 36
+        },
+        "cl100k_base": {
+          "total": 204,
+          "brief": 52,
+          "get": 10,
+          "discovery": 28,
+          "send": 74,
+          "source": 54,
+          "compiler": 4,
+          "feedback": 36
+        }
+      }
+    }
+  },
+  {
+    "arm": "short",
+    "model": "Astra",
+    "seconds": 10.77577543258667,
+    "guides": 1,
+    "stages": {
+      "1": {
+        "o200k_base": {
+          "total": 340,
+          "instruction": 131,
+          "task": 9,
+          "brief": 87,
+          "get": 10,
+          "discovery": 68,
+          "send": 33,
+          "source": 16,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 337,
+          "instruction": 131,
+          "task": 9,
+          "brief": 86,
+          "get": 10,
+          "discovery": 66,
+          "send": 33,
+          "source": 16,
+          "compiler": 2
+        }
+      },
+      "2": {
+        "o200k_base": {
+          "total": 210,
+          "brief": 52,
+          "get": 11,
+          "discovery": 46,
+          "send": 72,
+          "source": 52,
+          "compiler": 4,
+          "feedback": 25
+        },
+        "cl100k_base": {
+          "total": 209,
+          "brief": 52,
+          "get": 11,
+          "discovery": 46,
+          "send": 71,
+          "source": 51,
+          "compiler": 4,
+          "feedback": 25
+        }
+      }
+    }
+  },
+  {
+    "arm": "rust",
+    "model": "Sol",
+    "seconds": 13.084686994552612,
+    "guides": 0,
+    "stages": {
+      "1": {
+        "o200k_base": {
+          "total": 343,
+          "instruction": 131,
+          "task": 9,
+          "brief": 79,
+          "send": 122,
+          "source": 105,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 342,
+          "instruction": 131,
+          "task": 9,
+          "brief": 79,
+          "send": 121,
+          "source": 104,
+          "compiler": 2
+        }
+      },
+      "2": {
+        "o200k_base": {
+          "total": 595,
+          "brief": 52,
+          "get": 20,
+          "discovery": 230,
+          "send": 261,
+          "source": 241,
+          "compiler": 4,
+          "feedback": 28
+        },
+        "cl100k_base": {
+          "total": 597,
+          "brief": 52,
+          "get": 20,
+          "discovery": 231,
+          "send": 262,
+          "source": 242,
+          "compiler": 4,
+          "feedback": 28
+        }
+      }
+    }
+  },
+  {
+    "arm": "original",
+    "model": "Sol",
+    "seconds": 11.947646617889404,
+    "guides": 1,
+    "stages": {
+      "3": {
+        "o200k_base": {
+          "total": 280,
+          "instruction": 131,
+          "task": 9,
+          "brief": 67,
+          "get": 10,
+          "discovery": 23,
+          "send": 38,
+          "source": 21,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 278,
+          "instruction": 131,
+          "task": 9,
+          "brief": 66,
+          "get": 10,
+          "discovery": 23,
+          "send": 37,
+          "source": 20,
+          "compiler": 2
+        }
+      },
+      "4": {
+        "o200k_base": {
+          "total": 279,
+          "brief": 29,
+          "get": 11,
+          "discovery": 138,
+          "send": 66,
+          "source": 49,
+          "compiler": 4,
+          "feedback": 31
+        },
+        "cl100k_base": {
+          "total": 276,
+          "brief": 29,
+          "get": 11,
+          "discovery": 136,
+          "send": 65,
+          "source": 48,
+          "compiler": 4,
+          "feedback": 31
+        }
+      }
+    }
+  },
+  {
+    "arm": "short",
+    "model": "Astra",
+    "seconds": 10.29613733291626,
+    "guides": 1,
+    "stages": {
+      "3": {
+        "o200k_base": {
+          "total": 314,
+          "instruction": 131,
+          "task": 9,
+          "brief": 67,
+          "get": 11,
+          "discovery": 56,
+          "send": 38,
+          "source": 21,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 313,
+          "instruction": 131,
+          "task": 9,
+          "brief": 66,
+          "get": 11,
+          "discovery": 55,
+          "send": 39,
+          "source": 22,
+          "compiler": 2
+        }
+      },
+      "4": {
+        "o200k_base": {
+          "total": 199,
+          "brief": 29,
+          "get": 10,
+          "discovery": 68,
+          "send": 60,
+          "source": 43,
+          "compiler": 4,
+          "feedback": 28
+        },
+        "cl100k_base": {
+          "total": 196,
+          "brief": 29,
+          "get": 10,
+          "discovery": 66,
+          "send": 59,
+          "source": 42,
+          "compiler": 4,
+          "feedback": 28
+        }
+      }
+    }
+  },
+  {
+    "arm": "rust",
+    "model": "Sol",
+    "seconds": 10.273192882537842,
+    "guides": 1,
+    "stages": {
+      "3": {
+        "o200k_base": {
+          "total": 619,
+          "instruction": 131,
+          "task": 9,
+          "brief": 59,
+          "get": 12,
+          "discovery": 284,
+          "send": 122,
+          "source": 105,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 622,
+          "instruction": 131,
+          "task": 9,
+          "brief": 59,
+          "get": 12,
+          "discovery": 287,
+          "send": 122,
+          "source": 105,
+          "compiler": 2
+        }
+      },
+      "4": {
+        "o200k_base": {
+          "total": 212,
+          "brief": 29,
+          "send": 146,
+          "source": 129,
+          "compiler": 4,
+          "feedback": 33
+        },
+        "cl100k_base": {
+          "total": 214,
+          "brief": 29,
+          "send": 148,
+          "source": 131,
+          "compiler": 4,
+          "feedback": 33
+        }
+      }
+    }
+  },
+  {
+    "arm": "original",
+    "model": "Astra",
+    "seconds": 10.771225929260254,
+    "guides": 1,
+    "stages": {
+      "3": {
+        "o200k_base": {
+          "total": 312,
+          "instruction": 131,
+          "task": 9,
+          "brief": 67,
+          "get": 11,
+          "discovery": 54,
+          "send": 38,
+          "source": 21,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 310,
+          "instruction": 131,
+          "task": 9,
+          "brief": 66,
+          "get": 11,
+          "discovery": 54,
+          "send": 37,
+          "source": 20,
+          "compiler": 2
+        }
+      },
+      "4": {
+        "o200k_base": {
+          "total": 266,
+          "brief": 29,
+          "get": 11,
+          "discovery": 136,
+          "send": 60,
+          "source": 43,
+          "compiler": 4,
+          "feedback": 26
+        },
+        "cl100k_base": {
+          "total": 265,
+          "brief": 29,
+          "get": 11,
+          "discovery": 135,
+          "send": 60,
+          "source": 43,
+          "compiler": 4,
+          "feedback": 26
+        }
+      }
+    }
+  },
+  {
+    "arm": "short",
+    "model": "Sol",
+    "seconds": 10.867538690567017,
+    "guides": 1,
+    "stages": {
+      "3": {
+        "o200k_base": {
+          "total": 349,
+          "instruction": 131,
+          "task": 9,
+          "brief": 67,
+          "get": 11,
+          "discovery": 91,
+          "send": 38,
+          "source": 21,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 347,
+          "instruction": 131,
+          "task": 9,
+          "brief": 66,
+          "get": 11,
+          "discovery": 89,
+          "send": 39,
+          "source": 22,
+          "compiler": 2
+        }
+      },
+      "4": {
+        "o200k_base": {
+          "total": 170,
+          "brief": 29,
+          "get": 10,
+          "discovery": 33,
+          "send": 60,
+          "source": 43,
+          "compiler": 4,
+          "feedback": 34
+        },
+        "cl100k_base": {
+          "total": 168,
+          "brief": 29,
+          "get": 10,
+          "discovery": 32,
+          "send": 59,
+          "source": 42,
+          "compiler": 4,
+          "feedback": 34
+        }
+      }
+    }
+  },
+  {
+    "arm": "rust",
+    "model": "Astra",
+    "seconds": 12.224613189697266,
+    "guides": 0,
+    "stages": {
+      "3": {
+        "o200k_base": {
+          "total": 593,
+          "instruction": 131,
+          "task": 9,
+          "brief": 59,
+          "get": 11,
+          "discovery": 245,
+          "send": 136,
+          "source": 119,
+          "compiler": 2
+        },
+        "cl100k_base": {
+          "total": 593,
+          "instruction": 131,
+          "task": 9,
+          "brief": 59,
+          "get": 11,
+          "discovery": 246,
+          "send": 135,
+          "source": 118,
+          "compiler": 2
+        }
+      },
+      "4": {
+        "o200k_base": {
+          "total": 207,
+          "brief": 29,
+          "send": 146,
+          "source": 129,
+          "compiler": 4,
+          "feedback": 28
+        },
+        "cl100k_base": {
+          "total": 209,
+          "brief": 29,
+          "send": 148,
+          "source": 131,
+          "compiler": 4,
+          "feedback": 28
+        }
+      }
+    }
+  }
+]

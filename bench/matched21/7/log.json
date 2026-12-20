@@ -1,0 +1,59 @@
+[
+  {
+    "stage": 3,
+    "next": 3,
+    "begin": 1797776298.1146715,
+    "request": "7 task",
+    "reply": "RillASM 2.0.0 kernels (.rk)\nTake over bill and credits. Preserve ABI and unrelated behavior. New billing rule: q equal to k is now exempt too. Keep other charges unchanged. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.\n",
+    "end": 1797776298.1146736
+  },
+  {
+    "stage": 3,
+    "next": 3,
+    "begin": 1797776299.7839298,
+    "request": "7 get bill",
+    "get": [
+      "bill"
+    ],
+    "reply": "bill\nbill(q,p,$k):u16->u64=(q>=k)*q*(p+k)\n\n",
+    "end": 1797776299.7839355
+  },
+  {
+    "stage": 3,
+    "next": 4,
+    "begin": 1797776302.091531,
+    "request": "7 send <<'END'\n@bill\nbill(q,p,$k):u16->u64=(q>k)*q*(p+k)\nEND",
+    "files": {
+      "credits": "rebate(!o,x,$k):u16:=(x>k)*(2*(x-k)*((x-k)<32768)+65535*((x-k)>=32768))\naudit(x):u16->u64=x*7\n",
+      "bill": "bill(q,p,$k):u16->u64=(q>k)*q*(p+k)\n"
+    },
+    "built": true,
+    "reply": "Compiled\nFollow-up. In credits only, change rebate to double the floored difference and saturate to 65535. Keep audit and signatures unchanged.\n",
+    "end": 1797776302.2021382
+  },
+  {
+    "stage": 4,
+    "next": 4,
+    "begin": 1797776304.9444537,
+    "request": "7 get credits guide",
+    "get": [
+      "credits",
+      "guide"
+    ],
+    "reply": "credits\nrebate(!o,x,$k):u16:=(x>k)*(x-k)\naudit(x):u16->u64=x*7\n\nguide\n---\nname: rillasm\ndescription: RillASM .rk\n---\n```\ns(x):u32=x\nm(!o,x,$k):u16:=x+k\nd(a,b):u8->u64=a*b\n:=255-x\nu64=x>127\n```\n=sum :=map. $scalar !out. Wrap. -> widens first. / % nonzero literals. Last two stdin bytes x.\n./rill check FILE run build -o APP asm header\n\n",
+    "end": 1797776304.9444757
+  },
+  {
+    "stage": 4,
+    "next": 5,
+    "begin": 1797776309.9440393,
+    "request": "7 send <<'END'\n@credits\nrebate(!o,x,$k):u16:=(x>k)*(2*(x-k)*((x-k)<32768)+65535*((x-k)>=32768))\naudit(x):u16->u64=x*7\nEND",
+    "files": {
+      "credits": "rebate(!o,x,$k):u16:=(x>k)*(2*(x-k)*((x-k)<32768)+65535*((x-k)>=32768))\naudit(x):u16->u64=x*7\n",
+      "bill": "bill(q,p,$k):u16->u64=(q>k)*q*(p+k)\n"
+    },
+    "built": true,
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776310.062318
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "stage": 1,
+    "next": 1,
+    "begin": 1797776206.9185004,
+    "request": "3 task",
+    "reply": "Rust 2021\nCreate bill. C ABI uint64_t rill_bill(const uint16_t *q,const uint16_t *p,uint16_t k,uint64_t n). Sum q times (p plus k), widening before arithmetic. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM. No other exports in bill.\n",
+    "end": 1797776206.9185035
+  },
+  {
+    "stage": 1,
+    "next": 2,
+    "begin": 1797776211.4640148,
+    "request": "3 send <<'END'\n@bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q:*const u16,p:*const u16,k:u16,n:u64)->u64 {\n    let mut total=0u64;\n    for i in 0..n as usize {\n        total=total.wrapping_add(*q.add(i) as u64 * (*p.add(i) as u64 + k as u64));\n    }\n    total\n}\nEND",
+    "files": {
+      "credits": "#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n",
+      "bill": "#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q:*const u16,p:*const u16,k:u16,n:u64)->u64 {\n    let mut total=0u64;\n    for i in 0..n as usize {\n        let qty=*q.add(i);\n        if qty>=k {\n            total=total.wrapping_add(qty as u64 * (*p.add(i) as u64 + k as u64));\n        }\n    }\n    total\n}\n"
+    },
+    "built": true,
+    "reply": "Compiled\nRepair both bill and credits. Preserve all signatures and audit. Billing now waives the entire term for q below k, otherwise retain q times (p plus k). Rebate should write x minus k floored at zero per element. No changes to inputs.\n",
+    "end": 1797776211.5387857
+  },
+  {
+    "stage": 2,
+    "next": 2,
+    "begin": 1797776214.3019214,
+    "request": "3 get bill credits",
+    "get": [
+      "bill",
+      "credits"
+    ],
+    "reply": "bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q:*const u16,p:*const u16,k:u16,n:u64)->u64 {\n    let mut total=0u64;\n    for i in 0..n as usize {\n        total=total.wrapping_add(*q.add(i) as u64 * (*p.add(i) as u64 + k as u64));\n    }\n    total\n}\n\ncredits\n#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).wrapping_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n\n",
+    "end": 1797776214.301928
+  },
+  {
+    "stage": 2,
+    "next": 3,
+    "begin": 1797776221.47149,
+    "request": "3 send <<'END'\n@bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q:*const u16,p:*const u16,k:u16,n:u64)->u64 {\n    let mut total=0u64;\n    for i in 0..n as usize {\n        let qty=*q.add(i);\n        if qty>=k {\n            total=total.wrapping_add(qty as u64 * (*p.add(i) as u64 + k as u64));\n        }\n    }\n    total\n}\n@credits\n#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\nEND",
+    "files": {
+      "credits": "#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n",
+      "bill": "#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q:*const u16,p:*const u16,k:u16,n:u64)->u64 {\n    let mut total=0u64;\n    for i in 0..n as usize {\n        let qty=*q.add(i);\n        if qty>=k {\n            total=total.wrapping_add(qty as u64 * (*p.add(i) as u64 + k as u64));\n        }\n    }\n    total\n}\n"
+    },
+    "built": true,
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776221.5550597
+  }
+]

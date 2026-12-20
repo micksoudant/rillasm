@@ -1,0 +1,48 @@
+[
+  {
+    "stage": 3,
+    "next": 3,
+    "begin": 1797776342.3511553,
+    "request": "12 task",
+    "reply": "Rust 2021\nTake over bill and credits. Preserve ABI and unrelated behavior. New billing rule: q equal to k is now exempt too. Keep other charges unchanged. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.\n",
+    "end": 1797776342.3511586
+  },
+  {
+    "stage": 3,
+    "next": 3,
+    "begin": 1797776344.463397,
+    "request": "12 get bill credits",
+    "get": [
+      "bill",
+      "credits"
+    ],
+    "reply": "bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity >= k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\n\ncredits\n#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n\n",
+    "end": 1797776344.4634066
+  },
+  {
+    "stage": 3,
+    "next": 4,
+    "begin": 1797776349.0095115,
+    "request": "12 send <<'END'\n@bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity > k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\nEND",
+    "files": {
+      "credits": "#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k).saturating_mul(2); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n",
+      "bill": "#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity > k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\n"
+    },
+    "built": true,
+    "reply": "Compiled\nFollow-up. In credits only, change rebate to double the floored difference and saturate to 65535. Keep audit and signatures unchanged.\n",
+    "end": 1797776349.077707
+  },
+  {
+    "stage": 4,
+    "next": 5,
+    "begin": 1797776354.502888,
+    "request": "12 send <<'END'\n@credits\n#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k).saturating_mul(2); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\nEND",
+    "files": {
+      "credits": "#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k).saturating_mul(2); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n",
+      "bill": "#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity > k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\n"
+    },
+    "built": true,
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776354.5757685
+  }
+]

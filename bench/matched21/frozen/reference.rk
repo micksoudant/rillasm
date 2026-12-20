@@ -1,0 +1,4 @@
+bill(q,p,$k):u16->u64=q>=k?q*(p+k):0
+@credits
+rebate(!o,x,$k):u16:=max(x,k)-k
+audit(x):u16->u64=x*7

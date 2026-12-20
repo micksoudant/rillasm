@@ -1,0 +1,6 @@
+[
+"Create bill. C ABI uint64_t rill_bill(const uint16_t *q,const uint16_t *p,uint16_t k,uint64_t n). Sum q times (p plus k), widening before arithmetic. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM. No other exports in bill.",
+"Repair both bill and credits. Preserve all signatures and audit. Billing now waives the entire term for q below k, otherwise retain q times (p plus k). Rebate should write x minus k floored at zero per element. No changes to inputs.",
+"Take over bill and credits. Preserve ABI and unrelated behavior. New billing rule: q equal to k is now exempt too. Keep other charges unchanged. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM.",
+"Follow-up. In credits only, change rebate to double the floored difference and saturate to 65535. Keep audit and signatures unchanged."
+]

@@ -31,3 +31,9 @@ The engineering owner records evidence with independent reviewers and a separate
 ### 2026-12-20 · First study freeze
 
 Before recruiting, recorded SHA-256 `8896b928efb13f48e530f0819f110e14544f1c4814e98b1deb0dbec753215041` for the sorted GNU sha256sum manifest of the frozen files. Keep the reserved brief private until its own trial closes. Review identified a too-specific example and possible loss of interrupted drafts. Replaced the example, journaled submissions before compilation, separated transition costs and extended the controls. Four positive stages passed and six faulty controls failed for the expected reasons. All 169 tests passed with the local Clang, AArch64 GCC and QEMU tools enabled after a first run skipped nine. The study changes no shipped guide.
+
+### 2026-12-20 · First matched results
+
+Retire the [first project](../../bench/matched21/README.md). Preserve its prompts, requests, drafts, controls, feedback, aggregate counts and native evidence. The frozen broker mutated cached snapshots across sends. Reconstruct from the original requests and verify every retrieval. There were no retries. An independent reviewer checked all 24 stages, including two repeated export failures in the original group, and reproduced costs, disassembly, object hashes and checksum. A separate recorder verified the [ledger](../LEDGER.md).
+
+The optional focused guide reduced visible o200k_base cost per correct stage from 385.7 to 269. Rust used 432.5 across the sequence and won on first use. Full-file resubmission, a single failed chain, correlated edits and missing provider usage limit inference. Both focused recipients lost runtime to the original recipients on this host. Optimized Rust built clean and changed files faster, with higher child peak RSS. Keep the current guide and compiler defaults. Test the reserved task, investigate emitted code and separate startup from native build costs before adoption.

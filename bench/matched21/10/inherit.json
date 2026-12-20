@@ -1,0 +1,4 @@
+{
+  "bill": "bill(q,p,$k):u16->u64=q>=k?q*(p+k):0\n",
+  "credits": "rebate(!o,x,$k):u16:=max(x,k)-k\naudit(x):u16->u64=x*7\n"
+}

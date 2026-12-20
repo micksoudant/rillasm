@@ -1,0 +1,14 @@
+{
+"1":"I relied on the guide’s widening example and inferred that comparisons yield 0 or 1, so I’d add a masked arithmetic example to confirm that behavior.",
+"2":"I relied on the guide for widening, scalar syntax, and ternaries. The examples left me unsure whether a ternary zero needed a type annotation, so I’d add one conditional reduction example.",
+"3":"I relied on Rust’s built-in arithmetic methods and the supplied signatures, found the tasks clear, and would welcome a way to submit only changed functions.",
+"4":"I relied on the guide for widening and parameter syntax, inferred that comparisons produce 0 or 1, and would add a short example showing a comparison used as an arithmetic mask.",
+"5":"I relied on the guide’s widening and map examples, found ternary precedence unclear, and would add one conditional reduction example.",
+"6":"I relied on Rust’s integer APIs and the existing signatures, found the repair clear, and would make the target’s pointer-width assumption explicit.",
+"7":"I relied on the existing kernels and guide, had to infer how comparisons interact with wrapped subtraction, and would add a saturating arithmetic example to the guide.",
+"8":"I relied on the existing kernels and guide, was unsure whether nested conditionals were supported, and would add a saturation example to the guide.",
+"9":"I relied on the existing Rust code and its saturating arithmetic methods, found both edits clear, and would prefer each task to name the only file that needs changing.",
+"10":"I relied on the existing kernels and guide, inferred ternary precedence, and would add a saturating arithmetic example to clarify wrapping.",
+"11":"I relied on the existing kernels and compact syntax guide, was briefly unsure how the map handled arithmetic width, and would add a saturation example that checks the limit before multiplying.",
+"12":"I relied on the supplied files and Rust’s saturating arithmetic, encountered no ambiguity, and would welcome a patch option for one-line edits."
+}

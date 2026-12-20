@@ -1,0 +1,1 @@
+Rust 2021 library. Use #[no_mangle] pub unsafe extern "C" fn with raw pointers, u16 scalars and u64 count. Callers supply aligned disjoint buffers. Widen explicitly. Use wrapping operations for modular arithmetic.

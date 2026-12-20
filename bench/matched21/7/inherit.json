@@ -1,0 +1,4 @@
+{
+  "credits": "rebate(!o,x,$k):u16:=(x>k)*(x-k)\naudit(x):u16->u64=x*7\n",
+  "bill": "bill(q,p,$k):u16->u64=(q>=k)*q*(p+k)\n"
+}

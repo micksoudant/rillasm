@@ -1,0 +1,58 @@
+[
+  {
+    "stage": 1,
+    "next": 1,
+    "begin": 1797776243.9423919,
+    "request": "6 task",
+    "reply": "Rust 2021\nCreate bill. C ABI uint64_t rill_bill(const uint16_t *q,const uint16_t *p,uint16_t k,uint64_t n). Sum q times (p plus k), widening before arithmetic. All sums modulo 2^64. Aligned disjoint arrays of n elements, count implicit in RillASM. No other exports in bill.\n",
+    "end": 1797776243.9423957
+  },
+  {
+    "stage": 1,
+    "next": 2,
+    "begin": 1797776247.9311163,
+    "request": "6 send <<'END'\n@bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        total = total.wrapping_add(u64::from(*q.add(i)) * (u64::from(*p.add(i)) + u64::from(k)));\n    }\n    total\n}\nEND",
+    "files": {
+      "credits": "#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n",
+      "bill": "#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity >= k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\n"
+    },
+    "built": true,
+    "reply": "Compiled\nRepair both bill and credits. Preserve all signatures and audit. Billing now waives the entire term for q below k, otherwise retain q times (p plus k). Rebate should write x minus k floored at zero per element. No changes to inputs.\n",
+    "end": 1797776248.020097
+  },
+  {
+    "stage": 2,
+    "next": 2,
+    "begin": 1797776249.7706132,
+    "request": "6 get bill",
+    "get": [
+      "bill"
+    ],
+    "reply": "bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        total = total.wrapping_add(u64::from(*q.add(i)) * (u64::from(*p.add(i)) + u64::from(k)));\n    }\n    total\n}\n\n",
+    "end": 1797776249.7706215
+  },
+  {
+    "stage": 2,
+    "next": 2,
+    "begin": 1797776249.8026443,
+    "request": "6 get credits",
+    "get": [
+      "credits"
+    ],
+    "reply": "credits\n#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).wrapping_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n\n",
+    "end": 1797776249.8026512
+  },
+  {
+    "stage": 2,
+    "next": 3,
+    "begin": 1797776256.9177763,
+    "request": "6 send <<'END'\n@bill\n#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity >= k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\n@credits\n#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\nEND",
+    "files": {
+      "credits": "#[no_mangle]\npub unsafe extern \"C\" fn rill_rebate(o:*mut u16,x:*const u16,k:u16,n:u64){\n for i in 0..n as usize { *o.add(i)=(*x.add(i)).saturating_sub(k); }\n}\n#[no_mangle]\npub unsafe extern \"C\" fn rill_audit(x:*const u16,n:u64)->u64 {\n (0..n as usize).map(|i|*x.add(i) as u64*7).fold(0,u64::wrapping_add)\n}\n",
+      "bill": "#[no_mangle]\npub unsafe extern \"C\" fn rill_bill(q: *const u16, p: *const u16, k: u16, n: u64) -> u64 {\n    let mut total = 0u64;\n    for i in 0..n as usize {\n        let quantity = *q.add(i);\n        if quantity >= k {\n            total = total.wrapping_add(u64::from(quantity) * (u64::from(*p.add(i)) + u64::from(k)));\n        }\n    }\n    total\n}\n"
+    },
+    "built": true,
+    "reply": "Compiled\nDONE\n",
+    "end": 1797776257.0270789
+  }
+]

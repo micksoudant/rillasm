@@ -899,3 +899,38 @@ On Linux x86-64, Ryzen 9 7940HS logical CPU 10, each model had six alternating o
 |---|---:|---:|---:|---:|
 | Astra | 56.61 ± 0.32 | 36.85 ± 0.16 | 3.62 ± 0.02 | 3.67 ± 0.02 |
 | Sol | 59.50 ± 0.54 | 41.13 ± 0.17 | 4.51 ± 0.02 | 2.62 ± 0.02 |
+
+## 2026-12-20 · [ADR-0088](adr/0088-release-gates.md) release gates and first 2.1 trial
+
+The [roadmap](ROADMAP.md#release-gates-for-2124--2026-12-20) gates 2.1 on author effort and builds, 2.2 on reproduced correctness and diagnostic failures, 2.3 on native installation evidence and 2.4 on reuse and measured application performance. Preserve the Linux x86-64 [contract](STABILITY.md) throughout. The planned compiler migration will compare readable, idiomatic Rust stages against Python and independent oracles before any default changes. Rust in this trial is a peer implementation of the workload. All 169 tests passed with local cross tools enabled after nine skips in the initial run.
+
+The [frozen plan](../bench/matched21/frozen/plan) compared the optional v2.0.0 guide, a [focused kernel card](../bench/matched21/frozen/short) explaining the automatic export prefix and optimized Rust 2021. Both RillASM groups used the unprepared compiler at `9c8048e`. Four positive stages passed and six faulty controls failed before recruitment. Twelve fresh GPT-6.3 Astra and GPT-6.2 Sol sessions covered two chains per group. One model wrote a widening bill and repaired two files. The other took over the threshold edit and then doubled a rebate with saturation. Each group tested both directions. All eight RillASM sessions and one of four Rust sessions requested the guide.
+
+[Counts](../bench/matched21/costs.json) are o200k_base / cl100k_base. Visible totals include instructions, briefs, canonical commands, replies, failed work and feedback. Retrieval includes requests and responses for guides and source. Changed-file source is counted separately for comparison and already included in submissions. Reasoning, system context, wrappers, context replay, operator work and billed usage are outside the measurement.
+
+| Assigned guide | First and final passes | Complete chains | Changed-file source | Retrieval | Visible total | Visible per correct stage |
+|---|---:|---:|---:|---:|---:|---:|
+| 2.0.0 | 6/8 | 1/2 | 274 / 270 | 719 / 714 | 2,314 / 2,301 | 385.7 / 383.5 |
+| Focused | 8/8 | 2/2 | 264 / 262 | 566 / 556 | 2,152 / 2,136 | 269 / 267 |
+| Rust | 8/8 | 2/2 | 1,147 / 1,154 | 1,030 / 1,038 | 3,460 / 3,475 | 432.5 / 434.4 |
+
+All 24 first submissions compiled. No retries. [Session 4](../bench/matched21/4/log.json) used `rill_bill` in the source twice, so `nm` found `rill_rill_bill`. Both failures count. [Session 10](../bench/matched21/10/inherit.json) received the frozen reference and passed both edits. Manual signature review, export checks and the [C oracle](../bench/matched21/frozen/oracle.c) accepted the other 22 stages including these two. The oracle checks 15 lengths through 65,537 and seven thresholds, input preservation, output guards and audit. The broker’s cached file maps can contain later edits. [Replay](../bench/matched21/replay.py) reconstructs each draft from intact submission requests. A separate replay reproduced outcomes and both token counts.
+
+Astra used 1,172 / 1,166 visible tokens for four original successes, 1,063 / 1,055 for four focused and 1,691 / 1,700 for four Rust. Sol spent 1,142 / 1,135 for two original successes, 1,089 / 1,081 for four focused and 1,769 / 1,775 for four Rust. Sessions spanned 9.15–14.64 seconds from the first request through the final compiler reply.
+
+Rust cost less on first use at 336.5 / 336.5 per correct stage versus 343 / 340 focused and 756 / 752 original. The focused group spent more than the original on the handoff itself (663 / 660 versus 592 / 588 across two recipients) and less on the follow-up (369 / 364 versus 545 / 541). Retrieval timing varied. The focused card reduced total spend by 7.0% / 7.2% and cost per correct stage by 30.3% / 30.4% against the original. One repeated ABI mistake drives much of that difference. [Feedback](../bench/matched21/feedback.json) raised comparison masks, conditionals, saturation and the cost of resending whole files. Retire this brief. Keep the existing guide pending independent holdout evidence.
+
+### Recipient builds and execution
+
+[Raw samples and disassembly](../bench/matched21/native.json) cover one Linux x86-64 Ryzen 9 7940HS, logical CPU 10, Python 3.14.10, GCC 16.2.1 and rustc 1.100.1 (`-O`, panic abort, x86-64). The [driver](../bench/matched21/measure.py) ran one warmup, then six rounds rotating and reversing order. Values are median ± MAD in ms. Clean builds compile both stage 3 objects separately. Edits compare source bytes and rebuild only credits at stage 4, excluding linking. Every edited pair matched a full rebuild byte for byte. Batches time 1,024 bill and rebate pairs on 4,096 elements after checking correctness. All checksums agreed.
+
+| Recipient | Clean | Edited | Batch | Final object bytes combined |
+|---|---:|---:|---:|---:|
+| 7 · Sol, original | 108.14 ± 4.25 | 57.05 ± 0.75 | 1.03 ± 0.01 | 3,368 |
+| 8 · Astra, focused | 114.17 ± 2.74 | 59.38 ± 1.77 | 1.64 ± 0.13 | 3,384 |
+| 9 · Sol, Rust | 81.83 ± 2.29 | 45.12 ± 0.39 | 1.61 ± 0.03 | 2,944 |
+| 10 · Astra, original via reference | 107.31 ± 1.44 | 58.95 ± 1.51 | 1.44 ± 0.01 | 3,432 |
+| 11 · Sol, focused | 112.96 ± 0.67 | 59.94 ± 2.98 | 1.52 ± 0.01 | 3,384 |
+| 12 · Astra, Rust | 80.54 ± 1.05 | 44.51 ± 1.04 | 1.64 ± 0.08 | 2,944 |
+
+Rust built faster and emitted smaller objects. Median child peak RSS across clean and edited builds was 160,634–161,528 KiB for Rust versus 45,036–45,944 KiB for RillASM. Unchanged checks took 53–68 µs by median for an external two-file comparison with fixed tools and flags, excluding build-system startup. Both focused batches trailed the original group. The two focused recipients produced identical objects, as did the Rust pair, so timing differences within each pair illustrate noise. Investigate mask versus conditional code and profile build stages before attributing these results to guidance or compiler design.

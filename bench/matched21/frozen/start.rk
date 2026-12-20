@@ -1,0 +1,2 @@
+rebate(!o,x,$k):u16:=x-k
+audit(x):u16->u64=x*7

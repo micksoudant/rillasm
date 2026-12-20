@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RillASM · Follow one byte through ROT13</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192a3a;background:#f4f6f7;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:28px auto}
+header,nav,.samples,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+.small,small{font-size:13px;color:#516275}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;margin:10px 0}
+code,pre,output{font-family:ui-monospace,monospace}
+pre{overflow:auto;background:#182c3f;color:#f5fbff;padding:14px 18px;border-radius:10px;margin:12px 0}
+button,input{color:inherit;font:inherit;background:white;border:1px solid #bdcad3;border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:#05695f}
+button[aria-pressed=true]{background:#153953;color:white;border-color:#153953}
+button:focus-visible,input:focus-visible{outline:3px solid #d99026}
+.samples{margin:18px 0}.samples output{margin-left:auto;font-size:19px;font-weight:bold}
+nav{border-top:1px solid #ccd6dd;padding:18px 0 12px}
+section{padding:18px;background:white;border:1px solid #d5dfe6;border-radius:12px}
+section p{margin:0 0 12px}
+.node{border:1px solid #bdcad3;background:#f4f6f7;color:#526477;border-radius:10px;padding:10px;text-align:center}
+.active{background:#e2f6ef;color:#075b50;border:2px solid #08786a;font-weight:600}
+.flow{max-width:640px;margin:auto;text-align:center}
+.flow>.node{max-width:340px;margin:auto}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.edge{padding:6px;color:#566576;font-size:14px}
+.taken{color:#05695f;font-weight:700}
+.row{justify-content:center;gap:16px}
+.row>*{flex:1}
+.row span{flex:none}
+ol{margin:0;padding-left:28px}
+li{padding:6px 0}
+footer{overflow-wrap:anywhere;margin-top:12px}
+[hidden]{display:none}
+@media(max-width:600px){.samples output{width:100%}section{padding:12px}.fork{gap:6px}.row{display:grid}.row span{transform:rotate(90deg)}.node{padding:8px}.flow{font-size:14px}nav{gap:6px}button{padding:6px 9px}}
+</style>
+<main>
+<header><strong>RillASM &nbsp; / &nbsp; Review prototype</strong><small>@VERSION@ · Linux x86-64</small></header>
+<h1>Follow one byte through ROT13</h1>
+<div class="small">demos/rot13.rk · line 1 · one input byte → one output byte</div>
+<pre>@SOURCE@</pre>
+<div class="samples">
+<label>Byte <input type="number" id="byte" min="0" max="255" value="82" required></label>
+<button data-byte="65">A</button><button data-byte="82">R</button>
+<button data-byte="122">z</button><button data-byte="33">!</button>
+<button data-byte="255">255</button>
+<output aria-live="polite"></output>
+</div>
+<nav aria-label="Detail level">
+<button aria-pressed="false">Overview</button>
+<button aria-pressed="true">Decisions</button>
+<button aria-pressed="false">Typed steps</button>
+<button aria-pressed="false">Assembly</button>
+</nav>
+<div id="views">
+<section hidden>
+<p>Rotate ASCII letters by 13 places. Preserve case and pass every other byte through unchanged.</p>
+<div class="row"><div class="node active input"></div><span>→</span>
+<div class="node active operation"></div><span>→</span><div class="node active result"></div></div>
+</section>
+<section>
+<p>Each decision checks a position derived from the input. Follow the marked path, or switch to Typed steps to check the arithmetic.</p>
+<div class="flow">
+<div class="node active input"></div>
+<div class="edge">↓</div>
+<div class="node active" id="first"></div>
+<div class="fork">
+<div><div class="edge" id="yes1"></div><div class="node" id="add">Add 13 to the input</div></div>
+<div><div class="edge" id="no1"></div><div class="node" id="second"></div>
+<div class="fork">
+<div><div class="edge" id="yes2"></div><div class="node" id="subtract">Subtract 13</div></div>
+<div><div class="edge" id="no2"></div><div class="node" id="keep">Keep input</div></div>
+</div></div>
+</div>
+<div class="edge taken">↓ Selected result</div><div class="node active result"></div>
+</div>
+</section>
+<section hidden>
+<p>Unsigned 8-bit operations wrap modulo 256. The mask 223 clears bit 5 so both letter cases use the same positions.</p>
+<ol id="steps"></ol>
+</section>
+<section hidden>
+<p>Compiler output for the whole kernel. This is a separate assembly listing, not an instruction trace. The native implementation can compute both alternatives and select with masks.</p>
+<pre>@ASSEMBLY@</pre>
+</section>
+</div>
+<footer class="small">Illustrated source logic for this one demo. Checked against an independent alphabet table and native output for all 256 inputs. Input changes replay checked values locally. Source SHA-256 <code>@DIGEST@</code></footer>
+</main>
+<script>
+const rows = @ROWS@;
+const input = document.querySelector('#byte');
+const panels = document.querySelectorAll('section');
+const levels = document.querySelectorAll('nav button');
+function showLevel(index) {
+  panels.forEach((panel, i) => panel.hidden = i !== index);
+  levels.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+}
+function describe(x) {
+  return x >= 33 && x < 127 ? String.fromCharCode(x) + ' (' + x + ')' : String(x);
+}
+function edge(id, label, active) {
+  const branch = document.getElementById(id);
+  branch.textContent = active ? '✓ ' + label + ' ↓' : label + ' ↓';
+  branch.classList.toggle('taken', active);
+}
+function render() {
+  const x = input.valueAsNumber;
+  const row = rows[x];
+  document.querySelector('#views').hidden = !row;
+  const output = document.querySelector('output');
+  if (!row) {
+    output.textContent = 'Enter a whole number from 0 to 255.';
+    return;
+  }
+  const {offset, position, action, result} = row;
+  output.textContent = describe(x) + ' → ' + describe(result);
+  document.querySelectorAll('.input').forEach(el => el.textContent = 'Read ' + describe(x));
+  document.querySelectorAll('.result').forEach(el => el.textContent = 'Write ' + describe(result));
+  document.querySelector('.operation').textContent = document.getElementById(action).textContent;
+  document.getElementById('first').textContent = 'Position ' + position + ' < 13?';
+  const second = document.getElementById('second');
+  second.textContent = action === 'add' ? 'Position < 26? (skipped)' : 'Position ' + position + ' < 26?';
+  second.classList.toggle('active', action !== 'add');
+  edge('yes1','Yes',action === 'add');
+  edge('no1','No',action !== 'add');
+  edge('yes2','Yes',action === 'subtract');
+  edge('no2','No',action === 'keep');
+  for (const id of ['add','subtract','keep']) {
+    document.getElementById(id).classList.toggle('active', id === action);
+  }
+  const steps = [
+    'Read x = ' + x + ' as u8.',
+    'Subtract 65 and wrap to u8. (' + x + ' − 65) mod 256 = ' + offset + '.',
+    'Apply the bit mask. ' + offset + ' & 223 = ' + position + '.',
+    position + ' < 13 is ' + (position < 13) + '.'
+  ];
+  if (action !== 'add') steps.push(position + ' < 26 is ' + (position < 26) + '.');
+  const formula = action === 'add' ? x + ' + 13' : action === 'subtract' ? x + ' − 13' : x;
+  steps.push('Write u8(' + formula + ') = ' + result + '.');
+  document.getElementById('steps').replaceChildren(...steps.map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+}
+levels.forEach((button, i) => button.addEventListener('click', () => showLevel(i)));
+document.querySelectorAll('[data-byte]').forEach(button => button.addEventListener('click', () => {
+  input.value = button.dataset.byte;
+  render();
+}));
+input.addEventListener('input', render);
+render();
+</script>
+</html>

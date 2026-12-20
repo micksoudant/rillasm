@@ -17,12 +17,16 @@ For each version, preserve the [2.x contract](STABILITY.md) and its unchanged 2.
 
 ### Compiler migration to Rust
 
-The destination is a highly readable Rust compiler. RillASM programs stay compact for agents. The migration can span releases. Preserve the Python compiler as a runnable differential reference and keep its default path until a replacement qualifies.
+[ADR-0091](adr/0091-human-review.md) makes human understanding and auditability the first design requirement for the Rust compiler. Require a human walkthrough before each stage becomes the default. See the [review checklist and interactive example](review/README.md). RillASM programs stay compact for agents. The migration can span releases. Preserve the Python compiler as a runnable differential reference and keep its default path until a replacement qualifies.
 
 1. In 2.1, measure startup, loading, checking, emission and external tools separately. Pin reference outputs, failures and public interfaces. Distinguish Rust as a peer language from Rust as the compiler implementation.
 2. Port one bounded stage behind an opt-in comparison path. Use idiomatic types, descriptive names, small modules and explicit error handling. Document invariants and review for clarity. Prefer safe Rust and justify any unsafe boundary.
 3. Compare each increment with Python and independent oracles on valid, malformed and generated cases. Cover source spans, diagnostic codes, ABI, ordering, arithmetic and object behavior. Keep reduced disagreements. Resolve specification conflicts before switching.
 4. Repeat clean and incremental builds, peak memory, runtime, emitted code and fresh author tests on representative applications. Include the cost of building and installing the compiler itself. Switch defaults only after parity, measured tradeoffs and a tested rollback. Retain the pinned Python reference for regression testing.
+
+### Human review of compact programs
+
+Investigate deterministic, compiler-derived views of the same program, from an overview to a decision flowchart, explicit typed steps and generated code. Begin with byte kernels. Compare revisions and link each finding to source. Require reproducibility, independent behavior checks and human comprehension trials before adoption. Keep the normal build and agent workflow unchanged. The [ROT13 prototype](review/README.md#try-the-design-today) is a worked example only.
 
 ## Engineering and outreach · 2026-12-20
 

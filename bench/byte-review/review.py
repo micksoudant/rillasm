@@ -22,6 +22,32 @@ def inspect_program(source, evaluator):
         raise ValueError("expected exactly one byte stream kernel named main")
     kernel = kernels[0]
     width = "u8" if kernel.output else "u64"
+    # Reuse the checked grammar to recover the input to core.simplify. The parser
+    # already normalizes division and remainder by powers of two at this point.
+    line = source.decode("ascii").splitlines()[kernel.line - 1]
+    prefix = core.STREAM.match(line) or core.NAMED.match(line) or core.DECL.match(line)
+    raw = core.Expression(kernel.line, line, prefix.end(), kernel.params, width).read()
+    if core.simplify(raw, kernel.line, kernel.width) != kernel.lane:
+        raise ValueError("could not reconstruct simplifier input")
+    nodes = evaluate(kernel.lane, width, evaluator)
+    root = len(nodes) - 1
+    before = None
+    if raw != kernel.lane:
+        earlier = evaluate(raw, width, evaluator)
+        check_equivalence(earlier[-1]["values"], nodes[root]["values"])
+        before = dict(nodes=earlier, root=len(earlier) - 1)
+    return dict(source=source.decode("ascii"), sha256=digest(source), line=kernel.line,
+                before=before, mode="map" if kernel.output else "sum", root=root, nodes=nodes,
+                input=kernel.params[0].name, output=kernel.output)
+
+
+def check_equivalence(before, after):
+    for byte, (left, right) in enumerate(zip(before, after, strict=True)):
+        if left != right:
+            raise ValueError(f"simplifier disagreement on byte {byte}: {left} vs {right}")
+
+
+def evaluate(expression, width, evaluator):
     nodes = []
     instructions = [width]
 
@@ -40,7 +66,7 @@ def inspect_program(source, evaluator):
                           literal=str(lane.value) if lane.value is not None else None))
         return index
 
-    root = visit(kernel.lane)
+    visit(expression)
     result = subprocess.run([evaluator], input="\n".join(instructions) + "\n",
                             capture_output=True, text=True)
     if result.returncode:
@@ -52,15 +78,14 @@ def inspect_program(source, evaluator):
         if len(values) != 256 or any(not v.isdecimal() or int(v) >= limit for v in values):
             raise ValueError("invalid byte table")
         node["values"] = values
-    return dict(source=source.decode("ascii"), sha256=digest(source), line=kernel.line,
-                mode="map" if kernel.output else "sum", root=root, nodes=nodes,
-                input=kernel.params[0].name, output=kernel.output)
+    return nodes
 
 
 def renderer():
     template = (HERE / "review.html.in").read_text(encoding="utf-8")
     style = (HERE / "style.css").read_text(encoding="utf-8")
-    script = (HERE / "review.js").read_text(encoding="utf-8")
+    script = "\n".join((HERE / name).read_text(encoding="utf-8")
+                       for name in ("review.js", "inspect.js"))
     return template.replace("@STYLE@", style).replace("@SCRIPT@", script)
 
 

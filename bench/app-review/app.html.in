@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>RillASM · Application explorer</title>
+<style>
+@STYLE@
+main{max-width:1180px}
+header .brand{color:#075a50}
+h1{margin-top:22px}
+nav{padding:10px 0;gap:6px; border:none}
+.grid{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.panel{padding:18px;background:white;border-radius:14px;border:1px solid var(--line);margin:12px 0}
+#network{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;align-items:center;text-align:center;padding:18px;background:radial-gradient(#dbe4df .8px,transparent 1px) #fff 0 0/16px 16px}
+#network button,#network .center{display:block;width:100%;margin:7px 0;overflow-wrap:anywhere}
+.center{background:#10483f;color:white;font-size:20px;font-weight:650;border-radius:12px;padding:18px 6px}
+.center small{display:block;font:12px monospace;margin-top:8px;color:#dcf7ed}
+#network .list{max-height:230px;overflow:auto;padding:2px}
+#network .tag{font-size:11px}
+.link{color:var(--green);font-size:26px}
+#others button{margin:4px 5px 0 0;padding:4px 9px}
+select{max-width:100%;font-size:16px;background:white;color:var(--ink);padding:8px;border:1px solid #bacdc7;border-radius:8px}
+#lines{max-height:390px;overflow:auto;margin-top:12px}
+#lines button{display:grid;grid-template-columns:38px minmax(0,1fr);width:100%;text-align:left;font:14px/1.6 monospace;padding:4px;white-space:pre-wrap;overflow-wrap:anywhere;border:0;border-radius:4px}
+#lines button::before{content:attr(data-line);opacity:.7}
+#assembly{background:#102e33;color:#d4ffea;max-height:350px;overflow:auto;font-size:13px;border-radius:8px;padding:12px;tab-size:5}
+#assembly:empty{display:none}
+#heat{overflow:auto}
+#heat table{margin:8px 0}
+#heat td{text-align:center;border:3px solid white;padding:0}
+#heat th{text-align:center}
+#heat button{width:100%;border:0;border-radius:6px;padding:13px 4px;font-size:16px;color:#113e38}
+#heat button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green)}
+#heat button:hover{outline:2px solid #1d6458}
+#raw{font-size:14px;white-space:pre-wrap}
+details{margin-top:14px}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:0}#network{grid-template-columns:1fr 18px 1fr 18px 1fr;padding:9px}#network button{font-size:12px;padding:6px 3px}.center{font-size:14px}.panel{padding:12px}.link{font-size:16px}#heat button{font-size:13px}}
+</style>
+<main>
+<header><div class="brand">RillASM</div><span class="tag">Application explorer</span><span class="mode" id="count"></span></header>
+<h1>Follow a function through the program</h1>
+<p>Choose a reference to move one level. Arrows show names used in the source. They do not predict call order or resolve indirect calls.</p>
+<nav><button id="back">← Back</button><select id="focus" aria-label="Declaration"></select><div id="shortcuts" class="inline"></div></nav>
+<section id="network" class="panel"></section>
+<details id="extras"><summary id="otherTitle"></summary><div id="others"></div></details>
+<div class="grid">
+<section class="panel"><div id="location" class="tag"></div><h2 id="signature"></h2><p id="guide"></p><div id="lines"></div></section>
+<section class="panel"><div class="tag" id="mapping"></div><h2 id="lineTitle"></h2><p id="sourceText"></p><pre id="assembly"></pre><p id="limitations"></p></section>
+</div>
+<section class="panel" id="timing" hidden><div class="tag">Separate native benchmark · Linux x86-64</div>
+<h2>Game rules · median nanoseconds per element</h2>
+<p>Darker cells took longer. Choose a cell for its spread and all nine raw samples. Each column gives the number of array elements per call.</p>
+<div id="heat"></div><div id="raw"></div>
+<p id="hardware"></p><p>These are isolated array kernels. The game uses scalar helpers. These measurements cannot establish frame time or rank gameplay bottlenecks.</p></section>
+<footer><details><summary>Build fingerprints and attribution limits</summary><code id="info"></code></details></footer>
+</main>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+@SCRIPT@
+</script>
+</html>

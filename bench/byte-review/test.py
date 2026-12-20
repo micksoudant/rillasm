@@ -97,6 +97,30 @@ class Review(unittest.TestCase):
                             expected.append(result & mask)
                         self.assertEqual(self.values(source), expected)
 
+    def test_rewrite(self):
+        for source in (b":=x>42?0:1", b"u64=x&255", b"main(a,!b):u8:=a-0"):
+            p = self.report(source)["programs"][0]
+            self.assertIsNotNone(p["before"])
+            self.assertEqual(p["before"]["nodes"][-1]["values"], p["nodes"][-1]["values"])
+        self.assertIsNone(self.report(b"u64=x/8")["programs"][0]["before"])
+        with self.assertRaisesRegex(ValueError, "byte 127"):
+            review.check_equivalence(self.values(b"u64=x>127"), self.values(b"u64=x>=127"))
+
+    def test_buffer_replay(self):
+        for name in ("energy","rot13"):
+            path = REFERENCE / f"demos/{name}.rk"
+            table = self.values(path.read_bytes())
+            program = self.work / name
+            subprocess.run([REFERENCE/"rill","build",path,"--target","x86-64","-o",program], check=True)
+            for length in (0,1,15,16,17,31,32):
+                data = bytes((i*73+82)%256 for i in range(length))
+                values = [table[i] for i in data]
+                result = subprocess.check_output([program], input=data)
+                if name == "energy":
+                    self.assertEqual(int(result),sum(values)&MASK64)
+                else:
+                    self.assertEqual(result,bytes(values))
+
     def test_comparison(self):
         report = self.report(b"u64=x>127", b"u64=x>=127")
         self.assertEqual(report["changes"], [127])

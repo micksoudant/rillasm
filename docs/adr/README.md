@@ -49,3 +49,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0092](0092-installation.md) | Prepare a relocatable Linux installation and separate host evidence | Accepted |
 | [ADR-0093](0093-byte-review.md) | Evaluate simplified byte expressions in Rust for offline review and exact comparisons | Accepted |
 | [ADR-0094](0094-visual-review.md) | Explain byte programs with linked diagrams and exact examples | Accepted |
+| [ADR-0095](0095-review-tools.md) | Test six review tools against byte programs and a native application | Accepted |

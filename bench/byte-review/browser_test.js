@@ -46,6 +46,32 @@ function checkReport(name) {
         assert(byId("byte").value === "0", "plot selection");
         byId("explain").click();
         assert(text("charts").includes("wrap -65 to 191"), "wrap explanation");
+        slider(65);
+        byId("replay").click();
+        const step = document.querySelector(".panel input");
+        step.value = step.max;
+        step.dispatchEvent(new Event("input"));
+        assert(text("charts").includes("Result · 78") && !text("charts").includes("#19 ="), "selected dependencies");
+        document.querySelector(".panel button").click();
+        assert(!text("charts").includes("Result · 78"),"reverse step");
+        byId("memory").click();
+        const buffer = document.querySelector(".panel input");
+        buffer.value = "65,82,33";
+        buffer.dispatchEvent(new Event("input"));
+        const buttons = document.querySelectorAll(".panel button");
+        buttons[1].click();
+        assert(document.querySelectorAll(".pending").length === 2, "one output");
+        buttons[2].click();
+        const output = [...document.querySelectorAll(".cells:last-of-type b")].map(b => b.textContent);
+        assert(output.join(",") === "78,69,33", "mapped output");
+        buttons[0].click();
+        assert(document.querySelectorAll(".pending").length === 1, "undo output");
+        buffer.value = "";
+        buffer.dispatchEvent(new Event("input"));
+        assert(buttons[1].disabled && text("charts").includes("0 of 0"), "empty buffer");
+    } else if (name === "rewrite") {
+        byId("optimize").click();
+        assert(text("charts").includes("256 inputs") && text("charts").includes("(x <= 42)"), "inverted predicate");
     } else if (name === "comparison") {
         assert(text("values") === "0→1", "threshold");
         slider(128);
@@ -63,6 +89,12 @@ function checkReport(name) {
         assert(text("summary").includes("overlap"), "plot precision notice");
         type("255,255");
         assert(text("translated") === "18446744073709551614", "wrapped sum");
+        byId("memory").click();
+        const buffer = document.querySelector(".panel input");
+        buffer.value = "255,255";
+        buffer.dispatchEvent(new Event("input"));
+        document.querySelectorAll(".panel button")[2].click();
+        assert(text("charts").includes("18446744073709551614"), "wrapped memory result");
     } else if (name === "square") {
         type("3,4");
         assert(text("translated") === "25", "sum of squares");

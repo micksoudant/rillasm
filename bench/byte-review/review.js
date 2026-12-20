@@ -425,7 +425,7 @@ function outcome(p) {
 
 function draw() {
     byId("byte").value = byId("slider").value = byte;
-    for (const id of ["flow","steps","explain"]) byId(id).setAttribute("aria-pressed",view === id);
+    for (const id of ["flow","steps","explain","replay","memory","optimize"]) byId(id).setAttribute("aria-pressed",view === id);
     for (const button of document.querySelectorAll("button[data-byte]")) {
         button.setAttribute("aria-pressed", Number(button.dataset.byte) === byte);
     }
@@ -440,7 +440,10 @@ function draw() {
     programs.forEach((p,k) => {
         const section = element("section",undefined, view === "flow" && models[k].leaves > 1 ? "" : "panel");
         if (comparing) section.append(element("h2",(k ? "After" : "Before") + " · " + format(outputs[k][byte])));
-        if (view === "steps") {
+        if (view === "replay") replay(p,section);
+        else if (view === "memory") memory(p,section);
+        else if (view === "optimize") simplification(p,section);
+        else if (view === "steps") {
             section.append(element("p","All operands, including unselected alternatives. # identifies a step in this expression."));
             section.append(table(p.nodes));
         } else if (view === "explain") {
@@ -494,5 +497,5 @@ for (const n of report.changes) shortcut("changes",n);
 for (const n of [33,65,82,127]) shortcut("samples",n);
 byId("byte").onchange = e => { choose(e.target.valueAsNumber); e.target.value = byte; };
 byId("slider").oninput = e => choose(e.target.valueAsNumber);
-for (const id of ["flow","steps","explain"]) byId(id).onclick = () => { view = id; draw(); };
+for (const id of ["flow","steps","explain","replay","memory","optimize"]) byId(id).onclick = () => { view = id; draw(); };
 draw();

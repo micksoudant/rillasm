@@ -38,6 +38,10 @@ Also offer a plain-text equivalent and a **change view**. Given two revisions, l
 
 The [Rust experiment](../../bench/byte-review/README.md) links a [flowchart, walkthrough and plot](../adr/0094-visual-review.md) to typed steps for one byte stream entry point. Try an input and compare two versions offline. The current parser supplies simplified operations and whole-line locations. See [ADR-0093](../adr/0093-byte-review.md) for the distinction between those values and the original source decisions.
 
+## Follow an application or replay a byte
+
+The [application explorer](../../bench/app-review/README.md) follows references in both directions. It can show assembly by source line and a separate heatmap of measured rule costs. The [byte replay](../../bench/byte-review/README.md#step-through-the-computation) adds reversible steps, logical buffer contents and a before-and-after check of one simplification pass. See [ADR-0095](../adr/0095-review-tools.md) for what the checks establish.
+
 ### Next human review trial
 
 Give readers unfamiliar with RillASM two equivalent sets of short review tasks in counterbalanced order. Supply the source and a language reference in both conditions. Add the page in one condition. Ask each person to predict an output, find a planted boundary mistake and give a counterexample without agent help. Include a correct program to measure false alarms. Record first-answer accuracy, time to a correct answer, incorrect explanations and skipped tasks separately. Require at least equal accuracy and fewer seconds per correct review before claiming a benefit. Use unseen programs to check whether the result transfers.

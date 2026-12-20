@@ -1086,3 +1086,11 @@ Across all 256 byte inputs, the evaluator matched independent oracles for 144 ge
 ## 2026-12-20 · Visual byte review · [ADR-0094](adr/0094-visual-review.md)
 
 On Linux x86-64, the review changes based on `8c828bd` passed all 181 suite tests and seven [standalone tests](../bench/byte-review/test.py) with `v2.1.0` as the native reference. All seven [browser runs](../bench/byte-review/browser_test.py) passed in Chromium 159.0.8154.58. At both 375 px and 1280 px, the [checks](../bench/byte-review/browser_test.js) verified the ROT13 result and selected path for all 256 input bytes. Performance, token cost and human review benefits remain unmeasured.
+
+## 2026-12-20 · Six opt-in review tools · [ADR-0095](adr/0095-review-tools.md)
+
+The [six experiments](../bench/app-review/PLAN.md) extend `ae9010c`. On Linux x86-64, all 181 suite tests, nine standalone byte tests with `v2.1.0` as the native reference and five application tests passed. Eight byte and one application browser runs passed. The application index covered 272 names. Normal and debug builds had identical machine code in `.text`, with 27,531 of 27,694 instruction rows attributed to `.ra` lines.
+
+The [separate array kernels](../bench/app-review/rules.c) ran on a Ryzen 9 7940HS. At 262,144 elements, median ns per element (minimum–maximum) across nine samples of 16 calls each were `fare` 0.2608 (0.1929–0.2885), `mend` 0.2957 (0.2356–0.3635) and `strike` 0.6335 (0.4377–0.9504). The [raw samples](../bench/app-review/trial.json) also cover 31 and 4,096 elements.
+
+One additional browser run verified scoring in the offline reader exercise using synthetic answers. Ten browser runs passed in total. No human participants were tested. These numbers establish neither faster gameplay nor a comprehension benefit.

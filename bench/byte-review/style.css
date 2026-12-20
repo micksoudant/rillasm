@@ -78,3 +78,15 @@ details code{display:block;margin-top:8px;font-size:12px}
 .answer{background:var(--green);color:white;display:inline-block;border:0}
 #charts>section:not(.panel)>h2{padding:12px 20px}
 .caption button{margin-top:8px}
+button:disabled{opacity:.5;cursor:default}
+.panel>.inline,.panel>.block,.panel>input{margin:14px 0}
+.panel>input{width:100%}
+.cells{display:flex;gap:6px;flex-wrap:wrap}
+.cell{background:#e8f4ef;border-radius:8px;display:grid;min-width:52px;padding:6px;text-align:center;border:2px solid transparent}
+.cell small{font:12px monospace;color:#446059}
+.cell.pending{background:#f4f4f4}
+.cell.cursor{border-color:var(--green)}
+.rewrite{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:8px}
+.rewrite div{background:#08836d;height:8px;border-radius:5px;margin:6px 0}
+.rewrite:first-of-type div{background:#b86836}
+.panel h3{font-size:15px;margin-bottom:8px}

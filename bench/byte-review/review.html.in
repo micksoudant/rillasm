@@ -22,7 +22,7 @@
 </div>
 <div class="layout">
 <article>
-<nav aria-label="Detail level"><button id="flow">Flowchart</button><button id="explain">Walkthrough</button><button id="steps">Typed steps</button></nav>
+<nav aria-label="Detail level"><button id="flow">Flowchart</button><button id="explain">Walkthrough</button><button id="steps">Typed steps</button><button id="replay">Step through</button><button id="memory">Memory</button><button id="optimize">Optimization</button></nav>
 <div id="charts"></div>
 </article>
 <aside>

@@ -61,3 +61,19 @@ With Chromium available as `chromium`, replay the optional [browser checks](brow
 ```sh
 python3 -B bench/byte-review/browser_test.py --evaluator "$work/evaluate"
 ```
+
+## Step through the computation
+
+Choose **Step through** to move forward or backward through the data dependencies that explain the chosen result. **Memory** processes a separate list of up to 32 decimal bytes. It shows the immutable input, the written prefix of a map output or the value of a wrapping sum. A new selection resets that example. The replay has no access to live process memory or physical instruction order.
+
+**Optimization** compares the expression entering the compiler's simplifier with its result. Both use the compiler's own expression parser. Earlier parser normalizations are outside this view. The pages distinguish unchanged trees from changed trees. Whenever the trees differ, the generator checks both Rust result tables on every byte and stops at the first discrepancy.
+
+```sh
+printf ':=x>42?0:1\n' > "$work/choice.rk"
+python3 -B bench/byte-review/review.py --evaluator "$work/evaluate" "$work/choice.rk" > "$work/choice.html"
+python3 -B bench/byte-review/reader.py --evaluator "$work/evaluate" > "$work/reader.html"
+```
+
+In the first report, try 42 and 43 in the optimization view. One comparison replaces a comparison and a choice. Operator count alone says nothing about native speed.
+
+The second report is an exploratory six-question exercise. Three pairs cover branch selection, a sum and counting matching inputs. Each reader sees one task per pair with source and a reference, the other with the viewer added. The page varies the starting condition and example order independently, alternates conditions and records skips as incorrect. The clock includes rendering time. Answers and timings stay in the tab. Embedded answer keys make this suitable for self-assessment only. It cannot establish independent transfer, general reading speed or usefulness for applications. See [the proposed human trial](../../docs/review/README.md#next-human-review-trial).

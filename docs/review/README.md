@@ -34,7 +34,11 @@ Also offer a plain-text equivalent and a **change view**. Given two revisions, l
 5. Keep review generation opt-in. Confirm that enabling review leaves program behavior and emitted code unchanged. Measure build overhead, output size and navigation cost. For large programs show one region at a time with the number of collapsed nodes and any hidden effects.
 6. Start with pure byte kernels, then functions, loops and calls. Test against independent inputs, malformed programs, deliberate diagram errors, reordered calls and real changes reviewed by people. Measure whether reviewers can find a planted mistake and identify its source faster and at least as accurately as with source alone.
 
-## Try the design today
+## Try a compiler-derived byte review
+
+The [Rust experiment](../../bench/byte-review/README.md) generates an offline decision tree, typed steps and an exact comparison from a single byte stream entry point. The current parser supplies simplified operations and whole-line locations. See [ADR-0093](../adr/0093-byte-review.md) for the distinction between those values and the original source decisions.
+
+## Try the hand-authored example
 
 From the repository root on Linux x86-64, run the following command and open the resulting file locally.
 
@@ -44,4 +48,4 @@ python3 -B docs/review/rot13.py > rot13-review.html
 
 This design example builds and runs only the bundled, exact [ROT13 demo](../../demos/rot13.rk). Use a trusted checkout. The chart and arithmetic explanation are hand-authored for this one expression. The [generator](rot13.py) checks all 256 results against an independent alphabet table and checks native output including empty input and a block tail. It obtains a separate assembly listing from the compiler. The offline page makes no network requests.
 
-Choose **R** to follow 82 → 69, **A** to skip the second test, or **!** to see unsigned subtraction wrap. Switch views while keeping the same byte. This example demonstrates the interaction. A compiler-derived graph and exact source-to-instruction mapping remain future work.
+Choose **R** to follow 82 → 69, **A** to skip the second test, or **!** to see unsigned subtraction wrap. Switch views while keeping the same byte. This example demonstrates the interaction. Exact source-to-instruction mapping remains future work.

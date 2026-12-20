@@ -1071,3 +1071,14 @@ Times are wall ms per process. Repeat columns give minimum–maximum under concu
 All seven native runs printed `2` and passed the [C oracle](../bench/install23/caller.c) at zero, lengths 1–33 and 65,535–65,537. Hiding GCC consistently produced exit 1 and `E_TOOLCHAIN` with no object. All three installed copies also cross-built both programs with AArch64 GCC 16.2.0 and passed under QEMU 11.1.4. Native ARM64, Windows and macOS remain untested. The [2.x guarantee](STABILITY.md) stays limited to Linux x86-64. This parallel preparation leaves 2.2 pending and the release order unchanged.
 
 **After review.** The [additional pair](../bench/install23/review.log) checks the generated declaration directly with C11 _Generic. Both the tag and relocated package passed again on Linux x86-64. The installed copy also passed the AArch64 cross-build and both emulated runs. The earlier intervals above exclude this pair. The new negative control removes the prototype from the test header and confirms the caller fails to compile. See [ADR-0092](adr/0092-installation.md) for the suite rerun.
+
+## 2026-12-20 · Optional Rust byte review · [ADR-0093](adr/0093-byte-review.md)
+
+On Linux x86-64 with Python 3.14.10 and rustc 1.100.1, all 181 suite tests and seven [standalone tests](../bench/byte-review/test.py) passed. The parser checkout (`8c93af9`) had no compiler changes from the separate native reference (`v2.1.0`, `24f30e3`). To replay, point `RILL_REFERENCE` at that tag’s checkout.
+
+```sh
+python3 -B -m unittest discover -s tests -v
+RILL_REFERENCE=/path/to/v2.1.0 python3 -B bench/byte-review/test.py -v
+```
+
+Across all 256 byte inputs, the evaluator matched independent oracles for 144 generated expressions and four demos. Native objects also matched the four demo oracles. Both Chromium reports passed input and typed view checks. Runtime, token cost and human review benefits remain unmeasured.

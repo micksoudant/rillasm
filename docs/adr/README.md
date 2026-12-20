@@ -47,3 +47,4 @@ Every change needs a substantive record in the same commit, including experiment
 | [ADR-0090](0090-batch-client.md) | Offer a sequential Python batch caller and release 2.1 after archive validation | Accepted |
 | [ADR-0091](0091-human-review.md) | Make compiler source human-first and investigate deterministic program views | Accepted |
 | [ADR-0092](0092-installation.md) | Prepare a relocatable Linux installation and separate host evidence | Accepted |
+| [ADR-0093](0093-byte-review.md) | Evaluate simplified byte expressions in Rust for offline review and exact comparisons | Accepted |
